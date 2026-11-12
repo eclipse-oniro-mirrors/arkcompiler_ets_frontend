@@ -37,7 +37,8 @@ export function resolveModules(scope: StageScope<GlueGenContext, readonly []>): 
     const table = buildModuleTable(scope.context.buildConfig);
     for (const packageName of missingDependencyNamesOf(table)) {
       scope.context.logger.printWarn(
-        `Dependency module "${packageName}" is missing from the module list (excluded or not provided), skip.`);
+        `Dependency module "${packageName}" is missing from the module list (excluded or not provided), skip.`,
+      );
     }
     return table;
   } catch (error) {

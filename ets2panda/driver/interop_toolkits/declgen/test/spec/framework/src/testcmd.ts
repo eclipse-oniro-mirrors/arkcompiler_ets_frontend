@@ -28,8 +28,8 @@
  * Golden bytes are only ever written by `--update` and must be reviewed by a
  * human (insta-style reviewed snapshot discipline).
  *
- * The generator is loaded lazily from the built `declgen/dist` so that the
- * lint/render/new commands keep working without a build.
+ * The generator is loaded lazily from `declgen/lib/engines/dynamic` so that
+ * the lint/render/new commands keep working without a build.
  */
 
 import * as fs from 'fs';
@@ -90,14 +90,14 @@ function loadBridge(specDir: string): DeclgenBridge {
   } catch (error) {
     throw new Error(`failed to load typescript from ${declgenRoot}: ${String(error)}; run "npm install" first`);
   }
-  const declgenPath = path.join(declgenRoot, 'dist', 'dynamic', 'declgen.js');
+  const declgenPath = path.join(declgenRoot, 'lib', 'engines', 'dynamic', 'declgen.js');
   if (!fs.existsSync(declgenPath)) {
     throw new Error(`declgen build output not found: ${declgenPath}; run "npm run build" first`);
   }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const declgenMod: any = requireFromRoot(declgenPath);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const loggerMod: any = requireFromRoot(path.join(declgenRoot, 'dist', 'dynamic', 'logger', 'logger.js'));
+  const loggerMod: any = requireFromRoot(path.join(declgenRoot, 'lib', 'engines', 'dynamic', 'logger', 'logger.js'));
   loggerMod.Logger.init({
     doDebug: () => {},
     doInfo: () => {},

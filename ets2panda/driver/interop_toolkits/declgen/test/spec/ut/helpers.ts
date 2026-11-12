@@ -64,8 +64,18 @@ function writeDirections(sectionsDir: string): void {
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'node.json'), '{"kind": "direction"}\n');
   }
-  writeSection(sectionsDir, 'dyn2sta', 'ArkTS-Dyn映射到ArkTS-Sta上下文', 'Mapping from ArkTS-Dyn to the ArkTS-Sta Context');
-  writeSection(sectionsDir, 'sta2dyn', 'ArkTS-Sta映射到ArkTS-Dyn上下文', 'Mapping from ArkTS-Sta to the ArkTS-Dyn Context');
+  writeSection(
+    sectionsDir,
+    'dyn2sta',
+    'ArkTS-Dyn映射到ArkTS-Sta上下文',
+    'Mapping from ArkTS-Dyn to the ArkTS-Sta Context',
+  );
+  writeSection(
+    sectionsDir,
+    'sta2dyn',
+    'ArkTS-Sta映射到ArkTS-Dyn上下文',
+    'Mapping from ArkTS-Sta to the ArkTS-Dyn Context',
+  );
 }
 
 function writeTopics(sectionsDir: string): void {

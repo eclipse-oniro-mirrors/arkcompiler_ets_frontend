@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import * as ts from 'typescript';
+import * as ts from 'ohos-typescript';
 import * as path from 'path';
 import * as common from '@interop-toolkits/common';
 import { InvalidSdkAliasError } from '../../errors';
@@ -21,8 +21,9 @@ import { NodeType } from '../graph';
 import type { DependencyNode } from '../graph';
 import { PartialResolver } from '../partialResolver';
 import type { PartialResolvedDependencyMap } from '../partialResolver';
+import { isSdkFile, type ResolverOptions } from '../options';
 
-const SDK_PREFIX = 'ohos|system|kit|arkts';
+const SDK_PREFIX = 'ohos|hms|system|kit|arkts';
 
 export interface AliasItem {
   originalAPIName: string;
@@ -48,6 +49,7 @@ export class DynamicResolver extends PartialResolver {
     projectRootPath: string,
     private compilerOptions: ts.CompilerOptions,
     sdkAliasMap?: SdkAliasMap,
+    private readonly options: ResolverOptions = {},
   ) {
     super();
     this.moduleResolutionHost = ts.sys;
@@ -126,6 +128,9 @@ export class DynamicResolver extends PartialResolver {
 
   /** Classify a resolved file as an in-language dependency or a cross-language sentinel. */
   private classify(key: string): { type: NodeType; isSentinel: boolean } | undefined {
+    if (!this.options.includeSdkFiles && isSdkFile(this.context.fileManager, key)) {
+      return undefined;
+    }
     if (this.context.fileManager.dynamicFiles.has(key)) {
       return { type: NodeType.DYNAMIC, isSentinel: false };
     }
@@ -357,11 +362,13 @@ function getResolveModule(modulePath: string, type: common.fileUtils.Extension):
 }
 
 function getSdkExtension(modulePath: string): common.fileUtils.Extension | undefined {
-  if (modulePath.endsWith(common.fileUtils.Extension.DETS)) {
-    return common.fileUtils.Extension.DETS;
-  }
-  if (modulePath.endsWith(common.fileUtils.Extension.DTS)) {
-    return common.fileUtils.Extension.DTS;
+  for (const extension of [
+    common.fileUtils.Extension.DETS,
+    common.fileUtils.Extension.DTS,
+  ]) {
+    if (modulePath.endsWith(extension)) {
+      return extension;
+    }
   }
   return undefined;
 }

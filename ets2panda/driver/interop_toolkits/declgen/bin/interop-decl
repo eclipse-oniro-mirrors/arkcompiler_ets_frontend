@@ -1,0 +1,78 @@
+#!/bin/sh
+
+# Copyright (c) 2026 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# ----------------------------------------------------------------------------
+#  interop-decl startup script (Linux + macOS; msys/cygwin/git-bash on Windows)
+#
+#  Node resolution (hvigorw/ohpm convention):
+#    NODE_HOME - location of a Node home dir, checked first
+#    or
+#    a 'node' command on the PATH environment variable
+#
+#  Optional:
+#    NODE_OPTS - extra options passed to node (e.g. "--max-old-space-size=8192")
+# ----------------------------------------------------------------------------
+
+INTEROP_DECL_HOME="$(dirname "$(echo "$0" | sed -e 's,\\,/,g')")"
+INTEROP_DECL_CLI_JS="${INTEROP_DECL_HOME}/../lib/main.js"
+
+red() {
+  printf '\033[1;31m%s\033[0m\n' "$*"
+}
+
+fail() {
+  red "ERROR: $*"
+  exit 1
+}
+
+# Determine the node executable: NODE_HOME first, PATH as the fallback.
+if [ -n "${NODE_HOME}" ]; then
+  # unix layout: <node home>/bin/node
+  if [ -x "${NODE_HOME}/bin/node" ]; then
+    EXECUTABLE_NODE="${NODE_HOME}/bin/node"
+  # NODE_HOME points at the bin directory itself
+  elif [ -x "${NODE_HOME}/node" ]; then
+    EXECUTABLE_NODE="${NODE_HOME}/node"
+  # windows layout under msys/cygwin/git-bash: <node home>/node.exe
+  elif [ -x "${NODE_HOME}/node.exe" ]; then
+    EXECUTABLE_NODE="${NODE_HOME}/node.exe"
+  else
+    fail "NODE_HOME is set to an invalid directory: ${NODE_HOME}
+Please set NODE_HOME to the location where your Node.js is installed."
+  fi
+else
+  EXECUTABLE_NODE="node"
+  command -v "${EXECUTABLE_NODE}" > /dev/null 2>&1 || fail "NODE_HOME is not set and no 'node' command was found on the PATH."
+fi
+
+# Check the CLI entry before exec'ing node.
+if [ ! -r "${INTEROP_DECL_CLI_JS}" ]; then
+  fail "Couldn't find the CLI entry ${INTEROP_DECL_CLI_JS}; build the package first (npm run build)."
+fi
+
+# Windows-under-a-posix-shell (cygwin/msys/git-bash): node wants a native path.
+case $(uname) in
+  *CYGWIN* | *MINGW* | *MSYS*)
+    INTEROP_DECL_CLI_JS=$(cygpath -w "${INTEROP_DECL_CLI_JS}")
+    if [ "${EXECUTABLE_NODE}" != "node" ]; then
+      EXECUTABLE_NODE=$(cygpath -w "${EXECUTABLE_NODE}")
+    fi
+    ;;
+esac
+
+if [ -n "${NODE_OPTS}" ]; then
+  exec "${EXECUTABLE_NODE}" ${NODE_OPTS} "${INTEROP_DECL_CLI_JS}" "$@"
+fi
+exec "${EXECUTABLE_NODE}" "${INTEROP_DECL_CLI_JS}" "$@"

@@ -46,7 +46,7 @@ Before editing, state the compiler route (`es2panda`, `ets2panda`, or repo-level
 | LSP and editor behavior | `docs/knowledge/ets2panda/LSP_Knowledge_Base.md` | `ets2panda/lsp/`, `ets2panda/bindings/src/lsp/` |
 | Driver/config/scheduling | `docs/knowledge/ets2panda/Driver_Knowledge_Base.md` | `ets2panda/driver/build_system/` |
 | Declaration/glue generation | `docs/knowledge/ets2panda/DeclGen_ETS2TS_Knowledge_Base.md` | `ets2panda/declgen_ets2ts/` |
-| Interop toolkits (TS interop `.d.ets`/glue generation) | Closest package `AGENTS.md` under `ets2panda/driver/interop_toolkits/` | `ets2panda/driver/interop_toolkits/` |
+| Interop toolkits (TS interop `.d.ets`/glue generation) | Closest package `AGENTS.md` under `ets2panda/driver/interop_toolkits/` | `ets2panda/driver/interop_toolkits/`; Declgen CLI workflows, distinct cache and artifact abilities, and runtime resources: `declgen/src/{workflows,abilities,infrastructure}/` within it; [Declgen tests](ets2panda/driver/interop_toolkits/declgen/TESTING.md) mirror `src/` and `legacy/` |
 | Linter and migration autofixes | `docs/knowledge/Linter_Knowledge_Base.md` | `ets2panda/linter/` |
 | Obfuscation and Release names | `docs/knowledge/ArkGuard_Knowledge_Base.md` | `arkguard/src/` |
 | ABC merge/protobuf/legacy packaging | Dynamic KB and closest guide | `merge_abc/AGENTS.md`, `legacy_bin/AGENTS.md` |

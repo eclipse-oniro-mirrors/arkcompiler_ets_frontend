@@ -15,9 +15,9 @@
 
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import * as ts from 'typescript';
+import * as ts from 'ohos-typescript';
 
-import { Extension } from '../../../src/dynamic/utils/extension';
+import { Extension } from '../../../src/engines/dynamic/utils/extension';
 
 import { TestCase } from './cookbookTest';
 

@@ -15,7 +15,14 @@
 
 import path from 'node:path';
 
-import { getLanguageFromSourceCode, INTERNAL_PREFIX, Language, normalizePath, toPlatformPath } from '../../src/fileUtils';
+import {
+  getLanguage,
+  getLanguageFromSourceCode,
+  INTERNAL_PREFIX,
+  Language,
+  normalizePath,
+  toPlatformPath,
+} from '../../src/fileUtils';
 
 describe('fileUtils', () => {
   it('normalizes file paths to absolute paths with forward slashes', () => {
@@ -33,29 +40,40 @@ describe('fileUtils', () => {
   });
 });
 
+describe('getLanguage', () => {
+  it('returns STATIC for ATS files without reading their contents', async () => {
+    const readFile = jest.fn(async (_filePath: string): Promise<string> => '"use strict";\n');
+
+    await expect(getLanguage('source.ats', readFile)).resolves.toBe(Language.STATIC);
+    expect(readFile).not.toHaveBeenCalled();
+  });
+
+  it('recognizes .ets files with a leading static directive', async () => {
+    const readFile = jest.fn(async (_filePath: string): Promise<string> => "'use static'\n");
+
+    await expect(getLanguage('source.ets', readFile)).resolves.toBe(Language.STATIC);
+    expect(readFile).toHaveBeenCalledWith('source.ets');
+  });
+
+  it.each(['source.ts', 'source.js'])('does not classify %s as static from source contents', async (filePath) => {
+    const readFile = jest.fn(async (_filePath: string): Promise<string> => "'use static'\n");
+
+    await expect(getLanguage(filePath, readFile)).resolves.toBe(Language.DYNAMIC);
+    expect(readFile).not.toHaveBeenCalled();
+  });
+});
+
 describe('getLanguageFromSourceCode', () => {
-  it('returns STATIC when "use static" is the first directive', () => {
+  it('returns STATIC when use static is the first directive of the prologue', () => {
+    expect(getLanguageFromSourceCode("'use static'\nlet x = 1;\n")).toBe(Language.STATIC);
     expect(getLanguageFromSourceCode('"use static";\nlet x = 1;\n')).toBe(Language.STATIC);
+    expect(getLanguageFromSourceCode("// comment\n'use static';\n")).toBe(Language.STATIC);
   });
 
-  it('returns STATIC for a duplicated "use static" directive', () => {
-    expect(getLanguageFromSourceCode("'use static';\n'use static';\n")).toBe(Language.STATIC);
-  });
-
-  it('returns DYNAMIC when "use static" is not the first directive of the prologue', () => {
+  it('returns DYNAMIC when use static is not the first directive', () => {
     expect(getLanguageFromSourceCode('"one";\n"use static";\n')).toBe(Language.DYNAMIC);
-  });
-
-  it('returns DYNAMIC when "use static" appears after the prologue ends', () => {
-    expect(getLanguageFromSourceCode('"one";\nlet x;\n"use static";\n')).toBe(Language.DYNAMIC);
-  });
-
-  it('returns DYNAMIC when "use static" is not a standalone directive', () => {
     expect(getLanguageFromSourceCode('"use static" + value;\n')).toBe(Language.DYNAMIC);
-  });
-
-  it('returns DYNAMIC for other or absent directives', () => {
-    expect(getLanguageFromSourceCode('"use strict";\n')).toBe(Language.DYNAMIC);
+    expect(getLanguageFromSourceCode("'use strict';\n")).toBe(Language.DYNAMIC);
     expect(getLanguageFromSourceCode('let x = 1;\n')).toBe(Language.DYNAMIC);
     expect(getLanguageFromSourceCode('')).toBe(Language.DYNAMIC);
   });

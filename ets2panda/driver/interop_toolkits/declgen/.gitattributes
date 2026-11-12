@@ -1,0 +1,4 @@
+# Launcher line endings: the POSIX sh script must stay LF (a CRLF shebang
+# breaks Linux/macOS); the Windows batch file must stay CRLF.
+bin/interop-decl text eol=lf
+*.bat text eol=crlf

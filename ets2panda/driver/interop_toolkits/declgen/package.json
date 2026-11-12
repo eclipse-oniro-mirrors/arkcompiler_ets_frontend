@@ -13,31 +13,41 @@
     }
   },
   "bin": {
-    "declgen-s2d": "dist/cli.js"
+    "interop-decl": "lib/main.js"
   },
   "files": [
     "dist/",
+    "lib/",
+    "bin/",
     "README.md"
   ],
   "scripts": {
     "postinstall": "bash ./scripts/install-tsc.sh",
-    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "clean": "node -e \"require('fs').rmSync('lib',{recursive:true,force:true});require('fs').rmSync('dist',{recursive:true,force:true})\"",
     "write-dynamic-impl-hash": "node scripts/write-impl-hash.js",
-    "build": "npm run clean && tsc && npm run write-dynamic-impl-hash",
-    "build:debug": "npm run clean && tsc -p tsconfig.debug.json && npm run write-dynamic-impl-hash",
+    "diagnostics:generate": "node diagnostics/framework/cli.js generate",
+    "diagnostics:check": "node diagnostics/framework/cli.js check",
+    "build": "npm run clean && tsc -p tsconfig.json && tsc -p tsconfig.legacy.json && npm run write-dynamic-impl-hash",
+    "build:debug": "npm run clean && tsc -p tsconfig.debug.json && tsc -p tsconfig.legacy.debug.json && npm run write-dynamic-impl-hash",
     "build:cookbook": "tsc -p tsconfig.cookbook.json",
+    "interop-decl": "node lib/main.js",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "lint": "eslint src test",
-    "lint:fix": "eslint src test --fix",
+    "lint": "eslint src legacy test",
+    "lint:fix": "eslint src legacy test --fix",
     "declgen:dynamic-standalone": "node dist/entry.js",
     "test": "npm run test:ut && npm run test:dynamic && npm run test:static",
-    "test:ut": "jest test/ut",
+    "pretest:ut": "npm run build",
+    "test:ut": "jest test/src/ test/legacy/ --testPathIgnorePatterns=\"/test/src/engines/(dynamic|static)/\"",
+    "pretest:src": "npm run build",
+    "test:src": "jest test/src/",
+    "pretest:legacy": "npm run build",
+    "test:legacy": "jest test/legacy/",
     "test:dynamic": "npm run test:dynamic:ut && npm run test:dynamic:cookbook",
-    "test:dynamic:ut": "jest test/dynamic/ut",
+    "test:dynamic:ut": "jest test/src/engines/dynamic/",
     "test:dynamic:cookbook": "npm run build:cookbook && node build/cookbook/test/dynamic/framework/cookbookRunner.js --test-dir test/dynamic/cookbook_tests -t ts_source -t dts_declarations -t package_source",
     "test:static": "npm run test:static:ut",
-    "test:static:ut": "jest test/static/ut",
+    "test:static:ut": "jest test/src/engines/static/",
     "build:spec-kit": "tsc -p test/spec/framework/tsconfig.json",
     "test:spec-kit": "jest test/spec/ut",
     "test:spec": "npm run build && npm run build:spec-kit && jest test/spec",
@@ -46,23 +56,25 @@
     "spec:new": "npm run build:spec-kit && node test/spec/framework/dist/cli.js new"
   },
   "dependencies": {
-    "json5": "2.2.3",
-    "commander": "13.1.0",
-    "typescript": "npm:ohos-typescript@4.9.5-r9",
     "@es2panda/bindings": "file:../../../bindings",
     "@interop-toolkits/common": "file:../common",
-    "dependency-resolver": "file:../dependency-resolver"
+    "commander": "13.1.0",
+    "dependency-resolver": "file:../dependency-resolver",
+    "json5": "2.2.3",
+    "log4js": "6.9.1",
+    "ohos-typescript": "npm:ohos-typescript@4.9.5-r9"
   },
   "devDependencies": {
     "@eslint/js": "9.6.0",
     "@types/jest": "29.5.12",
-    "@types/node": "22.10.7",
+    "@types/node": "^22.10.7",
     "eslint": "9.6.0",
     "jest": "29.7.0",
-    "prettier": "3.5.2",
-    "ts-jest": "29.4.11",
     "jest-diff": "^30.2.0",
     "kleur": "^4.1.5",
+    "prettier": "3.5.2",
+    "ts-jest": "29.4.11",
+    "typescript": "5.5.4",
     "typescript-eslint": "8.55.0"
   }
 }

@@ -14,6 +14,7 @@
  */
 
 export { createArtifactFactory } from './artifact';
+export type { Artifact } from './artifact';
 export { Pipeline } from './pipeline';
 export { Stage } from './stage';
 export type { ProvidedStage } from './stage';

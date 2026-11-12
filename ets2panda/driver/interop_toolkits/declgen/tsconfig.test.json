@@ -9,12 +9,12 @@
   },
   "include": [
     "./src/**/*",
-    "./test/ut/**/*.ts",
+    "./legacy/**/*",
+    "./test/src/**/*.ts",
+    "./test/legacy/**/*.ts",
     "./test/dynamic/framework/**/*.ts",
-    "./test/dynamic/ut/**/*.ts",
-    "./test/static/ut/**/*.ts",
     "./test/spec/**/*.ts",
     "./test/spec/framework/src/**/*.ts"
   ],
-  "exclude": ["dist", "node_modules"]
+  "exclude": ["lib", "dist", "node_modules"]
 }

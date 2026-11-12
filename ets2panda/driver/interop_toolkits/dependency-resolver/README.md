@@ -39,7 +39,7 @@ Create a `Context` with a populated `FileManager`, construct one resolver for
 each language, and pass them to `CrossLanguageResolver`:
 
 ```ts
-import * as ts from 'typescript';
+import * as ts from 'ohos-typescript';
 import * as common from '@interop-toolkits/common';
 import { CrossLanguageResolver, DynamicResolver, StaticResolver, type Context } from 'dependency-resolver';
 
@@ -122,8 +122,11 @@ npm run lint
 npm run format:check
 ```
 
-`npm run install-tsc` installs the OpenHarmony TypeScript compiler used by the
-package when the default dependency installation does not provide it.
+The package is built with the stock TypeScript compiler (`typescript` 5.5.4,
+installed as a dev dependency). The OpenHarmony TypeScript library used at
+runtime (`ohos-typescript`) is installed by the `postinstall` script
+(`scripts/install-tsc.sh`) from the OpenHarmony third_party_typescript
+sources.
 
 ## Repository Layout
 

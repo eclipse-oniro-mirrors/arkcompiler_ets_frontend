@@ -108,6 +108,8 @@ Commands, pass criteria, and reporting: [TESTING.md](TESTING.md).
 
 ## 10. Component Guides
 
+The interop Declgen CLI separates Add/Generate/Clean workflows, declaration and cache management abilities, and worker/storage infrastructure; see its [package guide](driver/interop_toolkits/declgen/AGENTS.md#5-architecture). [Declgen tests](driver/interop_toolkits/declgen/TESTING.md) mirror `src/` and `legacy/` separately.
+
 Read the closest `AGENTS.md` for the rules of that scope. The inventory of component and companion guides is [docs/knowledge/Guide_Index.md](../docs/knowledge/Guide_Index.md); test execution: [TESTING.md](TESTING.md).
 
 ## 11. Additional Docs

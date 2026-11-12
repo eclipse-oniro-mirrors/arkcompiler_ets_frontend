@@ -76,15 +76,17 @@ action("interop_toolkits_init_node_modules") {
   ]
 }
 
-# Install ohos-typescript as the "typescript" module into the packages
-# that depend on it but have no node_modules of their own
+# Install ohos-typescript as the "ohos-typescript" module into the packages
+# that depend on it but have no node_modules of their own. The stock
+# "typescript" module (the build-time tsc) comes from gluegen's node_modules
+# copy and stays untouched.
 action("interop_toolkits_install_tsc") {
   script = "ci-build/compile_declgen.sh"
   inputs = [ "ci-build/compile_declgen.sh" ]
   deps = [ ":interop_toolkits_init_node_modules" ]
   outputs = [
-    "$interop_toolkits_workspace_dir/dependency-resolver/node_modules/typescript",
-    "$interop_toolkits_workspace_dir/declgen/node_modules/typescript",
+    "$interop_toolkits_workspace_dir/dependency-resolver/node_modules/ohos-typescript",
+    "$interop_toolkits_workspace_dir/declgen/node_modules/ohos-typescript",
   ]
 
   args = [

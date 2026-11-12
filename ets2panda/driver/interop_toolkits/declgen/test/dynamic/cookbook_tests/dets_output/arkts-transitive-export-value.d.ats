@@ -1,4 +1,3 @@
-'use static'
 export declare function makeHolder(): Holder;
 export declare const defaultConfig: Config;
 /*

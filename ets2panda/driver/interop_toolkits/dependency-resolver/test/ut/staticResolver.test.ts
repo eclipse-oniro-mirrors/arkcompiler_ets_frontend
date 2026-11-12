@@ -101,6 +101,37 @@ describe('StaticResolver.classify', () => {
     expect(classify('external/api', { 'external/api': { path: '/sdk/external.d.ets' } })).toBeUndefined();
   });
 
+  describe('StaticResolver SDK graph filtering', () => {
+    it.each([
+      [undefined, false],
+      [{ includeSdkFiles: false }, false],
+      [{ includeSdkFiles: true }, true],
+    ])('controls SDK nodes, edges and sentinels with %s', (options, includeSdk) => {
+      const staticFile = path.resolve('/project/static.ets');
+      const sdkFile = path.resolve('/sdk/dynamic/@ohos.example.d.ts');
+      const fileManager = {
+        staticFiles: new Set([staticFile]),
+        dynamicFiles: new Set([sdkFile]),
+        isDynamicInteropSdkFile: (filePath: string) => filePath === sdkFile,
+        queryDynamicSdkPathForFile: () => sdkFile,
+        queryFileMeta: (filePath: string) =>
+          filePath === sdkFile ? { owner: common.fileManager.Owner.SDK } : { owner: common.fileManager.Owner.MODULE },
+      } as unknown as common.fileManager.FileManager;
+      const resolver = new StaticResolver('/tools/dep_analyzer', '/cache/arktsconfig.json', options);
+      resolver.setContext({ fileManager, cachePath: '/cache' });
+      jest.spyOn(resolver as never, 'runDepAnalyzer' as never).mockReturnValue({
+        dependencyMap: { dependants: {}, dependencies: { [staticFile]: ['dynamic/api'] }, outputMatching: {} },
+        arktsConfigDependencies: { 'dynamic/api': { path: sdkFile } },
+      } as never);
+
+      const result = resolver.resolve([staticFile]);
+
+      expect(result.nodes.has(sdkFile)).toBe(includeSdk);
+      expect(result.nodes.get(staticFile)?.dependencies).toEqual(includeSdk ? [sdkFile] : []);
+      expect(result.sentinels).toEqual(includeSdk ? [sdkFile] : []);
+    });
+  });
+
   function classify(
     key: string,
     dependencies: Readonly<Record<string, { path: string; sourceFilePath?: string }>>,

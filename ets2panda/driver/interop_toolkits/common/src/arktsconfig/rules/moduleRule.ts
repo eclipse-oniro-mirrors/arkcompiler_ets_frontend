@@ -20,6 +20,7 @@ import type { DependencyItem } from '../arktsconfig';
 import type { DynamicInteropContext, DynamicInteropFile, ModuleInfo } from '../context';
 import type { ArkTSConfigRule } from './arktsconfigRule';
 import { collectFiles } from './fileTree';
+import { getLanguage, Language } from '../../fileUtils';
 import {
   appendUniquePath,
   createRuleOutput,
@@ -336,15 +337,7 @@ async function isDirectory(filePath: string): Promise<boolean> {
 
 async function isStaticSourceFile(filePath: string): Promise<boolean> {
   try {
-    const file = await fs.open(filePath, 'r');
-    try {
-      const buffer = Buffer.allocUnsafe(256);
-      const { bytesRead } = await file.read(buffer, 0, buffer.length, 0);
-      const firstLine = buffer.toString('utf8', 0, bytesRead).split(/\r?\n/, 1)[0]?.trim();
-      return filePath.endsWith('.ats') || firstLine === "'use static'";
-    } finally {
-      await file.close();
-    }
+    return (await getLanguage(filePath)) === Language.STATIC;
   } catch {
     return false;
   }

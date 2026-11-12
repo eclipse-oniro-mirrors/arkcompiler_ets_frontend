@@ -37,15 +37,15 @@ test/spec/
 
 ## Common Commands (run from declgen/)
 
-| Command | Purpose |
-|---|---|
-| `npm run test:spec` | Full chain: build declgen and spec-kit, run `ut` + `specSuite` |
-| `npm run test:spec-kit` | spec-kit self-tests only |
-| `npm run build:spec-kit` | Compile framework → dist only |
-| `npm run spec:lint` | Content lint (titles / fence alignment / placeholders / anchors / compat order) |
-| `npm run spec:render` | Regenerate docs/*.md; append `-- --check` for byte comparison (CI gate) |
-| `npm run spec:new -- <parent/path> <slug>` | Scaffold a new case interactively |
-| `npx jest test/spec -- -t '<case-relPath>'` | Run a single case only |
+| Command                                     | Purpose                                                                         |
+| ------------------------------------------- | ------------------------------------------------------------------------------- |
+| `npm run test:spec`                         | Full chain: build declgen and spec-kit, run `ut` + `specSuite`                  |
+| `npm run test:spec-kit`                     | spec-kit self-tests only                                                        |
+| `npm run build:spec-kit`                    | Compile framework → dist only                                                   |
+| `npm run spec:lint`                         | Content lint (titles / fence alignment / placeholders / anchors / compat order) |
+| `npm run spec:render`                       | Regenerate docs/\*.md; append `-- --check` for byte comparison (CI gate)        |
+| `npm run spec:new -- <parent/path> <slug>`  | Scaffold a new case interactively                                               |
+| `npx jest test/spec -- -t '<case-relPath>'` | Run a single case only                                                          |
 
 Underlying CLI: `node test/spec/framework/dist/cli.js <lint|render|test|new> [options]`
 (`test` supports `--update` to bless and `--filter <substr>`; `render` supports

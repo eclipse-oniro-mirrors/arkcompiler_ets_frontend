@@ -21,6 +21,8 @@ import { NodeType } from '../graph';
 import type { DependencyNode } from '../graph';
 import { PartialResolver } from '../partialResolver';
 import type { PartialResolvedDependencyMap } from '../partialResolver';
+import type { ResolverOptions } from '../options';
+import { withoutSdkFiles } from '../graphFilter';
 
 /** Name of the working sub-directory created under the module cache. */
 const WORK_DIR_NAME = 'dependency-resolver';
@@ -69,6 +71,7 @@ export class StaticResolver extends PartialResolver {
   constructor(
     private readonly depAnalyzerPath: string,
     private readonly arktsConfigPath: string,
+    private readonly options: ResolverOptions = {},
   ) {
     super();
   }
@@ -121,7 +124,9 @@ export class StaticResolver extends PartialResolver {
       }
     }
 
-    return { nodes, sentinels: [...sentinels] };
+    return this.options.includeSdkFiles
+      ? { nodes, sentinels: [...sentinels] }
+      : withoutSdkFiles(nodes, sentinels, this.context.fileManager);
   }
 
   private validateEntryFiles(entryFiles: string[]): boolean {

@@ -203,7 +203,7 @@ describe('FileManager metadata', () => {
       .build();
 
     const staticDeclarationFile = path.join(projectRootPath, 'declgen-v1', 'src/static/Static.d.ets');
-    const dynamicDeclarationFile = path.join(projectRootPath, 'declgen-v2', 'src/dynamic/Dynamic.d.ets');
+    const dynamicDeclarationFile = path.join(projectRootPath, 'declgen-v2', 'src/dynamic/Dynamic.d.ats');
     expect(manager.queryInteropDeclarationFile(staticModuleFile)).toBe(staticDeclarationFile);
     expect(manager.queryInteropDeclarationFile(dynamicModuleFile)).toBe(dynamicDeclarationFile);
     expect(manager.querySourceFile(staticDeclarationFile)).toBe(staticModuleFile);

@@ -50,7 +50,8 @@ driver/
 │   └── eslint.config.mjs
 ├── interop_toolkits/                # Cross-language interop toolchain (TS packages, each with its own AGENTS.md)
 │   ├── common/                      # Shared toolkit library (file indexing, arktsconfig, diagnostics, pipeline infra)
-│   ├── declgen/                     # Interop declaration generator (.d.ets across the ArkTS-Sta/Dyn boundary)
+│   ├── declgen/                     # CLI workflows, separate declaration and cache abilities, worker and storage infrastructure
+│   │   └── test/                    # src/ mirrors CLI and shared modules; legacy/ covers Hvigor
 │   ├── dependency-resolver/         # Static + dynamic dependency resolution
 │   ├── gluegen/                     # Glue code generation (TS wrapper + native side)
 │   ├── ci-build/                    # GN-route packaging scripts
@@ -131,3 +132,7 @@ Plugins can hook into PARSED (after parsing), CHECKED (after type checking), and
 ### 5.6 Gluegen Static Source Extensions
 
 Gluegen treats `.ats` as the canonical static ArkTS suffix. Legacy `.ets` sources remain supported when their first trimmed line is exactly `'use static'`. Native simultaneous parsing uses `--extension ats`, and single-file JSON emission strips both `.ats` and `.d.ats` in addition to the legacy source suffixes.
+
+### 5.7 Interop Configuration
+
+Keep the synchronous `build_system` resolver and the asynchronous `interop_toolkits/common` resolver aligned on `interopEntries.static`, `dynamic`, `dependency.package` and `dependency.source`. Project-level `interopBuildOption` is separate from module entries.

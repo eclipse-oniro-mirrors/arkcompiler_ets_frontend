@@ -20,7 +20,7 @@ shift 2
 readonly TARGET_PATHS=("$@")
 
 readonly TMP_TSC_PATH="$WORK_PATH/tsc_tmp"
-readonly TSC_PACKAGE_PATH="$TMP_TSC_PATH/ohos-typescript-4.9.5-r4.tgz"
+TSC_PACKAGE_PATH=""
 
 target_files=("lib" "bin" "package.json" "LICENSE" "README.md" "README.OpenSource" "SECURITY.md" "ThirdPartyNoticeText.txt")
 
@@ -32,17 +32,20 @@ for file in "${target_files[@]}"; do
     fi
 done
 
-# pack ohos-typescript-4.9.5-r4.tgz in TMP_TSC_PATH
+# pack ohos-typescript-<version>.tgz in TMP_TSC_PATH
 pushd "$TMP_TSC_PATH" > /dev/null
-    npm pack
+    package_name=$(npm pack | grep "ohos-typescript")
 popd > /dev/null
+TSC_PACKAGE_PATH="$TMP_TSC_PATH/$package_name"
 
-# decompress ohos-typescript-4.9.5-r4.tgz and install it as the
-# "typescript" module under every target's node_modules
+# decompress the ohos-typescript tarball and install it as the
+# "ohos-typescript" module under every target's node_modules. The stock
+# "typescript" module stays untouched so that the upstream tsc remains
+# the build tool of these packages.
 for target_path in "${TARGET_PATHS[@]}"; do
     node_modules_path="$target_path/node_modules"
     mkdir -p "$node_modules_path"
     tar -xzf "$TSC_PACKAGE_PATH" -C "$node_modules_path"
-    rm -rf "$node_modules_path/typescript"
-    mv "$node_modules_path/package" "$node_modules_path/typescript"
+    rm -rf "$node_modules_path/ohos-typescript"
+    mv "$node_modules_path/package" "$node_modules_path/ohos-typescript"
 done

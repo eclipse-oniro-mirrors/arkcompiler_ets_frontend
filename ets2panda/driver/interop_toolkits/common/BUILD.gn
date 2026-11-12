@@ -57,6 +57,9 @@ common_sources = [
   "./src/interop-config/resolve.ts",
   "./src/interop-config/schema.ts",
   "./src/interop-config/types.ts",
+  "./src/spinner/index.ts",
+  "./src/spinner/spinner.ts",
+  "./src/spinner/types.ts",
 ]
 
 # Build the common package inside the workspace and pack it into a tarball.

@@ -20,18 +20,20 @@ npm run build              # clean + tsc -> dist/ + write impl hash (see Generat
 npm run build:debug        # same, with source maps
 
 npm test                   # test:ut + test:dynamic + test:static
-npm run test:ut            # jest test/ut (ts-jest; no prior build needed)
+npm run test:ut            # build, then application + legacy Jest suites (engine groups run separately)
+npm run test:src           # build, then test/src/ including shared engine tests
+npm run test:legacy        # build, then test/legacy/ only
 npm run test:dynamic       # dynamic ut + cookbook (cookbook needs build:cookbook, run automatically)
-npm run test:static        # jest test/static/ut
+npm run test:static        # jest test/src/engines/static/
 npm run test:spec          # full spec chain: build + build:spec-kit + jest test/spec
-npx jest test/ut           # single suite
+npx jest --runTestsByPath test/src/workflows/clean.test.ts
 npx jest test/spec -- -t '<case-relPath>'   # single spec case
 
 npm run lint               # eslint src test
 npm run format:check       # prettier --check .
 ```
 
-Ordering: anything that executes `dist/` (spec suite, standalone CLI) requires `npm run build` first; plain jest suites do not (ts-jest compiles via `tsconfig.test.json`).
+Mirror the production module in `test/src/` or `test/legacy/`. Keep shared engine Jest tests in `test/src/engines/`, Cookbook data in `test/dynamic/` and spec cases in `test/spec/`. Build before direct Jest runs that load compiled workers from `lib/`.
 
 ## 2. Local dependencies — rebuild sibling `dist/` before running
 
@@ -81,7 +83,7 @@ Rules and traps:
 
 - A stale sibling `dist/` breaks the jest compile itself (TS2551-style "property does not exist" errors), not just individual cases — rebuild siblings FIRST, then rerun the suites.
 - `node_modules` symlinks resolve directly from each sibling's `dist/`: a rebuilt sibling takes effect immediately, no copy step. Unlike `driver/build_system` (whose `build-tools/` is a copy of sibling artifacts and must be re-copied after sibling rebuilds), there is no copy layer here to forget.
-- Plain jest suites (`test:ut`, `test:dynamic:ut`, `test:static:ut`) never execute own `dist/` — ts-jest compiles via `tsconfig.test.json`. A stale own `dist/` only matters for the standalone CLI; `test:spec` already runs `npm run build` in its script.
+- Jest compiles TypeScript via `tsconfig.test.json`; worker integration also needs a fresh `lib/`. `test:ut`, `test:src`, `test:legacy` and `test:spec` build automatically.
 - The mtime check detects "src changed but dist not rebuilt". It cannot detect the reverse direction (dist rebuilt, nothing else to do here — see the symlink rule above).
 - If all layers are fresh, run tests directly: `npm test`.
 
@@ -93,8 +95,18 @@ Rules and traps:
 
 ## 5. Architecture
 
-- Public entry: `src/entry.ts` — `runDeclgen(buildConfig)` initializes config + logger, snapshots `buildConfig.json` into `cachePath`, then runs `DeclgenRunner`.
-- `src/runner/runner.ts` executes five stages in order: `resolve-interop-entries` → `arktsconfig` → `resolve-dependency-graph` → `compute-interop-closure` → `generate-interop-declaration`. Cross-language references are preserved as sentinel nodes; a file reached across a language boundary but absent from interop config fails with an invalid-interop-configuration error before generation.
+- Keep each ability's English README aligned with its public API, rules, dependencies and side effects. Update the [ability guide](src/abilities/README.md) when adding or removing abilities or changing their relationships or effects.
+- CLI generation workers call `src/abilities/declaration-generation/index.ts`. Keep engine configuration and output handling inside `staticAdapter.ts` and `dynamicAdapter.ts`, not in scheduling. Await static before dynamic; import the static engine lazily. Do not infer writes from planned outputs. `src/shared/readTsCompilerOptions.ts` reads raw compiler options for preparation, dependency resolution and dynamic generation.
+
+- CLI: `src/workflows/generate/generationPlan.ts` and `resolve-entries` use `src/abilities/entry-resolution/`. Build compiler configs before explicitly writing them. After dependency resolution, `src/abilities/declaration-planning/` assigns shared sources and maps expected artifacts without writes. Keep `DeclarationPlan` distinct from the serialized `GenerationPlan` request.
+- `src/workflows/` owns Add, Generate and Clean, not presentation or exit codes. `src/composition/` wires the runner and session factory. The runner holds the project lock from snapshot publication through `GenerationSession` shutdown in `finally`; never share global pools.
+- `src/abilities/cache-management/` owns cache paths, snapshots and cleanup. Use its public entry from CLI and workflows. `artifact-management/` owns declaration paths and writes only. Keep generic atomic writes and locks in `src/infrastructure/filesystem/` and private cache algorithms in the engines.
+- Use `src/abilities/` public entries for project selection, interop configuration, compiler configs, dependency analysis and artifact management. Do not restore `src/modules/` or import workflows from abilities. `src/infrastructure/` owns cache, timing, worker and session mechanisms. Rebuild `lib/infrastructure/worker/` via `npm run build` before Worker tests.
+- SDK selection: `src/abilities/project/sdk/select.ts` resolves `SdkLayout.roots.static/dynamic` separately for OHOS and HMS. New flattened `ets` and separate `ats` components are preferred; `ets/dynamic` and `ets/static` remain the migration fallback. ATS is an optional component so legacy SDKs remain valid. API, build-tools, interop and external static API paths all derive from these selected roots.
+- The CLI runner in `src/workflows/generate/runner.ts` executes `resolve-entries` → `prepare` → `resolve-dependency-closure` → `deduplicate-closures` → `generate-declarations`.
+- The Hvigor entry `legacy/entry.ts` retains its own runner. Cross-language references are preserved as sentinel nodes; a file reached across a language boundary but absent from interop config fails with an invalid-interop-configuration error before generation.
+- Both entries use the original `interopEntries.static` / `dynamic` lists and `dependency.package` / `dependency.source` selections. Keep `add` output readable by the Common module-table resolver. Read project build options separately.
+- Preserve the Hvigor `114` logger and the runner's `Declgen error` rejection boundary. Use `legacy/errors.ts` for structured pipeline failures and the legacy static adapter for worker errors. Do not route them through CLI filtering, deduplication or the `120` diagnostic sink.
 - `src/dynamic/`: standalone dynamic pipeline (stages/, cache/, plugin/). Own CLI in `src/dynamic/main.ts` (auto-runs `main()`): `node dist/dynamic/main.js -p <tsconfig> -o <outDir> [--cache-dir <path>] [--no-cache]` (`--no-cache` ≡ `DECLGEN_NO_CACHE=1`). Has an incremental cache keyed by file state + `DECLGEN_IMPL_HASH` + registered plugins.
 - `src/static/`: static-side declaration generation with a DAG scheduler and workers, calling `@es2panda/bindings`.
 - Plugin system (dynamic pipeline): stages register at symbolic extension points, never raw pipeline indices; adding/removing/version-bumping a plugin invalidates the global cache. See `src/dynamic/plugin/README.md`.

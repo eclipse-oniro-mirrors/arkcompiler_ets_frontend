@@ -16,7 +16,7 @@
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import * as ts from 'typescript';
+import * as ts from 'ohos-typescript';
 import * as common from '@interop-toolkits/common';
 import type { Context } from '../../src/context';
 import { DynamicResolver } from '../../src/resolver/dynamic';
@@ -52,6 +52,7 @@ describe('DynamicResolver.resolveSpecifier', () => {
         queryDynamicSdkPath: (specifier: string) => dynamicSdkPaths.get(specifier),
         queryStaticInteropSdkPath: (specifier: string) => staticInteropSdkPaths.get(specifier),
         queryStaticSdkPath: (specifier: string) => staticSdkPaths.get(specifier),
+        queryFileMeta: () => ({ owner: common.fileManager.Owner.MODULE }),
       } as unknown as common.fileManager.FileManager,
       cachePath: projectRoot,
     } satisfies Context);
@@ -161,6 +162,7 @@ describe('DynamicResolver.resolveSpecifier', () => {
         dynamicFiles: new Set([entry, intermediate, leaf]),
         staticFiles: new Set(),
         isStaticInteropSdkFile: () => false,
+        queryFileMeta: () => ({ owner: common.fileManager.Owner.MODULE }),
       } as unknown as common.fileManager.FileManager,
       cachePath: projectRoot,
     } satisfies Context);
@@ -180,6 +182,7 @@ describe('DynamicResolver.resolveSpecifier', () => {
         dynamicFiles: new Set([first, second]),
         staticFiles: new Set(),
         isStaticInteropSdkFile: () => false,
+        queryFileMeta: () => ({ owner: common.fileManager.Owner.MODULE }),
       } as unknown as common.fileManager.FileManager,
       cachePath: projectRoot,
     } satisfies Context);
@@ -200,6 +203,7 @@ describe('DynamicResolver.resolveSpecifier', () => {
         dynamicFiles: new Set([entry, leaf]),
         staticFiles: new Set(),
         isStaticInteropSdkFile: () => false,
+        queryFileMeta: () => ({ owner: common.fileManager.Owner.MODULE }),
       } as unknown as common.fileManager.FileManager,
       cachePath: projectRoot,
     } satisfies Context);
@@ -213,6 +217,12 @@ describe('DynamicResolver.resolveSpecifier', () => {
     const entry = createFile('src/entry.ts', "import 'static@ohos.example';");
     const interopSdkFile = createFile('sdk/static-interop/@ohos.example.d.ts', 'export declare const value: number;');
     const staticSdkFile = createFile('sdk/static/@ohos.example.d.ets', 'export declare const value: number;');
+    resolver = new DynamicResolver(
+      projectRoot,
+      { allowJs: true, module: ts.ModuleKind.CommonJS, moduleResolution: ts.ModuleResolutionKind.NodeJs },
+      undefined,
+      { includeSdkFiles: true },
+    );
     resolver.setContext({
       fileManager: {
         queryStaticInteropSdkPath: (specifier: string) => (specifier === '@ohos.example' ? interopSdkFile : undefined),
@@ -235,6 +245,12 @@ describe('DynamicResolver.resolveSpecifier', () => {
   it('keeps the static interop SDK file when the static SDK has no counterpart', () => {
     const entry = createFile('src/entry.ts', "import 'static@ohos.example';");
     const interopSdkFile = createFile('sdk/static-interop/@ohos.example.d.ts', 'export declare const value: number;');
+    resolver = new DynamicResolver(
+      projectRoot,
+      { allowJs: true, module: ts.ModuleKind.CommonJS, moduleResolution: ts.ModuleResolutionKind.NodeJs },
+      undefined,
+      { includeSdkFiles: true },
+    );
     resolver.setContext({
       fileManager: {
         queryStaticInteropSdkPath: (specifier: string) => (specifier === '@ohos.example' ? interopSdkFile : undefined),
@@ -242,6 +258,7 @@ describe('DynamicResolver.resolveSpecifier', () => {
         dynamicFiles: new Set([entry]),
         staticFiles: new Set(),
         isStaticInteropSdkFile: (filePath: string) => filePath === interopSdkFile,
+        queryFileMeta: () => ({ owner: common.fileManager.Owner.INTEROP_SDK }),
       } as unknown as common.fileManager.FileManager,
       cachePath: projectRoot,
     } satisfies Context);
@@ -251,6 +268,28 @@ describe('DynamicResolver.resolveSpecifier', () => {
     expect(result.nodes.get(entry)?.dependencies).toEqual([interopSdkFile]);
     expect(result.nodes.get(interopSdkFile)).toMatchObject({ type: NodeType.STATIC, isSentinel: true });
     expect(result.sentinels).toEqual([interopSdkFile]);
+  });
+
+  it('excludes SDK dependencies from the returned graph by default', () => {
+    const entry = createFile('src/entry.ts', "import 'static@ohos.example';");
+    const interopSdkFile = createFile('sdk/static-interop/@ohos.example.d.ts', 'export declare const value: number;');
+    resolver.setContext({
+      fileManager: {
+        queryStaticInteropSdkPath: () => interopSdkFile,
+        queryStaticSdkPath: () => undefined,
+        dynamicFiles: new Set([entry]),
+        staticFiles: new Set(),
+        isStaticInteropSdkFile: (filePath: string) => filePath === interopSdkFile,
+        queryFileMeta: () => ({ owner: common.fileManager.Owner.INTEROP_SDK }),
+      } as unknown as common.fileManager.FileManager,
+      cachePath: projectRoot,
+    } satisfies Context);
+
+    const result = resolver.resolve([entry]);
+
+    expect(result.nodes.get(entry)?.dependencies).toEqual([]);
+    expect(result.nodes.has(interopSdkFile)).toBe(false);
+    expect(result.sentinels).toEqual([]);
   });
 
   function resolveSpecifier(specifier: string, importer = containingFile): string | undefined {

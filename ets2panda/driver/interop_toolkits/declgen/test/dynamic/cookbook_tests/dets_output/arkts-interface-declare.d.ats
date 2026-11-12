@@ -1,4 +1,3 @@
-'use static'
 export { MyInterface };
 /*
  * Copyright (c) 2026 Huawei Device Co., Ltd.
