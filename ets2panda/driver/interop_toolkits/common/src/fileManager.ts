@@ -341,12 +341,12 @@ export class FileManager {
       for (const file of staticFiles) {
         this.staticSourceFileSet.add(file);
         this.setFileMeta(file, Language.STATIC, Owner.MODULE, module);
-        this.registerInteropDeclaration(file, module.modulePath, module.declgenV1OutPath, '.d.ets');
+        this.registerInteropDeclaration(file, module.modulePath, module.declgenV1OutPath, Extension.DETS);
       }
       for (const file of dynamicFiles) {
         this.dynamicSourceFileSet.add(file);
         this.setFileMeta(file, Language.DYNAMIC, Owner.MODULE, module);
-        this.registerInteropDeclaration(file, module.modulePath, module.declgenV2OutPath, '.d.ets');
+        this.registerInteropDeclaration(file, module.modulePath, module.declgenV2OutPath, Extension.DATS);
       }
     }
   }

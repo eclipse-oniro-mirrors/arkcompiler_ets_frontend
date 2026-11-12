@@ -42,15 +42,15 @@ set(DECLGEN_PLUGIN_TESTS_ISOLATED
 )
 
 set(ETS2TS_ISOLATED_TESTS
-    "./ets2ts_isolated/test_ets2ts_isolated_class.ets"
-    "./ets2ts_isolated/test_ets2ts_isolated_enum.ets"
-    "./ets2ts_isolated/test_ets2ts_isolated_module.ets"
-    "./ets2ts_isolated/test_ets2ts_isolated_namespace.ets"
-    "./ets2ts_isolated/test_ets2ts_isolated_interface.ets"
-    "./ets2ts_isolated/test_ets2ts_isolated_function_with_optional_parameter.ets"
-    "./ets2ts_isolated/test_ets2ts_infer_function_return_type_with_import_symbol.ets"
-    "./ets2ts_isolated/test_ets2ts_isolated_annotation.ets"
-    "./ets2ts_isolated/test_ets2ts_interop_tags.ets"
+    "./ets2ts_isolated/test_ets2ts_isolated_class.ats"
+    "./ets2ts_isolated/test_ets2ts_isolated_enum.ats"
+    "./ets2ts_isolated/test_ets2ts_isolated_module.ats"
+    "./ets2ts_isolated/test_ets2ts_isolated_namespace.ats"
+    "./ets2ts_isolated/test_ets2ts_isolated_interface.ats"
+    "./ets2ts_isolated/test_ets2ts_isolated_function_with_optional_parameter.ats"
+    "./ets2ts_isolated/test_ets2ts_infer_function_return_type_with_import_symbol.ats"
+    "./ets2ts_isolated/test_ets2ts_isolated_annotation.ats"
+    "./ets2ts_isolated/test_ets2ts_interop_tags.ats"
 )
 
 set(DECLGEN_PLUGIN_TESTS
@@ -58,18 +58,18 @@ set(DECLGEN_PLUGIN_TESTS
 )
 
 set(ETS2TS_TESTS
-    "./ets2ts/test_ets2ts_ui_decorator.ets"
-    "./ets2ts/test_ets2ts_static_instance_methods.ets"
-    "./ets2ts/test_ets2ts_override_class_methods.ets"
-    "./ets2ts/test_ets2ts_array_type_dependency.ets"
-    "./ets2ts/test_ets2ts_sttypes_to_estypes.ets"
-    "./ets2ts/test_ets2ts_class_implements_interface_field.ets"
-    "./ets2ts/test_ets2ts_abstract_class_implements_interface.ets"
-    "./ets2ts/test_ets2ts_reexport_default_alias.ets"
-    "./ets2ts/test_ets2ts_export_named_default_expr.ets"
-    "./ets2ts/test_ets2ts_circular_type_alias.ets"
-    "./ets2ts/test_ets2ts_builtin_global_type.ets"
-    "./ets2ts/test_ets2ts_ignored_list.ets"
+    "./ets2ts/test_ets2ts_ui_decorator.ats"
+    "./ets2ts/test_ets2ts_static_instance_methods.ats"
+    "./ets2ts/test_ets2ts_override_class_methods.ats"
+    "./ets2ts/test_ets2ts_array_type_dependency.ats"
+    "./ets2ts/test_ets2ts_sttypes_to_estypes.ats"
+    "./ets2ts/test_ets2ts_class_implements_interface_field.ats"
+    "./ets2ts/test_ets2ts_abstract_class_implements_interface.ats"
+    "./ets2ts/test_ets2ts_reexport_default_alias.ats"
+    "./ets2ts/test_ets2ts_export_named_default_expr.ats"
+    "./ets2ts/test_ets2ts_circular_type_alias.ats"
+    "./ets2ts/test_ets2ts_builtin_global_type.ats"
+    "./ets2ts/test_ets2ts_ignored_list.ats"
 )
 
 foreach(TEST_DATA IN ITEMS ${DECLGEN_PLUGIN_TESTS_ISOLATED})

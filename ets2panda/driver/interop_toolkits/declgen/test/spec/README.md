@@ -27,7 +27,7 @@ test/spec/
 │           ├── input/          # Dynamic-side inputs (.ts); the whole dir runs through the package_source generator
 │           ├── output/         # Blessed goldens (carry a license header; never hand-edit)
 │           ├── sample.input.ets    # Optional: single-file path input
-│           └── sample.output.d.ets # Optional: single-file path golden
+│           └── sample.output.d.ats # Optional: single-file path golden
 ├── docs/               # Generated: arkts-sta-declgen-spec.{zh,en}.md (checked in; do not hand-edit)
 ├── framework/          # spec-kit: loader / lint / render / test / new / cli
 │   └── dist/           # Build output (build:spec-kit)
@@ -58,7 +58,7 @@ Underlying CLI: `node test/spec/framework/dist/cli.js <lint|render|test|new> [op
 2. **Bilingual pairs**: `*.zh.md` / `*.en.md` are edited together with matching
    titles (topic titles must match across direction groups).
 3. **compat ordering**: cases are ordered `fully-compatible → requires-transform → incompatible`.
-4. **Golden discipline**: `output/` and `sample.output.d.ets` may only be written
+4. **Golden discipline**: `output/` and `sample.output.d.ats` may only be written
    by `test --update`, and every bless diff must be human-reviewed before
    acceptance. Comparison inherits the cookbook convention (TypeScript printer
    strips comments before diffing), so goldens carry a license header while doc

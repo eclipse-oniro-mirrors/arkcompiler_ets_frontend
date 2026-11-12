@@ -128,7 +128,7 @@ function checkSamplePlaceholders(node: CaseNode, seen: Set<string>, issues: Lint
     pushIssue(
       issues,
       node.relPath,
-      `{{sample:output}} used but sample.output.d.ets is missing (bless will create it)`,
+      `{{sample:output}} used but sample.output.d.ats is missing (bless will create it)`,
       options.blessing ? 'warning' : 'error',
     );
   }

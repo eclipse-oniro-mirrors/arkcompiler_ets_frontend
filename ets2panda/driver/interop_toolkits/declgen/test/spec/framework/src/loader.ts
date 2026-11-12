@@ -229,7 +229,7 @@ function buildCaseNode(raw: RawNode, relPath: string, anchor: string): CaseNode 
   }
   const inputDir = path.join(raw.absDir, 'input');
   const sampleInput = path.join(raw.absDir, 'sample.input.ets');
-  const sampleOutput = path.join(raw.absDir, 'sample.output.d.ets');
+  const sampleOutput = path.join(raw.absDir, 'sample.output.d.ats');
   return {
     kind: 'case',
     slug: raw.slug,

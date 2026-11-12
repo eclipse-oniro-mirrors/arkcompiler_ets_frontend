@@ -31,11 +31,11 @@ import { SilentLogger } from '../../../src/dynamic/logger/silentLogger';
  *   - On the second run, B's own text is unchanged, so B enters the affected
  *     set only via the reverse-import closure.
  *   - SemanticFixStage / OverrideFixStage must still run on B and synthesize
- *     the missing override `foo(): void;` in B.d.ets.
+ *     the missing override `foo(): void;` in B.d.ats.
  *
  * The pre-fix bug: AffectedAnalysisStage narrowed B out before SemanticFix
  * (because B's own stage outputs hadn't changed), so the synthesized member
- * never made it into B.d.ets.
+ * never made it into B.d.ats.
  */
 describe('incremental cross-read: abstract method override is synthesized after dep change', () => {
   jest.setTimeout(60000);
@@ -80,7 +80,7 @@ describe('incremental cross-read: abstract method override is synthesized after 
     };
   }
 
-  it('B.d.ets gains the synthesized override on the second run when A becomes abstract', () => {
+  it('B.d.ats gains the synthesized override on the second run when A becomes abstract', () => {
     // v1: A.foo is concrete. B does not need to override anything.
     write(
       aFile,
@@ -97,8 +97,8 @@ describe('incremental cross-read: abstract method override is synthesized after 
     );
     runOnce();
 
-    const bDets = path.join(outDir, 'B.d.ets');
-    const bV1 = fs.readFileSync(bDets, 'utf8');
+    const bDats = path.join(outDir, 'B.d.ats');
+    const bV1 = fs.readFileSync(bDats, 'utf8');
     expect(!/\bfoo\s*\(\s*\)\s*:\s*void/.test(bV1)).toBeTruthy();
 
     // v2: only A changes — foo becomes abstract. B.ts is untouched.
@@ -111,7 +111,7 @@ describe('incremental cross-read: abstract method override is synthesized after 
     );
     runOnce();
 
-    const bV2 = fs.readFileSync(bDets, 'utf8');
+    const bV2 = fs.readFileSync(bDats, 'utf8');
     expect(bV2).toMatch(/foo\s*\(\s*\)\s*:\s*void/);
   });
 });

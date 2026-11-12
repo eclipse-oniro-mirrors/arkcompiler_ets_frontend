@@ -107,7 +107,7 @@ async function compareOutputs(
   outDir: string,
 ): Promise<MismatchTestResult[]> {
   if (suite !== 'package_source') {
-    const actualPath = path.join(outDir, `${testName}${Extension.DETS}`);
+    const actualPath = path.join(outDir, `${testName}${Extension.DATS}`);
     return compareSingleFile(expectedOutput, actualPath);
   }
   return compareMultipleFiles(expectedOutput, outDir);
@@ -269,7 +269,7 @@ async function test(testDir: string, suite: string, testCase: string, testOutDir
   // Resolve paths
   const expectedReport = path.join(jsonDir, `${testCase}${ts.Extension.Json}`);
   const expectedOutput =
-    suite === 'package_source' ? path.join(detsDir, testCase) : path.join(detsDir, `${testCase}${Extension.DETS}`);
+    suite === 'package_source' ? path.join(detsDir, testCase) : path.join(detsDir, `${testCase}${Extension.DATS}`);
   const outDir = path.join(testOutDir, suite, testCase);
 
   // Build input files
@@ -401,14 +401,14 @@ async function createDetsOutputFile(testDir: string, testName: string): Promise<
   if (!fs.existsSync(detsDir)) {
     await fs.promises.mkdir(detsDir, { recursive: true });
   }
-  const filePath = path.join(detsDir, `${testName}${Extension.DETS}`);
+  const filePath = path.join(detsDir, `${testName}${Extension.DATS}`);
   if (fs.existsSync(filePath)) {
     console.log(kleur.yellow(`File already exists: ${filePath}, skipping creation.`));
     return;
   }
   const content = `${copyrightHeader}` + `\n\n// TODO: Add expected output here\n`;
   await fs.promises.writeFile(filePath, content);
-  console.log(kleur.green(`Created DETS output file: ${filePath}`));
+  console.log(kleur.green(`Created DATS output file: ${filePath}`));
 }
 
 async function createTsSourceTestFile(testDir: string, suiteName: string, testName: string): Promise<void> {

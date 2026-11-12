@@ -80,7 +80,7 @@ describe('lint: placeholder rules', () => {
     const fx = makeSpecFixture();
     fx.write('sections/dyn2sta/ambient/case-a/desc.zh.md', '---\ntitle: 场景A\n---\n\n输出：\n\n{{sample:output}}\n');
     const issues = lintSpec(loadSpec(fx.specDir), { blessing: true });
-    const missing = issues.filter((issue) => issue.message.includes('sample.output.d.ets'));
+    const missing = issues.filter((issue) => issue.message.includes('sample.output.d.ats'));
     expect(missing).toHaveLength(1);
     expect(missing[0]!.severity).toBe('warning');
     expect(lintSpec(loadSpec(fx.specDir)).filter((i) => i.severity === 'error').length).toBeGreaterThan(0);

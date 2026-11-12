@@ -18,9 +18,9 @@
  *
  *   - fixture run: the whole input/ directory goes through the dynamic
  *     Declgen generator (package_source style, rootDir = input dir) and the
- *     emitted .d.ets tree is compared against output/ (blessed golden);
+ *     emitted .d.ats tree is compared against output/ (blessed golden);
  *   - sample run: sample.input.ets goes through the single-file path and the
- *     emitted declaration file is compared against sample.output.d.ets.
+ *     emitted declaration file is compared against sample.output.d.ats.
  *
  * Comparison semantics inherit the cookbook convention: both sides are
  * stripped of comments via the TypeScript printer before diffing, so the
@@ -243,20 +243,20 @@ function runSample(
   const outDir = path.join(workDir, 'sample-out');
   fs.mkdirSync(outDir, { recursive: true });
   bridge.runDyn2Sta([testCase.sampleInput], undefined, outDir);
-  const emitted = walkFiles(outDir).filter((f) => f.endsWith('.d.ets'));
+  const emitted = walkFiles(outDir).filter((f) => f.endsWith('.d.ats'));
   if (emitted.length !== 1) {
-    messages.push(`sample: expected exactly 1 emitted .d.ets file, got ${emitted.length}`);
+    messages.push(`sample: expected exactly 1 emitted .d.ats file, got ${emitted.length}`);
     return;
   }
   const actual = emitted[0]!;
   if (update) {
-    const target = testCase.sampleOutput ?? path.join(testCase.absDir, 'sample.output.d.ets');
+    const target = testCase.sampleOutput ?? path.join(testCase.absDir, 'sample.output.d.ats');
     fs.writeFileSync(target, withGoldenHeader(bridge.stripComments(fs.readFileSync(actual, 'utf-8'), actual)));
-    messages.push('blessed sample output (sample.output.d.ets)');
+    messages.push('blessed sample output (sample.output.d.ats)');
     return;
   }
   if (!testCase.sampleOutput || !fs.existsSync(testCase.sampleOutput)) {
-    messages.push('sample: sample.output.d.ets missing (run with --update to bless)');
+    messages.push('sample: sample.output.d.ats missing (run with --update to bless)');
     return;
   }
   const expected = bridge.stripComments(fs.readFileSync(testCase.sampleOutput, 'utf-8'), testCase.sampleOutput);

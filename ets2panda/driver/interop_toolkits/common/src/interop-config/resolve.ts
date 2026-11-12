@@ -364,7 +364,7 @@ async function validateEntryLanguage(
   if (context.host === undefined) {
     return undefined;
   }
-  const actualLanguage = await context.host.getLanguageFromSourceCode(filePath);
+  const actualLanguage = await context.host.getLanguage(filePath);
   if (!conflictsWithLanguage(kind.language, actualLanguage)) {
     return undefined;
   }

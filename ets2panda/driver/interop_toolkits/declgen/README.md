@@ -99,7 +99,7 @@ npm run spec:render    # regenerate test/spec/docs/*.md (use -- --check in CI)
 npm run spec:new -- <parent/path> <slug>   # scaffold a new case
 ```
 
-Golden outputs (`output/`, `sample.output.d.ets`) are only written by
+Golden outputs (`output/`, `sample.output.d.ats`) are only written by
 `node test/spec/framework/dist/cli.js test --update` and must be reviewed by
 a human before committing. Cases under `sta2dyn/` are marked `pending` until
 the static generator is wired into the suite.

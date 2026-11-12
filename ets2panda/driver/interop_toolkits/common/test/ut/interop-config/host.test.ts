@@ -42,39 +42,39 @@ describe('interop config host', () => {
   }
 
   it('lets provided methods override the default host', async () => {
-    const getLanguageFromSourceCode = async (_filePath: string): Promise<Language> => Language.DYNAMIC;
-    const host = createInteropConfigHost({ getLanguageFromSourceCode });
+    const getLanguage = async (_filePath: string): Promise<Language> => Language.DYNAMIC;
+    const host = createInteropConfigHost({ getLanguage });
 
-    await expect(host.getLanguageFromSourceCode('src/main.ets')).resolves.toBe(Language.DYNAMIC);
+    await expect(host.getLanguage('src/main.ets')).resolves.toBe(Language.DYNAMIC);
   });
 
   it('falls back to the default implementation when the custom host omits the method', async () => {
     const host = createInteropConfigHost({});
     const filePath = createSourceFile('"use static";\nclass C {}\n');
 
-    await expect(host.getLanguageFromSourceCode(filePath)).resolves.toBe(Language.STATIC);
+    await expect(host.getLanguage(filePath)).resolves.toBe(Language.STATIC);
   });
 
   it('keeps the default method when the custom host passes explicit undefined', async () => {
     // Simulates a JavaScript caller passing an explicitly undefined method.
-    const custom = { getLanguageFromSourceCode: undefined } as unknown as Partial<InteropConfigHost>;
+    const custom = { getLanguage: undefined } as unknown as Partial<InteropConfigHost>;
     const host = createInteropConfigHost(custom);
     const filePath = createSourceFile('let x = 1;\n');
 
-    await expect(host.getLanguageFromSourceCode(filePath)).resolves.toBe(Language.DYNAMIC);
+    await expect(host.getLanguage(filePath)).resolves.toBe(Language.DYNAMIC);
   });
 
   it('classifies ATS as static without a directive', async () => {
     const filePath = path.join(tempDir, 'source.ats');
     fs.writeFileSync(filePath, 'export class C {}');
-    await expect(createDefaultInteropConfigHost().getLanguageFromSourceCode(filePath)).resolves.toBe(Language.STATIC);
+    await expect(createDefaultInteropConfigHost().getLanguage(filePath)).resolves.toBe(Language.STATIC);
   });
 
   it('classifies source code through the default host', async () => {
     const host = createDefaultInteropConfigHost();
 
-    await expect(host.getLanguageFromSourceCode(createSourceFile('"use static";\n'))).resolves.toBe(Language.STATIC);
-    await expect(host.getLanguageFromSourceCode(createSourceFile('"use strict";\n'))).resolves.toBe(Language.DYNAMIC);
-    await expect(host.getLanguageFromSourceCode(createSourceFile('let x = 1;\n'))).resolves.toBe(Language.DYNAMIC);
+    await expect(host.getLanguage(createSourceFile('"use static";\n'))).resolves.toBe(Language.STATIC);
+    await expect(host.getLanguage(createSourceFile('"use strict";\n'))).resolves.toBe(Language.DYNAMIC);
+    await expect(host.getLanguage(createSourceFile('let x = 1;\n'))).resolves.toBe(Language.DYNAMIC);
   });
 });

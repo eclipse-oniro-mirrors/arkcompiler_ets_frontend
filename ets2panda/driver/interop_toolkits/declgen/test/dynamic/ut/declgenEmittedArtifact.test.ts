@@ -26,7 +26,7 @@ interface Layout {
   outDir: string;
   cacheDir: string;
   entryFile: string;
-  detsFile: string;
+  datsFile: string;
 }
 
 function createLayout(): Layout {
@@ -40,7 +40,7 @@ function createLayout(): Layout {
     outDir,
     cacheDir,
     entryFile,
-    detsFile: path.join(outDir, 'entry.d.ets'),
+    datsFile: path.join(outDir, 'entry.d.ats'),
   };
 }
 
@@ -85,45 +85,45 @@ describe('Declgen emittedArtifact tracking (Phase 2/3)', () => {
     const declgen = new Declgen(buildOptions(layout));
     declgen.run().emit();
 
-    expect(fs.existsSync(layout.detsFile)).toBe(true);
+    expect(fs.existsSync(layout.datsFile)).toBe(true);
 
     const entry = readManifestEntry(layout.cacheDir, layout.entryFile);
     expect(entry).toBeTruthy();
     const emitted = entry!.emittedArtifact as Record<string, unknown> | undefined;
     expect(emitted).toBeTruthy();
-    expect(emitted!.path).toBe(layout.detsFile);
+    expect(emitted!.path).toBe(layout.datsFile);
     expect(typeof emitted!.sha256).toBe('string');
     expect((emitted!.sha256 as string).length === 64).toBeTruthy();
     expect(typeof emitted!.size).toBe('number');
     expect(typeof emitted!.mtime).toBe('number');
   });
 
-  it('re-emits a file when its previously-recorded .d.ets is deleted', () => {
-    // First run: produces .d.ets and records emittedArtifact.
+  it('re-emits a file when its previously-recorded .d.ats is deleted', () => {
+    // First run: produces .d.ats and records emittedArtifact.
     new Declgen(buildOptions(layout)).run();
     const first = new Declgen(buildOptions(layout));
     first.run().emit();
-    expect(fs.existsSync(layout.detsFile)).toBe(true);
+    expect(fs.existsSync(layout.datsFile)).toBe(true);
 
     // Simulate user deleting the output.
-    fs.unlinkSync(layout.detsFile);
-    expect(fs.existsSync(layout.detsFile)).toBe(false);
+    fs.unlinkSync(layout.datsFile);
+    expect(fs.existsSync(layout.datsFile)).toBe(false);
 
     // Second run: even though source is unchanged, verifyOutputs should detect
     // the missing output and re-emit it.
     const second = new Declgen(buildOptions(layout));
     second.run().emit();
 
-    expect(fs.existsSync(layout.detsFile)).toBe(true);
+    expect(fs.existsSync(layout.datsFile)).toBe(true);
   });
 
   it('does not re-emit when verifyOutputs is disabled', () => {
     // Seed cache + emitted artifact record.
     const first = new Declgen(buildOptions(layout));
     first.run().emit();
-    expect(fs.existsSync(layout.detsFile)).toBe(true);
+    expect(fs.existsSync(layout.datsFile)).toBe(true);
 
-    fs.unlinkSync(layout.detsFile);
+    fs.unlinkSync(layout.datsFile);
 
     // With verifyOutputs=false, the missing output should NOT mark the file
     // affected, AND emit is now incremental (only writes affected files), so
@@ -131,14 +131,14 @@ describe('Declgen emittedArtifact tracking (Phase 2/3)', () => {
     // the regeneration behavior must keep verifyOutputs at its default (true).
     const second = new Declgen(buildOptions(layout, { verifyOutputs: false }));
     second.run().emit();
-    expect(fs.existsSync(layout.detsFile)).toBe(false);
+    expect(fs.existsSync(layout.datsFile)).toBe(false);
   });
 
   it('honors the custom writeFile opt-in via { artifactPath }', () => {
     const declgen = new Declgen(buildOptions(layout));
     const result = declgen.run();
 
-    const customPath = path.join(layout.rootDir, 'custom.d.ets');
+    const customPath = path.join(layout.rootDir, 'custom.d.ats');
     const writes: Array<{ fileName: string; content: string }> = [];
     result.emit((fileName, content) => {
       writes.push({ fileName, content });
@@ -149,7 +149,8 @@ describe('Declgen emittedArtifact tracking (Phase 2/3)', () => {
     expect(writes.length).toBe(1);
     const write = writes[0]!;
     expect(write.fileName).toBe(layout.entryFile);
-    expect(write.content.startsWith("'use static'\n")).toBeTruthy();
+    expect(write.content.includes("'use static'")).toBe(false);
+    expect(write.content).toMatch(/export declare const value:\s*number/);
 
     const entry = readManifestEntry(layout.cacheDir, layout.entryFile);
     const emitted = entry?.emittedArtifact as Record<string, unknown> | undefined;
@@ -160,11 +161,11 @@ describe('Declgen emittedArtifact tracking (Phase 2/3)', () => {
   // Regression: a source change that does NOT alter the declaration-stage
   // output text (e.g. literal initializer value of an exported `let`) used to
   // misbehave in 3-run sequences when `verifyOutputs` was disabled:
-  //   Run 1: cold cache, emit + record emittedArtifact, then user deletes .d.ets.
+  //   Run 1: cold cache, emit + record emittedArtifact, then user deletes .d.ats.
   //   Run 2: input changed → file is affected and re-runs DeclarationConversion,
   //          but the printed declaration is identical, so AffectedAnalysis
   //          narrows it back out and emit is skipped. With verifyOutputs=false,
-  //          the deleted .d.ets is intentionally NOT regenerated either.
+  //          the deleted .d.ats is intentionally NOT regenerated either.
   //   Run 3: nothing changed → full cache hit, emit should also be skipped.
   // The bug was that Run 2's CacheSaveStage call to `putStageArtifact` wiped
   // the inherited `emittedArtifact` record (ensureUpdate lost it), so Run 3
@@ -175,29 +176,29 @@ describe('Declgen emittedArtifact tracking (Phase 2/3)', () => {
     // Run 1: cold cache.
     fs.writeFileSync(layout.entryFile, 'export let foo: number = 421;\n', 'utf8');
     new Declgen(buildOptions(layout, { verifyOutputs: false })).run().emit();
-    expect(fs.existsSync(layout.detsFile)).toBe(true);
+    expect(fs.existsSync(layout.datsFile)).toBe(true);
 
     // User deletes the output. With verifyOutputs=false we accept that this
     // deletion will not be detected; the test is about the *next two* runs
     // agreeing on the same answer.
-    fs.unlinkSync(layout.detsFile);
+    fs.unlinkSync(layout.datsFile);
 
     // Run 2: source changes but the declaration output (initializer stripped)
     // is byte-identical, so emit should be skipped.
     fs.writeFileSync(layout.entryFile, 'export let foo: number = 42;\n', 'utf8');
     new Declgen(buildOptions(layout, { verifyOutputs: false })).run().emit();
-    expect(fs.existsSync(layout.detsFile)).toBe(false);
+    expect(fs.existsSync(layout.datsFile)).toBe(false);
 
     // Run 3: no change. Must agree with Run 2 — pre-fix this falsely emitted
     // because Run 2 had clobbered the emittedArtifact manifest record.
     new Declgen(buildOptions(layout, { verifyOutputs: false })).run().emit();
-    expect(fs.existsSync(layout.detsFile)).toBe(false);
+    expect(fs.existsSync(layout.datsFile)).toBe(false);
 
     // The manifest's emittedArtifact entry must still be the one written by Run 1.
     const entry = readManifestEntry(layout.cacheDir, layout.entryFile);
     const emitted = entry?.emittedArtifact as Record<string, unknown> | undefined;
     expect(emitted).toBeTruthy();
-    expect(emitted!.path).toBe(layout.detsFile);
+    expect(emitted!.path).toBe(layout.datsFile);
   });
 
   it('skips emittedArtifact recording when custom writeFile returns undefined', () => {
@@ -217,7 +218,7 @@ describe('Declgen emittedArtifact tracking (Phase 2/3)', () => {
     const declgen = new Declgen(buildOptions(layout));
     const result = declgen.run();
 
-    const customPath = path.join(layout.rootDir, 'custom.d.ets');
+    const customPath = path.join(layout.rootDir, 'custom.d.ats');
     const observed: Array<{ content: string; hash: string }> = [];
     result.emit((_fileName, content, meta) => {
       observed.push({ content, hash: meta.hash });
@@ -246,7 +247,7 @@ describe('Declgen emittedArtifact tracking (Phase 2/3)', () => {
     expect(emitted!.sha256).toBe(hash);
   });
 
-  // Regression: when the user deletes the previously-emitted `.d.ets`, the
+  // Regression: when the user deletes the previously-emitted `.d.ats`, the
   // re-emit must run the *full* transformation pipeline for that file, not
   // just print the cached declaration-stage AST. Otherwise the regenerated
   // file is missing the products of InteropTypesConversion / SemanticFix /
@@ -312,12 +313,12 @@ describe('Declgen emittedArtifact tracking (Phase 2/3)', () => {
       d.run();
       d.emit();
       return {
-        a: fs.readFileSync(path.join(multiOut, 'A.d.ets'), 'utf8'),
-        b: fs.readFileSync(path.join(multiOut, 'B.d.ets'), 'utf8'),
+        a: fs.readFileSync(path.join(multiOut, 'A.d.ats'), 'utf8'),
+        b: fs.readFileSync(path.join(multiOut, 'B.d.ats'), 'utf8'),
       };
     }
 
-    it('produces byte-identical outputs whether built fresh or after deleting both .d.ets', () => {
+    it('produces byte-identical outputs whether built fresh or after deleting both .d.ats', () => {
       // Baseline: a clean full build.
       const baseline = runFresh();
       // Sanity: the pipeline really did apply its cross-file transforms.
@@ -325,9 +326,9 @@ describe('Declgen emittedArtifact tracking (Phase 2/3)', () => {
       expect(baseline.b).toMatch(/foo\s*\(\s*\)\s*:\s*void/);
 
       // Now simulate "incremental build after the user deleted both outputs":
-      // keep the cache from the fresh run, drop only the user-visible .d.ets.
-      fs.unlinkSync(path.join(multiOut, 'A.d.ets'));
-      fs.unlinkSync(path.join(multiOut, 'B.d.ets'));
+      // keep the cache from the fresh run, drop only the user-visible .d.ats.
+      fs.unlinkSync(path.join(multiOut, 'A.d.ats'));
+      fs.unlinkSync(path.join(multiOut, 'B.d.ats'));
 
       const d = new Declgen({
         rootDir: multiRoot,
@@ -339,8 +340,8 @@ describe('Declgen emittedArtifact tracking (Phase 2/3)', () => {
       d.run();
       d.emit();
 
-      const aReemit = fs.readFileSync(path.join(multiOut, 'A.d.ets'), 'utf8');
-      const bReemit = fs.readFileSync(path.join(multiOut, 'B.d.ets'), 'utf8');
+      const aReemit = fs.readFileSync(path.join(multiOut, 'A.d.ats'), 'utf8');
+      const bReemit = fs.readFileSync(path.join(multiOut, 'B.d.ats'), 'utf8');
       expect(aReemit).toBe(baseline.a);
       expect(bReemit).toBe(baseline.b);
     });
@@ -349,7 +350,7 @@ describe('Declgen emittedArtifact tracking (Phase 2/3)', () => {
 
 /**
  * Scheme B (content-diffing emit): a root file that the pipeline marks
- * affected but whose final `.d.ets` output is byte-identical to the previous
+ * affected but whose final `.d.ats` output is byte-identical to the previous
  * emit must NOT be re-written, while a file whose output actually changed must
  * be re-written.
  *
@@ -413,8 +414,8 @@ describe('incremental emit only writes files whose output changed (Scheme B)', (
     );
     new Declgen(options()).run().emit();
 
-    const aDets = path.join(outDir, 'A.d.ets');
-    const bDets = path.join(outDir, 'B.d.ets');
+    const aDets = path.join(outDir, 'A.d.ats');
+    const bDets = path.join(outDir, 'B.d.ats');
     expect(fs.existsSync(aDets)).toBe(true);
     expect(fs.existsSync(bDets)).toBe(true);
     const bV1 = fs.readFileSync(bDets, 'utf8');
@@ -437,7 +438,7 @@ describe('incremental emit only writes files whose output changed (Scheme B)', (
     const emitted: string[] = [];
     new Declgen(options()).run().emit((fileName, content) => {
       emitted.push(fileName);
-      const detsName = path.basename(fileName).replace(/\.ts$/, '.d.ets');
+      const detsName = path.basename(fileName).replace(/\.ts$/, '.d.ats');
       const outPath = path.join(outDir, detsName);
       fs.writeFileSync(outPath, content, 'utf8');
       return { artifactPath: outPath };
@@ -496,7 +497,7 @@ describe('incremental emit only writes files whose output changed (Scheme B)', (
     const emitted: string[] = [];
     new Declgen(options()).run().emit((fileName, content) => {
       emitted.push(fileName);
-      const detsName = path.basename(fileName).replace(/\.ts$/, '.d.ets');
+      const detsName = path.basename(fileName).replace(/\.ts$/, '.d.ats');
       fs.writeFileSync(path.join(outDir, detsName), content, 'utf8');
       return { artifactPath: path.join(outDir, detsName) };
     });
@@ -507,7 +508,7 @@ describe('incremental emit only writes files whose output changed (Scheme B)', (
 
   /**
    * With `--no-verify-outputs`, declgen trusts the manifest baseline and does
-   * NOT stat the on-disk `.d.ets` files. So a user deleting the outputs between
+   * NOT stat the on-disk `.d.ats` files. So a user deleting the outputs between
    * runs is invisible: an unchanged source produces no re-emit. Once the source
    * actually changes (here: `B.foo` becomes abstract, which both rewrites A's
    * own declaration and forces B's subclass to synthesize the override), both
@@ -517,14 +518,14 @@ describe('incremental emit only writes files whose output changed (Scheme B)', (
     const noVerifyOptions = (): DeclgenOptions => {
       return { rootDir, outDir, cacheDir, incremental: true, verifyOutputs: false, inputFiles: [aFile, bFile] };
     };
-    const aDets = path.join(outDir, 'A.d.ets');
-    const bDets = path.join(outDir, 'B.d.ets');
+    const aDets = path.join(outDir, 'A.d.ats');
+    const bDets = path.join(outDir, 'B.d.ats');
 
     const recordingEmit = (declgen: Declgen): string[] => {
       const emitted: string[] = [];
       declgen.run().emit((fileName, content) => {
         emitted.push(fileName);
-        const detsName = path.basename(fileName).replace(/\.ts$/, '.d.ets');
+        const detsName = path.basename(fileName).replace(/\.ts$/, '.d.ats');
         const outPath = path.join(outDir, detsName);
         fs.mkdirSync(path.dirname(outPath), { recursive: true });
         fs.writeFileSync(outPath, content, 'utf8');

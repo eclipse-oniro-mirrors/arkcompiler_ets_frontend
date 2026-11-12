@@ -123,7 +123,7 @@ describe('resolve interop configuration', () => {
 
     await expectConfigError(createModuleTable(mainModule), {
       description: 'Invalid interop configuration',
-      cause: 'Static interop files must use a lowercase .ets or .d.ets extension.',
+      cause: 'Static interop files must use a lowercase .ets, .d.ets, or .ats extension.',
       position: configPath,
     });
   });
@@ -206,7 +206,7 @@ describe('resolve interop configuration', () => {
     const configPath = writeConfig('main-package', `{ interopEntries: { static: ['src/main.ets'] } }`);
     const mainModule = createMainModule('main-package', [], configPath);
     const staticFile = createFile(mainModule, 'src/main.ets');
-    const getLanguageFromSourceCode = jest.fn(async (_filePath: string): Promise<Language> => Language.DYNAMIC);
+    const getLanguage = jest.fn(async (_filePath: string): Promise<Language> => Language.DYNAMIC);
 
     await expectConfigError(
       createModuleTable(mainModule),
@@ -215,9 +215,9 @@ describe('resolve interop configuration', () => {
         cause: 'src/main.ets is a dynamic source file, but is configured as a static interop entry.',
         position: configPath,
       },
-      { getLanguageFromSourceCode },
+      { getLanguage },
     );
-    expect(getLanguageFromSourceCode).toHaveBeenCalledWith(staticFile);
+    expect(getLanguage).toHaveBeenCalledWith(staticFile);
   });
 
   it('rejects a static source file declared as a dynamic interop entry', async () => {
@@ -232,7 +232,7 @@ describe('resolve interop configuration', () => {
         cause: 'src/main.ts is a static source file, but is configured as a dynamic interop entry.',
         position: configPath,
       },
-      { getLanguageFromSourceCode: async (_filePath: string): Promise<Language> => Language.STATIC },
+      { getLanguage: async (_filePath: string): Promise<Language> => Language.STATIC },
     );
   });
 
@@ -250,8 +250,7 @@ describe('resolve interop configuration', () => {
     ]);
 
     const targets = await resolve(createModuleTable(mainModule), {
-      getLanguageFromSourceCode: async (filePath: string): Promise<Language> =>
-        languages.get(filePath) ?? Language.STATIC,
+      getLanguage: async (filePath: string): Promise<Language> => languages.get(filePath) ?? Language.STATIC,
     });
 
     expect(targets.get(mainModule.packageName)).toEqual({
@@ -267,7 +266,7 @@ describe('resolve interop configuration', () => {
     const staticFile = createFile(mainModule, 'src/main.ets');
 
     const targets = await resolve(createModuleTable(mainModule), {
-      getLanguageFromSourceCode: async (_filePath: string): Promise<Language> => Language.HYBRID,
+      getLanguage: async (_filePath: string): Promise<Language> => Language.HYBRID,
     });
 
     expect(targets.get(mainModule.packageName)).toEqual({
@@ -295,7 +294,7 @@ describe('resolve interop configuration', () => {
           'but is configured as a static interop entry.',
         position: mainConfigPath,
       },
-      { getLanguageFromSourceCode: async (_filePath: string): Promise<Language> => Language.DYNAMIC },
+      { getLanguage: async (_filePath: string): Promise<Language> => Language.DYNAMIC },
     );
   });
 
@@ -319,6 +318,20 @@ describe('resolve interop configuration', () => {
     expect(targets.get(mainModule.packageName)).toEqual({
       kind: 'items',
       staticFiles: [staticFile],
+      dynamicFiles: [],
+    });
+  });
+
+  it('accepts an ats static entry classified as static by its suffix via the default host', async () => {
+    const configPath = writeConfig('main-package', `{ interopEntries: { static: ['src/main.ats'] } }`);
+    const mainModule = createMainModule('main-package', [], configPath);
+    const atsFile = createFile(mainModule, 'src/main.ats');
+
+    const targets = await resolve(createModuleTable(mainModule), {});
+
+    expect(targets.get(mainModule.packageName)).toEqual({
+      kind: 'items',
+      staticFiles: [atsFile],
       dynamicFiles: [],
     });
   });

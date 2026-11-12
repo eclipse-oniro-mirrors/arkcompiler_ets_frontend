@@ -94,7 +94,7 @@ export class InitialAffectedAnalysisStage extends Stage<undefined, undefined> {
   ): { affected: Set<string>; mustEmit: Set<string> } {
     const tscAffected = compiler.getTscAffectedFiles();
     const affected = new Set<string>();
-    // Files affected solely because the user-visible `.d.ets` is missing or
+    // Files affected solely because the user-visible `.d.ats` is missing or
     // was tampered with. They will be re-emitted unconditionally, so the
     // narrow stage MUST keep them in `affected` end-to-end — otherwise we
     // would print a partially-transformed AST. See `forceFullPipeline`.
@@ -113,7 +113,7 @@ export class InitialAffectedAnalysisStage extends Stage<undefined, undefined> {
    * be re-processed. Covers: first run / no prior entry, fileKey mismatch,
    * interop-signature mismatch, tsc marking the file affected, a missing
    * declgen-internal cache artifact, and a deleted/tampered user-visible
-   * `.d.ets` (the latter also records the file into `mustEmit`).
+   * `.d.ats` (the latter also records the file into `mustEmit`).
    */
   private isCacheEntryAffected(
     compiler: Compiler,
@@ -145,12 +145,12 @@ export class InitialAffectedAnalysisStage extends Stage<undefined, undefined> {
       return true;
     }
     // The declgen-internal declaration cache artifact is missing on disk.
-    // NOTE: this check does NOT cover the user-visible `outDir/*.d.ets` —
+    // NOTE: this check does NOT cover the user-visible `outDir/*.d.ats` —
     // see `outputArtifactsPresent` for the precise scope.
     if (!this.outputArtifactsPresent(cached)) {
       return true;
     }
-    // User-visible `.d.ets` was deleted or modified since last emit.
+    // User-visible `.d.ats` was deleted or modified since last emit.
     // Clear the manifest entry so the emit side re-treats this root as
     // never-emitted, AND force the full transformation pipeline so the
     // re-emitted text is the post-ASTFix product, not whatever partial
@@ -199,7 +199,7 @@ export class InitialAffectedAnalysisStage extends Stage<undefined, undefined> {
    * previous run is still present on disk.
    *
    * Scope (what "artifact" means here):
-   *   The single file `<cacheDir>/stages/declaration/<xx>/<sha256>.dets`
+   *   The single file `<cacheDir>/stages/declaration/<xx>/<sha256>.dats`
    *   produced by `CacheSaveStage('declaration')`. It is the only stage whose
    *   output text is persisted across processes; every other stage keeps its
    *   product only in memory. `CacheLoadStage('declaration')` re-parses this
@@ -210,14 +210,14 @@ export class InitialAffectedAnalysisStage extends Stage<undefined, undefined> {
    *     <cacheDir>/
    *       manifest.json
    *       tsbuildinfo
-   *       stages/declaration/<xx>/<sha256>.dets   <-- the artifact this guards
+   *       stages/declaration/<xx>/<sha256>.dats   <-- the artifact this guards
    *
    * What this check explicitly does NOT cover:
-   *   1. User-visible output files (e.g. `outDir/B.d.ets`). Those are written
+   *   1. User-visible output files (e.g. `outDir/B.d.ats`). Those are written
    *      by `Compiler.emit`; the destination path is only computed at emit
    *      time and callers may supply their own `writeFile` callback that
    *      routes the bytes anywhere (memory, RPC, a different directory, …).
-   *      declgen therefore cannot statically verify "the user's .d.ets is
+   *      declgen therefore cannot statically verify "the user's .d.ats is
    *      still on disk" from this stage.
    *   2. Intermediate per-stage ASTs for InteropTags / Conversion /
    *      SemanticFix / InteropTypesConversion / ASTFix. By design only the
@@ -225,7 +225,7 @@ export class InitialAffectedAnalysisStage extends Stage<undefined, undefined> {
    *      memory each run.
    *
    * Known limitation arising from (1): if the user manually deletes
-   * `outDir/B.d.ets` while the cache is intact, this function still returns
+   * `outDir/B.d.ats` while the cache is intact, this function still returns
    * `true`, B is not re-marked affected, and `emit` will not rewrite it. This
    * cannot be fixed inside this stage alone — the planned remedy is to add an
    * `emittedArtifacts: { path, sha256, mtime }` record to the manifest, have
@@ -245,7 +245,7 @@ export class InitialAffectedAnalysisStage extends Stage<undefined, undefined> {
   }
 
   /**
-   * Verifies the user-visible `.d.ets` recorded by the previous emit still
+   * Verifies the user-visible `.d.ats` recorded by the previous emit still
    * exists and matches the recorded fingerprint. Returns `true` when:
    *   - no `emittedArtifact` was recorded (nothing to verify — `Declgen.emit`
    *     compensates by writing such files unconditionally on the next emit),

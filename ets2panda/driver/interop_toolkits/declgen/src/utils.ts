@@ -140,7 +140,7 @@ function buildDynamicInteropContext(module: ModuleConfig): common.arktsconfig.Dy
     const projectFilePath = getRelativePath(filePath, module.modulePath);
     const moduleName = module.moduleName ?? packageName;
     const normalizedFilePath = module.isNative ? moduleName : `${packageName}/${projectFilePath}`;
-    const declPath = path.join(toUnixPath(declgenV2OutPath), projectFilePath) + common.fileUtils.Extension.DETS;
+    const declPath = path.join(toUnixPath(declgenV2OutPath), projectFilePath) + common.fileUtils.Extension.DATS;
     const isNativeFlag = module.isNative ? 'Y' : 'N';
     finalObj[projectFilePath] = {
       declPath,

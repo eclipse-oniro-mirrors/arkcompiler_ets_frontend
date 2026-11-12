@@ -20,7 +20,7 @@ import * as path from 'node:path';
 import { logTscDiagnostics } from '../utils/logTscDiagnostics';
 import { LogLevel, Logger } from '../logger/logger';
 import { Extension } from '../utils/extension';
-import { VirtualFileHost, File, normalizePath, convertToDetsFileName, INTERNAL_PREFIX } from './virtualFileHost';
+import { VirtualFileHost, File, normalizePath, convertToDatsFileName, INTERNAL_PREFIX } from './virtualFileHost';
 
 /**
  * This is a workaround to make typechecker to be valid for arkts-sta builtins types.
@@ -296,10 +296,10 @@ export class Compiler {
   }
 
   /**
-   * Render a source file to the exact `.d.ets` text that gets written to disk:
-   * the printed AST prefixed with the `'use static'` directive. This is the
-   * single source of truth for the final emitted content — all writers and
-   * content-hash computations must go through here so they stay byte-identical.
+   * Render a source file to the exact `.d.ats` text that gets written to disk:
+   * the printed AST. This is the single source of truth for the final emitted
+   * content — all writers and content-hash computations must go through here
+   * so they stay byte-identical.
    *
    * The result is memoized per `SourceFile` instance: during the emit phase the
    * same file is rendered both to decide whether its output changed and to
@@ -321,7 +321,7 @@ export class Compiler {
     if (cached !== undefined) {
       return cached;
     }
-    const rendered = `'use static'\n${this.defaultPrinter.printFile(sourceFile)}`;
+    const rendered = this.defaultPrinter.printFile(sourceFile);
     this.renderCache.set(sourceFile, rendered);
     return rendered;
   }
@@ -346,15 +346,15 @@ export class Compiler {
       const rootDir = this.rootDir;
       const outDir = this.compilerOptions.outDir ?? this.rootDir;
       const relativePath = path.relative(rootDir, fileName);
-      const detsFileName = convertToDetsFileName(relativePath);
-      const dEtsFilePath = path.join(outDir, detsFileName);
-      const outPath = path.dirname(dEtsFilePath);
+      const datsFileName = convertToDatsFileName(relativePath);
+      const dAtsFilePath = path.join(outDir, datsFileName);
+      const outPath = path.dirname(dAtsFilePath);
       const finalCode = this.renderDeclaration(sourceFile);
       if (!fs.existsSync(outPath)) {
         fs.mkdirSync(outPath, { recursive: true });
       }
-      fs.writeFileSync(dEtsFilePath, finalCode, { encoding: 'utf8' });
-      return { artifactPath: dEtsFilePath, finalContent: finalCode };
+      fs.writeFileSync(dAtsFilePath, finalCode, { encoding: 'utf8' });
+      return { artifactPath: dAtsFilePath, finalContent: finalCode };
     };
     for (const fileName of this.rootFileNames) {
       // Skip files outside the affected set when incremental filtering is active.
@@ -395,9 +395,9 @@ export class Compiler {
     }
     const outDir = this.compilerOptions.outDir ?? this.rootDir;
     const relativePath = path.relative(this.rootDir, fileName);
-    const detsFileName = convertToDetsFileName(relativePath);
-    const dEtsFilePath = path.join(outDir, detsFileName);
-    return !fs.existsSync(dEtsFilePath);
+    const datsFileName = convertToDatsFileName(relativePath);
+    const dAtsFilePath = path.join(outDir, datsFileName);
+    return !fs.existsSync(dAtsFilePath);
   }
 
   /**

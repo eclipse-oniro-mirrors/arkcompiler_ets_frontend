@@ -72,14 +72,14 @@ function addFiles(entryFiles: InteropEntryFiles, staticFiles: Iterable<string>, 
 function createDeclgenInteropHost(fileManager: common.fileManager.FileManager): common.interopConfig.InteropConfigHost {
   const defaultHost = common.interopConfig.createDefaultInteropConfigHost();
   return {
-    async getLanguageFromSourceCode(filePath): Promise<common.fileUtils.Language> {
+    async getLanguage(filePath): Promise<common.fileUtils.Language> {
       if (fileManager.isStaticSourceFile(filePath)) {
         return common.fileUtils.Language.STATIC;
       }
       if (fileManager.isDynamicSourceFile(filePath)) {
         return common.fileUtils.Language.DYNAMIC;
       }
-      return defaultHost.getLanguageFromSourceCode(filePath);
+      return defaultHost.getLanguage(filePath);
     },
   };
 }

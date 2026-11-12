@@ -240,7 +240,7 @@ describe('Compiler', () => {
       const calls: Array<{ absSrc: string; path: string; finalContent: string }> = [];
       compiler.emit(
         () => {
-          return { artifactPath: '/virtual/foo.d.ets', finalContent: '<<final>>' };
+          return { artifactPath: '/virtual/foo.d.ats', finalContent: '<<final>>' };
         },
         (absSrc, info) => {
           calls.push({ absSrc, ...info });
@@ -250,7 +250,7 @@ describe('Compiler', () => {
       expect(calls.length).toBe(1);
       const call = calls[0]!;
       expect(call.absSrc).toBe(entryFile);
-      expect(call.path).toBe('/virtual/foo.d.ets');
+      expect(call.path).toBe('/virtual/foo.d.ats');
       expect(call.finalContent).toBe('<<final>>');
 
       fs.rmSync(tempDir, { recursive: true, force: true });
