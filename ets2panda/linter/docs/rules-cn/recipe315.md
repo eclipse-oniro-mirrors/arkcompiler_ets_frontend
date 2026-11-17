@@ -32,16 +32,16 @@ const lg2: LinearGradient = new LinearGradient();
 ArkTS-Sta
 ```typescript
 // ArkTS-Sta，分别放在两个模块中
-// @ohos.arkui.a.d.ets
+// @ohos.arkui.a.d.ats
 declare interface LinearGradient {}
 export { LinearGradient }
-// @ohos.arkui.b.d.ets
+// @ohos.arkui.b.d.ats
 declare class LinearGradient {}
 export { LinearGradient }
 
 // ArkTS-Sta应用代码
-import { LinearGradient } from '@ohos.arkui.a.d.ets';
-import { LinearGradient as LinearGradientClass } from '@ohos.arkui.b.d.ets';
+import { LinearGradient } from '@ohos.arkui.a.d.ats';
+import { LinearGradient as LinearGradientClass } from '@ohos.arkui.b.d.ats';
 const lg: LinearGradient = {};
 const lg2: LinearGradientClass = new LinearGradientClass();
 ```

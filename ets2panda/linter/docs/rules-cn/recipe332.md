@@ -32,8 +32,7 @@ foo.name = '456';
 // file1.js
 export let foo = {name: "123"}
 
-// file2.ets  // ArkTS-Sta
-'use static'
+// file2.ats  // ArkTS-Sta
 let mod = ESValue.load('./file1')
 let foo = mod.getProperty('foo')
 foo.getProperty('name')

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2022-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -18,6 +18,8 @@ export const RESULTS_DIR = 'results';
 
 export const DIFF_EXT = '.diff';
 export const TEST_EXTENSION_ETS = '.ets';
+export const TEST_EXTENSION_ATS = '.ats';
 export const TEST_EXTENSION_D_ETS = '.d.ets';
+export const TEST_EXTENSION_D_ATS = '.d.ats';
 
 export const MIGRATE_RESULT_SUFFIX = '.migrate';

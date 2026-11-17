@@ -33,8 +33,7 @@ let b = new B();
 // file1.js
 export class A {}
 
-// file2.ets  // ArkTS-Sta
-'use static'
+// file2.ats  // ArkTS-Sta
 let mod = ESValue.load('./file1');
 let A = mod.getProperty('A');
 let fixArr: FixedArray<ESValue> = [];

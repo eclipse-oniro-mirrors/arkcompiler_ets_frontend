@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2022-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -27,7 +27,7 @@ import { createTests } from './TestFactory';
 import type { LintTest } from './LintTest';
 import type { TestRunnerOptions } from './TestRunnerOptions';
 import type { RunTestFileOptions } from './RunTestFileOptions';
-import { MIGRATE_RESULT_SUFFIX, RESULTS_DIR, TAB } from './Consts';
+import { MIGRATE_RESULT_SUFFIX, RESULTS_DIR, TAB, TEST_EXTENSION_ATS } from './Consts';
 
 Logger.init(new LoggerImpl());
 
@@ -134,7 +134,8 @@ function runTests(): boolean {
       return (
         (file.endsWith(ts.Extension.Ts) && !file.endsWith(ts.Extension.Dts) ||
           file.endsWith(ts.Extension.Tsx) ||
-          file.endsWith(ts.Extension.Ets)) &&
+          file.endsWith(ts.Extension.Ets) ||
+          file.endsWith(TEST_EXTENSION_ATS)) &&
         !file.endsWith(MIGRATE_RESULT_SUFFIX + path.extname(file))
       );
     });

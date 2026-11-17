@@ -20,6 +20,7 @@ const TS_EXT = ".ts";
 const D_TS_EXT = '.d.ts';
 const TSX_EXT = ".tsx";
 const ETS_EXT = ".ets";
+const ATS_EXT = ".ats";
 
 class Mode {
   static DEFAULT = 1;
@@ -135,7 +136,8 @@ function updateLintResult(testDir, testFile, mode) {
 }
 
 function updateMigrateResult(testDir, testFile) {
-  let resultExt = MIGRATE_RESULT_SUFFIX + path.extname(testFile);
+  const inputExt = path.extname(testFile).toLowerCase();
+  let resultExt = MIGRATE_RESULT_SUFFIX + (inputExt === ETS_EXT ? ATS_EXT : inputExt);
   let resultFileWithExt = testFile + resultExt;
   let resultFilePath = path.join(testDir, resultFileWithExt);
 
@@ -168,7 +170,8 @@ for (let testDir of testDirs) {
     return (
       (file.endsWith(TS_EXT) && !file.endsWith(D_TS_EXT)) ||
         file.endsWith(TSX_EXT) ||
-        file.endsWith(ETS_EXT)
+        file.endsWith(ETS_EXT) ||
+        file.endsWith(ATS_EXT)
       ) && !file.endsWith(MIGRATE_RESULT_SUFFIX + path.extname(file))
   });
 

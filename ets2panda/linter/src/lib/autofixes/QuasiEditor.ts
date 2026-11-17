@@ -19,7 +19,6 @@ import { Logger } from '../Logger';
 import type { ProblemInfo } from '../ProblemInfo';
 import type { Autofix } from './Autofixer';
 import type { LinterOptions } from '../LinterOptions';
-import { USE_STATIC } from '../utils/consts/InteropAPI';
 import { AUTOFIX_HTML_TEMPLATE_TEXT, AutofixHtmlTemplate } from './AutofixReportHtmlHelper';
 import { ARKUI_MODULE } from '../utils/consts/ArkuiConstants';
 import { getRulePriority } from '../utils/consts/RulePriority';
@@ -90,15 +89,12 @@ export class QuasiEditor {
     }
   }
 
-  fix(problemInfos: ProblemInfo[], needAddUseStatic: boolean | undefined): string {
+  fix(problemInfos: ProblemInfo[]): string {
     const acceptedPatches = QuasiEditor.sortAndRemoveIntersections(problemInfos);
-    let result = this.applyFixes(acceptedPatches);
+    const result = this.applyFixes(acceptedPatches);
 
     if (this.linterOpts.migrationReport) {
       this.generateReport(acceptedPatches);
-    }
-    if (needAddUseStatic) {
-      result = QuasiEditor.addUseStaticDirective(result);
     }
     return result;
   }
@@ -291,14 +287,6 @@ export class QuasiEditor {
         patchToProblemInfoMap.delete(conflicting.patch);
       }
     });
-  }
-
-  private static addUseStaticDirective(content: string): string {
-    const lines = content.split('\n');
-    if (lines.length > 0 && lines[0].trim() === USE_STATIC) {
-      return content;
-    }
-    return USE_STATIC + '\n' + content;
   }
 
   static hasAnyAutofixes(problemInfos: ProblemInfo[]): boolean {

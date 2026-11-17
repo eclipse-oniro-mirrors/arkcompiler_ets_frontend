@@ -68,7 +68,7 @@ export class SceneConfig {
     private options: SceneOptions;
 
     constructor(options?: SceneOptions) {
-        this.options = { supportFileExts: ['.ets', '.ts'] };
+        this.options = { supportFileExts: ['.ets', '.ats', '.ts'] };
         this.loadDefaultConfig(options);
     }
 

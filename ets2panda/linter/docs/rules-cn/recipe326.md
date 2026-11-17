@@ -48,8 +48,7 @@ let z: Z = {x: { name: 'hello' }};
 
 **ArkTS-Sta**
 ```typescript
-// file1.ets ArkTS-Sta
-'use static'
+// file1.ats ArkTS-Sta
 export class X { name: string = '' }
 export interface Y { data: number }
 export function foo(arg: X) { }

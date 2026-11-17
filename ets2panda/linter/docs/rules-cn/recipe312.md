@@ -32,7 +32,7 @@ attributeValue<'checkable'>(true);
 
 ArkTS-Sta
 ```typescript
-// a.ets ArkTS-Sta API定义
+// a.ats ArkTS-Sta API定义
 export declare interface ElementAttributeValues {
     description: string; 
     checkable: boolean;
@@ -40,6 +40,6 @@ export declare interface ElementAttributeValues {
 export declare function attributeValue(p: string | boolean): void;
 
 // ArkTS-Sta应用代码
-import { ElementAttributeValues, attributeValue } from './a.ets';
+import { ElementAttributeValues, attributeValue } from './a.ats';
 attributeValue(true);
 ```

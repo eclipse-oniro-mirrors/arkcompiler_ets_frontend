@@ -82,7 +82,6 @@ struct MyComponent {
 ArkTS-Sta
 
 ```typescript
-'use static'
 import { CustomLayout } from '@kit.ArkUI';
 
 import {

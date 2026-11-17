@@ -79,7 +79,7 @@ function createRuleConfigInfo(config: HomeCheckRunnerConfig): object {
     })
   );
   return {
-    files: ['**/*.ets', '**/*.ts', '**/*.js'],
+    files: ['**/*.ets', '**/*.ats', '**/*.ts', '**/*.js'],
     ignore: [
       '**/ohosTest/**/*',
       '**/node_modules/**/*',

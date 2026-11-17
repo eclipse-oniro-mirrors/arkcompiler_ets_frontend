@@ -55,7 +55,7 @@ export function getHomeCheckConfigInfo(cmdOptions: CommandLineOptions): {
   });
   const ruleConfigInfo = {
     ruleSet: ['plugin:@migration/all'],
-    files: ['**/*.ets', '**/*.ts', '**/*.js']
+    files: ['**/*.ets', '**/*.ats', '**/*.ts', '**/*.js']
   };
   const projectConfigInfo = {
     projectName: cmdOptions.arktsWholeProjectPath,

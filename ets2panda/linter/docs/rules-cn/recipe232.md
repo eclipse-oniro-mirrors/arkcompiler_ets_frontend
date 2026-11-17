@@ -33,13 +33,13 @@ import lazy { b, c } from './file1'; // 违反规则
 ArkTS-Sta
 
 ```typescript
-// file1.ets
+// file1.ats
 let a='a';
 let b='b';
 let c='c';
 export {a,b,c};
 
-// file2.ets
+// file2.ats
 import { a } from './file1';
 import { b, c } from './file1'; // 移除lazy
 ```

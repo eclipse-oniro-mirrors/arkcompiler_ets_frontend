@@ -36,8 +36,7 @@ for (let i = 0; i < len; ++i) {
 // file1.js
 export let foo = { arr: [1, 2, 3] };
 
-// file2.ets  ArkTS-Sta
-'use static'
+// file2.ats  ArkTS-Sta
 let mod = ESValue.load('./file1');
 let foo = mod.getProperty('foo');
 let arr = foo.getProerpty('arr');

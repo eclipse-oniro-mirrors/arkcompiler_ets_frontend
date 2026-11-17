@@ -94,7 +94,10 @@ export class Scene {
     private fileLanguages: Map<string, Language> = new Map();
 
     private options!: SceneOptions;
-    private indexPathArray = ['Index.ets', 'Index.ts', 'Index.d.ets', 'Index.d.ts', 'index.ets', 'index.ts', 'index.d.ets', 'index.d.ts'];
+    private indexPathArray = [
+        'Index.ets', 'Index.ats', 'Index.ts', 'Index.d.ets', 'Index.d.ats', 'Index.d.ts',
+        'index.ets', 'index.ats', 'index.ts', 'index.d.ets', 'index.d.ats', 'index.d.ts'
+    ];
 
     private unhandledFilePaths: Set<string> = new Set<string>();
     private unhandledSdkFilePaths: string[] = [];

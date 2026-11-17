@@ -28,7 +28,7 @@ export class RuleConfig {
         if (config.files && config.files.length > 0) {
             this.files = new GlobMatch(config.files);
         } else {
-            this.files = new GlobMatch(['**/*.ets']);
+            this.files = new GlobMatch(['**/*.ets', '**/*.ats']);
         }
         if (config.ignore) {
             if (config.ignore.length > 0) {

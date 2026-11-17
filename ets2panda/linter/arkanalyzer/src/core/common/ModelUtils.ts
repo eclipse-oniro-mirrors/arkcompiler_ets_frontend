@@ -295,7 +295,7 @@ export class ModelUtils {
 
         if (!isArkUIBuilderMethod && arkMethod.getName() === 'build' && arkMethod.getDeclaringArkClass().hasComponentDecorator() && !arkMethod.isStatic()) {
             const fileName = arkMethod.getDeclaringArkClass().getDeclaringArkFile().getName();
-            if (fileName.endsWith('.ets')) {
+            if (/\.[ea]ts$/.test(fileName)) {
                 isArkUIBuilderMethod = true;
             }
         }
@@ -663,7 +663,7 @@ function getArkFileFromScene(im: FromInfo, originPath: string): ArkFile | null {
     }
     const fileName = path.relative(im.getDeclaringArkFile().getProjectDir(), originPath);
     const scene = im.getDeclaringArkFile().getScene();
-    if (/\.e?ts$/.test(originPath)) {
+    if (/\.[ea]?ts$/.test(originPath)) {
         const fromSignature = new FileSignature(im.getDeclaringArkFile().getProjectName(), fileName);
         return scene.getFile(fromSignature);
     }
@@ -672,7 +672,7 @@ function getArkFileFromScene(im: FromInfo, originPath: string): ArkFile | null {
 }
 
 function getArkFileFormMap(projectName: string, filePath: string, scene: Scene): ArkFile | null {
-    if (/\.e?ts$/.test(filePath)) {
+    if (/\.[ea]?ts$/.test(filePath)) {
         return scene.getFile(new FileSignature(projectName, filePath));
     }
     const fileSuffixArray = scene.getOptions().supportFileExts;
@@ -706,7 +706,7 @@ function findExportInfoInfile(fromInfo: FromInfo, file: ArkFile): ExportInfo | u
     if (fromInfo.getOriginName() === ALL) {
         exportInfo = buildDefaultExportInfo(fromInfo, file);
         file.addExportInfo(exportInfo, ALL);
-    } else if (/\.d\.e?ts$/.test(file.getName())) {
+    } else if (/\.d\.[ea]?ts$/.test(file.getName())) {
         let declare = exportName === DEFAULT ? undefined : findArkExportInFile(fromInfo.getOriginName(), file) || undefined;
         exportInfo = buildDefaultExportInfo(fromInfo, file, declare);
     }

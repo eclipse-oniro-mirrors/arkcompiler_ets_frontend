@@ -41,8 +41,7 @@ let x = {...obj} // x会是空对象{}，因为静态对象没有自有属性
 let {a, b, ...rest} = obj  // a会是1，b会是2，rest会是空对象{}，因为静态对象没有自有属性
 // 解决方案: let rest = {c: obj.c}
 
-// file2.ets  // ArkTS-Sta
-'use static'
+// file2.ats  // ArkTS-Sta
 let mod = ESValue.load('./file1')
 let foo = mod.getProperty('foo')
 class X { a = 1; b = 2; c = 3 }

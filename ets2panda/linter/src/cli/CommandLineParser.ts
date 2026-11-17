@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -33,6 +33,7 @@ import { logTscDiagnostic } from '../lib/utils/functions/LogTscDiagnostic';
 const TS_EXT = '.ts';
 const TSX_EXT = '.tsx';
 const ETS_EXT = '.ets';
+const ATS_EXT = '.ats';
 const JS_EXT = '.js';
 
 interface CommanderParseOptions {
@@ -63,7 +64,13 @@ const getFiles = (dir: string): string[] => {
       resultFiles.push(...getFiles(name));
     } else {
       const extension = path.extname(name);
-      if (extension === TS_EXT || extension === TSX_EXT || extension === ETS_EXT || extension === JS_EXT) {
+      if (
+        extension === TS_EXT ||
+        extension === TSX_EXT ||
+        extension === ETS_EXT ||
+        extension === ATS_EXT ||
+        extension === JS_EXT
+      ) {
         resultFiles.push(path.normalize(name));
       }
     }

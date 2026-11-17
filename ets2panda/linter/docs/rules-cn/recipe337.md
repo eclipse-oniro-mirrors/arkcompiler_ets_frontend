@@ -38,8 +38,7 @@ a <= b;
 export let a = 1;
 export let b = 2;
 
-// file2.ets  // ArkTS-Sta
-'use static'
+// file2.ats  // ArkTS-Sta
 let mod = ESValue.load('./file1');
 let foo = mod.getProperty('foo');
 let a = foo.getProperty('a').toNumber();

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2022-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -19,7 +19,7 @@ import { FaultID } from './Problems';
 import { TypeScriptLinterConfig } from './TypeScriptLinterConfig';
 import { TsUtils } from './utils/TsUtils';
 import { ARKTS_COLLECTIONS_D_ETS, ARKTS_LANG_D_ETS } from './utils/consts/SupportedDetsIndexableTypes';
-import { D_ETS, D_TS, ETS, KIT } from './utils/consts/TsSuffix';
+import { D_ETS, D_ATS, D_TS, ETS, ATS, KIT } from './utils/consts/TsSuffix';
 import { forEachNodeInSubtree } from './utils/functions/ForEachNodeInSubtree';
 import type { LinterOptions } from './LinterOptions';
 import { BaseTypeScriptLinter } from './BaseTypeScriptLinter';
@@ -116,8 +116,12 @@ export class InteropTypescriptLinter extends BaseTypeScriptLinter {
       return;
     }
 
+    const resolvedExtension: string | undefined = resolvedModule.extension;
     if (
-      resolvedModule?.extension !== ETS && resolvedModule?.extension !== D_ETS ||
+      resolvedExtension !== ETS &&
+        resolvedExtension !== D_ETS &&
+        resolvedExtension !== ATS &&
+        resolvedExtension !== D_ATS ||
       TsUtils.isInImportWhiteList(resolvedModule)
     ) {
       return;
@@ -363,7 +367,7 @@ export class InteropTypescriptLinter extends BaseTypeScriptLinter {
   }
 
   private static isEtsFile(extension: string | undefined): boolean {
-    return extension === ETS || extension === D_ETS;
+    return extension === ETS || extension === D_ETS || extension === ATS || extension === D_ATS;
   }
 
   private handleSdkExport(exportDecl: ts.ExportDeclaration): void {

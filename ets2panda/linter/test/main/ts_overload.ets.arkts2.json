@@ -136,9 +136,9 @@
         },
         {
             "line": 44,
-            "column": 3,
+            "column": 1,
             "endLine": 44,
-            "endColumn": 23,
+            "endColumn": 21,
             "problem": "TsOverload",
             "suggest": "",
             "rule": "Class TS overloading is not supported(arkts-no-ts-overload)",
@@ -146,9 +146,9 @@
         },
         {
             "line": 45,
-            "column": 3,
+            "column": 1,
             "endLine": 45,
-            "endColumn": 32,
+            "endColumn": 30,
             "problem": "TsOverload",
             "suggest": "",
             "rule": "Class TS overloading is not supported(arkts-no-ts-overload)",

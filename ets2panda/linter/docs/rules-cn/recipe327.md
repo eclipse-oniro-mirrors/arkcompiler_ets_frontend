@@ -43,8 +43,7 @@ export interface Y {
   age?: number;
 }
 
-// file2.ets  ArkTS-Sta
-'use static'
+// file2.ats  ArkTS-Sta
 import { X, Y } from './file1';
 let x1: X | Y = { name: 'hello' };   // 编译报错
 let x2: X | Y = new X('hello') as X; // OK

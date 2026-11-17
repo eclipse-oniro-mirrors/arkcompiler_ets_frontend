@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -19,7 +19,7 @@ import type { LinterConfig } from '../lib/LinterConfig';
 import { Logger } from '../lib/Logger';
 import { compileLintOptions } from '../lib/ts-compiler/Compiler';
 import type { LintRunResult } from '../lib/LintRunResult';
-import { DIFF_EXT, MIGRATE_RESULT_SUFFIX, RESULTS_DIR, TAB } from './Consts';
+import { DIFF_EXT, MIGRATE_RESULT_SUFFIX, RESULTS_DIR, TAB, TEST_EXTENSION_ATS, TEST_EXTENSION_ETS } from './Consts';
 import { LintTest } from './LintTest';
 import type { CreateLintTestOptions } from './TestFactory';
 import { readLines } from './FileUtil';
@@ -119,7 +119,9 @@ ${actual[i]}`;
   }
 
   private getMigrateResultFileName(): string {
-    return this.testFile + MIGRATE_RESULT_SUFFIX + path.extname(this.testFile);
+    const inputExt = path.extname(this.testFile).toLowerCase();
+    const outputExt = inputExt === TEST_EXTENSION_ETS ? TEST_EXTENSION_ATS : inputExt;
+    return this.testFile + MIGRATE_RESULT_SUFFIX + outputExt;
   }
 
   private getExpectedMigrateResultsFilePath(): string {

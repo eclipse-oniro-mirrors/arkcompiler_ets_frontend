@@ -102,7 +102,7 @@ linter/
 
 ```bash
 npm install
-npm run install-ohos-typescript   # you need to execute this command to update the source code dependency result of homecheck in node_modules.
+npm run install-ohos-typescript   # builds the ATS variant from third_party_typescript master using pack:ats.
 npm run build           #  build: after npm run install-ohos-typescript
 ```
 
@@ -125,11 +125,13 @@ npm run pack:linter     # Create distributable .tgz package in bundle/
 This command will use tslinter to scan the target file and generate a series of JSON files to compare with the expected JSON files. If they are consistent, pass the test.
 The a-positive.ets file will include a positive example: an example that conforms to ArkTS-static syntax 'a', and will not report an error for rule 'a'.
 The a-negative.ets file will contain counterexamples: examples that do not comply with ArkTS-static syntax a will result in an error for rule a.
+Use .ats for inputs that are already ArkTS-Sta. Keep dynamic migration inputs as .ets; their expected migrated source is named a-positive.ets.migrate.ats, while an .ats input uses a-positive.ats.migrate.ats.
 For the expected JSON files in testing, an example is as follows:
 -- a-positive.ets.args.json is the configuration parameter for testing
 -- a-positive.ets.arkts2.json is the expected scan result under --arkts-2
 -- a-positive.ets.json is the expected scan result without --arkts-2 enabled
 -- a-positive.ets.autofix.json is the expected result of automatic repair
+-- a-positive.ets.migrate.ats is the migrated ArkTS-Sta source produced from the dynamic .ets input
 When performing issue fixes or requirement design, it is essential to strictly adhere to the error points specified in the task description. You must not alter the expected JSON files of acceptance test cases in an unintended manner simply to pass tests and achieve acceptance.
 After each final modification, you need to run 'npm test' to pass all test suites.
 

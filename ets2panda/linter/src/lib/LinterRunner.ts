@@ -47,8 +47,7 @@ import {
   ARKTS_IGNORE_DIRS_OH_MODULES,
   ARKTS_IGNORE_FILES
 } from './utils/consts/ArktsIgnorePaths';
-import { EXTNAME_JS, EXTNAME_TS } from './utils/consts/ExtensionName';
-import { USE_STATIC } from './utils/consts/InteropAPI';
+import { EXTNAME_JS, EXTNAME_TS, EXTNAME_ETS, EXTNAME_ATS } from './utils/consts/ExtensionName';
 import { LibraryTypeCallDiagnosticChecker } from './utils/functions/LibraryTypeCallDiagnosticChecker';
 import { mergeArrayMaps } from './utils/functions/MergeArrayMaps';
 import { clearPathHelperCache, pathContainsDirectory } from './utils/functions/PathHelper';
@@ -252,6 +251,10 @@ function migrate(
   timeRecorder.startMigration();
   const { cmdOptions } = linterConfig;
   const updatedSourceTexts: Map<string, string> = new Map();
+  const migrationRenames = prepareMigrationFileRenames(
+    cmdOptions.linterOptions.inputFiles ?? cmdOptions.inputFiles,
+    cmdOptions.linterOptions
+  );
   tryForceCallGC();
 
   let mergedProblems: Map<string, ProblemInfo[]> = hcResults ?? new Map();
@@ -269,8 +272,10 @@ function migrate(
     fix(linterConfig, updatedSourceTexts, mergedProblems, lintUIResults.problemsInfos);
   }
 
-  // Write new text for updated source files.
+  // Write text fixes first, then rename the updated source files.
   updateSourceFiles(updatedSourceTexts, cmdOptions);
+  const renamedFiles = renameMigrationFiles(migrationRenames);
+  mergedProblems = applyMigrationFileRenames(cmdOptions, updatedSourceTexts, mergedProblems, renamedFiles);
 
   timeRecorder.endMigration();
   generateMigrationStatisicsReport(mergedProblems, timeRecorder, cmdOptions.outputFilePath);
@@ -315,6 +320,37 @@ function filterLinterProblemsWithAutofixConfig(
   return needToBeFixedProblemsInfos;
 }
 
+function shouldUseAtsSuffix(fileName: string, options: LinterOptions): boolean {
+  return options.migratorMode === true && path.extname(fileName).toLowerCase() === EXTNAME_ETS;
+}
+
+function getAtsFileName(fileName: string): string {
+  return fileName.slice(0, -EXTNAME_ETS.length) + EXTNAME_ATS;
+}
+
+function prepareMigrationFileRenames(inputFiles: string[], options: LinterOptions): Map<string, string> {
+  const renames = new Map<string, string>();
+  const visited = new Set<string>();
+  for (const fileName of inputFiles) {
+    const sourceFileName = path.normalize(fileName);
+    const resolvedFileName = path.resolve(sourceFileName);
+    if (visited.has(resolvedFileName) || options.migrationFilePathMap?.has(sourceFileName)) {
+      continue;
+    }
+    visited.add(resolvedFileName);
+    if (shouldUseAtsSuffix(sourceFileName, options)) {
+      renames.set(sourceFileName, getAtsFileName(sourceFileName));
+    }
+  }
+
+  for (const targetFileName of renames.values()) {
+    if (fs.existsSync(targetFileName)) {
+      throw new Error(`Refusing to overwrite existing migration target: ${targetFileName}`);
+    }
+  }
+  return renames;
+}
+
 function updateSourceFiles(updatedSourceTexts: Map<string, string>, cmdOptions: CommandLineOptions): void {
   updatedSourceTexts.forEach((newText, fileName) => {
     if (!cmdOptions.linterOptions.noMigrationBackupFile) {
@@ -326,16 +362,63 @@ function updateSourceFiles(updatedSourceTexts: Map<string, string>, cmdOptions: 
   });
 }
 
-function hasUseStaticDirective(srcFile: ts.SourceFile): boolean {
-  if (!srcFile?.statements.length) {
-    return false;
+function renameMigrationFiles(renames: Map<string, string>): Map<string, string> {
+  const renamedFiles = new Map<string, string>();
+  for (const [sourceFileName, targetFileName] of renames) {
+    fs.renameSync(sourceFileName, targetFileName);
+    renamedFiles.set(sourceFileName, targetFileName);
+    renamedFiles.set(path.resolve(sourceFileName), path.resolve(targetFileName));
   }
-  const statements = srcFile.statements;
-  return (
-    ts.isExpressionStatement(statements[0]) &&
-    ts.isStringLiteral(statements[0].expression) &&
-    statements[0].expression.getText() === USE_STATIC
-  );
+  return renamedFiles;
+}
+
+function getRenamedFileName(fileName: string, renamedFiles: Map<string, string>): string {
+  const normalizedFileName = path.normalize(fileName);
+  const renamedFileName =
+    renamedFiles.get(normalizedFileName) ?? renamedFiles.get(path.resolve(normalizedFileName));
+  if (renamedFileName === undefined || path.isAbsolute(fileName)) {
+    return renamedFileName ?? fileName;
+  }
+  return path.relative(process.cwd(), renamedFileName);
+}
+
+function remapFileKeys<T>(files: Map<string, T>, renamedFiles: Map<string, string>): Map<string, T> {
+  const remappedFiles = new Map<string, T>();
+  for (const [fileName, value] of files) {
+    const renamedFileName = getRenamedFileName(fileName, renamedFiles);
+    if (remappedFiles.has(renamedFileName)) {
+      throw new Error(`Duplicate migration result path: ${renamedFileName}`);
+    }
+    remappedFiles.set(renamedFileName, value);
+  }
+  return remappedFiles;
+}
+
+function applyMigrationFileRenames(
+  cmdOptions: CommandLineOptions,
+  updatedSourceTexts: Map<string, string>,
+  mergedProblems: Map<string, ProblemInfo[]>,
+  renamedFiles: Map<string, string>
+): Map<string, ProblemInfo[]> {
+  if (renamedFiles.size === 0) {
+    return mergedProblems;
+  }
+
+  cmdOptions.inputFiles = cmdOptions.inputFiles.map((fileName) => {
+    return getRenamedFileName(fileName, renamedFiles);
+  });
+  if (cmdOptions.parsedConfigFile) {
+    cmdOptions.parsedConfigFile.fileNames = cmdOptions.parsedConfigFile.fileNames.map((fileName) => {
+      return getRenamedFileName(fileName, renamedFiles);
+    });
+  }
+
+  const remappedSourceTexts = remapFileKeys(updatedSourceTexts, renamedFiles);
+  updatedSourceTexts.clear();
+  for (const [fileName, newText] of remappedSourceTexts) {
+    updatedSourceTexts.set(fileName, newText);
+  }
+  return remapFileKeys(mergedProblems, renamedFiles);
 }
 
 function fix(
@@ -358,17 +441,7 @@ function fix(
       return;
     }
     const hasAnyAutofixes = qEd.QuasiEditor.hasAnyAutofixes(problemInfos);
-
-    // 'use static' directive is added only when file has no other fixes
-    const needToAddUseStatic =
-      linterConfig.cmdOptions.linterOptions.arkts2 &&
-      linterConfig.cmdOptions.inputFiles.includes(fileName) &&
-      !hasUseStaticDirective(srcFile) &&
-      linterConfig.cmdOptions.linterOptions.ideInteractive &&
-      (!hasAnyAutofixes || !!lintUIProblems);
-
-    // If nothing to fix or don't need to add 'use static', then skip file
-    if (!hasAnyAutofixes && !needToAddUseStatic) {
+    if (!hasAnyAutofixes) {
       return;
     }
     const qe: qEd.QuasiEditor = new qEd.QuasiEditor(
@@ -377,7 +450,7 @@ function fix(
       linterConfig.cmdOptions.linterOptions,
       linterConfig.cmdOptions.outputFilePath
     );
-    updatedSourceTexts.set(fileName, qe.fix(problemInfos, needToAddUseStatic));
+    updatedSourceTexts.set(fileName, qe.fix(problemInfos));
     if (hasAnyAutofixes) {
       changedFiles.push(fileName);
     }

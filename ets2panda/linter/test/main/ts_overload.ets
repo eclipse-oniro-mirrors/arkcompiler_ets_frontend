@@ -41,8 +41,8 @@ class Vector {
 }
 
 abstract class absClass {
-  abstract foo(): void
-  abstract foo(x: string): void
+abstract foo(): void
+abstract foo(x: string): void
   abstract foo(x?: string): void {
     /body/
   }

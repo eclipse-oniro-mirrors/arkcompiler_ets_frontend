@@ -42,7 +42,6 @@ struct Index {
 ArkTS-Sta
 
 ```typescript
-'use static'
 import { Builder } from '@kit.ArkUI';
 
 import {

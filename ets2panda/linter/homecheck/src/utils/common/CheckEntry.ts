@@ -210,7 +210,7 @@ export async function checkEntryBuilder(checkEntry: CheckEntry): Promise<boolean
     // 1、 无指定文件则检查项目下所有文件
     let checkFileList = checkEntry.selectFileList.map(file => file.filePath);
     if (checkFileList.length === 0) {
-        checkFileList = FileUtils.getAllFiles(checkEntry.projectConfig.projectPath, ['.ts', '.ets', '.js', '.json5']);
+        checkFileList = FileUtils.getAllFiles(checkEntry.projectConfig.projectPath, ['.ts', '.ets', '.ats', '.js', '.json5']);
     }
 
     // 2、文件过滤和文件级屏蔽处理
@@ -243,7 +243,7 @@ export async function checkEntryBuilder(checkEntry: CheckEntry): Promise<boolean
 export function getSelectFileList(checkFilePath: string): SelectedFileInfo[] {
     if (checkFilePath.length > 0) {
         // 解析指定的文件
-        return FileUtils.getSeletctedFileInfos(checkFilePath, ['.ts', '.ets', '.json5']);
+        return FileUtils.getSeletctedFileInfos(checkFilePath, ['.ts', '.ets', '.ats', '.json5']);
     }
     return [];
 }

@@ -39,7 +39,6 @@ struct Index {
 ArkTS-Sta
 
 ```typescript
-'use static'
 import {
   TextAttribute,
   Color,

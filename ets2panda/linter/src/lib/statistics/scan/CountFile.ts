@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -25,8 +25,8 @@ const FILE_TYPES: { [key: string]: string[] } = {
   TypeScript: ['.ts'],
   JSON: ['.json', '.json5'],
   XML: ['.xml'],
-  ArkTS: ['.ets'],
-  'ArkTS Test': ['.test.ets']
+  'ArkTS Test': ['.test.ets', '.test.ats'],
+  ArkTS: ['.ets', '.ats']
 };
 
 // Comment regex patterns by file type
@@ -142,12 +142,16 @@ async function processFileEntry(
   entry: fs.Dirent
 ): Promise<{ [key: string]: { fileCount: number; lineCount: number } }> {
   const fullPath = path.join(dir, entry.name);
+  const fileName = entry.name.toLowerCase();
 
   for (const fileType in FILE_TYPES) {
     const extensions = FILE_TYPES[fileType];
-    const ext = path.extname(entry.name);
 
-    if (extensions.includes(ext)) {
+    if (
+      extensions.some((ext) => {
+        return fileName.endsWith(ext);
+      })
+    ) {
       const lines = await countLines(fullPath, fileType);
       return {
         [fileType]: {

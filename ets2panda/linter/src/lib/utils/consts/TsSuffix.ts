@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -15,5 +15,7 @@
 
 export const KIT = '@kit';
 export const D_ETS = '.d.ets';
+export const D_ATS = '.d.ats';
 export const D_TS = '.d.ts';
 export const ETS = '.ets';
+export const ATS = '.ats';

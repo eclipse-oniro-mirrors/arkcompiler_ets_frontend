@@ -55,7 +55,6 @@ struct Index {
 ArkTS-Sta
 
 ```typescript
-'use static'
 import {
   Observed,
   Entry,

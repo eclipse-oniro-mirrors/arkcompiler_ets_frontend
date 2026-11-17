@@ -104,7 +104,7 @@ async function createFileRulesMapWithOverride(checkEntry: CheckEntry, override: 
     checksRuleMap: Map<string, any>, proRulesMap: Map<string, Rule>): Promise<Map<string, Rule[]>> {
     let checkFileList = checkEntry.selectFileList.map(file => file.filePath);
     if (checkFileList.length === 0) {
-        checkFileList = FileUtils.getAllFiles(checkEntry.projectConfig.projectPath, ['.ts', '.ets', '.json5']);
+        checkFileList = FileUtils.getAllFiles(checkEntry.projectConfig.projectPath, ['.ts', '.ets', '.ats', '.json5']);
     }
     checkFileList = await FileUtils.getFiltedFiles(checkFileList, override);
     const allRuleMap = ConfigUtils.getRuleMap(override, checkEntry.projectConfig, checkEntry.message);

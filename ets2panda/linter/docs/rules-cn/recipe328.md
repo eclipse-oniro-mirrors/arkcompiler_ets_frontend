@@ -39,8 +39,7 @@ export class X {
     this.name = arg;
   }
 }
-// file2.ets  ArkTS-Sta
-'use static'
+// file2.ats  ArkTS-Sta
 import { X } from './file1';
 let x1: X = {name: 'hello'}   // 编译报错
 let x2: X = new X('hello')    // OK

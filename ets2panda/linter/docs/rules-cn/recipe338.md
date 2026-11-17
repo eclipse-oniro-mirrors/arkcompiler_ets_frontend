@@ -39,8 +39,7 @@ class A {}
 export let a = new A();
 export let b = new A();
 
-// file2.ets  // ArkTS-Sta
-'use static'
+// file2.ats  // ArkTS-Sta
 let mod = ESValue.load('./file1');
 let a = mod.getProperty('a');
 let b = mod.getProperty('b');

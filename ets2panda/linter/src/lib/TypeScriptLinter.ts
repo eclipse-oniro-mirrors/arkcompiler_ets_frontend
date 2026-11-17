@@ -168,7 +168,14 @@ import {
   REFLECT_LITERAL,
   REFLECT_PROPERTIES
 } from './utils/consts/InteropAPI';
-import { EXTNAME_TS, EXTNAME_D_TS, EXTNAME_JS, EXTNAME_JSON, EXTNAME_D_ETS } from './utils/consts/ExtensionName';
+import {
+  EXTNAME_TS,
+  EXTNAME_D_TS,
+  EXTNAME_JS,
+  EXTNAME_JSON,
+  EXTNAME_D_ETS,
+  EXTNAME_D_ATS
+} from './utils/consts/ExtensionName';
 import { ARKTS_IGNORE_DIRS_OH_MODULES } from './utils/consts/ArktsIgnorePaths';
 import type { ApiInfo, ApiListItem } from './utils/consts/SdkWhitelist';
 import { ApiList, SdkProblem, SdkNameInfo } from './utils/consts/SdkWhitelist';
@@ -242,7 +249,7 @@ import {
   ABILITY_LIFECYCLE_SDK
 } from './utils/consts/AsyncLifecycleSDK';
 import { ERROR_PROP_LIST } from './utils/consts/ErrorProp';
-import { ETS, D_ETS, D_TS } from './utils/consts/TsSuffix';
+import { ETS, D_ETS, D_ATS, D_TS } from './utils/consts/TsSuffix';
 import { arkTsBuiltInTypeName } from './utils/consts/ArkuiImportList';
 import { ERROR_TASKPOOL_PROP_LIST } from './utils/consts/ErrorProp';
 import { COMMON_UNION_MEMBER_ACCESS_WHITELIST } from './utils/consts/ArktsWhiteApiPaths';
@@ -1604,7 +1611,10 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
 
       if (
         TASKPOOL_MODULES.some((moduleName) => {
-          return fileName.startsWith(moduleName) && (fileName.endsWith(D_TS) || fileName.endsWith(D_ETS));
+          return (
+            fileName.startsWith(moduleName) &&
+            (fileName.endsWith(D_TS) || fileName.endsWith(D_ETS) || fileName.endsWith(D_ATS))
+          );
         })
       ) {
         this.incrementCounters(node.name, FaultID.IsConcurrentDeprecated);
@@ -8815,7 +8825,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     decl: ts.FunctionDeclaration | ts.MethodDeclaration | ts.ConstructorDeclaration
   ): boolean {
     const sourceFile = decl.getSourceFile();
-    return sourceFile.fileName.endsWith(EXTNAME_D_ETS);
+    return sourceFile.fileName.endsWith(EXTNAME_D_ETS) || sourceFile.fileName.endsWith(EXTNAME_D_ATS);
   }
 
   private static isInAmbientContext(
