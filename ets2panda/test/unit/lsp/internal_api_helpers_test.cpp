@@ -89,7 +89,7 @@ TEST_F(LspInternalApiHelpersTests, GetTouchingTokenRightMatch_ReturnsCorrectly)
 function foo() {}
 )";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("ia01.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("ia01.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     // Position at 'foo' identifier
@@ -110,7 +110,7 @@ TEST_F(LspInternalApiHelpersTests, GetTouchingTokenByRange_ReturnsCorrectly)
 function foo() {}
 )";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("ia02.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("ia02.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     size_t pos = source.find("foo");
@@ -132,7 +132,7 @@ TEST_F(LspInternalApiHelpersTests, GetTouchingTokenForIdentifier_ReturnsCorrectl
 function foo() {}
 )";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("ia03.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("ia03.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     size_t pos = source.find("foo");
@@ -151,7 +151,7 @@ TEST_F(LspInternalApiHelpersTests, GetOptimumNodeByRange_ReturnsCorrectly)
 function foo() {}
 )";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("ia04.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("ia04.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *ast = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx)->parserProgram->Ast();
     ASSERT_NE(ast, nullptr);
@@ -174,7 +174,7 @@ class Base {}
 class Derived extends Base {}
 )";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("ia05.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("ia05.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *ast = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx)->parserProgram->Ast();
     ASSERT_NE(ast, nullptr);
@@ -207,7 +207,7 @@ TEST_F(LspInternalApiHelpersTests, GetOriginalNode_ReturnsCorrectly)
 let x = 1;
 )";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("ia06.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("ia06.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *ast = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx)->parserProgram->Ast();
     ASSERT_NE(ast, nullptr);
@@ -233,7 +233,7 @@ let x = 1;
 let y = x;
 )";
     ark::es2panda::lsp::Initializer initializer;
-    std::vector<std::string> files = {"ia07.ets"};
+    std::vector<std::string> files = {"ia07.ats"};
     std::vector<std::string> texts = {source};
     auto filePaths = CreateTempFile(files, texts);
     es2panda_Context *ctx = initializer.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
@@ -260,7 +260,7 @@ let x = 1;
 let y = x;
 )";
     ark::es2panda::lsp::Initializer initializer;
-    std::vector<std::string> files = {"ia08.ets"};
+    std::vector<std::string> files = {"ia08.ats"};
     std::vector<std::string> texts = {source};
     auto filePaths = CreateTempFile(files, texts);
     es2panda_Context *ctx = initializer.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
@@ -298,7 +298,7 @@ TEST_F(LspInternalApiHelpersTests, GetIdentifier_ReturnsCorrectly)
 let x = 1;
 )";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("ia09.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("ia09.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *ast = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx)->parserProgram->Ast();
     ASSERT_NE(ast, nullptr);
@@ -324,7 +324,7 @@ TEST_F(LspInternalApiHelpersTests, ResolveIdentifier_ReturnsCorrectly)
 let x = 1;
 )";
     ark::es2panda::lsp::Initializer initializer;
-    std::vector<std::string> files = {"ia10.ets"};
+    std::vector<std::string> files = {"ia10.ats"};
     std::vector<std::string> texts = {source};
     auto filePaths = CreateTempFile(files, texts);
     es2panda_Context *ctx = initializer.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
@@ -353,7 +353,7 @@ let x = 1;
 let y = 2;
 )";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("ia11.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("ia11.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *ast = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx)->parserProgram->Ast();
     ASSERT_NE(ast, nullptr);
@@ -380,7 +380,7 @@ TEST_F(LspInternalApiHelpersTests, GetOwner_ReturnsCorrectly)
 let x = 1;
 )";
     ark::es2panda::lsp::Initializer initializer;
-    std::vector<std::string> files = {"ia12.ets"};
+    std::vector<std::string> files = {"ia12.ats"};
     std::vector<std::string> texts = {source};
     auto filePaths = CreateTempFile(files, texts);
     es2panda_Context *ctx = initializer.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
@@ -406,7 +406,7 @@ TEST_F(LspInternalApiHelpersTests, NodeHasTokens_ReturnsCorrectly)
 let x = 1;
 )";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("ia13.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("ia13.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *ast = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx)->parserProgram->Ast();
     ASSERT_NE(ast, nullptr);
@@ -430,7 +430,7 @@ TEST_F(LspInternalApiHelpersTests, FindAllChild_ReturnsCorrectly)
 let x = 1;
 )";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("ia14.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("ia14.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *ast = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx)->parserProgram->Ast();
     ASSERT_NE(ast, nullptr);
@@ -460,7 +460,7 @@ function test() {
 }
 )";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("ia15.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("ia15.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *ast = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx)->parserProgram->Ast();
     ASSERT_NE(ast, nullptr);
@@ -488,7 +488,7 @@ class MyClass {}
 let obj = new MyClass();
 )";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("ia16.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("ia16.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *ast = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx)->parserProgram->Ast();
     ASSERT_NE(ast, nullptr);
@@ -515,7 +515,7 @@ function test() {
 }
 )";
     ark::es2panda::lsp::Initializer initializer;
-    std::vector<std::string> files = {"ia17.ets"};
+    std::vector<std::string> files = {"ia17.ats"};
     std::vector<std::string> texts = {source};
     auto filePaths = CreateTempFile(files, texts);
     es2panda_Context *ctx = initializer.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
@@ -546,7 +546,7 @@ TEST_F(LspInternalApiHelpersTests, FindDeclInGlobalScope_ReturnsCorrectly)
 let x = 1;
 )";
     ark::es2panda::lsp::Initializer initializer;
-    std::vector<std::string> files = {"ia18.ets"};
+    std::vector<std::string> files = {"ia18.ats"};
     std::vector<std::string> texts = {source};
     auto filePaths = CreateTempFile(files, texts);
     es2panda_Context *ctx = initializer.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
@@ -580,7 +580,7 @@ function test() {
 }
 )";
     ark::es2panda::lsp::Initializer initializer;
-    std::vector<std::string> files = {"ia19.ets"};
+    std::vector<std::string> files = {"ia19.ats"};
     std::vector<std::string> texts = {source};
     auto filePaths = CreateTempFile(files, texts);
     es2panda_Context *ctx = initializer.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
@@ -608,39 +608,39 @@ function test() {
 TEST_F(LspInternalApiHelpersTests, ComputeRelativeImportPath_ReturnsCorrectly)
 {
     // Same directory
-    std::string result = ComputeRelativeImportPath("/project/src/a.ets", "/project/src/b.ets");
+    std::string result = ComputeRelativeImportPath("/project/src/a.ats", "/project/src/b.ats");
     EXPECT_EQ(result, "./b");
 
     // Subdirectory
-    result = ComputeRelativeImportPath("/project/src/a.ets", "/project/src/sub/c.ets");
+    result = ComputeRelativeImportPath("/project/src/a.ats", "/project/src/sub/c.ats");
     EXPECT_EQ(result, "./sub/c");
 
     // Parent directory
-    result = ComputeRelativeImportPath("/project/src/sub/a.ets", "/project/src/b.ets");
+    result = ComputeRelativeImportPath("/project/src/sub/a.ats", "/project/src/b.ats");
     EXPECT_EQ(result, "../b");
 
     // Grandparent directory
-    result = ComputeRelativeImportPath("/project/src/sub/deep/a.ets", "/project/src/b.ets");
+    result = ComputeRelativeImportPath("/project/src/sub/deep/a.ats", "/project/src/b.ats");
     EXPECT_EQ(result, "../../b");
 
     // Different branch
-    result = ComputeRelativeImportPath("/project/src/a.ets", "/project/lib/b.ets");
+    result = ComputeRelativeImportPath("/project/src/a.ats", "/project/lib/b.ats");
     EXPECT_EQ(result, "../lib/b");
 
-    // .ets extension stripped
-    result = ComputeRelativeImportPath("/project/src/a.ets", "/project/src/b.ets");
+    // .ats extension stripped
+    result = ComputeRelativeImportPath("/project/src/a.ats", "/project/src/b.ats");
     EXPECT_EQ(result, "./b");
 
     // .d.ets extension stripped
-    result = ComputeRelativeImportPath("/project/src/a.ets", "/project/src/b.d.ets");
+    result = ComputeRelativeImportPath("/project/src/a.ats", "/project/src/b.d.ets");
     EXPECT_EQ(result, "./b");
 
     // .ts extension stripped
-    result = ComputeRelativeImportPath("/project/src/a.ets", "/project/src/b.ts");
+    result = ComputeRelativeImportPath("/project/src/a.ats", "/project/src/b.ts");
     EXPECT_EQ(result, "./b");
 
     // Same file path
-    result = ComputeRelativeImportPath("/project/src/a.ets", "/project/src/a.ets");
+    result = ComputeRelativeImportPath("/project/src/a.ats", "/project/src/a.ats");
     EXPECT_EQ(result, "./a");
 }
 
@@ -679,7 +679,7 @@ TEST_F(LspInternalApiHelpersTests, MakeDiagnosticReferences_ReturnsCorrectly)
 {
     // Create a context with a known source file name
     ark::es2panda::lsp::Initializer initializer;
-    const std::string fileName = "ia22_test.ets";
+    const std::string fileName = "ia22_test.ats";
     const std::string source = "let x = 1;";
     es2panda_Context *ctx = initializer.CreateContext(fileName.c_str(), ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
@@ -710,7 +710,7 @@ let x = 1; // some comment
 let y = 2;
 )";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("ia23.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("ia23.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     // Position inside the comment
@@ -740,7 +740,7 @@ let y = 2;
 TEST_F(LspInternalApiHelpersTests, CreateDiagnosticForError_ReturnsCorrectly)
 {
     ark::es2panda::lsp::Initializer initializer;
-    const std::string fileName = "ia24_test.ets";
+    const std::string fileName = "ia24_test.ats";
     const std::string source = "let x = 1;";
     es2panda_Context *ctx = initializer.CreateContext(fileName.c_str(), ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);

@@ -198,7 +198,7 @@ protected:
 // nodes), all rendering identically; the resolved call signature matches at index 0.
 TEST_F(SignatureHelpShapesTests, RestParameterTailRenderedFromCallSite)
 {
-    std::vector<std::string> files = {"shapes_rest_tail.ets"};
+    std::vector<std::string> files = {"shapes_rest_tail.ats"};
     // offsets: g(1, 2) call span = {60, 7}; query position 62 sits inside argument `1`.
     std::vector<std::string> texts = {R"(function g(...args: number[]): void {
     return;
@@ -256,7 +256,7 @@ let r = g(1, 2);
 // HasRestParameter() && ArgCount() > 1, driven both directly and through the public flow.
 TEST_F(SignatureHelpShapesTests, RestParameterClampArgIndexWithLeadingParams)
 {
-    std::vector<std::string> files = {"shapes_rest_clamp.ets"};
+    std::vector<std::string> files = {"shapes_rest_clamp.ats"};
     // offsets: h(1, 2, 3) call span = {86, 10}; query position 88 sits inside argument `1`.
     std::vector<std::string> texts = {R"(function h(a: number, b: number, ...rest: number[]): number {
     return 0;
@@ -308,7 +308,7 @@ let r = h(1, 2, 3);
 // (empty candidate list; resolved signature ToString not present among candidates).
 TEST_F(SignatureHelpShapesTests, CreateSignatureHelpItemsDedupAndEmptyGuards)
 {
-    std::vector<std::string> files = {"shapes_dedup.ets"};
+    std::vector<std::string> files = {"shapes_dedup.ats"};
     std::vector<std::string> texts = {R"(function foo(x: number): void {
     return;
 }
@@ -359,7 +359,7 @@ let b = bar(2);
 // the arrow suffix; selected match at index 0.
 TEST_F(SignatureHelpShapesTests, FunctionTypeCallRendersArrowSuffix)
 {
-    std::vector<std::string> files = {"shapes_arrow_suffix.ets"};
+    std::vector<std::string> files = {"shapes_arrow_suffix.ats"};
     // offsets: g(1) call span = {81, 4}; query position 83 sits inside argument `1`.
     std::vector<std::string> texts = {R"(let g: (a: number) => number = (a: number): number => {
     return a;
@@ -409,7 +409,7 @@ let r = g(1);
 // signature_help.cpp:343-361 MemberExpression parent hoist (member callee counted as argument 1).
 TEST_F(SignatureHelpShapesTests, MemberCallSignaturePinsColonSuffixAndArgCount)
 {
-    std::vector<std::string> files = {"shapes_member_call.ets"};
+    std::vector<std::string> files = {"shapes_member_call.ats"};
     // offsets: p.set(9) call span = {62, 8}; query position 68 sits inside argument `9`.
     std::vector<std::string> texts = {R"(class P {
     set(v: number): void {
@@ -459,7 +459,7 @@ p.set(9);
 // (see file-top evidence), so the seam is driven by direct construction.
 TEST_F(SignatureHelpShapesTests, GetCandidateOrTypeInfoTypeArgsYieldsTypeInfo)
 {
-    std::vector<std::string> files = {"shapes_typeargs.ets"};
+    std::vector<std::string> files = {"shapes_typeargs.ats"};
     std::vector<std::string> texts = {R"(function tf<T, U>(a: T, b: U): number {
     return 0;
 }
@@ -493,7 +493,7 @@ let r = tf<number, string>(1, "x");
 // its function signature; a non-method ContextualInvocation node falls through to nullopt (L122).
 TEST_F(SignatureHelpShapesTests, GetCandidateOrTypeInfoContextualArms)
 {
-    std::vector<std::string> files = {"shapes_contextual.ets"};
+    std::vector<std::string> files = {"shapes_contextual.ats"};
     std::vector<std::string> texts = {R"(class C {
     foo(a: number): void {
     }
@@ -541,7 +541,7 @@ let z = c.foo(1);
 // CallInvocation nodes are rejected, call-expression-backed ones pass through.
 TEST_F(SignatureHelpShapesTests, GetCandidateOrTypeInfoSyntacticOwnerFilter)
 {
-    std::vector<std::string> files = {"shapes_syntactic.ets"};
+    std::vector<std::string> files = {"shapes_syntactic.ats"};
     std::vector<std::string> texts = {R"(function s(a: number, b: number): number {
     return a + b;
 }
@@ -587,7 +587,7 @@ let q = s(1, 2);
 // method's own signature as the only candidate (hence exactly one item).
 TEST_F(SignatureHelpShapesTests, SignatureHelpInsideMethodNameTakesMethodDefinitionArm)
 {
-    std::vector<std::string> files = {"shapes_method_name.ets"};
+    std::vector<std::string> files = {"shapes_method_name.ats"};
     // offsets: identifier `foo` spans {14, 3}; the MethodDefinition node spans {14, 28};
     // query position 15 sits inside the name.
     std::vector<std::string> texts = {R"(class C {
@@ -645,7 +645,7 @@ TEST_F(SignatureHelpShapesTests, SignatureHelpInsideMethodNameTakesMethodDefinit
 // position==0, null node, and null parent (Program root) all return nullopt.
 TEST_F(SignatureHelpShapesTests, ContainingArgumentInfoBoundaryArcs)
 {
-    std::vector<std::string> files = {"shapes_boundaries.ets"};
+    std::vector<std::string> files = {"shapes_boundaries.ats"};
     std::vector<std::string> texts = {R"(class C {
     foo(a: number): void {
     }
@@ -679,7 +679,7 @@ TEST_F(SignatureHelpShapesTests, ContainingArgumentInfoBoundaryArcs)
 // arm only counts type-parameter DECLARATIONS reachable under the call node).
 TEST_F(SignatureHelpShapesTests, TemplateCallRendersSubstitutedAndDeclaredSignatures)
 {
-    std::vector<std::string> files = {"shapes_template.ets"};
+    std::vector<std::string> files = {"shapes_template.ats"};
     // offsets: tf<number, string>(1, "x") call span = {64, 26}; query position 83 sits inside `1`.
     std::vector<std::string> texts = {R"(function tf<T, U>(a: T, b: U): number {
     return 0;
@@ -715,7 +715,7 @@ let r = tf<number, string>(1, "x");
 // empty list and the flow exits with an empty result. Product finding, pinned as current contract.
 TEST_F(SignatureHelpShapesTests, NewExpressionCallSiteReturnsEmpty)
 {
-    std::vector<std::string> files = {"shapes_new_expr.ets"};
+    std::vector<std::string> files = {"shapes_new_expr.ats"};
     // query position sits inside the constructor argument of `new N(1)`.
     std::vector<std::string> texts = {R"(class N {
     constructor(v: number) {
@@ -742,7 +742,7 @@ let n = new N(1);
 // CallExpression). The call to the top-level `inner` resolves to 3 identical candidates.
 TEST_F(SignatureHelpShapesTests, NestedCallResolvesInnermostCall)
 {
-    std::vector<std::string> files = {"shapes_nested.ets"};
+    std::vector<std::string> files = {"shapes_nested.ats"};
     // offsets: outer(inner(1)); `inner(1)` call span = {118, 8}; identifier `inner` spans {118, 5}.
     std::vector<std::string> texts = {R"(function inner(x: number): number {
     return x;
@@ -797,7 +797,7 @@ TEST_F(SignatureHelpShapesTests, TriggerMatrixEmptyResultPins)
 {
     // offsets: `let q = s(1);` starts at 48; `s(1)` call span = {56, 4}; position 58 sits inside
     // argument `1`; position 54 sits on the `=` token whose parent is not an invocation.
-    std::vector<std::string> files = {"shapes_trigger_matrix.ets"};
+    std::vector<std::string> files = {"shapes_trigger_matrix.ats"};
     std::vector<std::string> texts = {R"(function s(a: number): number {
     return a;
 }
@@ -841,7 +841,7 @@ TEST_F(SignatureHelpShapesTests, TemplatePieceArgumentIndexArms)
 {
     // Template literal with an expression so the checker reaches CHECKED state; a declared
     // variable keeps the AST well-formed (ETS parser maps back-tick to ParseTemplateLiteral).
-    std::vector<std::string> files = {"shapes_template_piece.ets"};
+    std::vector<std::string> files = {"shapes_template_piece.ats"};
     std::vector<std::string> texts = {R"(let name = "world";
 let x = `hello ${name} world`;
 )"};

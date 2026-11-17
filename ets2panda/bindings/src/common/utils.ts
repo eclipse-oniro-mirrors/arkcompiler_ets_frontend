@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -16,7 +16,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import * as os from 'os';
-import { DECL_ETS_SUFFIX, LANGUAGE_VERSION } from './preDefine';
+import { ATS_SUFFIX, DECL_SUFFIXES, LANGUAGE_VERSION } from './preDefine';
 
 export function throwError(error: string): never {
   throw new Error(error);
@@ -50,9 +50,16 @@ export function isMac(): boolean {
   return os.type() === 'Darwin';
 }
 
+// Returns the declaration suffix the file actually carries ('.d.ats' for the current
+// static naming, '.d.ets' for the legacy interop one), or undefined for a non-declaration.
+export function matchDeclSuffix(file: string): string | undefined {
+  return DECL_SUFFIXES.find((suffix) => file.endsWith(suffix));
+}
+
 export function changeDeclgenFileExtension(file: string, targetExt: string): string {
-  if (file.endsWith(DECL_ETS_SUFFIX)) {
-    return changeFileExtension(file, targetExt, DECL_ETS_SUFFIX);
+  const declSuffix = matchDeclSuffix(file);
+  if (declSuffix !== undefined) {
+    return changeFileExtension(file, targetExt, declSuffix);
   }
   return changeFileExtension(file, targetExt);
 }
@@ -68,8 +75,14 @@ export function getModuleNameAndPath(filePath: string, projectPath: string): [st
   return [moduleName, moduleRootPath];
 }
 
-// Skip comment, check whether the first valid line contains 'use static'.
-export function getFileLanguageVersion(fileSource: string): string {
+// A source file is static (ArkTS 1.2) when it uses the '.ats' file extension, or - as a
+// transition fallback - when a legacy '.ets' file still contains 'use static' as the first
+// effective directive (comments are skipped).
+export function getFileLanguageVersion(filePath: string, fileSource: string): string {
+  if (filePath.endsWith(ATS_SUFFIX)) {
+    return LANGUAGE_VERSION.ARKTS_1_2;
+  }
+
   const lines = fileSource.split('\n');
   let inMultiLineComment = false;
   let effectiveLine = '';

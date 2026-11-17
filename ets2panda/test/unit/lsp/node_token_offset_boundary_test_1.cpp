@@ -35,7 +35,7 @@ TEST_F(NodeTokenOffsetBoundaryTests, TouchingTokenAtNodeStartAndEndBoundaries)
     const std::string source = "let foo = 1;\nfoo = 2;\n";
     Initializer initializer = Initializer();
     es2panda_Context *context =
-        initializer.CreateContext("boundary_touch_node_edges.ets", ES2PANDA_STATE_PARSED, source.c_str());
+        initializer.CreateContext("boundary_touch_node_edges.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(context), ES2PANDA_STATE_PARSED);
 
     auto ast = GetAstFromContext<AstNode>(context);
@@ -71,7 +71,7 @@ TEST_F(NodeTokenOffsetBoundaryTests, TouchingTokenNestedNodeInnermostVsFirstMatc
     const std::string source = "function outer(): number {\n    return 1;\n}\nouter();\n";
     Initializer initializer = Initializer();
     es2panda_Context *context =
-        initializer.CreateContext("boundary_touch_nested.ets", ES2PANDA_STATE_PARSED, source.c_str());
+        initializer.CreateContext("boundary_touch_nested.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(context), ES2PANDA_STATE_PARSED);
 
     auto ast = GetAstFromContext<AstNode>(context);
@@ -106,7 +106,7 @@ let arr = [1, 2, 3];
 )";
     Initializer initializer = Initializer();
     es2panda_Context *context =
-        initializer.CreateContext("boundary_lambda_object_array.ets", ES2PANDA_STATE_PARSED, source.c_str());
+        initializer.CreateContext("boundary_lambda_object_array.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(context), ES2PANDA_STATE_PARSED);
 
     auto *ast = GetAstFromContext<AstNode>(context);
@@ -146,7 +146,7 @@ TEST_F(NodeTokenOffsetBoundaryTests, PrecedingTokenAtFileStartAndEOF)
     const std::string source = "let x = 10;\nlet y = 200;";
     Initializer initializer = Initializer();
     es2panda_Context *context =
-        initializer.CreateContext("boundary_preceding_start_eof.ets", ES2PANDA_STATE_PARSED, source.c_str());
+        initializer.CreateContext("boundary_preceding_start_eof.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(context), ES2PANDA_STATE_PARSED);
 
     LSPAPI const *lspApi = GetImpl();
@@ -186,7 +186,7 @@ TEST_F(NodeTokenOffsetBoundaryTests, PrecedingTokenInsideComments)
     const std::string source = "let a = 1;\n// line comment tail\n/* block comment */\nlet b = 2;\n";
     Initializer initializer = Initializer();
     es2panda_Context *context =
-        initializer.CreateContext("boundary_preceding_comments.ets", ES2PANDA_STATE_PARSED, source.c_str());
+        initializer.CreateContext("boundary_preceding_comments.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(context), ES2PANDA_STATE_PARSED);
 
     LSPAPI const *lspApi = GetImpl();
@@ -235,7 +235,7 @@ TEST_F(NodeTokenOffsetBoundaryTests, TokensInStringAndTemplateLiteral)
     const std::string source = "let s = \"hello world\";\nlet t = `abc ${s} def`;\n";
     Initializer initializer = Initializer();
     es2panda_Context *context =
-        initializer.CreateContext("boundary_string_template.ets", ES2PANDA_STATE_PARSED, source.c_str());
+        initializer.CreateContext("boundary_string_template.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(context), ES2PANDA_STATE_PARSED);
 
     LSPAPI const *lspApi = GetImpl();
@@ -277,7 +277,7 @@ TEST_F(NodeTokenOffsetBoundaryTests, AroundOperatorAndPunctuation)
     const std::string source = "let r = 1 + 2;\nlet v = r;\n";
     Initializer initializer = Initializer();
     es2panda_Context *context =
-        initializer.CreateContext("boundary_operator_punct.ets", ES2PANDA_STATE_PARSED, source.c_str());
+        initializer.CreateContext("boundary_operator_punct.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(context), ES2PANDA_STATE_PARSED);
 
     LSPAPI const *lspApi = GetImpl();
@@ -333,7 +333,7 @@ TEST_F(NodeTokenOffsetBoundaryTests, UnicodeIdentifierTokens)
     const std::string source = "let \xE4\xB8\xAD\xE6\x96\x87\xE5\x8F\x98\xE9\x87\x8F = 1;\n";  // Chinese identifier
     Initializer initializer = Initializer();
     es2panda_Context *context =
-        initializer.CreateContext("boundary_unicode_identifier.ets", ES2PANDA_STATE_PARSED, source.c_str());
+        initializer.CreateContext("boundary_unicode_identifier.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(context), ES2PANDA_STATE_PARSED);
 
     LSPAPI const *lspApi = GetImpl();
@@ -371,7 +371,7 @@ TEST_F(NodeTokenOffsetBoundaryTests, CRLFLineEndingOffsets)
 {
     Initializer initializer = Initializer();
     es2panda_Context *context =
-        initializer.CreateContext("boundary_crlf.ets", ES2PANDA_STATE_PARSED, "let a = 1;\r\nlet b = 2;\r\n");
+        initializer.CreateContext("boundary_crlf.ats", ES2PANDA_STATE_PARSED, "let a = 1;\r\nlet b = 2;\r\n");
     ASSERT_EQ(ContextState(context), ES2PANDA_STATE_PARSED);
 
     auto ast = GetAstFromContext<AstNode>(context);
@@ -409,7 +409,7 @@ TEST_F(NodeTokenOffsetBoundaryTests, CRLFLineEndingOffsets)
 TEST_F(NodeTokenOffsetBoundaryTests, EmptyFileBehavior)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *context = initializer.CreateContext("boundary_empty.ets", ES2PANDA_STATE_PARSED, "");
+    es2panda_Context *context = initializer.CreateContext("boundary_empty.ats", ES2PANDA_STATE_PARSED, "");
     ASSERT_EQ(ContextState(context), ES2PANDA_STATE_PARSED);
 
     LSPAPI const *lspApi = GetImpl();
@@ -428,7 +428,7 @@ TEST_F(NodeTokenOffsetBoundaryTests, LastLineWithoutNewline)
     const std::string source = "let a = 1;\nlet b = 2;";  // no trailing newline
     Initializer initializer = Initializer();
     es2panda_Context *context =
-        initializer.CreateContext("boundary_no_trailing_newline.ets", ES2PANDA_STATE_PARSED, source.c_str());
+        initializer.CreateContext("boundary_no_trailing_newline.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(context), ES2PANDA_STATE_PARSED);
 
     auto ast = GetAstFromContext<AstNode>(context);
@@ -488,7 +488,7 @@ TEST_F(NodeTokenOffsetBoundaryTests, TokenTypesAtIdentifierAndNonIdentifier)
     const std::string source = "class Calc {\n  native add(a: int, b: int): int;\n}\nlet c = new Calc();\n";
     Initializer initializer = Initializer();
     es2panda_Context *context =
-        initializer.CreateContext("boundary_token_types.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("boundary_token_types.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(context), ES2PANDA_STATE_CHECKED);
 
     LSPAPI const *lspApi = GetImpl();

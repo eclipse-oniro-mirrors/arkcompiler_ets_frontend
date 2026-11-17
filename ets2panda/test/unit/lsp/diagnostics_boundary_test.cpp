@@ -30,7 +30,7 @@ public:
 TEST_F(LspDiagnosticsBoundaryTests, EmptyFileProducesNoDiagnostics)
 {
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("empty.ets", ES2PANDA_STATE_CHECKED, "");
+    es2panda_Context *ctx = initializer.CreateContext("empty.ats", ES2PANDA_STATE_CHECKED, "");
     ASSERT_NE(ctx, nullptr);
 
     LSPAPI const *lspApi = GetImpl();
@@ -53,7 +53,7 @@ TEST_F(LspDiagnosticsBoundaryTests, CommentOnlyFileProducesNoDiagnostics)
 )";
 
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("comments.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("comments.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     LSPAPI const *lspApi = GetImpl();
@@ -73,7 +73,7 @@ TEST_F(LspDiagnosticsBoundaryTests, DiagnosticRangesNearEofAreValid)
     const std::string source = "function foo(): void {\n  console.log('hi');\n";
 
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("eof_error.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("eof_error.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     LSPAPI const *lspApi = GetImpl();
@@ -105,7 +105,7 @@ TEST_F(LspDiagnosticsBoundaryTests, SingleCharacterFileDoesNotCrash)
     const std::string source = "x";
 
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("single_char.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("single_char.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     LSPAPI const *lspApi = GetImpl();
@@ -131,7 +131,7 @@ TEST_F(LspDiagnosticsBoundaryTests, WhitespaceOnlyFileProducesNoDiagnostics)
     const std::string source = "   \n  \t  \n";
 
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("whitespace.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("whitespace.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     LSPAPI const *lspApi = GetImpl();
@@ -151,7 +151,7 @@ TEST_F(LspDiagnosticsBoundaryTests, MultiLineErrorRangeStaysWithinBounds)
     const std::string source = "let x: number = \"hello\";\nlet y: string = 42;\n";
 
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("multi_line_err.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("multi_line_err.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     LSPAPI const *lspApi = GetImpl();
@@ -176,7 +176,7 @@ TEST_F(LspDiagnosticsBoundaryTests, MultiLineErrorRangeStaysWithinBounds)
 TEST_F(LspDiagnosticsBoundaryTests, SuggestionDiagnosticsOnEmptyFileReturnsEmpty)
 {
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("empty_suggest.ets", ES2PANDA_STATE_CHECKED, "");
+    es2panda_Context *ctx = initializer.CreateContext("empty_suggest.ats", ES2PANDA_STATE_CHECKED, "");
     ASSERT_NE(ctx, nullptr);
 
     LSPAPI const *lspApi = GetImpl();
@@ -194,7 +194,7 @@ TEST_F(LspDiagnosticsBoundaryTests, TrailingNewlineDoesNotProduceOutOfBoundsRang
     const std::string source = "let x = ;\n";
 
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("trailing_nl.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("trailing_nl.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     LSPAPI const *lspApi = GetImpl();

@@ -1,5 +1,5 @@
 /**
-  Copyright (c) 2025 Huawei Device Co., Ltd.
+  Copyright (c) 2025-2026 Huawei Device Co., Ltd.
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
   You may obtain a copy of the License at
@@ -52,7 +52,7 @@ function f(number) {
 }
 )";
 
-    es2panda_Context *ctx = initializer.CreateContext("add_name_to_nameless_parameter_add_name.ets",
+    es2panda_Context *ctx = initializer.CreateContext("add_name_to_nameless_parameter_add_name.ats",
                                                       ES2PANDA_STATE_CHECKED, sourceCode.c_str());
     std::vector<int> errorCodes(ERROR_CODES.begin(), ERROR_CODES.end());
     CodeFixOptions emptyOptions = {CreateToken(), ark::es2panda::lsp::FormatCodeSettings(), {}};
@@ -76,7 +76,7 @@ return x;
 }
 )";
 
-    es2panda_Context *ctx = initializer.CreateContext("add_name_to_nameless_parameter_no_fix.ets",
+    es2panda_Context *ctx = initializer.CreateContext("add_name_to_nameless_parameter_no_fix.ats",
                                                       ES2PANDA_STATE_CHECKED, sourceCode.c_str());
     std::vector<int> errorCodes(ERROR_CODES.begin(), ERROR_CODES.end());
     const size_t length = 1;
@@ -96,7 +96,7 @@ return number;
 }
 )";
 
-    es2panda_Context *ctx = initializer.CreateContext("add_name_to_nameless_parameter_outside.ets",
+    es2panda_Context *ctx = initializer.CreateContext("add_name_to_nameless_parameter_outside.ats",
                                                       ES2PANDA_STATE_CHECKED, sourceCode.c_str());
     std::vector<int> errorCodes(ERROR_CODES.begin(), ERROR_CODES.end());
     const size_t length = 1;
@@ -117,7 +117,7 @@ return x;
 )";
 
     es2panda_Context *ctx =
-        initializer.CreateContext("add_name_to_nameless_parameter_2.ets", ES2PANDA_STATE_CHECKED, sourceCode.c_str());
+        initializer.CreateContext("add_name_to_nameless_parameter_2.ats", ES2PANDA_STATE_CHECKED, sourceCode.c_str());
     std::vector<int> errorCodes(ERROR_CODES.begin(), ERROR_CODES.end());
     const size_t length = 1;
     CodeFixOptions opts = {CreateToken(), ark::es2panda::lsp::FormatCodeSettings(), {}};

@@ -65,7 +65,7 @@ public:
 // Test: import alias references - references to the alias should be found
 TEST_F(LSPGetReferencesAtPositionTests1, ImportAliasReferences)
 {
-    std::vector<std::string> files = {"import_alias_export.ets", "import_alias_use.ets"};
+    std::vector<std::string> files = {"import_alias_export.ats", "import_alias_use.ats"};
     std::vector<std::string> texts = {R"(export class OriginalClass { value: number = 1; })",
                                       R"(import { OriginalClass as AliasedClass } from './import_alias_export';
 let foo: AliasedClass = new AliasedClass();
@@ -89,7 +89,7 @@ foo.value;)"};
 // Test: export alias (re-export with alias) references
 TEST_F(LSPGetReferencesAtPositionTests1, ExportAliasReferences)
 {
-    std::vector<std::string> files = {"export_alias_source.ets", "export_alias_reexport.ets", "export_alias_use.ets"};
+    std::vector<std::string> files = {"export_alias_source.ats", "export_alias_reexport.ats", "export_alias_use.ats"};
     std::vector<std::string> texts = {R"(export class SourceClass { value: number = 1; })",
                                       R"(export { SourceClass as ReExportedClass } from './export_alias_source';)",
                                       R"(import { ReExportedClass } from './export_alias_reexport';
@@ -120,7 +120,7 @@ foo.value;)"};
 // Test: re-export references - reference to a re-exported symbol
 TEST_F(LSPGetReferencesAtPositionTests1, ReExportReferences)
 {
-    std::vector<std::string> files = {"reexport_source.ets", "reexport_middle.ets", "reexport_use.ets"};
+    std::vector<std::string> files = {"reexport_source.ats", "reexport_middle.ats", "reexport_use.ats"};
     std::vector<std::string> texts = {R"(export function originalFunc(): void {})",
                                       R"(export { originalFunc } from './reexport_source';)",
                                       R"(import { originalFunc } from './reexport_middle';
@@ -140,7 +140,7 @@ originalFunc();)"};
 // Test: shadowing - local variable shadows import, references should not cross
 TEST_F(LSPGetReferencesAtPositionTests1, ShadowingDoesNotCrossScopes)
 {
-    std::vector<std::string> files = {"shadowing_export.ets", "shadowing_import.ets"};
+    std::vector<std::string> files = {"shadowing_export.ats", "shadowing_import.ats"};
     std::vector<std::string> texts = {R"(export let shadowed: number = 1;)",
                                       R"(import { shadowed } from './shadowing_export';
 function foo() {
@@ -173,7 +173,7 @@ console.log(shadowed);)"};
 // Test: method call vs property access - references should distinguish
 TEST_F(LSPGetReferencesAtPositionTests1, MethodCallVsPropertyAccess)
 {
-    std::vector<std::string> files = {"method_vs_property.ets"};
+    std::vector<std::string> files = {"method_vs_property.ats"};
     std::vector<std::string> texts = {R"(class Foo {
     value: number = 1;
     getValue(): number {
@@ -203,7 +203,7 @@ foo.value = 2;)"};
 // Test: references to a class member through this. and external access
 TEST_F(LSPGetReferencesAtPositionTests1, ClassMemberReferencesThroughThisAndExternal)
 {
-    std::vector<std::string> files = {"class_member_refs.ets"};
+    std::vector<std::string> files = {"class_member_refs.ats"};
     std::vector<std::string> texts = {R"(class Counter {
     count: number = 0;
     increment(): void {
@@ -231,7 +231,7 @@ console.log(c.count);)"};
 // Test: string literal with same name should not be counted as reference
 TEST_F(LSPGetReferencesAtPositionTests1, StringLiteralNotCountedAsReference)
 {
-    std::vector<std::string> files = {"string_not_ref.ets"};
+    std::vector<std::string> files = {"string_not_ref.ats"};
     std::vector<std::string> texts = {R"(let foo: number = 1;
 let bar: string = "foo";
 console.log(foo);)"};
@@ -257,7 +257,7 @@ console.log(foo);)"};
 // Test: comment with same name should not be counted as reference
 TEST_F(LSPGetReferencesAtPositionTests1, CommentNotCountedAsReference)
 {
-    std::vector<std::string> files = {"comment_not_ref.ets"};
+    std::vector<std::string> files = {"comment_not_ref.ats"};
     std::vector<std::string> texts = {R"(// foo is a variable
 let foo: number = 1;
 // use foo here
@@ -277,7 +277,7 @@ console.log(foo);)"};
 // Test: multi-file same name symbols should not cross-reference
 TEST_F(LSPGetReferencesAtPositionTests1, MultiFileSameNameSymbolsNotCrossReferenced)
 {
-    std::vector<std::string> files = {"multi_file_a.ets", "multi_file_b.ets"};
+    std::vector<std::string> files = {"multi_file_a.ats", "multi_file_b.ats"};
     std::vector<std::string> texts = {R"(export let shared: number = 1;
 console.log(shared);)",
                                       R"(let shared: string = "local";

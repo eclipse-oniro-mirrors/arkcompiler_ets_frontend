@@ -74,7 +74,7 @@ private:
 // Test: barrel file `export { A } from './a';` should be usable as an import source
 TEST_F(FixImportSourceTest1, ImportThroughBarrelFile)
 {
-    std::vector<std::string> fileNames = {"origin.ets", "barrel.ets", "barrel_consumer.ets"};
+    std::vector<std::string> fileNames = {"origin.ats", "barrel.ats", "barrel_consumer.ats"};
     std::vector<std::string> fileContents = {
         R"(export class Widget {
     size: number = 0;
@@ -124,7 +124,7 @@ TEST_F(FixImportSourceTest1, ImportThroughBarrelFile)
 // Test: when multiple files export the same symbol name, the fix should pick a valid source
 TEST_F(FixImportSourceTest1, MultipleSourcesWithSameExportName)
 {
-    std::vector<std::string> fileNames = {"source_a.ets", "source_b.ets", "multi_consumer.ets"};
+    std::vector<std::string> fileNames = {"source_a.ats", "source_b.ats", "multi_consumer.ats"};
     std::vector<std::string> fileContents = {
         R"(export class Item {
     id: number = 0;

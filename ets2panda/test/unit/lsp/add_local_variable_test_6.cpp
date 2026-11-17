@@ -116,7 +116,7 @@ private:
 // "BigInt" through its BIGINT operand branch.
 TEST_F(AddLocalVariableTests3, InfersBigIntTypeFromNonFoldedBigIntBinary)
 {
-    std::vector<std::string> fileNames = {"BigIntBinaryRhs.ets"};
+    std::vector<std::string> fileNames = {"BigIntBinaryRhs.ats"};
     std::vector<std::string> fileContents = {R"(
 function main(): void {
     bigSum = 1n + 2n;
@@ -139,7 +139,7 @@ function main(): void {
 // Empty array literal infers "Object[]" (InferTypeFromOtherExpressions empty-elements branch)
 TEST_F(AddLocalVariableTests3, InfersObjectTypeForEmptyArrayLiteralRhs)
 {
-    std::vector<std::string> fileNames = {"EmptyArrayRhs.ets"};
+    std::vector<std::string> fileNames = {"EmptyArrayRhs.ats"};
     std::vector<std::string> fileContents = {R"(
 function main(): void {
     emptyBag = [];
@@ -163,7 +163,7 @@ function main(): void {
 // the assignment target, not a this-member) and infers "Object" via the this-expression branch
 TEST_F(AddLocalVariableTests3, InfersObjectTypeFromThisRhs)
 {
-    std::vector<std::string> fileNames = {"ThisRhs.ets"};
+    std::vector<std::string> fileNames = {"ThisRhs.ats"};
     std::vector<std::string> fileContents = {R"(
 class Holder {
     capture(): void {
@@ -191,7 +191,7 @@ class Holder {
 // special type, so InferTypeFromBinaryExpression falls through to its OBJECT fallback.
 TEST_F(AddLocalVariableTests3, InfersObjectFallbackFromIdentifierEqualityBinary)
 {
-    std::vector<std::string> fileNames = {"IdentifierEqualityBinary.ets"};
+    std::vector<std::string> fileNames = {"IdentifierEqualityBinary.ats"};
     std::vector<std::string> fileContents = {R"(
 function main(): void {
     eqResult = lhsOperand == rhsOperand;
@@ -214,7 +214,7 @@ function main(): void {
 // helpers exit early and the identifier still gets an Object-typed local declaration.
 TEST_F(AddLocalVariableTests3, CallArgumentIdentifierGetsObjectDeclaration)
 {
-    std::vector<std::string> fileNames = {"CallArgumentIdentifier.ets"};
+    std::vector<std::string> fileNames = {"CallArgumentIdentifier.ats"};
     std::vector<std::string> fileContents = {R"(
 function main(): void {
     consume(passedValue);
@@ -240,7 +240,7 @@ function main(): void {
 // the member-assignment helper's enclosing-statement guard.
 TEST_F(AddLocalVariableTests3, ClassFieldSuggestedForThisPropertyRead)
 {
-    std::vector<std::string> fileNames = {"ThisPropertyRead.ets"};
+    std::vector<std::string> fileNames = {"ThisPropertyRead.ats"};
     std::vector<std::string> fileContents = {R"(
 class Badge {
     render(): void {

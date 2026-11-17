@@ -142,7 +142,7 @@ private:
 // Test: "foo = 1" in a function body should suggest "let foo: Double;" with exact position and text
 TEST_F(AddLocalVariableTests2, GeneratesLetDeclarationForSimpleAssignment)
 {
-    std::vector<std::string> fileNames = {"GeneratesLetDeclarationForSimpleAssignment.ets"};
+    std::vector<std::string> fileNames = {"GeneratesLetDeclarationForSimpleAssignment.ats"};
     std::vector<std::string> fileContents = {R"(
 function main(): void {
     foo = 1;
@@ -168,7 +168,7 @@ function main(): void {
 // Test: insertion point is the enclosing block/function body for nested blocks and class methods
 TEST_F(AddLocalVariableTests2, InsertionPointInBlockAndClassMethod)
 {
-    std::vector<std::string> fileNames = {"InsertionPointInBlockAndClassMethod.ets"};
+    std::vector<std::string> fileNames = {"InsertionPointInBlockAndClassMethod.ats"};
     std::vector<std::string> fileContents = {R"(
 function outer(): void {
     if (true) {
@@ -211,7 +211,7 @@ class Worker {
 // Test: "this.foo += 1" should still generate the class field with type inferred from the RHS literal
 TEST_F(AddLocalVariableTests2, CompoundThisAssignmentGeneratesClassField)
 {
-    std::vector<std::string> fileNames = {"CompoundThisAssignmentGeneratesClassField.ets"};
+    std::vector<std::string> fileNames = {"CompoundThisAssignmentGeneratesClassField.ats"};
     std::vector<std::string> fileContents = {R"(
 class Bar {
     method(): void {
@@ -239,7 +239,7 @@ class Bar {
 // Test: "obj.foo = 1" must not generate a local variable declaration for "foo"
 TEST_F(AddLocalVariableTests2, ObjPropertyAssignmentDoesNotGenerateLocalVariable)
 {
-    std::vector<std::string> fileNames = {"ObjPropertyAssignmentDoesNotGenerateLocalVariable.ets"};
+    std::vector<std::string> fileNames = {"ObjPropertyAssignmentDoesNotGenerateLocalVariable.ats"};
     std::vector<std::string> fileContents = {R"(
 class MyClass {
     myField: number = 0;
@@ -282,7 +282,7 @@ function use(): void {
 // Test: RHS type inference - new expression falls back to "Object"
 TEST_F(AddLocalVariableTests2, InfersObjectTypeFromNewExpression)
 {
-    std::vector<std::string> fileNames = {"InfersObjectTypeFromNewExpression.ets"};
+    std::vector<std::string> fileNames = {"InfersObjectTypeFromNewExpression.ats"};
     std::vector<std::string> fileContents = {R"(
 class MyClass {}
 function main(): void {

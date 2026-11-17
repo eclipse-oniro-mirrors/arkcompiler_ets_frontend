@@ -32,7 +32,7 @@ declare function greet(a: number): void;
 greet())";
     Initializer initializer = Initializer();
     auto ctx =
-        initializer.CreateContext("get_signature_test_1_overload_empty.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("get_signature_test_1_overload_empty.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     const size_t offset = source.find("greet()") + 6;  // right of '('
     auto result = ark::es2panda::lsp::GetSignature(ctx, offset);
     initializer.DestroyContext(ctx);
@@ -68,7 +68,7 @@ declare function greet(a: number): void;
 greet(1,))";
     Initializer initializer = Initializer();
     auto ctx =
-        initializer.CreateContext("get_signature_test_1_overload_second.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("get_signature_test_1_overload_second.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     const size_t offset = source.find("greet(1,") + 8;  // right of ','
     auto result = ark::es2panda::lsp::GetSignature(ctx, offset);
     initializer.DestroyContext(ctx);
@@ -94,7 +94,7 @@ function inner(a: number, b: number): number {
 }
 outer(inner(1,)))";
     Initializer initializer = Initializer();
-    auto ctx = initializer.CreateContext("get_signature_test_1_nested.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto ctx = initializer.CreateContext("get_signature_test_1_nested.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     const size_t offset = source.find("inner(1,") + 8;  // right of ',' inside inner call
     auto result = ark::es2panda::lsp::GetSignature(ctx, offset);
     initializer.DestroyContext(ctx);
@@ -126,7 +126,7 @@ function inner(a: number): number {
 outer(inner(1),))";
     Initializer initializer = Initializer();
     auto ctx =
-        initializer.CreateContext("get_signature_test_1_nested_outer.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("get_signature_test_1_nested_outer.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     const size_t offset = source.find("outer(inner(1),") + 14;  // right of ',' inside outer call
     auto result = ark::es2panda::lsp::GetSignature(ctx, offset);
     initializer.DestroyContext(ctx);
@@ -150,7 +150,7 @@ TEST_F(LspGetSignatureTests1, TrailingCommaSecondArgument)
 }
 add(1, 2,))";
     Initializer initializer = Initializer();
-    auto ctx = initializer.CreateContext("get_signature_test_1_trailing.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto ctx = initializer.CreateContext("get_signature_test_1_trailing.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     const size_t offset = source.find("add(1, 2,") + 9;  // right of trailing ','
     auto result = ark::es2panda::lsp::GetSignature(ctx, offset);
     initializer.DestroyContext(ctx);
@@ -174,7 +174,7 @@ TEST_F(LspGetSignatureTests1, IncompleteCallEmptyArgs)
 add(
 )ETS";
     Initializer initializer = Initializer();
-    auto ctx = initializer.CreateContext("get_signature_test_1_incomplete.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto ctx = initializer.CreateContext("get_signature_test_1_incomplete.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     const size_t offset = source.find("add(\n") + 4;  // right of '('
     auto result = ark::es2panda::lsp::GetSignature(ctx, offset);
     initializer.DestroyContext(ctx);
@@ -204,7 +204,7 @@ add(1,
 )ETS";
     Initializer initializer = Initializer();
     auto ctx =
-        initializer.CreateContext("get_signature_test_1_incomplete_arg.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("get_signature_test_1_incomplete_arg.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     const size_t offset = source.find("add(1,\n") + 6;  // right of ','
     auto result = ark::es2panda::lsp::GetSignature(ctx, offset);
     initializer.DestroyContext(ctx);

@@ -76,7 +76,7 @@ private:
 // Test: getCompilerOptionsDiagnostics with a cancelled token returns empty diagnostics
 TEST_F(LspCancellationTokenScenariosTests, CompilerOptionsDiagnosticsCancelledReturnsEmpty)
 {
-    std::vector<std::string> files = {"cancel_diag.ets"};
+    std::vector<std::string> files = {"cancel_diag.ats"};
     std::vector<std::string> texts = {R"(let x: number = 1;)"};
     auto filePaths = CreateTempFile(files, texts);
     ASSERT_EQ(filePaths.size(), 1U);
@@ -91,7 +91,7 @@ TEST_F(LspCancellationTokenScenariosTests, CompilerOptionsDiagnosticsCancelledRe
 // Test: getCompilerOptionsDiagnostics with a non-cancelled token returns usable result
 TEST_F(LspCancellationTokenScenariosTests, CompilerOptionsDiagnosticsNotCancelledReturnsResult)
 {
-    std::vector<std::string> files = {"cancel_diag_ok.ets"};
+    std::vector<std::string> files = {"cancel_diag_ok.ats"};
     std::vector<std::string> texts = {R"(let x: number = 1;)"};
     auto filePaths = CreateTempFile(files, texts);
     ASSERT_EQ(filePaths.size(), 1U);
@@ -108,7 +108,7 @@ TEST_F(LspCancellationTokenScenariosTests, CompilerOptionsDiagnosticsNotCancelle
 // Test: findReferences with a cancelled token returns empty references
 TEST_F(LspCancellationTokenScenariosTests, FindReferencesCancelledReturnsEmpty)
 {
-    std::vector<std::string> files = {"cancel_ref_export.ets", "cancel_ref_import.ets"};
+    std::vector<std::string> files = {"cancel_ref_export.ats", "cancel_ref_import.ats"};
     std::vector<std::string> texts = {R"(export let shared: number = 1;
 console.log(shared);)",
                                       R"(import { shared } from './cancel_ref_export';
@@ -140,7 +140,7 @@ function consume(): number {
 // Test: findRenameLocationsWithCancellationToken with a cancelled token returns empty
 TEST_F(LspCancellationTokenScenariosTests, FindRenameLocationsCancelledReturnsEmpty)
 {
-    std::vector<std::string> files = {"cancel_rename.ets"};
+    std::vector<std::string> files = {"cancel_rename.ats"};
     std::vector<std::string> texts = {R"(let target: number = 1;
 function use(): number {
     return target;
@@ -171,7 +171,7 @@ console.log(target);)"};
 // Test: findRenameLocationsWithCancellationToken without cancellation returns non-empty
 TEST_F(LspCancellationTokenScenariosTests, FindRenameLocationsNotCancelledReturnsResults)
 {
-    std::vector<std::string> files = {"cancel_rename_ok.ets"};
+    std::vector<std::string> files = {"cancel_rename_ok.ats"};
     std::vector<std::string> texts = {R"(let target: number = 1;
 function use(): number {
     return target;

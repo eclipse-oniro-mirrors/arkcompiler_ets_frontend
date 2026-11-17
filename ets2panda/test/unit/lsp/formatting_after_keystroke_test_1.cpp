@@ -44,7 +44,7 @@ const s:string="a"+"b";
     std::string expected = R"(
 const s: string = "a" + "b";
 )";
-    const char *fileName = "keystroke_semicolon_const.ets";
+    const char *fileName = "keystroke_semicolon_const.ats";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx = initializer.CreateContext(fileName, ES2PANDA_STATE_PARSED, code.c_str());
 
@@ -74,7 +74,7 @@ function foo() {
 return 1 + 2;
 }
 )";
-    const char *fileName = "keystroke_semicolon_return.ets";
+    const char *fileName = "keystroke_semicolon_return.ats";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx = initializer.CreateContext(fileName, ES2PANDA_STATE_PARSED, code.c_str());
 
@@ -97,7 +97,7 @@ TEST_F(LSPFormattingAfterKeystrokeTest1, FormatAfterKeystroke_SemicolonNoChanges
     std::string code = R"(
 let n: number = 42;
 )";
-    const char *fileName = "keystroke_semicolon_formatted.ets";
+    const char *fileName = "keystroke_semicolon_formatted.ats";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx = initializer.CreateContext(fileName, ES2PANDA_STATE_PARSED, code.c_str());
 
@@ -128,7 +128,7 @@ let x = 1 + 2;
 }
 }
 )";
-    const char *fileName = "keystroke_brace_nested.ets";
+    const char *fileName = "keystroke_brace_nested.ats";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx = initializer.CreateContext(fileName, ES2PANDA_STATE_PARSED, code.c_str());
 
@@ -162,7 +162,7 @@ let n = 1;
 }
 }
 )";
-    const char *fileName = "keystroke_brace_inner.ets";
+    const char *fileName = "keystroke_brace_inner.ats";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx = initializer.CreateContext(fileName, ES2PANDA_STATE_PARSED, code.c_str());
 
@@ -187,7 +187,7 @@ function foo() {
 let a: number = 1;
 }
 )";
-    const char *fileName = "keystroke_brace_formatted.ets";
+    const char *fileName = "keystroke_brace_formatted.ats";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx = initializer.CreateContext(fileName, ES2PANDA_STATE_PARSED, code.c_str());
 
@@ -214,7 +214,7 @@ function bar() {
 let z = 3 * 4;
 }
 )";
-    const char *fileName = "keystroke_newline_prev_line.ets";
+    const char *fileName = "keystroke_newline_prev_line.ats";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx = initializer.CreateContext(fileName, ES2PANDA_STATE_PARSED, code.c_str());
 
@@ -249,7 +249,7 @@ let n = 1;
 }
 }
 )";
-    const char *fileName = "keystroke_newline_nested.ets";
+    const char *fileName = "keystroke_newline_nested.ats";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx = initializer.CreateContext(fileName, ES2PANDA_STATE_PARSED, code.c_str());
 
@@ -271,7 +271,7 @@ let n = 1;
 TEST_F(LSPFormattingAfterKeystrokeTest1, FormatAfterKeystroke_NewlineOnFirstLineReturnsEmpty)
 {
     std::string code = "let a:number=1;\n";
-    const char *fileName = "keystroke_newline_first_line.ets";
+    const char *fileName = "keystroke_newline_first_line.ats";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx = initializer.CreateContext(fileName, ES2PANDA_STATE_PARSED, code.c_str());
 
@@ -292,7 +292,7 @@ function baz(a:number) {
 return a;
 }
 )";
-    const char *fileName = "keystroke_close_paren.ets";
+    const char *fileName = "keystroke_close_paren.ats";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx = initializer.CreateContext(fileName, ES2PANDA_STATE_PARSED, code.c_str());
 
@@ -313,7 +313,7 @@ TEST_F(LSPFormattingAfterKeystrokeTest1, FormatAfterKeystroke_CloseBracketReturn
 let arr: number[] = [1, 2];
 let v = arr[0];
 )";
-    const char *fileName = "keystroke_close_bracket.ets";
+    const char *fileName = "keystroke_close_bracket.ats";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx = initializer.CreateContext(fileName, ES2PANDA_STATE_PARSED, code.c_str());
 

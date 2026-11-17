@@ -71,7 +71,7 @@ protected:
 
     static void GenerateContexts(Initializer &initializer)
     {
-        contexts_ = initializer.CreateContext("GetInfosAnnotationDeclarationTest.ets", ES2PANDA_STATE_PARSED,
+        contexts_ = initializer.CreateContext("GetInfosAnnotationDeclarationTest.ats", ES2PANDA_STATE_PARSED,
                                               sourceCode_.c_str());
     }
 

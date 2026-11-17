@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -29,7 +29,7 @@ using ark::es2panda::lsp::Initializer;
 TEST_F(LSPAPITests, GetTouchingToken1)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("not-found-node.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("not-found-node.ats", ES2PANDA_STATE_CHECKED,
                                                       "function A(a:number, b:number) {\n  return a + b;\n}\nA(1, 2);");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     size_t const offset = 50;
@@ -44,7 +44,7 @@ TEST_F(LSPAPITests, GetTouchingToken1)
 TEST_F(LSPAPITests, GetTouchingToken2)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("nested-node.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("nested-node.ats", ES2PANDA_STATE_CHECKED,
                                                       "function A(a:number, b:number) {\n  return a + b;\n}\nA(1, 2);");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     size_t const offset = 51;

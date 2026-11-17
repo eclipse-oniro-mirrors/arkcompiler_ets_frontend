@@ -79,7 +79,7 @@ let outer = {
 };
 )";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("nestedObject.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("nestedObject.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = context->parserProgram->Ast();
@@ -122,7 +122,7 @@ let outer = {
 };
 )";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("insertInListNested.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("insertInListNested.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = context->parserProgram->Ast();
@@ -161,7 +161,7 @@ TEST_F(LspChangeTrackerArmsTests, InsertNodeAtTopOfFile_BlankLineBetweenTrue_Suf
 {
     const std::string source = "function foo() {}";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("topOfFileBlank.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("topOfFileBlank.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *sourceFile = context->sourceFile;
@@ -216,7 +216,7 @@ class C {
 }
 )";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("ctorEndEmpty.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("ctorEndEmpty.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *sourceFile = context->sourceFile;
@@ -266,7 +266,7 @@ TEST_F(LspChangeTrackerArmsTests, DISABLED_InsertImportSpecifierAtIndex_IndexZer
 import { foo, bar } from './mod';
 )";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("specifierIndexZero.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("specifierIndexZero.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = context->parserProgram->Ast();

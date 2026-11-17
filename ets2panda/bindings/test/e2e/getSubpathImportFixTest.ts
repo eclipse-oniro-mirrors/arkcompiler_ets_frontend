@@ -40,7 +40,7 @@ describe('getSubpathImportFixTest', () => {
   };
 
   test('auto import completion keeps the sub-path of the exporting file', () => {
-    const file = getRealPath(projectName, 'entry/Query.ets');
+    const file = getRealPath(projectName, 'entry/Query.ats');
     const source = fs.readFileSync(file, 'utf8');
     const offset = source.lastIndexOf('foo') + 'foo'.length;
 
@@ -53,7 +53,7 @@ describe('getSubpathImportFixTest', () => {
   });
 
   test('import fix inserts the sub-path import of the exporting file', () => {
-    const file = getRealPath(projectName, 'entry/Page.ets');
+    const file = getRealPath(projectName, 'entry/Page.ats');
     const source = fs.readFileSync(file, 'utf8');
     const offset = source.indexOf('new Foo()') + 'new '.length;
 
@@ -76,7 +76,7 @@ describe('getSubpathImportFixTest', () => {
   });
 
   test('the module entry itself still maps to the bare module alias', () => {
-    const file = getRealPath(projectName, 'entry/Query.ets');
+    const file = getRealPath(projectName, 'entry/Query.ats');
     const source = fs.readFileSync(file, 'utf8');
     const offset = source.lastIndexOf('othe') + 'othe'.length;
 

@@ -95,6 +95,14 @@ inline bool IsRegularFile(const fs::directory_entry &e)
 #endif
 }
 
+// Import path completions list the ArkTS source files of a module: both the
+// current '.ats' static sources and the legacy '.ets' ones.
+inline bool IsImportableSourceFile(const fs::directory_entry &e)
+{
+    const auto extension = e.path().extension();
+    return extension == ".ets" || extension == ".ats";
+}
+
 std::string ToLowerCase(const std::string &str)
 {
     std::string lowerStr = str;
@@ -2606,7 +2614,7 @@ std::vector<CompletionEntry> GetImportStatementPathCompletions(std::vector<Compl
         if (IsDirectory(entry) && isPrefix) {
             completions.emplace_back(name, CompletionEntryKind::FOLDER, std::string(sort_text::GLOBALS_OR_KEYWORDS),
                                      name);
-        } else if (IsRegularFile(entry) && entry.path().extension() == ".ets" && isPrefix) {
+        } else if (IsRegularFile(entry) && IsImportableSourceFile(entry) && isPrefix) {
             completions.emplace_back(name, CompletionEntryKind::FILE, std::string(sort_text::GLOBALS_OR_KEYWORDS),
                                      name);
         }

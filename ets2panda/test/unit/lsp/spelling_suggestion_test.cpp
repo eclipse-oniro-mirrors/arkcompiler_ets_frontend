@@ -84,7 +84,7 @@ TEST_F(LspSpellingSuggestionTests, GetSpellingSuggestion_NoCloseMatch)
 // LevenshteinDistance_IdenticalStrings was removed as a subset of LevenshteinDistanceEmptyOperandEdges.
 TEST_F(LspSpellingSuggestionTests, FindSimilarSymbolNames_ReturnsSimilar)
 {
-    const auto paths = CreateTempFile({"spelling_symbols.ets"}, {R"(
+    const auto paths = CreateTempFile({"spelling_symbols.ats"}, {R"(
 class length {}
 class lens {}
 class legend {}
@@ -105,7 +105,7 @@ class legend {}
 
 TEST_F(LspSpellingSuggestionTests, FindSimilarSymbolNames_EmptyIndex)
 {
-    EXPECT_TRUE(FindSimilarSymbolNames("lengt", "missing.ets").empty());
+    EXPECT_TRUE(FindSimilarSymbolNames("lengt", "missing.ats").empty());
 }
 
 }  // namespace

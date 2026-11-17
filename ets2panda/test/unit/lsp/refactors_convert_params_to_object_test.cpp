@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -31,7 +31,7 @@ class LspConvertParamsToObjectTests : public LSPAPITests {};
 
 TEST_F(LspConvertParamsToObjectTests, BasicFunctionWithThreeParameters)
 {
-    std::vector<std::string> files = {"convert_params_to_object_refactorParams.ets"};
+    std::vector<std::string> files = {"convert_params_to_object_refactorParams.ats"};
     std::vector<std::string> texts = {R"(
 function createUser(name: string, age: number, email: string): void {
     console.log(name, age, email);
@@ -80,7 +80,7 @@ function main(): void {
 
 TEST_F(LspConvertParamsToObjectTests, ClassMethodWithMultipleParameters)
 {
-    std::vector<std::string> files = {"convert_params_to_object_refactorMethod.ets"};
+    std::vector<std::string> files = {"convert_params_to_object_refactorMethod.ats"};
     std::vector<std::string> texts = {R"(
 class UserService {
     createUser(name: string, age: number, email: string): void {
@@ -129,7 +129,7 @@ function main(): void {
 
 TEST_F(LspConvertParamsToObjectTests, FunctionWithOptionalParameters)
 {
-    std::vector<std::string> files = {"convert_params_to_object_refactorOptional.ets"};
+    std::vector<std::string> files = {"convert_params_to_object_refactorOptional.ats"};
     std::vector<std::string> texts = {R"(
 function sendEmail(to: string, subject: string, body?: string): void {
     console.log(to, subject, body);
@@ -171,7 +171,7 @@ function main(): void {
 
 TEST_F(LspConvertParamsToObjectTests, NotAvailableForSingleParameter)
 {
-    std::vector<std::string> files = {"convert_params_to_object_refactorSingleParam.ets"};
+    std::vector<std::string> files = {"convert_params_to_object_refactorSingleParam.ats"};
     std::vector<std::string> texts = {R"(
 function greet(name: string): void {
     console.log("Hello, " + name);
@@ -209,7 +209,7 @@ function greet(name: string): void {
 
 TEST_F(LspConvertParamsToObjectTests, FunctionWithDefaultValues)
 {
-    std::vector<std::string> files = {"convert_params_to_object_refactorDefaults.ets"};
+    std::vector<std::string> files = {"convert_params_to_object_refactorDefaults.ats"};
     std::vector<std::string> texts = {R"(
 function createConfig(host: string, port: number = 3000, ssl: boolean = false): void {
     console.log(host, port, ssl);
@@ -250,7 +250,7 @@ function main(): void {
 
 TEST_F(LspConvertParamsToObjectTests, StaticMethodWithMultipleParams)
 {
-    std::vector<std::string> files = {"convert_params_to_object_refactorStatic.ets"};
+    std::vector<std::string> files = {"convert_params_to_object_refactorStatic.ats"};
     std::vector<std::string> texts = {R"(
 class MathUtils {
     static calculate(x: number, y: number, z: number): number {

@@ -29,12 +29,12 @@
  *    is unreachable from real parses because IMPORT_SPECIFIER answers
  *    IsStatement() at CHECKED state and is consumed by the leading branch.
  *  - GetOptionsForInsertNodeAfterWorker / real parses: the EXPORT_SPECIFIER
- *    arm cannot be reached from .ets sources compiled to ES2PANDA_STATE_CHECKED,
+ *    arm cannot be reached from .ats sources compiled to ES2PANDA_STATE_CHECKED,
  *    because `export {...}` is normalized away before that state (probe
  *    evidence: zero ExportSpecifier nodes survive; only ImportSpecifiers of
  *    the rewritten form remain).
  *  - NeedSemicolonBetween true-arm: neither TSPropertySignature nor
- *    TSParameterProperty survives to ES2PANDA_STATE_CHECKED in .ets files
+ *    TSParameterProperty survives to ES2PANDA_STATE_CHECKED in .ats files
  *    (interface members become METHOD_DEFINITION, parameter properties are
  *    transformed), so the semicolon edit cannot be triggered by real parsed
  *    sources; only the false-arm control is exercised below.
@@ -196,7 +196,7 @@ void AssertSingleInsertAtMemberExprEnd(const ChangeTracker &tracker, const AstNo
 }
 
 // Exact options matrix of GetInsertNodeAfterOptions over real parsed nodes,
-// covering every switch arm reachable from .ets sources at CHECKED state:
+// covering every switch arm reachable from .ats sources at CHECKED state:
 // class-like prefix/suffix newlines, comma prefixes, object property trailing
 // comma, bare TS type parameter, and the default newline suffix. The
 // EXPORT_SPECIFIER arm is unreachable here (see header classification), so
@@ -212,7 +212,7 @@ TEST_F(LspClassChangeTrackerTextEdits, GetInsertNodeAfterOptions_CommaPrefixArms
         "    let s = \"v\";\n"
         "}\n";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("after_options_comma_arms.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("after_options_comma_arms.ats", ES2PANDA_STATE_CHECKED, source);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     AstNode *ast = context->parserProgram->Ast();
     ASSERT_NE(ast, nullptr);
@@ -251,7 +251,7 @@ TEST_F(LspClassChangeTrackerTextEdits, GetInsertNodeAfterOptions_ClassAndObjectP
         "class C {}\n";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx =
-        initializer.CreateContext("after_options_class_prop_arms.ets", ES2PANDA_STATE_CHECKED, source);
+        initializer.CreateContext("after_options_class_prop_arms.ats", ES2PANDA_STATE_CHECKED, source);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     AstNode *ast = context->parserProgram->Ast();
     ASSERT_NE(ast, nullptr);
@@ -277,7 +277,7 @@ TEST_F(LspClassChangeTrackerTextEdits, GetInsertNodeAfterOptions_ClassAndObjectP
 }
 
 // Bare TS_TYPE_PARAMETER arm records no padding at all, and unlisted node
-// kinds fall through to the default newline suffix (exercised with an .ets
+// kinds fall through to the default newline suffix (exercised with an .ats
 // import declaration).
 TEST_F(LspClassChangeTrackerTextEdits, GetInsertNodeAfterOptions_TypeParameterAndImportDefaultArms)
 {
@@ -286,7 +286,7 @@ TEST_F(LspClassChangeTrackerTextEdits, GetInsertNodeAfterOptions_TypeParameterAn
         "class D<T> {}\n";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx =
-        initializer.CreateContext("after_options_tp_import_arms.ets", ES2PANDA_STATE_CHECKED, source);
+        initializer.CreateContext("after_options_tp_import_arms.ats", ES2PANDA_STATE_CHECKED, source);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     AstNode *ast = context->parserProgram->Ast();
     ASSERT_NE(ast, nullptr);
@@ -296,7 +296,7 @@ TEST_F(LspClassChangeTrackerTextEdits, GetInsertNodeAfterOptions_TypeParameterAn
         if (tsTypeParam == nullptr && node->IsTSTypeParameter()) {
             tsTypeParam = node;
         }
-        // .ets imports are ETS_IMPORT_DECLARATION nodes (plain
+        // .ats imports are ETS_IMPORT_DECLARATION nodes (plain
         // ImportDeclaration never survives to CHECKED); they exercise the
         // default arm of the options switch.
         if (importDecl == nullptr && node->Type() == ark::es2panda::ir::AstNodeType::ETS_IMPORT_DECLARATION) {
@@ -333,7 +333,7 @@ TEST_F(LspClassChangeTrackerTextEdits, InsertNodesAfter_MultiNodeSingleExactChan
         "    let b = 2;\n"
         "}\n";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("multi_node_after.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("multi_node_after.ats", ES2PANDA_STATE_CHECKED, source);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     AstNode *ast = context->parserProgram->Ast();
     ASSERT_NE(ast, nullptr);
@@ -379,7 +379,7 @@ TEST_F(LspClassChangeTrackerTextEdits, InsertNodeBefore_StatementBlankLineVarian
         "    let a = 1;\n"
         "}\n";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("before_blank_line_variants.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("before_blank_line_variants.ats", ES2PANDA_STATE_CHECKED, source);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     AstNode *ast = context->parserProgram->Ast();
     ASSERT_NE(ast, nullptr);
@@ -429,7 +429,7 @@ TEST_F(LspClassChangeTrackerTextEdits, InsertNodeBefore_ImportSpecifierAnchorSta
     const char *importSource = "import { s } from './mod';\n";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx =
-        initializer.CreateContext("before_import_anchors.ets", ES2PANDA_STATE_CHECKED, importSource);
+        initializer.CreateContext("before_import_anchors.ats", ES2PANDA_STATE_CHECKED, importSource);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     AstNode *ast = context->parserProgram->Ast();
     ASSERT_NE(ast, nullptr);
@@ -488,7 +488,7 @@ TEST_F(LspClassChangeTrackerTextEdits, InsertNodeBefore_TypeParameterAnchorSameA
     const char *fnSource = "function h<T>(x: T): void {}\n";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *fnCtx =
-        initializer.CreateContext("before_type_param_anchor.ets", ES2PANDA_STATE_CHECKED, fnSource);
+        initializer.CreateContext("before_type_param_anchor.ats", ES2PANDA_STATE_CHECKED, fnSource);
     auto *fnContext = reinterpret_cast<ark::es2panda::public_lib::Context *>(fnCtx);
     AstNode *fnAst = fnContext->parserProgram->Ast();
     ASSERT_NE(fnAst, nullptr);
@@ -536,7 +536,7 @@ TEST_F(LspClassChangeTrackerTextEdits, InsertNodeBefore_TypeParameterAnchorSameA
     initializer.DestroyContext(fnCtx);
 }
 
-// NeedSemicolonBetween stays false for real .ets sources: at CHECKED state
+// NeedSemicolonBetween stays false for real .ats sources: at CHECKED state
 // interface members are METHOD_DEFINITION nodes (TSPropertySignature does not
 // survive), so InsertNodeAfter records exactly one edit anchored directly at
 // the member's own end (METHOD_DEFINITION is itself an edit boundary) with the
@@ -551,7 +551,7 @@ TEST_F(LspClassChangeTrackerTextEdits, InsertNodeAfter_InterfaceMethodMemberSing
         "    y: number = 1;\n"
         "}\n";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("interface_member_after.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("interface_member_after.ats", ES2PANDA_STATE_CHECKED, source);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     AstNode *ast = context->parserProgram->Ast();
     ASSERT_NE(ast, nullptr);
@@ -596,7 +596,7 @@ TEST_F(LspClassChangeTrackerTextEdits, InsertNodeAfter_ClassPropertyRecordsNoSem
         "    y: number = 1;\n"
         "}\n";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("semicolon_between_false.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("semicolon_between_false.ats", ES2PANDA_STATE_CHECKED, source);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     AstNode *ast = context->parserProgram->Ast();
     ASSERT_NE(ast, nullptr);
@@ -635,7 +635,7 @@ TEST_F(LspClassChangeTrackerTextEdits, Delete_VectorOfNodesRegistersEntry)
         "    let b = 2;\n"
         "}\n";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("delete_vector_nodes.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("delete_vector_nodes.ats", ES2PANDA_STATE_CHECKED, source);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     const auto *sourceFile = context->sourceFile;
     AstNode *ast = context->parserProgram->Ast();
@@ -694,7 +694,7 @@ TEST_F(LspClassChangeTrackerTextEdits, InsertMemberAtStart_GatesRejectNullAndUns
         "}\n";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx =
-        initializer.CreateContext("member_gates_null_unsupported.ets", ES2PANDA_STATE_CHECKED, source);
+        initializer.CreateContext("member_gates_null_unsupported.ats", ES2PANDA_STATE_CHECKED, source);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     AstNode *ast = context->parserProgram->Ast();
     ASSERT_NE(ast, nullptr);
@@ -740,7 +740,7 @@ TEST_F(LspClassChangeTrackerTextEdits, DISABLED_InsertMemberAtStart_ClassCollect
         "}\n";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx =
-        initializer.CreateContext("member_collection_member_expr.ets", ES2PANDA_STATE_CHECKED, source);
+        initializer.CreateContext("member_collection_member_expr.ats", ES2PANDA_STATE_CHECKED, source);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     AstNode *ast = context->parserProgram->Ast();
     ASSERT_NE(ast, nullptr);
@@ -785,7 +785,7 @@ TEST_F(LspClassChangeTrackerTextEdits, InsertNodeAtConstructorStart_EmptyBodyRep
         "    let seed = 9;\n"
         "}\n";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("ctor_start_empty_body.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("ctor_start_empty_body.ats", ES2PANDA_STATE_CHECKED, source);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     AstNode *ast = context->parserProgram->Ast();
     ASSERT_NE(ast, nullptr);
@@ -843,7 +843,7 @@ TEST_F(LspClassChangeTrackerTextEdits, InsertNodeAtConstructorStart_NonEmptyBody
         "    let seed = 9;\n"
         "}\n";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("ctor_start_non_empty_body.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("ctor_start_non_empty_body.ats", ES2PANDA_STATE_CHECKED, source);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     AstNode *ast = context->parserProgram->Ast();
     ASSERT_NE(ast, nullptr);
@@ -888,7 +888,7 @@ TEST_F(LspClassChangeTrackerTextEdits, PushRaw_MultipleRawChangesRoundTripExactl
 {
     const char *source = "let a = 1;\nlet b = 2;\n";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("push_raw_multi.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("push_raw_multi.ats", ES2PANDA_STATE_CHECKED, source);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     const auto *sourceFile = context->sourceFile;
 
@@ -898,7 +898,7 @@ TEST_F(LspClassChangeTrackerTextEdits, PushRaw_MultipleRawChangesRoundTripExactl
     const std::string secondText = "BBB";
 
     ChangeTracker tracker = GetTracker();
-    const FileTextChanges fileChange = {"push_raw_multi.ets", {{firstSpan, firstText}, {secondSpan, secondText}}};
+    const FileTextChanges fileChange = {"push_raw_multi.ats", {{firstSpan, firstText}, {secondSpan, secondText}}};
     tracker.PushRaw(sourceFile, fileChange);
 
     const auto changes = tracker.GetChangeList();
@@ -935,7 +935,7 @@ TEST_F(LspClassChangeTrackerTextEdits, CreateNewFile_RecordsEntryWithoutTextEdit
     // ETSGLOBAL class property before CHECKED and would not be a Statement.
     const char *source = "function src(): void {\n    let moved = 1;\n}\n";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("create_new_file_entry.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("create_new_file_entry.ats", ES2PANDA_STATE_CHECKED, source);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     const auto *sourceFile = context->sourceFile;
     AstNode *ast = context->parserProgram->Ast();
@@ -950,7 +950,7 @@ TEST_F(LspClassChangeTrackerTextEdits, CreateNewFile_RecordsEntryWithoutTextEdit
     ASSERT_NE(movedStmt, nullptr);
 
     ChangeTracker tracker = GetTracker();
-    const std::string newFileName = "moved_to_new_file.ets";
+    const std::string newFileName = "moved_to_new_file.ats";
     std::vector<const ark::es2panda::ir::Statement *> statements {movedStmt->AsStatement()};
     tracker.CreateNewFile(sourceFile, newFileName, statements);
 

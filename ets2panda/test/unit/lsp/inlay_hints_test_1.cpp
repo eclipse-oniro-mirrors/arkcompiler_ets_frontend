@@ -91,7 +91,7 @@ public:
 
 TEST_F(LSPInlayHints1Tests, ParameterNameHintsViaPublicApi)
 {
-    std::vector<std::string> files = {"param_hints_public.ets"};
+    std::vector<std::string> files = {"param_hints_public.ats"};
     std::vector<std::string> texts = {R"(function foo(param1: number, param2: number) {
 }
 foo(10, 20);
@@ -119,7 +119,7 @@ foo(10, 20);
 
 TEST_F(LSPInlayHints1Tests, ParameterNameHintsDisabledByDefaultPreferences)
 {
-    std::vector<std::string> files = {"param_hints_none.ets"};
+    std::vector<std::string> files = {"param_hints_none.ats"};
     std::vector<std::string> texts = {R"(function foo(param1: number, param2: number) {
 }
 foo(10, 20);
@@ -158,7 +158,7 @@ TEST_F(LSPInlayHints1Tests, ProvideInlayHintsImplStopsAtCancelledCancellableNode
 }
 )";
     Initializer initializer;
-    auto *context = initializer.CreateContext("inlay_hints_cancelled.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *context = initializer.CreateContext("inlay_hints_cancelled.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(context, nullptr);
     TextSpan span {0, source.size()};
     UserPreferences preferences = UserPreferences::GetDefaultUserPreferences();
@@ -175,7 +175,7 @@ TEST_F(LSPInlayHints1Tests, ProvideInlayHintsImplStopsAtCancelledCancellableNode
 
 TEST_F(LSPInlayHints1Tests, TypeHintsForVariableParameterAndReturn)
 {
-    std::vector<std::string> files = {"type_hints.ets"};
+    std::vector<std::string> files = {"type_hints.ats"};
     std::vector<std::string> texts = {R"(function add(a: number, b: number): number {
     return a + b;
 }
@@ -215,7 +215,7 @@ TEST_F(LSPInlayHints1Tests, TypeHintsForVariableParameterAndReturn)
 
 TEST_F(LSPInlayHints1Tests, ReturnTypeHintsViaDirectHelpers)
 {
-    std::vector<std::string> files = {"return_type_hints.ets"};
+    std::vector<std::string> files = {"return_type_hints.ats"};
     std::vector<std::string> texts = {R"(function add(a: number, b: number): number {
     return a + b;
 }
@@ -272,7 +272,7 @@ const mul = (a: number, b: number): number => {
 
 TEST_F(LSPInlayHints1Tests, DefaultAndVariableOnlyPreferencesYieldNoHints)
 {
-    std::vector<std::string> files = {"preferences_control.ets"};
+    std::vector<std::string> files = {"preferences_control.ats"};
     std::vector<std::string> texts = {R"(function foo(param1: number, param2: number): number {
     return param1 + param2;
 }
@@ -303,7 +303,7 @@ foo(10, 20);
 
 TEST_F(LSPInlayHints1Tests, DISABLED_IndividualKindPreferencesProduceEachHintKind)
 {
-    std::vector<std::string> files = {"preferences_kinds.ets"};
+    std::vector<std::string> files = {"preferences_kinds.ats"};
     std::vector<std::string> texts = {R"(function foo(param1: number, param2: number): number {
     return param1 + param2;
 }
@@ -364,7 +364,7 @@ foo(10, 20);
 
 TEST_F(LSPInlayHints1Tests, VariableTypeHintViaDirectHelper)
 {
-    std::vector<std::string> files = {"variable_type_hint.ets"};
+    std::vector<std::string> files = {"variable_type_hint.ats"};
     std::vector<std::string> texts = {R"(let inferred = "hello";
 )"};
     const auto filePaths = CreateTempFile(files, texts);
@@ -400,7 +400,7 @@ TEST_F(LSPInlayHints1Tests, VariableTypeHintViaDirectHelper)
 
 TEST_F(LSPInlayHints1Tests, DISABLED_RangeLimitsHintsToSecondCallOnly)
 {
-    std::vector<std::string> files = {"range_limit.ets"};
+    std::vector<std::string> files = {"range_limit.ats"};
     std::vector<std::string> texts = {R"(function bar(a: number, b: string): void {
 }
 bar(1, "x");
@@ -460,7 +460,7 @@ bar(2, "y");
 
 TEST_F(LSPInlayHints1Tests, DISABLED_ReturnTypeHintsViaPublicApi)
 {
-    std::vector<std::string> files = {"public_return_type_hints.ets"};
+    std::vector<std::string> files = {"public_return_type_hints.ats"};
     std::vector<std::string> texts = {R"(function add(a: number, b: number): number {
     return a + b;
 }
@@ -497,7 +497,7 @@ const mul = (a: number, b: number): number => {
 
 TEST_F(LSPInlayHints1Tests, DISABLED_ParameterTypeHintsViaPublicApi)
 {
-    std::vector<std::string> files = {"public_param_type_hints.ets"};
+    std::vector<std::string> files = {"public_param_type_hints.ats"};
     std::vector<std::string> texts = {R"(function add(a: number, b: number): number {
     return a + b;
 }
@@ -527,7 +527,7 @@ TEST_F(LSPInlayHints1Tests, DISABLED_ParameterTypeHintsViaPublicApi)
 
 TEST_F(LSPInlayHints1Tests, DISABLED_VariableTypeHintViaPublicApi)
 {
-    std::vector<std::string> files = {"public_var_type_hint.ets"};
+    std::vector<std::string> files = {"public_var_type_hint.ats"};
     std::vector<std::string> texts = {R"(let inferred = "hello";
 )"};
     const auto filePaths = CreateTempFile(files, texts);

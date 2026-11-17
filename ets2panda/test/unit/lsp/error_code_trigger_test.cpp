@@ -47,7 +47,7 @@ TEST_F(LspErrorCodeTriggerTests, Trigger_UndeclaredVariable_ReportsDiagnostic)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(let x = undeclaredVar;)";
-    es2panda_Context *ctx = initializer.CreateContext("ect01.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("ect01.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     LSPAPI const *lspApi = GetImpl();
@@ -69,7 +69,7 @@ TEST_F(LspErrorCodeTriggerTests, Trigger_TypeMismatch_ReportsDiagnostic)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(let x: number = "hello";)";
-    es2panda_Context *ctx = initializer.CreateContext("ect02.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("ect02.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     LSPAPI const *lspApi = GetImpl();
@@ -91,7 +91,7 @@ TEST_F(LspErrorCodeTriggerTests, Trigger_MissingReturn_ReportsDiagnostic)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(function foo(): number {})";
-    es2panda_Context *ctx = initializer.CreateContext("ect03.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("ect03.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     LSPAPI const *lspApi = GetImpl();
@@ -116,7 +116,7 @@ TEST_F(LspErrorCodeTriggerTests, Trigger_DuplicateExport_ReportsDiagnostic)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(export function foo(): void {} export function foo(): void {})";
-    es2panda_Context *ctx = initializer.CreateContext("ect04.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("ect04.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     LSPAPI const *lspApi = GetImpl();
@@ -139,7 +139,7 @@ TEST_F(LspErrorCodeTriggerTests, Trigger_UnreachableCode_ReportsDiagnostic)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(function bar(): void { return; let x = 1; })";
-    es2panda_Context *ctx = initializer.CreateContext("ect05.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("ect05.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     LSPAPI const *lspApi = GetImpl();
@@ -161,7 +161,7 @@ TEST_F(LspErrorCodeTriggerTests, Trigger_ClassIncorrectlyImplements_ReportsDiagn
 {
     Initializer initializer = Initializer();
     const std::string source = R"(interface I { foo(): void; } class C implements I {})";
-    es2panda_Context *ctx = initializer.CreateContext("ect07.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("ect07.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     LSPAPI const *lspApi = GetImpl();
@@ -183,7 +183,7 @@ TEST_F(LspErrorCodeTriggerTests, Trigger_ConstToLet_ReportsDiagnostic)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(const x = 1; x = 2;)";
-    es2panda_Context *ctx = initializer.CreateContext("ect08.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("ect08.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     LSPAPI const *lspApi = GetImpl();
@@ -205,7 +205,7 @@ TEST_F(LspErrorCodeTriggerTests, Trigger_ExtendsToImplements_ReportsDiagnostic)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(interface I {} class C extends I {})";
-    es2panda_Context *ctx = initializer.CreateContext("ect09.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("ect09.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     LSPAPI const *lspApi = GetImpl();
@@ -228,7 +228,7 @@ TEST_F(LspErrorCodeTriggerTests, Trigger_AbstractMember_ReportsDiagnostic)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(abstract class C { abstract foo(): void; } class D extends C {})";
-    es2panda_Context *ctx = initializer.CreateContext("ect10.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("ect10.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     LSPAPI const *lspApi = GetImpl();
@@ -250,7 +250,7 @@ TEST_F(LspErrorCodeTriggerTests, Trigger_ForbiddenAnyType_ReportsDiagnostic)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(let x: any = 1;)";
-    es2panda_Context *ctx = initializer.CreateContext("ect12.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("ect12.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     LSPAPI const *lspApi = GetImpl();

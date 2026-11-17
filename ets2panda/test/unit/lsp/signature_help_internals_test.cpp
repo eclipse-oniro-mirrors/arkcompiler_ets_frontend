@@ -116,7 +116,7 @@ TEST_F(LspSignatureHelpInternalsTests, CountBinaryExpressionParameters_CorrectCo
     // Source: a + b + c + d  =>  chain of 4 operands
     const std::string source = "let x = a + b + c + d;";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("sigHelpCountBinary.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("sigHelpCountBinary.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = context->parserProgram->Ast();
@@ -141,7 +141,7 @@ TEST_F(LspSignatureHelpInternalsTests, GetArgumentOrParameterListAndIndex_FindsL
 {
     const std::string source = "function foo(a: number, b: string): void { foo(1, \"test\"); }";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("sigHelpArgList.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("sigHelpArgList.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = context->parserProgram->Ast();
@@ -170,7 +170,7 @@ class C {
 )";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx =
-        initializer.CreateContext("sigHelpContextualLoc.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("sigHelpContextualLoc.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = context->parserProgram->Ast();
@@ -247,7 +247,7 @@ let x = `hello ${name} world`;
 )";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx =
-        initializer.CreateContext("sigHelpTemplateIndex.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("sigHelpTemplateIndex.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = context->parserProgram->Ast();
@@ -295,7 +295,7 @@ TEST_F(LspSignatureHelpInternalsTests, FindTokenOnLeftOfPosition_FindsToken)
     const std::string source = "let x = 42;";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx =
-        initializer.CreateContext("sigHelpFindTokenLeft.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("sigHelpFindTokenLeft.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = context->parserProgram->Ast();

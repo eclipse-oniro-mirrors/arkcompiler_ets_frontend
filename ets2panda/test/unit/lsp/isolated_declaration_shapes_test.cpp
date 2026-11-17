@@ -49,7 +49,7 @@ TEST_F(LSPIsolatedDeclarationShapesTests, ArrayReturnAnnotationReplacesSpan)
         "    n2(): number[][] { return [[1]]; }\n"
         "    s1(): string[] { return [\"a\"]; }\n"
         "}\n";
-    std::vector<std::string> files = {"IsolatedDeclArrayMatrix.ets"};
+    std::vector<std::string> files = {"IsolatedDeclArrayMatrix.ats"};
     std::vector<std::string> texts = {source};
     auto filePaths = CreateTempFile(files, texts);
     ASSERT_EQ(filePaths.size(), 1U);
@@ -94,7 +94,7 @@ TEST_F(LSPIsolatedDeclarationShapesTests, UnionElementArrayUsesParentheses)
         "        return [new B()];\n"
         "    }\n"
         "}\n";
-    std::vector<std::string> files = {"IsolatedDeclUnionArray.ets"};
+    std::vector<std::string> files = {"IsolatedDeclUnionArray.ats"};
     std::vector<std::string> texts = {source};
     auto filePaths = CreateTempFile(files, texts);
     ASSERT_EQ(filePaths.size(), 1U);
@@ -128,7 +128,7 @@ TEST_F(LSPIsolatedDeclarationShapesTests, UnionDuplicateStringNumberConstituents
         "    if (n < 3) { return 1; }\n"
         "    return 2;\n"
         "}\n";
-    std::vector<std::string> files = {"IsolatedDeclUnionDedup.ets"};
+    std::vector<std::string> files = {"IsolatedDeclUnionDedup.ats"};
     std::vector<std::string> texts = {source};
     auto filePaths = CreateTempFile(files, texts);
     ASSERT_EQ(filePaths.size(), 1U);
@@ -160,7 +160,7 @@ TEST_F(LSPIsolatedDeclarationShapesTests, ExceptionReturnMapsToError)
         "function boom() {\n"
         "    return new Exception();\n"
         "}\n";
-    std::vector<std::string> files = {"IsolatedDeclException.ets"};
+    std::vector<std::string> files = {"IsolatedDeclException.ats"};
     std::vector<std::string> texts = {source};
     auto filePaths = CreateTempFile(files, texts);
     ASSERT_EQ(filePaths.size(), 1U);
@@ -192,7 +192,7 @@ TEST_F(LSPIsolatedDeclarationShapesTests, ArrayOfUnionRendersCommaTuple)
         "    if (f > 0) { return [f, \"a\"]; }\n"
         "    return [\"b\"];\n"
         "}\n";
-    std::vector<std::string> files = {"IsolatedDeclArrayUnion.ets"};
+    std::vector<std::string> files = {"IsolatedDeclArrayUnion.ats"};
     std::vector<std::string> texts = {source};
     auto filePaths = CreateTempFile(files, texts);
     ASSERT_EQ(filePaths.size(), 1U);
@@ -223,7 +223,7 @@ TEST_F(LSPIsolatedDeclarationShapesTests, PartialTypeRendersPartialMarker)
         "function part(p: Partial<Opt>): Partial<Opt> {\n"
         "    return p;\n"
         "}\n";
-    std::vector<std::string> files = {"IsolatedDeclPartial.ets"};
+    std::vector<std::string> files = {"IsolatedDeclPartial.ats"};
     std::vector<std::string> texts = {source};
     auto filePaths = CreateTempFile(files, texts);
     ASSERT_EQ(filePaths.size(), 1U);
@@ -255,7 +255,7 @@ TEST_F(LSPIsolatedDeclarationShapesTests, FunctionTypeReturnFallsBackToVoid)
         "function apply(f: (x: number) => number): (x: number) => number {\n"
         "    return f;\n"
         "}\n";
-    std::vector<std::string> files = {"IsolatedDeclFuncType.ets"};
+    std::vector<std::string> files = {"IsolatedDeclFuncType.ats"};
     std::vector<std::string> texts = {source};
     auto filePaths = CreateTempFile(files, texts);
     ASSERT_EQ(filePaths.size(), 1U);
@@ -286,7 +286,7 @@ TEST_F(LSPIsolatedDeclarationShapesTests, EnumCharBigintKeywordMatrix)
         "function en(c: Color): Color { return c; }\n"
         "function ch(c: char): char { return c; }\n"
         "function bg(b: bigint): bigint { return b; }\n";
-    std::vector<std::string> files = {"IsolatedDeclKeywords.ets"};
+    std::vector<std::string> files = {"IsolatedDeclKeywords.ats"};
     std::vector<std::string> texts = {source};
     auto filePaths = CreateTempFile(files, texts);
     ASSERT_EQ(filePaths.size(), 1U);
@@ -328,7 +328,7 @@ TEST_F(LSPIsolatedDeclarationShapesTests, FuncSignatureArrowAndCallSignatureArms
         "    ping(p: number): number { return p; }\n"
         "}\n"
         "let lambda = (x: number): number => x;\n";
-    std::vector<std::string> files = {"IsolatedDeclSig.ets"};
+    std::vector<std::string> files = {"IsolatedDeclSig.ats"};
     std::vector<std::string> texts = {source};
     auto filePaths = CreateTempFile(files, texts);
     ASSERT_EQ(filePaths.size(), 1U);
@@ -380,7 +380,7 @@ TEST_F(LSPIsolatedDeclarationShapesTests, NonFunctionIdentifiersReturnNullopt)
         "    plain = 5;\n"
         "}\n"
         "let b = new Box();\n";
-    std::vector<std::string> files = {"IsolatedDeclNonFunc.ets"};
+    std::vector<std::string> files = {"IsolatedDeclNonFunc.ats"};
     std::vector<std::string> texts = {source};
     auto filePaths = CreateTempFile(files, texts);
     ASSERT_EQ(filePaths.size(), 1U);

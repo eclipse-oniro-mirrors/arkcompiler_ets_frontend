@@ -89,7 +89,7 @@ TEST_F(RenameNoDeclFamilyTests, FlowBreakLabelUseReturnsAnonymousLabelInfo)
     Initializer initializer;
     const std::string source = LabelSource();
     es2panda_Context *ctx =
-        initializer.CreateContext("no_decl_break_label.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("no_decl_break_label.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
     const size_t breakLabelPos = source.find("break ") + strlen("break ");
@@ -114,7 +114,7 @@ TEST_F(RenameNoDeclFamilyTests, FlowContinueLabelUseReturnsAnonymousLabelInfo)
     Initializer initializer;
     const std::string source = LabelSource();
     es2panda_Context *ctx =
-        initializer.CreateContext("no_decl_continue_label.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("no_decl_continue_label.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
     const size_t continueLabelPos = source.find("continue ") + strlen("continue ");
@@ -136,7 +136,7 @@ TEST_F(RenameNoDeclFamilyTests, FlowLabelDeclarationSiteReturnsAnonymousLabelInf
 {
     Initializer initializer;
     const std::string source = LabelSource();
-    es2panda_Context *ctx = initializer.CreateContext("no_decl_label_decl.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("no_decl_label_decl.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
     const size_t declPos = source.find("outer:");
@@ -159,7 +159,7 @@ TEST_F(RenameNoDeclFamilyTests, FlowStringLiteralPositionCannotRename)
     Initializer initializer;
     const std::string source = "console.log(\"lit\");\n";
     es2panda_Context *ctx =
-        initializer.CreateContext("no_decl_strlit_flow.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("no_decl_strlit_flow.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
     const size_t literalPos = source.find("lit");
@@ -178,7 +178,7 @@ TEST_F(RenameNoDeclFamilyTests, FlowObjectLiteralKeyRenamesAsProperty)
 {
     Initializer initializer;
     const std::string source = "class P {\n  a: number = 0;\n  b: number = 0;\n}\nlet o: P = {a: 1, b: 2};\n";
-    es2panda_Context *ctx = initializer.CreateContext("no_decl_objlit_key.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("no_decl_objlit_key.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
     const size_t keyPos = source.find("{a: 1") + 1;
@@ -203,7 +203,7 @@ TEST_F(RenameNoDeclFamilyTests, HandleRenameNoDeclStringLiteralSuccess)
     Initializer initializer;
     const std::string source = "console.log(\"lit\");\n";
     es2panda_Context *ctx =
-        initializer.CreateContext("no_decl_strlit_direct.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("no_decl_strlit_direct.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
     const size_t literalPos = source.find("lit");
@@ -224,7 +224,7 @@ TEST_F(RenameNoDeclFamilyTests, HandleRenameNoDeclIdentifierNullOpt)
     Initializer initializer;
     const std::string source = "class P {\n  a: number = 0;\n  b: number = 0;\n}\nlet o: P = {a: 1, b: 2};\n";
     es2panda_Context *ctx =
-        initializer.CreateContext("no_decl_ident_direct.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("no_decl_ident_direct.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
     const size_t keyPos = source.find("{a: 1") + 1;
@@ -248,7 +248,7 @@ TEST_F(RenameNoDeclFamilyTests, HandleStringLiteralRenameRejectsNonLiteral)
     Initializer initializer;
     const std::string source = "let alpha: number = 1;\n";
     es2panda_Context *ctx =
-        initializer.CreateContext("no_decl_strlit_guard.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("no_decl_strlit_guard.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
     const size_t alphaPos = source.find("alpha");
@@ -273,7 +273,7 @@ TEST_F(RenameNoDeclFamilyTests, HandleLabelRenameDirectArmsOnRealLabelNodes)
     Initializer initializer;
     const std::string source = LabelSource() + "let plain: number = 1;\n";
     es2panda_Context *ctx =
-        initializer.CreateContext("no_decl_label_direct.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("no_decl_label_direct.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
     const size_t breakLabelPos = source.find("break ") + strlen("break ");
@@ -330,7 +330,7 @@ TEST_F(RenameNoDeclFamilyTests, GetAssignedNameFallthroughAndNullParentArms)
         "let f: (a: number) => number = (a: number): number => a;\n"
         "f = (b: number): number => b + 1;\n";
     es2panda_Context *ctx =
-        initializer.CreateContext("no_decl_assigned_name.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("no_decl_assigned_name.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
     auto *ast = GetAstFromContext<AstNode>(ctx);
@@ -376,7 +376,7 @@ TEST_F(RenameNoDeclFamilyTests, GetNonAssignedNameOfDeclarationMemberExpressionA
         "let e: number = arr[0];\n"
         "let p: number = c.vv;\n";
     es2panda_Context *ctx =
-        initializer.CreateContext("no_decl_nonassigned.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("no_decl_nonassigned.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
     auto *ast = GetAstFromContext<AstNode>(ctx);
@@ -418,7 +418,7 @@ TEST_F(RenameNoDeclFamilyTests, FlowImportSpecifierPosition)
     Initializer initializer;
     const std::string source = "import { PI } from \"std/math/consts\";\nconsole.log(PI);\n";
     es2panda_Context *ctx =
-        initializer.CreateContext("no_decl_import_spec.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("no_decl_import_spec.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
     const size_t specPos = source.find("PI");
@@ -440,7 +440,7 @@ TEST_F(RenameNoDeclFamilyTests, FlowExportSpecifierPositionIsNotRenamable)
     Initializer initializer;
     const std::string source = "let x: number = 1;\nexport { x };\n";
     es2panda_Context *ctx =
-        initializer.CreateContext("no_decl_export_spec.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("no_decl_export_spec.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
     const size_t specPos = source.find("export { x }") + strlen("export { ");

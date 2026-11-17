@@ -41,8 +41,7 @@ protected:
     static void GenerateContexts(Initializer &initializer)
     {
         contexts_ =
-            initializer.CreateContext("GetNodeInfoStructDecalaration.ets", ES2PANDA_STATE_PARSED, R"('use static'
-struct Index {};
+            initializer.CreateContext("GetNodeInfoStructDecalaration.ats", ES2PANDA_STATE_PARSED, R"(struct Index {};
 struct Person {
     name: string;
     age: number;
@@ -73,7 +72,7 @@ TEST_F(LspGetNodeInfoStructDecalarationTests, GetNodeInfoStructDecalarationTest2
 TEST_F(LspGetNodeInfoStructDecalarationTests, GetNodeInfoStructDecalarationTest3)
 {
     LSPAPI const *lspApi = GetImpl();
-    const size_t offset = 20;
+    const size_t offset = 7;
     auto result = lspApi->getNodeInfosByDefinitionData(contexts_, nullptr, offset);
     const size_t expectedSize = 1;
     std::vector<NodeInfo> expectedResult = {{"Index", ark::es2panda::ir::AstNodeType::STRUCT_DECLARATION}};
@@ -87,7 +86,7 @@ TEST_F(LspGetNodeInfoStructDecalarationTests, GetNodeInfoStructDecalarationTest3
 TEST_F(LspGetNodeInfoStructDecalarationTests, GetNodeInfoStructDecalarationTest4)
 {
     LSPAPI const *lspApi = GetImpl();
-    const size_t offset = 38;
+    const size_t offset = 25;
     auto result = lspApi->getNodeInfosByDefinitionData(contexts_, nullptr, offset);
     const size_t expectedSize = 1;
     std::vector<NodeInfo> expectedResult = {{"Person", ark::es2panda::ir::AstNodeType::STRUCT_DECLARATION}};

@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -28,7 +28,7 @@ TEST_F(LspSuggestionTests, canBeConvertedToAsync)
 {
     const char *source = "function add(x: number, y: number): number\n {return x + y;};";
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("sug-diag.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("sug-diag.ats", ES2PANDA_STATE_CHECKED, source);
     auto ast = GetAstFromContext<ark::es2panda::ir::AstNode>(ctx);
     auto node = ast->FindChild([](ark::es2panda::ir::AstNode *childNode) {
         return childNode->Type() == ark::es2panda::ir::AstNodeType::FUNCTION_EXPRESSION;
@@ -43,7 +43,7 @@ TEST_F(LspSuggestionTests, isFixablePromiseArgument)
         "function add(x: number, y: number): number\n {return x + y;}"
         "\nconsole.log(add(1,2));";
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("sug-diag.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("sug-diag.ats", ES2PANDA_STATE_CHECKED, source);
     auto ast = GetAstFromContext<ark::es2panda::ir::AstNode>(ctx);
     std::unordered_map<std::string, bool> visitedNestedConvertibleFunctions;
     auto node = ast->FindChild([](ark::es2panda::ir::AstNode *childNode) {
@@ -58,7 +58,7 @@ TEST_F(LspSuggestionTests, hasSupportedNumberOfArguments)
         "function fetchData():Promise<string>{\n"
         "\nreturn Promise.resolve(\"Success\");\n}\nfetchData().then();";
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("token-pos-literal.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("token-pos-literal.ats", ES2PANDA_STATE_CHECKED, source);
     auto ast = GetAstFromContext<ark::es2panda::ir::AstNode>(ctx);
     std::vector<ark::es2panda::ir::AstNode *> callExprs;
     ast->FindChild([&callExprs](ark::es2panda::ir::AstNode *node) {
@@ -76,7 +76,7 @@ TEST_F(LspSuggestionTests, hasSupportedNumberOfArguments2)
         "function fetchData():Promise<string>{\n"
         "\nreturn Promise.reject(\"Error\");\n}\nfetchData().catch();";
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("token-pos-literal.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("token-pos-literal.ats", ES2PANDA_STATE_CHECKED, source);
     auto ast = GetAstFromContext<ark::es2panda::ir::AstNode>(ctx);
     std::vector<ark::es2panda::ir::AstNode *> callExprs;
     ast->FindChild([&callExprs](ark::es2panda::ir::AstNode *node) {
@@ -95,7 +95,7 @@ TEST_F(LspSuggestionTests, hasSupportedNumberOfArguments3)
         "function fetchData():Promise<string>{\nreturn Promise.resolve(\"Success\");\n}"
         "\nfetchData().finally();";
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("token-pos-literal.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("token-pos-literal.ats", ES2PANDA_STATE_CHECKED, source);
     auto ast = GetAstFromContext<ark::es2panda::ir::AstNode>(ctx);
     std::vector<ark::es2panda::ir::AstNode *> callExprs;
     ast->FindChild([&callExprs](ark::es2panda::ir::AstNode *node) {
@@ -113,7 +113,7 @@ TEST_F(LspSuggestionTests, hasSupportedNumberOfArguments4)
         "function fetchData(name:string):Promise<string>{\n"
         "\nreturn Promise.resolve(\"Success\");\n}\nfetchData(\"test\").finally();";
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("token-pos-literal.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("token-pos-literal.ats", ES2PANDA_STATE_CHECKED, source);
     auto ast = GetAstFromContext<ark::es2panda::ir::AstNode>(ctx);
     std::vector<ark::es2panda::ir::AstNode *> callExprs;
     ast->FindChild([&callExprs](ark::es2panda::ir::AstNode *node) {
@@ -132,7 +132,7 @@ TEST_F(LspSuggestionTests, GetSuggestionDiagnostics)
         "function fetchData(){\nreturn Promise.resolve(\"h\")\n;}\nfunction processData()"
         "{\nreturn fetchData().finally();\n};\nprocessData();\n";
     Initializer initializer = Initializer();
-    es2panda_Context *context = initializer.CreateContext("sug-diag.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *context = initializer.CreateContext("sug-diag.ats", ES2PANDA_STATE_CHECKED, source);
     auto ast = GetAstFromContext<ark::es2panda::ir::AstNode>(context);
     auto diag = ark::es2panda::lsp::GetSuggestionDiagnosticsImpl(ast, context);
     const auto message = "This_may_be_converted_to_an_async_function";
@@ -154,7 +154,7 @@ TEST_F(LspSuggestionTests, GetSuggestionDiagnostics2)
 {
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("ds1.ets", ES2PANDA_STATE_CHECKED,
+        initializer.CreateContext("ds1.ats", ES2PANDA_STATE_CHECKED,
                                   "function fetchData(){\nreturn Promise.resolve(\"h\")\n;}\nfunction processData()"
                                   "{\nreturn fetchData().finally();\n};\nprocessData();\n");
     LSPAPI const *lspApi = GetImpl();
@@ -177,7 +177,7 @@ TEST_F(LspSuggestionTests, GetSuggestionDiagnostics2)
 TEST_F(LspSuggestionTests, GetSuggestionDiagnosticsFixCrash1)
 {
     Initializer initializer = Initializer();
-    std::vector<std::string> files = {"GetSuggestionDiagnosticsFixCrash1.ets"};
+    std::vector<std::string> files = {"GetSuggestionDiagnosticsFixCrash1.ats"};
     std::vector<std::string> texts = {R"delimiter(
 build() {
     Column() {
@@ -213,7 +213,7 @@ TEST_F(LspSuggestionTests, isPromiseHandler)
         "function fetchData(name:string):Promise<string>{\n"
         "\nreturn Promise.resolve(\"Success\");\n}\nfetchData(\"test\").finally();";
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("sug-diag.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("sug-diag.ats", ES2PANDA_STATE_CHECKED, source);
     auto ast = GetAstFromContext<ark::es2panda::ir::AstNode>(ctx);
     std::vector<ark::es2panda::ir::AstNode *> callExprs;
     ast->FindChild([&callExprs](ark::es2panda::ir::AstNode *node) {
@@ -232,7 +232,7 @@ TEST_F(LspSuggestionTests, isPromiseHandler2)
         "function fetchData():Promise<string>{\n"
         "\nreturn Promise.reject(\"Error\");\n}\nfetchData().catch();";
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("sug-diag.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("sug-diag.ats", ES2PANDA_STATE_CHECKED, source);
     auto ast = GetAstFromContext<ark::es2panda::ir::AstNode>(ctx);
     std::vector<ark::es2panda::ir::AstNode *> callExprs;
     ast->FindChild([&callExprs](ark::es2panda::ir::AstNode *node) {
@@ -251,7 +251,7 @@ TEST_F(LspSuggestionTests, isPromiseHandler3)
         "function fetchData():Promise<string>{\n"
         "\nreturn Promise.resolve(\"Success\");\n}\nfetchData().then();";
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("sug-diag.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("sug-diag.ats", ES2PANDA_STATE_CHECKED, source);
     auto ast = GetAstFromContext<ark::es2panda::ir::AstNode>(ctx);
     std::vector<ark::es2panda::ir::AstNode *> callExprs;
     ast->FindChild([&callExprs](ark::es2panda::ir::AstNode *node) {
@@ -270,7 +270,7 @@ TEST_F(LspSuggestionTests, isPromiseHandler4)
         "function fetchData(name: string,name2:string):Promise<string>{\n"
         "\nreturn Promise.resolve(\"Success\");\n}\nfetchData(\"test\",\"test2\").finally();";
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("sug-diag.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("sug-diag.ats", ES2PANDA_STATE_CHECKED, source);
     auto ast = GetAstFromContext<ark::es2panda::ir::AstNode>(ctx);
     std::vector<ark::es2panda::ir::AstNode *> callExprs;
     ast->FindChild([&callExprs](ark::es2panda::ir::AstNode *node) {

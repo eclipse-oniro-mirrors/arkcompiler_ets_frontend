@@ -38,18 +38,18 @@ TEST_F(LspQuickInfo2Tests, HoverAnnotatedVariableDeclaration)
 {
     const std::string source = "let annotated: number = 1;";
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qi2_var.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *ctx = initializer.CreateContext("qi2_var.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     LSPAPI const *lspApi = GetImpl();
 
     auto marker = FindMarker(source, "annotated:");
     ASSERT_NE(marker, std::nullopt);
-    auto info = lspApi->getQuickInfoAtPosition("qi2_var.ets", ctx, *marker);
+    auto info = lspApi->getQuickInfoAtPosition("qi2_var.ats", ctx, *marker);
     initializer.DestroyContext(ctx);
 
     EXPECT_EQ(info.GetKind(), "property");
     EXPECT_EQ(info.GetKindModifiers(), "static public");
-    EXPECT_EQ(info.GetFileName(), "qi2_var.ets");
+    EXPECT_EQ(info.GetFileName(), "qi2_var.ats");
     EXPECT_EQ(info.GetTextSpan().start, *marker);
     EXPECT_EQ(info.GetTextSpan().length, std::string("annotated").size());
     std::vector<SymbolDisplayPart> expected;
@@ -66,18 +66,18 @@ TEST_F(LspQuickInfo2Tests, HoverVariableUsageShowsDeclaration)
 {
     const std::string source = "let annotated: number = 1;\nlet usage = annotated;";
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qi2_var_usage.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *ctx = initializer.CreateContext("qi2_var_usage.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     LSPAPI const *lspApi = GetImpl();
 
     auto marker = FindMarker(source, "annotated;");
     ASSERT_NE(marker, std::nullopt);
-    auto info = lspApi->getQuickInfoAtPosition("qi2_var_usage.ets", ctx, *marker);
+    auto info = lspApi->getQuickInfoAtPosition("qi2_var_usage.ats", ctx, *marker);
     initializer.DestroyContext(ctx);
 
     EXPECT_EQ(info.GetKind(), "property");
     EXPECT_EQ(info.GetKindModifiers(), "static public");
-    EXPECT_EQ(info.GetFileName(), "qi2_var_usage.ets");
+    EXPECT_EQ(info.GetFileName(), "qi2_var_usage.ats");
     EXPECT_EQ(info.GetTextSpan().start, *marker);
     EXPECT_EQ(info.GetTextSpan().length, std::string("annotated").size());
     std::vector<SymbolDisplayPart> expected;
@@ -94,18 +94,18 @@ TEST_F(LspQuickInfo2Tests, HoverInferredTypeVariable)
 {
     const std::string source = "let inferred = 2.5;";
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qi2_inferred.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *ctx = initializer.CreateContext("qi2_inferred.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     LSPAPI const *lspApi = GetImpl();
 
     auto marker = FindMarker(source, "inferred =");
     ASSERT_NE(marker, std::nullopt);
-    auto info = lspApi->getQuickInfoAtPosition("qi2_inferred.ets", ctx, *marker);
+    auto info = lspApi->getQuickInfoAtPosition("qi2_inferred.ats", ctx, *marker);
     initializer.DestroyContext(ctx);
 
     EXPECT_EQ(info.GetKind(), "property");
     EXPECT_EQ(info.GetKindModifiers(), "static public");
-    EXPECT_EQ(info.GetFileName(), "qi2_inferred.ets");
+    EXPECT_EQ(info.GetFileName(), "qi2_inferred.ats");
     EXPECT_EQ(info.GetTextSpan().start, *marker);
     EXPECT_EQ(info.GetTextSpan().length, std::string("inferred").size());
     std::vector<SymbolDisplayPart> expected;
@@ -124,18 +124,18 @@ TEST_F(LspQuickInfo2Tests, HoverFunctionDeclaration)
     return a + b;
 })";
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qi2_func.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *ctx = initializer.CreateContext("qi2_func.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     LSPAPI const *lspApi = GetImpl();
 
     auto marker = FindMarker(source, "add(a");
     ASSERT_NE(marker, std::nullopt);
-    auto info = lspApi->getQuickInfoAtPosition("qi2_func.ets", ctx, *marker);
+    auto info = lspApi->getQuickInfoAtPosition("qi2_func.ats", ctx, *marker);
     initializer.DestroyContext(ctx);
 
     EXPECT_EQ(info.GetKind(), "method");
     EXPECT_EQ(info.GetKindModifiers(), "static public");
-    EXPECT_EQ(info.GetFileName(), "qi2_func.ets");
+    EXPECT_EQ(info.GetFileName(), "qi2_func.ats");
     EXPECT_EQ(info.GetTextSpan().start, *marker);
     EXPECT_EQ(info.GetTextSpan().length, std::string("add").size());
     std::vector<SymbolDisplayPart> expected;
@@ -167,18 +167,18 @@ TEST_F(LspQuickInfo2Tests, HoverFunctionCallSite)
 }
 let total = add(1, 2);)";
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qi2_func_call.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *ctx = initializer.CreateContext("qi2_func_call.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     LSPAPI const *lspApi = GetImpl();
 
     auto marker = FindMarker(source, "add(1, 2)");
     ASSERT_NE(marker, std::nullopt);
-    auto info = lspApi->getQuickInfoAtPosition("qi2_func_call.ets", ctx, *marker);
+    auto info = lspApi->getQuickInfoAtPosition("qi2_func_call.ats", ctx, *marker);
     initializer.DestroyContext(ctx);
 
     EXPECT_EQ(info.GetKind(), "method");
     EXPECT_EQ(info.GetKindModifiers(), "static public");
-    EXPECT_EQ(info.GetFileName(), "qi2_func_call.ets");
+    EXPECT_EQ(info.GetFileName(), "qi2_func_call.ats");
     EXPECT_EQ(info.GetTextSpan().start, *marker);
     EXPECT_EQ(info.GetTextSpan().length, std::string("add").size());
     std::vector<SymbolDisplayPart> expected;
@@ -220,7 +220,7 @@ TEST_F(LspQuickInfo2Tests, HoverClassDeclarationAndProperty)
 {
     const std::string source = ClassMembersSource();
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qi2_class.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *ctx = initializer.CreateContext("qi2_class.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     LSPAPI const *lspApi = GetImpl();
 
@@ -230,9 +230,9 @@ TEST_F(LspQuickInfo2Tests, HoverClassDeclarationAndProperty)
     ASSERT_NE(mParcel, std::nullopt);
     ASSERT_NE(mParcelCtor, std::nullopt);
     ASSERT_NE(mSize, std::nullopt);
-    auto classDecl = lspApi->getQuickInfoAtPosition("qi2_class.ets", ctx, *mParcel);
-    auto classUsage = lspApi->getQuickInfoAtPosition("qi2_class.ets", ctx, *mParcelCtor);
-    auto propDecl = lspApi->getQuickInfoAtPosition("qi2_class.ets", ctx, *mSize);
+    auto classDecl = lspApi->getQuickInfoAtPosition("qi2_class.ats", ctx, *mParcel);
+    auto classUsage = lspApi->getQuickInfoAtPosition("qi2_class.ats", ctx, *mParcelCtor);
+    auto propDecl = lspApi->getQuickInfoAtPosition("qi2_class.ats", ctx, *mSize);
     initializer.DestroyContext(ctx);
 
     std::vector<SymbolDisplayPart> expectedClass;
@@ -242,7 +242,7 @@ TEST_F(LspQuickInfo2Tests, HoverClassDeclarationAndProperty)
 
     EXPECT_EQ(classDecl.GetKind(), "class");
     EXPECT_EQ(classDecl.GetKindModifiers(), "");
-    EXPECT_EQ(classDecl.GetFileName(), "qi2_class.ets");
+    EXPECT_EQ(classDecl.GetFileName(), "qi2_class.ats");
     EXPECT_EQ(classDecl.GetTextSpan().start, *mParcel);
     EXPECT_EQ(classDecl.GetTextSpan().length, std::string("Parcel").size());
     EXPECT_EQ(classDecl.GetDisplayParts(), expectedClass);
@@ -272,7 +272,7 @@ TEST_F(LspQuickInfo2Tests, HoverClassMethodMembers)
 {
     const std::string source = ClassMembersSource();
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qi2_class.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *ctx = initializer.CreateContext("qi2_class.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     LSPAPI const *lspApi = GetImpl();
 
@@ -280,9 +280,9 @@ TEST_F(LspQuickInfo2Tests, HoverClassMethodMembers)
     auto mParcelGetSize = FindMarker(source, "parcel.getSize();");
     ASSERT_NE(mGetSize, std::nullopt);
     ASSERT_NE(mParcelGetSize, std::nullopt);
-    auto methodDecl = lspApi->getQuickInfoAtPosition("qi2_class.ets", ctx, *mGetSize);
+    auto methodDecl = lspApi->getQuickInfoAtPosition("qi2_class.ats", ctx, *mGetSize);
     auto methodUsage =
-        lspApi->getQuickInfoAtPosition("qi2_class.ets", ctx, *mParcelGetSize + std::string("parcel.").size());
+        lspApi->getQuickInfoAtPosition("qi2_class.ats", ctx, *mParcelGetSize + std::string("parcel.").size());
     initializer.DestroyContext(ctx);
 
     std::vector<SymbolDisplayPart> expectedMethod;
@@ -314,18 +314,18 @@ TEST_F(LspQuickInfo2Tests, HoverInterfaceDeclaration)
     area: number;
 })";
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qi2_iface.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *ctx = initializer.CreateContext("qi2_iface.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     LSPAPI const *lspApi = GetImpl();
 
     auto marker = FindMarker(source, "Shape {");
     ASSERT_NE(marker, std::nullopt);
-    auto info = lspApi->getQuickInfoAtPosition("qi2_iface.ets", ctx, *marker);
+    auto info = lspApi->getQuickInfoAtPosition("qi2_iface.ats", ctx, *marker);
     initializer.DestroyContext(ctx);
 
     EXPECT_EQ(info.GetKind(), "interface");
     EXPECT_EQ(info.GetKindModifiers(), "static public");
-    EXPECT_EQ(info.GetFileName(), "qi2_iface.ets");
+    EXPECT_EQ(info.GetFileName(), "qi2_iface.ats");
     EXPECT_EQ(info.GetTextSpan().start, *marker);
     EXPECT_EQ(info.GetTextSpan().length, std::string("Shape").size());
     std::vector<SymbolDisplayPart> expected;
@@ -339,18 +339,18 @@ TEST_F(LspQuickInfo2Tests, HoverUnionTypeVariable)
 {
     const std::string source = "let unionValue: string | number = 1;";
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qi2_union.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *ctx = initializer.CreateContext("qi2_union.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     LSPAPI const *lspApi = GetImpl();
 
     auto marker = FindMarker(source, "unionValue:");
     ASSERT_NE(marker, std::nullopt);
-    auto info = lspApi->getQuickInfoAtPosition("qi2_union.ets", ctx, *marker);
+    auto info = lspApi->getQuickInfoAtPosition("qi2_union.ats", ctx, *marker);
     initializer.DestroyContext(ctx);
 
     EXPECT_EQ(info.GetKind(), "property");
     EXPECT_EQ(info.GetKindModifiers(), "static public");
-    EXPECT_EQ(info.GetFileName(), "qi2_union.ets");
+    EXPECT_EQ(info.GetFileName(), "qi2_union.ats");
     EXPECT_EQ(info.GetTextSpan().start, *marker);
     EXPECT_EQ(info.GetTextSpan().length, std::string("unionValue").size());
     std::vector<SymbolDisplayPart> expected;
@@ -368,18 +368,18 @@ TEST_F(LspQuickInfo2Tests, HoverFunctionTypeAliasVariable)
     const std::string source = R"(type Handler = (input: string, count: number) => boolean;
 let fnValue: Handler;)";
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qi2_fn_type.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *ctx = initializer.CreateContext("qi2_fn_type.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     LSPAPI const *lspApi = GetImpl();
 
     auto marker = FindMarker(source, "fnValue:");
     ASSERT_NE(marker, std::nullopt);
-    auto info = lspApi->getQuickInfoAtPosition("qi2_fn_type.ets", ctx, *marker);
+    auto info = lspApi->getQuickInfoAtPosition("qi2_fn_type.ats", ctx, *marker);
     initializer.DestroyContext(ctx);
 
     EXPECT_EQ(info.GetKind(), "property");
     EXPECT_EQ(info.GetKindModifiers(), "static public");
-    EXPECT_EQ(info.GetFileName(), "qi2_fn_type.ets");
+    EXPECT_EQ(info.GetFileName(), "qi2_fn_type.ats");
     EXPECT_EQ(info.GetTextSpan().start, *marker);
     EXPECT_EQ(info.GetTextSpan().length, std::string("fnValue").size());
     std::vector<SymbolDisplayPart> expected;
@@ -398,18 +398,18 @@ TEST_F(LspQuickInfo2Tests, HoverGenericFunctionDeclaration)
     return value;
 })";
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qi2_generic.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *ctx = initializer.CreateContext("qi2_generic.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     LSPAPI const *lspApi = GetImpl();
 
     auto marker = FindMarker(source, "wrap<T>");
     ASSERT_NE(marker, std::nullopt);
-    auto info = lspApi->getQuickInfoAtPosition("qi2_generic.ets", ctx, *marker);
+    auto info = lspApi->getQuickInfoAtPosition("qi2_generic.ats", ctx, *marker);
     initializer.DestroyContext(ctx);
 
     EXPECT_EQ(info.GetKind(), "method");
     EXPECT_EQ(info.GetKindModifiers(), "static public");
-    EXPECT_EQ(info.GetFileName(), "qi2_generic.ets");
+    EXPECT_EQ(info.GetFileName(), "qi2_generic.ats");
     EXPECT_EQ(info.GetTextSpan().start, *marker);
     EXPECT_EQ(info.GetTextSpan().length, std::string("wrap").size());
     std::vector<SymbolDisplayPart> expected;
@@ -435,7 +435,7 @@ TEST_F(LspQuickInfo2Tests, HoverLiteralTypeVariables)
 {
     const std::string source = "let strLit = \"abc\";\nlet numLit = 42;";
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qi2_literal.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *ctx = initializer.CreateContext("qi2_literal.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     LSPAPI const *lspApi = GetImpl();
 
@@ -443,8 +443,8 @@ TEST_F(LspQuickInfo2Tests, HoverLiteralTypeVariables)
     auto mNumLit = FindMarker(source, "numLit =");
     ASSERT_NE(mStrLit, std::nullopt);
     ASSERT_NE(mNumLit, std::nullopt);
-    auto strInfo = lspApi->getQuickInfoAtPosition("qi2_literal.ets", ctx, *mStrLit);
-    auto numInfo = lspApi->getQuickInfoAtPosition("qi2_literal.ets", ctx, *mNumLit);
+    auto strInfo = lspApi->getQuickInfoAtPosition("qi2_literal.ats", ctx, *mStrLit);
+    auto numInfo = lspApi->getQuickInfoAtPosition("qi2_literal.ats", ctx, *mNumLit);
     initializer.DestroyContext(ctx);
 
     std::vector<SymbolDisplayPart> expectedStr;
@@ -457,7 +457,7 @@ TEST_F(LspQuickInfo2Tests, HoverLiteralTypeVariables)
 
     EXPECT_EQ(strInfo.GetKind(), "property");
     EXPECT_EQ(strInfo.GetKindModifiers(), "static public");
-    EXPECT_EQ(strInfo.GetFileName(), "qi2_literal.ets");
+    EXPECT_EQ(strInfo.GetFileName(), "qi2_literal.ats");
     EXPECT_EQ(strInfo.GetTextSpan().start, *mStrLit);
     EXPECT_EQ(strInfo.GetTextSpan().length, std::string("strLit").size());
     EXPECT_EQ(strInfo.GetDisplayParts(), expectedStr);
@@ -485,7 +485,7 @@ TEST_F(LspQuickInfo2Tests, HoverEnumMember)
 }
 let heading: Direction = Direction.Up;)";
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qi2_enum.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *ctx = initializer.CreateContext("qi2_enum.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     LSPAPI const *lspApi = GetImpl();
 
@@ -493,8 +493,8 @@ let heading: Direction = Direction.Up;)";
     auto mDirUp = FindMarker(source, "Direction.Up");
     ASSERT_NE(mUp, std::nullopt);
     ASSERT_NE(mDirUp, std::nullopt);
-    auto memberDecl = lspApi->getQuickInfoAtPosition("qi2_enum.ets", ctx, *mUp);
-    auto memberUsage = lspApi->getQuickInfoAtPosition("qi2_enum.ets", ctx, *mDirUp + std::string("Direction.").size());
+    auto memberDecl = lspApi->getQuickInfoAtPosition("qi2_enum.ats", ctx, *mUp);
+    auto memberUsage = lspApi->getQuickInfoAtPosition("qi2_enum.ats", ctx, *mDirUp + std::string("Direction.").size());
     initializer.DestroyContext(ctx);
 
     std::vector<SymbolDisplayPart> expected;
@@ -508,7 +508,7 @@ let heading: Direction = Direction.Up;)";
 
     EXPECT_EQ(memberDecl.GetKind(), "enum member");
     EXPECT_EQ(memberDecl.GetKindModifiers(), "static public readonly");
-    EXPECT_EQ(memberDecl.GetFileName(), "qi2_enum.ets");
+    EXPECT_EQ(memberDecl.GetFileName(), "qi2_enum.ats");
     EXPECT_EQ(memberDecl.GetTextSpan().start, *mUp);
     EXPECT_EQ(memberDecl.GetTextSpan().length, std::string("Up").size());
     EXPECT_EQ(memberDecl.GetDisplayParts(), expected);
@@ -525,18 +525,18 @@ TEST_F(LspQuickInfo2Tests, HoverDeprecatedVariableShowsDeprecatedTag)
     const std::string source = R"(/** @deprecated use modernValue instead */
 let legacyValue: number = 0;)";
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qi2_deprecated.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *ctx = initializer.CreateContext("qi2_deprecated.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     LSPAPI const *lspApi = GetImpl();
 
     auto marker = FindMarker(source, "legacyValue:");
     ASSERT_NE(marker, std::nullopt);
-    auto info = lspApi->getQuickInfoAtPosition("qi2_deprecated.ets", ctx, *marker);
+    auto info = lspApi->getQuickInfoAtPosition("qi2_deprecated.ats", ctx, *marker);
     initializer.DestroyContext(ctx);
 
     EXPECT_EQ(info.GetKind(), "property");
     EXPECT_EQ(info.GetKindModifiers(), "static public");
-    EXPECT_EQ(info.GetFileName(), "qi2_deprecated.ets");
+    EXPECT_EQ(info.GetFileName(), "qi2_deprecated.ats");
     EXPECT_EQ(info.GetTextSpan().start, *marker);
     EXPECT_EQ(info.GetTextSpan().length, std::string("legacyValue").size());
     std::vector<SymbolDisplayPart> expected;
@@ -559,7 +559,7 @@ TEST_F(LspQuickInfo2Tests, HoverCommentStringOperatorReturnsEmpty)
 let emptyProbe: number = 1 + 2;
 let emptyStr = "hello";)";
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qi2_empty.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *ctx = initializer.CreateContext("qi2_empty.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     LSPAPI const *lspApi = GetImpl();
 
@@ -569,9 +569,9 @@ let emptyStr = "hello";)";
     ASSERT_NE(mLeading, std::nullopt);
     ASSERT_NE(mOp, std::nullopt);
     ASSERT_NE(mHello, std::nullopt);
-    auto commentInfo = lspApi->getQuickInfoAtPosition("qi2_empty.ets", ctx, *mLeading);
-    auto operatorInfo = lspApi->getQuickInfoAtPosition("qi2_empty.ets", ctx, *mOp + 2);
-    auto stringInfo = lspApi->getQuickInfoAtPosition("qi2_empty.ets", ctx, *mHello + 1);
+    auto commentInfo = lspApi->getQuickInfoAtPosition("qi2_empty.ats", ctx, *mLeading);
+    auto operatorInfo = lspApi->getQuickInfoAtPosition("qi2_empty.ats", ctx, *mOp + 2);
+    auto stringInfo = lspApi->getQuickInfoAtPosition("qi2_empty.ats", ctx, *mHello + 1);
     initializer.DestroyContext(ctx);
 
     EXPECT_EQ(commentInfo, QuickInfo());
@@ -581,7 +581,7 @@ let emptyStr = "hello";)";
 
 TEST_F(LspQuickInfo2Tests, HoverImportAliasShowsOriginalDeclaration)
 {
-    std::vector<std::string> files = {"qi2_alias_export.ets", "qi2_alias_import.ets"};
+    std::vector<std::string> files = {"qi2_alias_export.ats", "qi2_alias_import.ats"};
     std::vector<std::string> texts = {R"(export function OriginalFunc(a: number): number {
     return a;
 }
@@ -630,7 +630,7 @@ let aliasResult = RenamedFunc(1);
 
 TEST_F(LspQuickInfo2Tests, HoverImportedInterfaceObjectLiteralAssignmentProperty)
 {
-    std::vector<std::string> files = {"qi2_config_lib.ets", "qi2_config_main.ets"};
+    std::vector<std::string> files = {"qi2_config_lib.ats", "qi2_config_main.ats"};
     std::vector<std::string> texts = {R"(export interface Config {
     field: string;
 })",
@@ -678,7 +678,7 @@ let config: Config = { field: "v" };
 
 TEST_F(LspQuickInfo2Tests, HoverImportedClassObjectLiteralClassProperty)
 {
-    std::vector<std::string> files = {"qi2_cls_lib.ets", "qi2_cls_main.ets"};
+    std::vector<std::string> files = {"qi2_cls_lib.ats", "qi2_cls_main.ats"};
     std::vector<std::string> texts = {R"(export class Config {
     field: string = "";
 })",

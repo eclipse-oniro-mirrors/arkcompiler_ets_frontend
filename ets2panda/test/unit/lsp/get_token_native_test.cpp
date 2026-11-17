@@ -21,7 +21,7 @@ using ark::es2panda::lsp::Initializer;
 TEST_F(LSPAPITests, GetTokenNative1)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("token_native_1.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("token_native_1.ats", ES2PANDA_STATE_CHECKED,
                                                       "class Calc {\n  native add(arg1: int, arg2:int): int;\n}");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     size_t const offset = 24;
@@ -35,7 +35,7 @@ TEST_F(LSPAPITests, GetTokenNative2)
 {
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("token_native_2.ets", ES2PANDA_STATE_CHECKED,
+        initializer.CreateContext("token_native_2.ats", ES2PANDA_STATE_CHECKED,
                                   "class Calc {\n  //中文测试\nnative add(arg1: int, arg2:int): int;\n}");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     size_t const offset = 31;

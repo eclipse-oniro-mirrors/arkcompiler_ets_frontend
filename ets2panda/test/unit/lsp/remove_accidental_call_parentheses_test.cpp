@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -56,7 +56,7 @@ const user = new User();
 const name = user.name();
     )";
 
-    es2panda_Context *ctx = initializer.CreateContext("rmv_accidental_call_parens_getter_call.ets",
+    es2panda_Context *ctx = initializer.CreateContext("rmv_accidental_call_parens_getter_call.ats",
                                                       ES2PANDA_STATE_CHECKED, sourceCode.c_str());
     std::vector<int> errorCodes(ERROR_CODES.begin(), ERROR_CODES.end());
     CodeFixOptions options {CreateToken(), ark::es2panda::lsp::FormatCodeSettings(), {}};
@@ -80,7 +80,7 @@ const obj = { value: 42 };
 const z = obj.value(;
     )";
 
-    es2panda_Context *ctx = initializer.CreateContext("rmv_accidental_call_parens_malformed_call_expr.ets",
+    es2panda_Context *ctx = initializer.CreateContext("rmv_accidental_call_parens_malformed_call_expr.ats",
                                                       ES2PANDA_STATE_CHECKED, sourceCode.c_str());
     std::vector<int> errorCodes(ERROR_CODES.begin(), ERROR_CODES.end());
     CodeFixOptions options {CreateToken(), ark::es2panda::lsp::FormatCodeSettings(), {}};
@@ -102,7 +102,7 @@ const obj = new MyObj();
 const z = obj.value()
     )";
 
-    es2panda_Context *ctx = initializer.CreateContext("rmv_accidental_call_parens_nonfunc_property_call.ets",
+    es2panda_Context *ctx = initializer.CreateContext("rmv_accidental_call_parens_nonfunc_property_call.ats",
                                                       ES2PANDA_STATE_CHECKED, sourceCode.c_str());
     const size_t c1 = 1;
     const size_t c2 = 2;
@@ -134,7 +134,7 @@ const obj = new A();
 const y = obj.calc();
     )";
 
-    es2panda_Context *ctx = initializer.CreateContext("rmv_accidental_call_parens_valid_call.ets",
+    es2panda_Context *ctx = initializer.CreateContext("rmv_accidental_call_parens_valid_call.ats",
                                                       ES2PANDA_STATE_CHECKED, sourceCode.c_str());
     std::vector<int> errorCodes(ERROR_CODES.begin(), ERROR_CODES.end());
     CodeFixOptions options {CreateToken(), ark::es2panda::lsp::FormatCodeSettings(), {}};

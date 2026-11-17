@@ -63,7 +63,7 @@ TEST_F(LspRenameConflictTests, RenameOnNumberLiteralFails)
 {
     const std::string fileContent = "let x = 42;\nconsole.log(x);\n";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("rename_num.ets", ES2PANDA_STATE_CHECKED, fileContent.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("rename_num.ats", ES2PANDA_STATE_CHECKED, fileContent.c_str());
     ASSERT_NE(ctx, nullptr);
 
     std::string pandaLibPath = GetLibPathFromContext(ctx);
@@ -87,7 +87,7 @@ TEST_F(LspRenameConflictTests, RenameOnEmptyPositionFails)
 {
     const std::string fileContent = "let x = 1;\nconsole.log(x);\n";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("rename_empty.ets", ES2PANDA_STATE_CHECKED, fileContent.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("rename_empty.ats", ES2PANDA_STATE_CHECKED, fileContent.c_str());
     ASSERT_NE(ctx, nullptr);
 
     std::string pandaLibPath = GetLibPathFromContext(ctx);
@@ -111,7 +111,7 @@ TEST_F(LspRenameConflictTests, RenameOnPlainStringLiteralFails)
 {
     const std::string fileContent = "let msg = \"hello world\";\nconsole.log(msg);\n";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("rename_str.ets", ES2PANDA_STATE_CHECKED, fileContent.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("rename_str.ats", ES2PANDA_STATE_CHECKED, fileContent.c_str());
     ASSERT_NE(ctx, nullptr);
 
     std::string pandaLibPath = GetLibPathFromContext(ctx);
@@ -136,7 +136,7 @@ TEST_F(LspRenameConflictTests, RenameOnLocalVariableSucceeds)
     const std::string fileContent =
         "let myVar = 1;\nfunction use(): number {\n  return myVar;\n}\nconsole.log(myVar);\n";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("rename_var.ets", ES2PANDA_STATE_CHECKED, fileContent.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("rename_var.ats", ES2PANDA_STATE_CHECKED, fileContent.c_str());
     ASSERT_NE(ctx, nullptr);
 
     std::string pandaLibPath = GetLibPathFromContext(ctx);
@@ -161,7 +161,7 @@ TEST_F(LspRenameConflictTests, RenameOnLibrarySymbolFails)
 {
     const std::string fileContent = "let x = 1;\nconsole.log(x);\n";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("rename_lib.ets", ES2PANDA_STATE_CHECKED, fileContent.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("rename_lib.ats", ES2PANDA_STATE_CHECKED, fileContent.c_str());
     ASSERT_NE(ctx, nullptr);
 
     std::string pandaLibPath = GetLibPathFromContext(ctx);
@@ -187,7 +187,7 @@ TEST_F(LspRenameConflictTests, DISABLED_RenameOnDeclarationFileSymbolFails)
     ark::es2panda::lsp::Initializer initializer;
     const std::string probeSource = "let probe = 1;\nconsole.log(probe);\n";
     auto *probeCtx =
-        initializer.CreateContext("rename_decl_path_probe.ets", ES2PANDA_STATE_CHECKED, probeSource.c_str());
+        initializer.CreateContext("rename_decl_path_probe.ats", ES2PANDA_STATE_CHECKED, probeSource.c_str());
     ASSERT_NE(probeCtx, nullptr);
     std::string pandaLibPath = GetLibPathFromContext(probeCtx);
     initializer.DestroyContext(probeCtx);
@@ -214,7 +214,7 @@ TEST_F(LspRenameConflictTests, RenameOnFunctionParameterSucceeds)
     const std::string fileContent =
         "function add(a: number, b: number): number {\n  return a + b;\n}\nconsole.log(add(1, 2));\n";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("rename_param.ets", ES2PANDA_STATE_CHECKED, fileContent.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("rename_param.ats", ES2PANDA_STATE_CHECKED, fileContent.c_str());
     ASSERT_NE(ctx, nullptr);
 
     std::string pandaLibPath = GetLibPathFromContext(ctx);
@@ -251,7 +251,7 @@ calc.add(5);
 console.log(calc.getX());
 )";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("rename_method.ets", ES2PANDA_STATE_CHECKED, fileContent.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("rename_method.ats", ES2PANDA_STATE_CHECKED, fileContent.c_str());
     ASSERT_NE(ctx, nullptr);
 
     std::string pandaLibPath = GetLibPathFromContext(ctx);
@@ -275,7 +275,7 @@ console.log(calc.getX());
 TEST_F(LspRenameConflictTests, FindRenameLocationsOnInvalidPositionReturnsEmpty)
 {
     const std::string fileContent = "let x = 1;\nconsole.log(x);\n";
-    std::vector<std::string> files = {"rename_invalid_pos.ets"};
+    std::vector<std::string> files = {"rename_invalid_pos.ats"};
     std::vector<std::string> texts = {fileContent};
     auto filePaths = CreateTempFile(files, texts);
     ASSERT_EQ(filePaths.size(), 1U);

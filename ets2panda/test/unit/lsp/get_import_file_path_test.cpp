@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -26,7 +26,7 @@ class LspGetImportFilePathTests : public LSPAPITests {};
 
 TEST_F(LspGetImportFilePathTests, GetImportFilePath1)
 {
-    std::vector<std::string> files = {"GetImportFilePath1.ets", "GetImportFilePath2.ets"};
+    std::vector<std::string> files = {"GetImportFilePath1.ats", "GetImportFilePath2.ats"};
     std::vector<std::string> texts = {R"(export function A(a:number, b:number): number {
     return a + b;
 })",
@@ -56,7 +56,7 @@ TEST_F(LspGetImportFilePathTests, GetImportFilePath2)
     size_t const offset = 24;
     Initializer initializer = Initializer();
     auto ctx =
-        initializer.CreateContext("invalidPositionTest.ets", ES2PANDA_STATE_CHECKED, "let invalidPositionTest = 0;");
+        initializer.CreateContext("invalidPositionTest.ats", ES2PANDA_STATE_CHECKED, "let invalidPositionTest = 0;");
     auto result = lspApi->getDefinitionAtPosition(ctx, offset);
     initializer.DestroyContext(ctx);
     std::string expectedFileName;

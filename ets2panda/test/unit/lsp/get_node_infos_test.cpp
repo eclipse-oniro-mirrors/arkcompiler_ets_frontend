@@ -40,8 +40,7 @@ protected:
     }
     static void GenerateContexts(Initializer &initializer)
     {
-        contexts_ = initializer.CreateContext("LspGetNodeInfosTests.ets", ES2PANDA_STATE_CHECKED, R"('use static'
-declare class Foo {
+        contexts_ = initializer.CreateContext("LspGetNodeInfosTests.ats", ES2PANDA_STATE_CHECKED, R"(declare class Foo {
     foo(): void;
     bar() {}
     enum Color {
@@ -75,7 +74,7 @@ TEST_F(LspGetNodeInfosTests, GetNodeInfosTests2)
 TEST_F(LspGetNodeInfosTests, GetNodeInfosTests3)
 {
     LSPAPI const *lspApi = GetImpl();
-    const size_t offset = 27;
+    const size_t offset = 14;
     auto result = lspApi->getNodeInfosByDefinitionData(contexts_, nullptr, offset);
     const size_t expectedSize = 1;
     std::vector<NodeInfo> expectedResult = {{"Foo", ark::es2panda::ir::AstNodeType::CLASS_DECLARATION}};
@@ -89,7 +88,7 @@ TEST_F(LspGetNodeInfosTests, GetNodeInfosTests3)
 TEST_F(LspGetNodeInfosTests, GetMethodDefinitionInfo)
 {
     LSPAPI const *lspApi = GetImpl();
-    const size_t offset = 54;
+    const size_t offset = 41;
     const size_t expectedSize = 2;
     auto result = lspApi->getNodeInfosByDefinitionData(contexts_, nullptr, offset);
     std::vector<NodeInfo> expectedResult = {{"Foo", ark::es2panda::ir::AstNodeType::CLASS_DECLARATION},
@@ -104,7 +103,7 @@ TEST_F(LspGetNodeInfosTests, GetMethodDefinitionInfo)
 TEST_F(LspGetNodeInfosTests, GetTsEnumDeclarationInfo)
 {
     LSPAPI const *lspApi = GetImpl();
-    const size_t offset = 72;
+    const size_t offset = 59;
     const size_t expectedSize = 2;
     auto result = lspApi->getNodeInfosByDefinitionData(contexts_, nullptr, offset);
     std::vector<NodeInfo> expectedResult = {{"Foo", ark::es2panda::ir::AstNodeType::CLASS_DECLARATION},
@@ -119,7 +118,7 @@ TEST_F(LspGetNodeInfosTests, GetTsEnumDeclarationInfo)
 TEST_F(LspGetNodeInfosTests, GetTsEnumMemberInfo)
 {
     LSPAPI const *lspApi = GetImpl();
-    const size_t offset = 101;
+    const size_t offset = 88;
     const size_t expectedSize = 3;
     auto result = lspApi->getNodeInfosByDefinitionData(contexts_, nullptr, offset);
     std::vector<NodeInfo> expectedResult = {{"Foo", ark::es2panda::ir::AstNodeType::CLASS_DECLARATION},

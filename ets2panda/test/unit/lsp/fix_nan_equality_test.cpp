@@ -74,7 +74,7 @@ private:
 TEST_F(FixNaNEqualityTests, NaNComparisonReturnsNoFixBecauseChangeBranchUnreachable)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("FixNaNEquality_Compare.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("FixNaNEquality_Compare.ats", ES2PANDA_STATE_CHECKED,
                                                       R"(function check(x: number): void {
     if (x == NaN) {}
 })");
@@ -98,7 +98,7 @@ TEST_F(FixNaNEqualityTests, NaNComparisonReturnsNoFixBecauseChangeBranchUnreacha
 TEST_F(FixNaNEqualityTests, UnregisteredErrorCodeReturnsNoFixes)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("FixNaNEquality_Unregistered.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("FixNaNEquality_Unregistered.ats", ES2PANDA_STATE_CHECKED,
                                                       R"(function check(x: number): void {
     if (x == NaN) {}
 })");
@@ -120,7 +120,7 @@ TEST_F(FixNaNEqualityTests, UnregisteredErrorCodeReturnsNoFixes)
 TEST_F(FixNaNEqualityTests, PlainComparisonWithNaNErrorCodeReturnsNoFixes)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("FixNaNEquality_PlainCompare.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("FixNaNEquality_PlainCompare.ats", ES2PANDA_STATE_CHECKED,
                                                       R"(function check(x: number, y: number): void {
     if (x == y) {}
 })");
@@ -144,7 +144,7 @@ TEST_F(FixNaNEqualityTests, PlainComparisonWithNaNErrorCodeReturnsNoFixes)
 TEST_F(FixNaNEqualityTests, FixAllReturnsEmptyForTemplateErrorCode)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("FixNaNEquality_FixAll.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("FixNaNEquality_FixAll.ats", ES2PANDA_STATE_CHECKED,
                                                       R"(function check(x: number): void {
     if (x == NaN) {}
 })");
@@ -177,7 +177,7 @@ TEST_F(FixNaNEqualityTests, DISABLED_FixAllRunsOverPackageOwnImportDiagnosticAnd
     const std::string otherSource =
         "package com.example.pkg;\n"
         "export const v: int = 1;\n";
-    std::vector<std::string> fileNames = {"nan_fix_all_main.ets", "nan_fix_all_other.ets"};
+    std::vector<std::string> fileNames = {"nan_fix_all_main.ats", "nan_fix_all_other.ats"};
     std::vector<std::string> fileContents = {mainSource, otherSource};
     auto filePaths = CreateTempFile(fileNames, fileContents);
     ASSERT_EQ(fileNames.size(), filePaths.size());

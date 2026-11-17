@@ -9,9 +9,9 @@ Design goals:
 - Include both a small file and a large file for size-based performance testing.
 
 Key files:
-- `entry.ets`: main entry and anchor hub.
-- `api_surface.ets`: export aggregation for cross-file navigation.
-- `domain.ets`, `services.ets`, `registry.ets`, `helpers.ets`: shared symbol graph.
-- `diagnostics_cases.ets`: syntactic/semantic boundary samples.
-- `formatting_cases.ets` + `expected/formatting_expected.ets`: formatting scenarios.
-- `shared_small_100.ets`, `shared_large_1000.ets`: size-scale workloads.
+- `entry.ats`: main entry and anchor hub.
+- `api_surface.ats`: export aggregation for cross-file navigation.
+- `domain.ats`, `services.ats`, `registry.ats`, `helpers.ats`: shared symbol graph.
+- `diagnostics_cases.ats`: syntactic/semantic boundary samples.
+- `formatting_cases.ats` + `expected/formatting_expected.ats`: formatting scenarios.
+- `shared_small_100.ats`, `shared_large_1000.ats`: size-scale workloads.

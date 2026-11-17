@@ -29,7 +29,7 @@ class LspFindRenameLocationsTests3 : public LSPAPITests {};
 // Test: import alias rename - should rename all usages of the alias in current file
 TEST_F(LspFindRenameLocationsTests3, ImportAliasRenameInCurrentFile)
 {
-    std::vector<std::string> files = {"rename_import_alias_export.ets", "rename_import_alias_use.ets"};
+    std::vector<std::string> files = {"rename_import_alias_export.ats", "rename_import_alias_use.ats"};
     std::vector<std::string> texts = {R"(export class OriginalClass { value: number = 1; })",
                                       R"(import { OriginalClass as AliasedClass } from './rename_import_alias_export';
 let foo: AliasedClass = new AliasedClass();
@@ -61,7 +61,7 @@ foo.value;)"};
 // Test: property rename - should rename property access via this. and external
 TEST_F(LspFindRenameLocationsTests3, PropertyRenameThroughThisAndExternal)
 {
-    std::vector<std::string> files = {"rename_property.ets"};
+    std::vector<std::string> files = {"rename_property.ats"};
     std::vector<std::string> texts = {R"(class Counter {
     count: number = 0;
     increment(): void {
@@ -96,7 +96,7 @@ console.log(c.count);)"};
 // Test: local variable rename - should rename all usages in scope
 TEST_F(LspFindRenameLocationsTests3, LocalVariableRenameInScope)
 {
-    std::vector<std::string> files = {"rename_local_var.ets"};
+    std::vector<std::string> files = {"rename_local_var.ats"};
     std::vector<std::string> texts = {R"(function add(a: number, b: number): number {
     let sum = a + b;
     return sum;
@@ -129,7 +129,7 @@ let result = add(1, 2);)"};
 // Test: function parameter rename
 TEST_F(LspFindRenameLocationsTests3, FunctionParameterRename)
 {
-    std::vector<std::string> files = {"rename_param.ets"};
+    std::vector<std::string> files = {"rename_param.ats"};
     std::vector<std::string> texts = {R"(function greet(name: string): string {
     return "Hello, " + name;
 }
@@ -159,7 +159,7 @@ let message = greet("World");)"};
 // Test: class rename - should rename class, constructor usages, and type references
 TEST_F(LspFindRenameLocationsTests3, ClassRenameIncludesTypeReferences)
 {
-    std::vector<std::string> files = {"rename_class.ets"};
+    std::vector<std::string> files = {"rename_class.ats"};
     std::vector<std::string> texts = {R"(class MyClass {
     value: number = 1;
 }
@@ -191,7 +191,7 @@ foo.value;)"};
 // Test: enum member rename
 TEST_F(LspFindRenameLocationsTests3, EnumMemberRename)
 {
-    std::vector<std::string> files = {"rename_enum_member.ets"};
+    std::vector<std::string> files = {"rename_enum_member.ats"};
     std::vector<std::string> texts = {R"(enum Color {
     Red = 1,
     Green = 2,
@@ -221,7 +221,7 @@ let c: Color = Color.Red;)"};
 // Test: type alias rename
 TEST_F(LspFindRenameLocationsTests3, TypeAliasRename)
 {
-    std::vector<std::string> files = {"rename_type_alias.ets"};
+    std::vector<std::string> files = {"rename_type_alias.ats"};
     std::vector<std::string> texts = {R"(type ID = number;
 let userId: ID = 123;
 let orderId: ID = 456;)"};
@@ -248,7 +248,7 @@ let orderId: ID = 456;)"};
 // Test: rename should not modify string literals containing the identifier
 TEST_F(LspFindRenameLocationsTests3, RenameDoesNotModifyStringLiterals)
 {
-    std::vector<std::string> files = {"rename_not_string.ets"};
+    std::vector<std::string> files = {"rename_not_string.ats"};
     std::vector<std::string> texts = {R"(let foo: number = 1;
 let bar: string = "foo is here";
 console.log(foo);)"};
@@ -280,7 +280,7 @@ console.log(foo);)"};
 // Test: rename should not modify comments containing the identifier
 TEST_F(LspFindRenameLocationsTests3, RenameDoesNotModifyComments)
 {
-    std::vector<std::string> files = {"rename_not_comment.ets"};
+    std::vector<std::string> files = {"rename_not_comment.ats"};
     std::vector<std::string> texts = {R"(// foo is defined here
 let foo: number = 1;
 // use foo carefully
@@ -319,7 +319,7 @@ console.log(foo);)"};
 // Test: namespace member rename
 TEST_F(LspFindRenameLocationsTests3, NamespaceMemberRename)
 {
-    std::vector<std::string> files = {"rename_namespace_member.ets"};
+    std::vector<std::string> files = {"rename_namespace_member.ats"};
     std::vector<std::string> texts = {R"(namespace MyModule {
     export let counter: number = 0;
     export function increment(): void {

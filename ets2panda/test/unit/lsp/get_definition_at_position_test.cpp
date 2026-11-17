@@ -32,8 +32,7 @@ constexpr size_t STATIC_DECLARATION_INDEX = 2U;
 constexpr size_t DEPENDENCY_USE_INDEX = 3U;
 constexpr size_t DEPENDENCY_CONFIG_INDEX = 4U;
 constexpr size_t DEPENDENCY_FILE_COUNT = 5U;
-constexpr std::string_view DEFAULT_ORDER_STATUS_SOURCE = R"('use static'
-export interface EnumOrderStatus {
+constexpr std::string_view DEFAULT_ORDER_STATUS_SOURCE = R"(export interface EnumOrderStatus {
     Pending: string;
     Shipped: string;
     Delivered: string;
@@ -51,39 +50,36 @@ export default {
     } as EnumOrderStatus,
 } as InterOrder;
 )";
-constexpr std::string_view INVALID_TYPE_ONLY_EXPORT_SOURCE = R"('use static'
-let t_type_var_int: int = 0;
+constexpr std::string_view INVALID_TYPE_ONLY_EXPORT_SOURCE = R"(let t_type_var_int: int = 0;
 let type_var_int: int = 1;
 export type { type_var_int };
 )";
-constexpr std::string_view INVALID_TYPE_ONLY_IMPORT_SOURCE = R"('use static'
-import type { type_var_int as t_type_var_int } from './invalid_type_only_export';
+constexpr std::string_view INVALID_TYPE_ONLY_IMPORT_SOURCE =
+    R"(import type { type_var_int as t_type_var_int } from './invalid_type_only_export';
 let value: t_type_var_int;
 )";
-constexpr std::string_view INVALID_TYPE_ONLY_VALUE_IMPORT_SOURCE = R"('use static'
-import { type_var_int } from './invalid_type_only_export';
+constexpr std::string_view INVALID_TYPE_ONLY_VALUE_IMPORT_SOURCE =
+    R"(import { type_var_int } from './invalid_type_only_export';
 )";
 constexpr std::string_view AMBIGUOUS_EXPORT_SOURCE = R"(let type_var_int: int = 0;
 export type { type_var_int };
 export * from './ambiguous_export_a';
 export * from './ambiguous_export_b';)";
-constexpr std::string_view VALID_FUNCTION_ANNOTATION_EXPORT_SOURCE = R"('use static'
-export function validFunction(): void {}
+constexpr std::string_view VALID_FUNCTION_ANNOTATION_EXPORT_SOURCE = R"(export function validFunction(): void {}
 export @interface ValidAnnotation {}
 )";
-constexpr std::string_view VALID_FUNCTION_ANNOTATION_IMPORT_SOURCE = R"('use static'
-import { validFunction, ValidAnnotation } from './valid_function_annotation_export';
+constexpr std::string_view VALID_FUNCTION_ANNOTATION_IMPORT_SOURCE =
+    R"(import { validFunction, ValidAnnotation } from './valid_function_annotation_export';
 validFunction();
 @ValidAnnotation
 class AnnotatedClass {}
 )";
-constexpr std::string_view INVALID_FUNCTION_ANNOTATION_EXPORT_SOURCE = R"('use static'
-function invalidFunction(): void {}
+constexpr std::string_view INVALID_FUNCTION_ANNOTATION_EXPORT_SOURCE = R"(function invalidFunction(): void {}
 @interface InvalidAnnotation {}
 export type { invalidFunction, InvalidAnnotation };
 )";
-constexpr std::string_view INVALID_FUNCTION_ANNOTATION_IMPORT_SOURCE = R"('use static'
-import type { invalidFunction as FunctionType, InvalidAnnotation as AnnotationType } from
+constexpr std::string_view INVALID_FUNCTION_ANNOTATION_IMPORT_SOURCE =
+    R"(import type { invalidFunction as FunctionType, InvalidAnnotation as AnnotationType } from
     './invalid_function_annotation_export';
 let functionValue: FunctionType;
 let annotationValue: AnnotationType;
@@ -125,7 +121,7 @@ class LspGetDefTests : public LSPAPITests {};
 
 TEST_F(LspGetDefTests, GetDefinitionAtPosition1)
 {
-    std::vector<std::string> files = {"getDefinitionAtPosition1.ets", "getDefinitionAtPosition2.ets"};
+    std::vector<std::string> files = {"getDefinitionAtPosition1.ats", "getDefinitionAtPosition2.ats"};
     std::vector<std::string> texts = {R"(export function A(a:number, b:number): number {
     return a + b;
 })",
@@ -159,7 +155,7 @@ A(1, 2);)"};
 
 TEST_F(LspGetDefTests, GetDefinitionAtPosition2)
 {
-    std::vector<std::string> files = {"getDefinitionAtPosition3.ets"};
+    std::vector<std::string> files = {"getDefinitionAtPosition3.ats"};
     std::vector<std::string> texts = {R"(
     function A(a:number, b:number) {
         return a + b;
@@ -200,7 +196,7 @@ TEST_F(LspGetDefTests, GetDefinitionAtPosition2)
 
 TEST_F(LspGetDefTests, GetDefinitionAtPosition3)
 {
-    std::vector<std::string> files = {"getDefinitionAtPosition4.ets", "getDefinitionAtPosition5.ets"};
+    std::vector<std::string> files = {"getDefinitionAtPosition4.ats", "getDefinitionAtPosition5.ats"};
     std::vector<std::string> texts = {R"(export function A(a:number, b:number): number {
     return a + b;
 })",
@@ -231,7 +227,7 @@ All.A(1, 2);)"};
 
 TEST_F(LspGetDefTests, GetDefinitionAtPosition4)
 {
-    std::vector<std::string> files = {"getDefinitionAtPosition6.ets", "getDefinitionAtPosition7.ets"};
+    std::vector<std::string> files = {"getDefinitionAtPosition6.ats", "getDefinitionAtPosition7.ats"};
     std::vector<std::string> texts = {R"(export class A {
 Foo(a:number, b:number): number {
     return a + b;
@@ -259,7 +255,7 @@ a.Foo(1, 2);)"};
 
 TEST_F(LspGetDefTests, GetDefinitionAtPosition5)
 {
-    std::vector<std::string> files = {"getDefinitionAtPosition8.ets", "getDefinitionAtPosition9.ets"};
+    std::vector<std::string> files = {"getDefinitionAtPosition8.ats", "getDefinitionAtPosition9.ats"};
     std::vector<std::string> texts = {R"(export enum A {
 a,
 b})",
@@ -290,7 +286,7 @@ All.A.a;)"};
 
 TEST_F(LspGetDefTests, GetDefinitionAtPosition6)
 {
-    std::vector<std::string> files = {"getDefinitionAtPosition10.ets", "getDefinitionAtPosition11.ets"};
+    std::vector<std::string> files = {"getDefinitionAtPosition10.ats", "getDefinitionAtPosition11.ats"};
     std::vector<std::string> texts = {R"(export class A {
 Foo(a:number, b:number): number {
     return a + b;
@@ -319,7 +315,7 @@ a.Foo(1, 2);)"};
 
 TEST_F(LspGetDefTests, GetDefinitionAtPosition7)
 {
-    std::vector<std::string> files = {"getDefinitionAtPosition12.ets", "getDefinitionAtPosition13.ets"};
+    std::vector<std::string> files = {"getDefinitionAtPosition12.ats", "getDefinitionAtPosition13.ats"};
     std::vector<std::string> texts = {R"(export let a = 1;)",
                                       R"(import {a} from './getDefinitionAtPosition12';
 let b = a;)"};
@@ -348,7 +344,7 @@ let b = a;)"};
 
 TEST_F(LspGetDefTests, GetDefinitionAtPosition8)
 {
-    std::vector<std::string> files = {"getDefinitionAtPosition14.ets", "getDefinitionAtPosition15.ets"};
+    std::vector<std::string> files = {"getDefinitionAtPosition14.ats", "getDefinitionAtPosition15.ats"};
     std::vector<std::string> texts = {R"(export interface I {})",
                                       R"(import {I} from './getDefinitionAtPosition14';
 import * as All from './getDefinitionAtPosition14';
@@ -381,7 +377,7 @@ class A implements All.I {};)"};
 
 TEST_F(LspGetDefTests, GetDefinitionAtPosition9)
 {
-    std::vector<std::string> files = {"getDefinitionAtPosition16.ets", "getDefinitionAtPosition17.ets"};
+    std::vector<std::string> files = {"getDefinitionAtPosition16.ats", "getDefinitionAtPosition17.ats"};
     std::vector<std::string> texts = {R"(export class Foo {
 Foo(a:number, b:number): number {
     return a + b;
@@ -420,7 +416,7 @@ a.Foo(1, 2);)"};
 
 TEST_F(LspGetDefTests, GetDefinitionAtPositionForSpecialCharacters)
 {
-    std::vector<std::string> files = {"getDefinitionAtPosition18.ets", "getDefinitionAtPosition19.ets"};
+    std::vector<std::string> files = {"getDefinitionAtPosition18.ats", "getDefinitionAtPosition19.ats"};
     std::vector<std::string> texts = {R"(
 //中文测试
 export class Foo {
@@ -463,7 +459,7 @@ a.Foo(1, 2);)"};
 
 TEST_F(LspGetDefTests, GetDefinitionAtPositionForStdLibraryTaskPool)
 {
-    std::vector<std::string> files = {"getDefinitionAtPositionForStdLibraryTaskPool.ets"};
+    std::vector<std::string> files = {"getDefinitionAtPositionForStdLibraryTaskPool.ats"};
     std::vector<std::string> texts = {R"(const task = new taskpool.Task(()=>{});)"};
     auto filePaths = CreateTempFile(files, texts);
     size_t const expectedFileCount = 1;
@@ -481,7 +477,7 @@ TEST_F(LspGetDefTests, GetDefinitionAtPositionForStdLibraryTaskPool)
 
 TEST_F(LspGetDefTests, DisableLoweringTest1)
 {
-    std::vector<std::string> files = {"DefaultParameters.ets"};
+    std::vector<std::string> files = {"DefaultParameters.ats"};
     std::vector<std::string> texts = {R"(
     export class AAA {
         constructor(a : number, b : string = "a") {}
@@ -513,7 +509,7 @@ TEST_F(LspGetDefTests, DisableLoweringTest1)
 
 TEST_F(LspGetDefTests, DisableLoweringTest2)
 {
-    std::vector<std::string> files = {"RestTuple.ets"};
+    std::vector<std::string> files = {"RestTuple.ats"};
     std::vector<std::string> texts = {R"(
     function sum(a : int, ...numbers : [number, number]) {
         return a + numbers[0] + numbers[1];
@@ -540,7 +536,7 @@ TEST_F(LspGetDefTests, DisableLoweringTest2)
 
 TEST_F(LspGetDefTests, DisableLoweringTest3)
 {
-    std::vector<std::string> files = {"CapturedVariable.ets"};
+    std::vector<std::string> files = {"CapturedVariable.ats"};
     std::vector<std::string> texts = {R"(
     let aaa = 1;
     let lam : () => void = () => {
@@ -568,7 +564,7 @@ TEST_F(LspGetDefTests, DisableLoweringTest3)
 
 TEST_F(LspGetDefTests, DisableLoweringTest4)
 {
-    std::vector<std::string> files = {"SetJumpTarget.ets"};
+    std::vector<std::string> files = {"SetJumpTarget.ats"};
     std::vector<std::string> texts = {R"(
     let iii : number = 0;
     do {
@@ -596,11 +592,10 @@ TEST_F(LspGetDefTests, DisableLoweringTest4)
 
 TEST_F(LspGetDefTests, GetDefinitionAtPosition_ImportNamespaceAliasDeclaration)
 {
-    std::vector<std::string> files = {"getDefinitionAtPositionNamespaceAliasDeclarationSource.ets",
-                                      "getDefinitionAtPositionNamespaceAliasDeclarationUse.ets"};
+    std::vector<std::string> files = {"getDefinitionAtPositionNamespaceAliasDeclarationSource.ats",
+                                      "getDefinitionAtPositionNamespaceAliasDeclarationUse.ats"};
     std::vector<std::string> texts = {
-        R"('use static'
-export interface GeneratedObjectLiteralInterface_1 {
+        R"(export interface GeneratedObjectLiteralInterface_1 {
     bool: boolean;
     bool1: boolean;
 }
@@ -631,8 +626,8 @@ export const appConfig7: GeneratedObjectLiteralInterface_1 = {
 
 TEST_F(LspGetDefTests, GetDefinitionAtPosition_ImportNamespaceModulePath)
 {
-    std::vector<std::string> files = {"getDefinitionAtPositionNamespacePathSource.ets",
-                                      "getDefinitionAtPositionNamespacePathUse.ets"};
+    std::vector<std::string> files = {"getDefinitionAtPositionNamespacePathSource.ats",
+                                      "getDefinitionAtPositionNamespacePathUse.ats"};
     const std::string importPath = "./getDefinitionAtPositionNamespacePathSource";
     std::vector<std::string> texts = {R"(export class A {})",
                                       R"(import * as aaaa from './getDefinitionAtPositionNamespacePathSource';)"};
@@ -657,15 +652,14 @@ TEST_F(LspGetDefTests, GetDefinitionAtPosition_ImportNamespaceModulePath)
 TEST_F(LspGetDefTests, GetDefinitionAtPosition_ArktsconfigDependency)
 {
     std::vector<std::string> files = {
-        "getDefinitionAtPositionDynamicDependency.d.ets", "getDefinitionAtPositionStaticDependency.ets",
-        "getDefinitionAtPositionStaticDependency.d.ets", "getDefinitionAtPositionDependencyUse.ets",
+        "getDefinitionAtPositionDynamicDependency.d.ets", "getDefinitionAtPositionStaticDependency.ats",
+        "getDefinitionAtPositionStaticDependency.d.ets", "getDefinitionAtPositionDependencyUse.ats",
         "getDefinitionAtPositionDependencyArktsconfig.json"};
     const auto tempDir = std::filesystem::path(testing::TempDir()).append(GetExecutableName());
     const auto configText = MakeDependencyConfig(tempDir, files);
     std::vector<std::string> texts = {R"(export declare class DynamicA {})", R"(export class StaticA {})",
                                       R"(export declare class StaticA {})",
-                                      R"('use static'
-
+                                      R"(
 import * as jsModule from 'js';
 import * as staticModule from 'staticLib';)",
                                       configText};
@@ -713,8 +707,8 @@ import * as staticModule from 'staticLib';)",
 
 TEST_F(LspGetDefTests, GetDefinitionAtPosition_ImportNamespaceAliasUsage)
 {
-    std::vector<std::string> files = {"getDefinitionAtPositionNamespaceAliasUsageSource.ets",
-                                      "getDefinitionAtPositionNamespaceAliasUsageUse.ets"};
+    std::vector<std::string> files = {"getDefinitionAtPositionNamespaceAliasUsageSource.ats",
+                                      "getDefinitionAtPositionNamespaceAliasUsageUse.ats"};
     std::vector<std::string> texts = {R"(export class A {})",
                                       R"(import * as aaaa from './getDefinitionAtPositionNamespaceAliasUsageSource';
 let instance = new aaaa.A();)"};
@@ -738,8 +732,8 @@ let instance = new aaaa.A();)"};
 
 TEST_F(LspGetDefTests, GetDefinitionAtPosition_ReExportNamespaceAliasInDeclaration)
 {
-    std::vector<std::string> files = {"getDefinitionAtPositionReExportNamespaceAliasSource.ets",
-                                      "getDefinitionAtPositionReExportNamespaceAliasUse.ets"};
+    std::vector<std::string> files = {"getDefinitionAtPositionReExportNamespaceAliasSource.ats",
+                                      "getDefinitionAtPositionReExportNamespaceAliasUse.ats"};
     std::vector<std::string> texts = {
         R"(export class A {})",
         R"(export * as components from './getDefinitionAtPositionReExportNamespaceAliasSource';)"};
@@ -763,12 +757,10 @@ TEST_F(LspGetDefTests, GetDefinitionAtPosition_ReExportNamespaceAliasInDeclarati
 
 TEST_F(LspGetDefTests, GetDefinitionAtPosition_ImportReExportNamespaceAlias)
 {
-    std::vector<std::string> files = {"EnumOrderStatus.ets", "UtilOrderStatus1.ets", "import_order_status.ets"};
-    std::vector<std::string> texts = {
-        R"('use static'
-export enum EnumOrderStatus { Pending = 'PENDING' })",
-        R"(export * as OrderStatus5 from './EnumOrderStatus';)",
-        R"(import { OrderStatus5 } from './UtilOrderStatus1';)"};
+    std::vector<std::string> files = {"EnumOrderStatus.ats", "UtilOrderStatus1.ats", "import_order_status.ats"};
+    std::vector<std::string> texts = {R"(export enum EnumOrderStatus { Pending = 'PENDING' })",
+                                      R"(export * as OrderStatus5 from './EnumOrderStatus';)",
+                                      R"(import { OrderStatus5 } from './UtilOrderStatus1';)"};
     auto filePaths = CreateTempFile(files, texts);
     ASSERT_EQ(filePaths.size(), files.size());
 
@@ -789,14 +781,12 @@ export enum EnumOrderStatus { Pending = 'PENDING' })",
 
 TEST_F(LspGetDefTests, GetDefinitionAtPosition_ImportExportAliases)
 {
-    std::vector<std::string> files = {"export_as_default_array.ets", "import_default_array.ets"};
-    std::vector<std::string> texts = {R"('use static'
-let const_array1: Array<number> = [1, 2, 3, 4, 5, 6];
+    std::vector<std::string> files = {"export_as_default_array.ats", "import_default_array.ats"};
+    std::vector<std::string> texts = {R"(let const_array1: Array<number> = [1, 2, 3, 4, 5, 6];
 let const_array2: Array<number> = [11, 12, 13, 14, 15, 16];
 export { const_array1 as default, const_array2 as const_array };
 )",
-                                      R"('use static'
-import default_const_array, { const_array } from "./export_as_default_array";
+                                      R"(import default_const_array, { const_array } from "./export_as_default_array";
 )"};
     auto filePaths = CreateTempFile(files, texts);
     ASSERT_EQ(filePaths.size(), files.size());
@@ -827,13 +817,11 @@ import default_const_array, { const_array } from "./export_as_default_array";
 
 TEST_F(LspGetDefTests, GetDefinitionAtPosition_MultiDeclaratorExportAlias)
 {
-    std::vector<std::string> files = {"multi_declarator_export.ets", "multi_declarator_import.ets"};
-    std::vector<std::string> texts = {R"('use static'
-let first = 1, target = 2;
+    std::vector<std::string> files = {"multi_declarator_export.ats", "multi_declarator_import.ats"};
+    std::vector<std::string> texts = {R"(let first = 1, target = 2;
 export { target as alias };
 )",
-                                      R"('use static'
-import { alias as localAlias } from "./multi_declarator_export";
+                                      R"(import { alias as localAlias } from "./multi_declarator_export";
 localAlias;
 )"};
     auto filePaths = CreateTempFile(files, texts);
@@ -856,9 +844,8 @@ localAlias;
 
 TEST_F(LspGetDefTests, GetDefinitionAtPosition_DefaultExportIdentifierAndNamedAlias)
 {
-    std::vector<std::string> files = {"DefaultLetArray.ets", "import_default_let_array.ets"};
-    std::vector<std::string> texts = {R"('use static'
-let arr: Array<number> = [1, 2, 3]
+    std::vector<std::string> files = {"DefaultLetArray.ats", "import_default_let_array.ats"};
+    std::vector<std::string> texts = {R"(let arr: Array<number> = [1, 2, 3]
 export default arr
 export type typeArr<T> = Array<T>
 export let arr1: Array<number> = [2, 3, 4]
@@ -901,9 +888,8 @@ export { arr2 as arr3 }
 
 TEST_F(LspGetDefTests, GetDefinitionAtPosition_DefaultExportTypeAlias)
 {
-    std::vector<std::string> files = {"DefaultTypeArray.ets", "import_default_type_array.ets"};
-    std::vector<std::string> texts = {R"('use static'
-type typeArr<T> = Array<T>
+    std::vector<std::string> files = {"DefaultTypeArray.ats", "import_default_type_array.ats"};
+    std::vector<std::string> texts = {R"(type typeArr<T> = Array<T>
 export default typeArr
 )",
                                       R"(import defaultTypeArr from './DefaultTypeArray';)"};
@@ -930,9 +916,8 @@ export default typeArr
 
 TEST_F(LspGetDefTests, GetDefinitionAtPosition_DefaultExportAnonymousConstant)
 {
-    std::vector<std::string> files = {"BoolExport.ets", "import_bool_export.ets"};
-    std::vector<std::string> texts = {R"('use static'
-export default true;
+    std::vector<std::string> files = {"BoolExport.ats", "import_bool_export.ats"};
+    std::vector<std::string> texts = {R"(export default true;
 )",
                                       R"(import appConfig from './BoolExport';)"};
     auto filePaths = CreateTempFile(files, texts);
@@ -958,8 +943,8 @@ export default true;
 TEST_F(LspGetDefTests, GetDefinitionAtPosition_DefaultExportAnonymousObject)
 {
     const std::string sourceText(DEFAULT_ORDER_STATUS_SOURCE);
-    std::vector<std::string> files = {"DefaultObjOrderStatus1.ets", "DefaultOrderStatus.ets",
-                                      "import_default_order_status.ets"};
+    std::vector<std::string> files = {"DefaultObjOrderStatus1.ats", "DefaultOrderStatus.ats",
+                                      "import_default_order_status.ats"};
     std::vector<std::string> texts = {sourceText, sourceText,
                                       R"(import DefaultObjOrderStatus1 from './DefaultObjOrderStatus1';
 import DefaultOrderStatus from './DefaultOrderStatus';)"};
@@ -996,7 +981,7 @@ import DefaultOrderStatus from './DefaultOrderStatus';)"};
 
 TEST_F(LspGetDefTests, GetDefinitionAtPosition_ValidFunctionAndAnnotation)
 {
-    std::vector<std::string> files = {"valid_function_annotation_export.ets", "valid_function_annotation_import.ets"};
+    std::vector<std::string> files = {"valid_function_annotation_export.ats", "valid_function_annotation_import.ats"};
     std::vector<std::string> texts = {std::string(VALID_FUNCTION_ANNOTATION_EXPORT_SOURCE),
                                       std::string(VALID_FUNCTION_ANNOTATION_IMPORT_SOURCE)};
     auto filePaths = CreateTempFile(files, texts);
@@ -1031,8 +1016,8 @@ TEST_F(LspGetDefTests, GetDefinitionAtPosition_ValidFunctionAndAnnotation)
 
 TEST_F(LspGetDefTests, GetDefinitionAtPosition_InvalidTypeOnlyFunctionAndAnnotationImportClause)
 {
-    std::vector<std::string> files = {"invalid_function_annotation_export.ets",
-                                      "invalid_function_annotation_import.ets"};
+    std::vector<std::string> files = {"invalid_function_annotation_export.ats",
+                                      "invalid_function_annotation_import.ats"};
     std::vector<std::string> texts = {std::string(INVALID_FUNCTION_ANNOTATION_EXPORT_SOURCE),
                                       std::string(INVALID_FUNCTION_ANNOTATION_IMPORT_SOURCE)};
     auto filePaths = CreateTempFile(files, texts);
@@ -1067,8 +1052,8 @@ TEST_F(LspGetDefTests, GetDefinitionAtPosition_InvalidTypeOnlyFunctionAndAnnotat
 
 TEST_F(LspGetDefTests, GetDefinitionAtPosition_InvalidTypeOnlyFunctionAndAnnotationTypeUse)
 {
-    std::vector<std::string> files = {"invalid_function_annotation_export.ets",
-                                      "invalid_function_annotation_import.ets"};
+    std::vector<std::string> files = {"invalid_function_annotation_export.ats",
+                                      "invalid_function_annotation_import.ats"};
     std::vector<std::string> texts = {std::string(INVALID_FUNCTION_ANNOTATION_EXPORT_SOURCE),
                                       std::string(INVALID_FUNCTION_ANNOTATION_IMPORT_SOURCE)};
     auto filePaths = CreateTempFile(files, texts);
@@ -1096,7 +1081,7 @@ TEST_F(LspGetDefTests, GetDefinitionAtPosition_InvalidTypeOnlyFunctionAndAnnotat
 
 TEST_F(LspGetDefTests, GetDefinitionAtPosition_InvalidTypeOnlyValueExportImportClause)
 {
-    std::vector<std::string> files = {"invalid_type_only_export.ets", "invalid_type_only_import.ets"};
+    std::vector<std::string> files = {"invalid_type_only_export.ats", "invalid_type_only_import.ats"};
     std::vector<std::string> texts = {std::string(INVALID_TYPE_ONLY_EXPORT_SOURCE),
                                       std::string(INVALID_TYPE_ONLY_IMPORT_SOURCE)};
     auto filePaths = CreateTempFile(files, texts);
@@ -1127,7 +1112,7 @@ TEST_F(LspGetDefTests, GetDefinitionAtPosition_InvalidTypeOnlyValueExportImportC
 
 TEST_F(LspGetDefTests, GetDefinitionAtPosition_InvalidTypeOnlyValueExportValueImportClause)
 {
-    std::vector<std::string> files = {"invalid_type_only_export.ets", "invalid_type_only_value_import.ets"};
+    std::vector<std::string> files = {"invalid_type_only_export.ats", "invalid_type_only_value_import.ats"};
     std::vector<std::string> texts = {std::string(INVALID_TYPE_ONLY_EXPORT_SOURCE),
                                       std::string(INVALID_TYPE_ONLY_VALUE_IMPORT_SOURCE)};
     auto filePaths = CreateTempFile(files, texts);
@@ -1153,7 +1138,7 @@ TEST_F(LspGetDefTests, GetDefinitionAtPosition_InvalidTypeOnlyValueExportValueIm
 
 TEST_F(LspGetDefTests, GetDefinitionAtPosition_InvalidTypeOnlyValueExportTypeUse)
 {
-    std::vector<std::string> files = {"invalid_type_only_export.ets", "invalid_type_only_import.ets"};
+    std::vector<std::string> files = {"invalid_type_only_export.ats", "invalid_type_only_import.ats"};
     std::vector<std::string> texts = {std::string(INVALID_TYPE_ONLY_EXPORT_SOURCE),
                                       std::string(INVALID_TYPE_ONLY_IMPORT_SOURCE)};
     auto filePaths = CreateTempFile(files, texts);
@@ -1179,8 +1164,8 @@ TEST_F(LspGetDefTests, GetDefinitionAtPosition_InvalidTypeOnlyValueExportTypeUse
 
 TEST_F(LspGetDefTests, GetDefinitionAtPosition_InvalidTypeOnlyValueExportAmbiguousImport)
 {
-    std::vector<std::string> files = {"ambiguous_export_a.ets", "ambiguous_export_b.ets", "ambiguous_export.ets",
-                                      "ambiguous_type_import.ets", "ambiguous_value_import.ets"};
+    std::vector<std::string> files = {"ambiguous_export_a.ats", "ambiguous_export_b.ats", "ambiguous_export.ats",
+                                      "ambiguous_type_import.ats", "ambiguous_value_import.ats"};
     std::vector<std::string> texts = {"export let type_var_int: int = 1;", "export let type_var_int: int = 2;",
                                       std::string(AMBIGUOUS_EXPORT_SOURCE),
                                       "import type { type_var_int as t_type_var_int } from './ambiguous_export';",
@@ -1206,7 +1191,7 @@ TEST_F(LspGetDefTests, GetDefinitionAtPosition_InvalidTypeOnlyValueExportAmbiguo
 
 TEST_F(LspGetDefTests, negativeTest1)
 {
-    std::vector<std::string> files = {"SetJumpTarget.ets"};
+    std::vector<std::string> files = {"SetJumpTarget.ats"};
     std::vector<std::string> texts = {R"(
     Animal
     {

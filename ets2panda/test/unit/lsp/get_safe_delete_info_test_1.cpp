@@ -30,7 +30,7 @@ class LspGetSafeDeleteInfoTest1 : public LSPAPITests {};
 // Test: exported symbol (class) should be safe to delete
 TEST_F(LspGetSafeDeleteInfoTest1, DISABLED_ExportedClassIsNotSafeToDelete)
 {
-    std::vector<std::string> files = {"safe_delete_exported_class.ets"};
+    std::vector<std::string> files = {"safe_delete_exported_class.ats"};
     std::vector<std::string> texts = {R"(export class ExportedClass {
     value: number = 0;
 })"};
@@ -56,7 +56,7 @@ TEST_F(LspGetSafeDeleteInfoTest1, DISABLED_ExportedClassIsNotSafeToDelete)
 // Test: exported function should be safe to delete
 TEST_F(LspGetSafeDeleteInfoTest1, DISABLED_ExportedFunctionIsNotSafeToDelete)
 {
-    std::vector<std::string> files = {"safe_delete_exported_func.ets"};
+    std::vector<std::string> files = {"safe_delete_exported_func.ats"};
     std::vector<std::string> texts = {R"(export function exportedFunc(): void {
     console.log("hello");
 })"};
@@ -82,7 +82,7 @@ TEST_F(LspGetSafeDeleteInfoTest1, DISABLED_ExportedFunctionIsNotSafeToDelete)
 // Test: imported symbol should be safe to delete (the import binding, not the source)
 TEST_F(LspGetSafeDeleteInfoTest1, ImportedSymbolIsSafeToDelete)
 {
-    std::vector<std::string> files = {"safe_delete_import_source.ets", "safe_delete_import_consumer.ets"};
+    std::vector<std::string> files = {"safe_delete_import_source.ats", "safe_delete_import_consumer.ats"};
     std::vector<std::string> texts = {R"(export function importedFunc(): void {})",
                                       R"(import { importedFunc } from './safe_delete_import_source';
 importedFunc();)"};
@@ -108,7 +108,7 @@ importedFunc();)"};
 // Test: class method that overrides a base class method should be safe to delete
 TEST_F(LspGetSafeDeleteInfoTest1, DISABLED_OverrideMethodIsNotSafeToDelete)
 {
-    std::vector<std::string> files = {"safe_delete_override.ets"};
+    std::vector<std::string> files = {"safe_delete_override.ats"};
     std::vector<std::string> texts = {R"(class Base {
     greet(): void {
         console.log("Hello");
@@ -141,7 +141,7 @@ class Derived extends Base {
 // Test: interface method implementation should be safe to delete
 TEST_F(LspGetSafeDeleteInfoTest1, DISABLED_InterfaceImplementationIsNotSafeToDelete)
 {
-    std::vector<std::string> files = {"safe_delete_interface_impl.ets"};
+    std::vector<std::string> files = {"safe_delete_interface_impl.ats"};
     std::vector<std::string> texts = {R"(interface IShape {
     area(): number;
 }
@@ -173,7 +173,7 @@ class Circle implements IShape {
 // Test: builtin type reference should NOT be safe to delete
 TEST_F(LspGetSafeDeleteInfoTest1, BuiltinTypeReferenceIsNotSafeToDelete)
 {
-    std::vector<std::string> files = {"safe_delete_builtin.ets"};
+    std::vector<std::string> files = {"safe_delete_builtin.ats"};
     std::vector<std::string> texts = {R"(let value: Number = 42;
 let text: String = "hello";
 let flag: Boolean = true;)"};
@@ -199,7 +199,7 @@ let flag: Boolean = true;)"};
 // Test: type parameter should NOT be safe to delete
 TEST_F(LspGetSafeDeleteInfoTest1, TypeParameterIsNotSafeToDelete)
 {
-    std::vector<std::string> files = {"safe_delete_typeparam.ets"};
+    std::vector<std::string> files = {"safe_delete_typeparam.ats"};
     std::vector<std::string> texts = {R"(function identity<T>(value: T): T {
     return value;
 })"};
@@ -226,7 +226,7 @@ TEST_F(LspGetSafeDeleteInfoTest1, TypeParameterIsNotSafeToDelete)
 // Test: local variable declaration should be safe to delete
 TEST_F(LspGetSafeDeleteInfoTest1, LocalVariableIsSafeToDelete)
 {
-    std::vector<std::string> files = {"safe_delete_local_var.ets"};
+    std::vector<std::string> files = {"safe_delete_local_var.ats"};
     std::vector<std::string> texts = {R"(function compute(): void {
     let temp: number = 0;
     let result: number = temp + 1;
@@ -253,7 +253,7 @@ TEST_F(LspGetSafeDeleteInfoTest1, LocalVariableIsSafeToDelete)
 // Test: enum declaration should be safe to delete
 TEST_F(LspGetSafeDeleteInfoTest1, EnumDeclarationIsSafeToDelete)
 {
-    std::vector<std::string> files = {"safe_delete_enum.ets"};
+    std::vector<std::string> files = {"safe_delete_enum.ats"};
     std::vector<std::string> texts = {R"(enum Direction {
     Up,
     Down,
@@ -282,7 +282,7 @@ TEST_F(LspGetSafeDeleteInfoTest1, EnumDeclarationIsSafeToDelete)
 // Test: class property should be safe to delete
 TEST_F(LspGetSafeDeleteInfoTest1, ClassPropertyIsSafeToDelete)
 {
-    std::vector<std::string> files = {"safe_delete_property.ets"};
+    std::vector<std::string> files = {"safe_delete_property.ats"};
     std::vector<std::string> texts = {R"(class Container {
     items: number = 0;
     capacity: number = 100;

@@ -1121,8 +1121,8 @@ useNamespaceBoundary()
 
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversImportDeclarationSpecifiers)
 {
-    const std::vector<std::string> files = {"unused_warning_import_coverage_source.ets",
-                                            "unused_warning_import_coverage_main.ets"};
+    const std::vector<std::string> files = {"unused_warning_import_coverage_source.ats",
+                                            "unused_warning_import_coverage_main.ats"};
     const std::vector<std::string> contents = {IMPORT_COVERAGE_SOURCE, IMPORT_COVERAGE_MAIN};
     auto paths = CreateTempFile(files, contents);
     ASSERT_EQ(paths.size(), files.size());
@@ -1151,7 +1151,7 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversImportDeclarationSpecifiers)
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversDeclarationNodes)
 {
     const auto diagnostics =
-        GetSemanticDiagnostics("unused_warning_declaration_node_coverage.ets", DECLARATION_NODE_COVERAGE_SOURCE);
+        GetSemanticDiagnostics("unused_warning_declaration_node_coverage.ats", DECLARATION_NODE_COVERAGE_SOURCE);
 
     ExpectDiagnostics(diagnostics, {
                                        "'unusedValue' is never used",
@@ -1190,7 +1190,7 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversDeclarationNodes)
 
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversEnumAndTypeReferences)
 {
-    const auto diagnostics = GetSemanticDiagnostics("unused_warning_enum_type_reference_coverage.ets",
+    const auto diagnostics = GetSemanticDiagnostics("unused_warning_enum_type_reference_coverage.ats",
                                                     ENUM_AND_TYPE_REFERENCE_COVERAGE_SOURCE);
 
     ExpectNoDiagnostics(diagnostics, {
@@ -1209,7 +1209,7 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversEnumAndTypeReferences)
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversEnumMemberAccessBoundary)
 {
     const auto diagnostics =
-        GetSemanticDiagnostics("unused_warning_enum_member_access_boundary.ets", ENUM_MEMBER_ACCESS_BOUNDARY_SOURCE);
+        GetSemanticDiagnostics("unused_warning_enum_member_access_boundary.ats", ENUM_MEMBER_ACCESS_BOUNDARY_SOURCE);
 
     ExpectNoDiagnostics(diagnostics, {
                                          "'UsedEnumBoundary' is never used",
@@ -1221,7 +1221,7 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversEnumMemberAccessBoundary)
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversEnumMemberLevelIsNotReportedBoundary)
 {
     const auto diagnostics =
-        GetSemanticDiagnostics("unused_warning_enum_member_level_boundary.ets", ENUM_MEMBER_LEVEL_BOUNDARY_SOURCE);
+        GetSemanticDiagnostics("unused_warning_enum_member_level_boundary.ats", ENUM_MEMBER_LEVEL_BOUNDARY_SOURCE);
 
     ExpectNoDiagnostics(diagnostics, {
                                          "'MixedUsageEnum' is never used",
@@ -1234,7 +1234,7 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversEnumMemberLevelIsNotReportedBound
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversShadowedEnumBoundary)
 {
     const auto diagnostics =
-        GetSemanticDiagnostics("unused_warning_shadowed_enum_boundary.ets", SHADOWED_ENUM_BOUNDARY_SOURCE);
+        GetSemanticDiagnostics("unused_warning_shadowed_enum_boundary.ats", SHADOWED_ENUM_BOUNDARY_SOURCE);
 
     ExpectDiagnostics(diagnostics, {
                                        "'ShadowedEnumBoundary' is never used",
@@ -1246,7 +1246,7 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversShadowedEnumBoundary)
 
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversSameNamedScopedEnumBoundary)
 {
-    const auto diagnostics = GetSemanticDiagnostics("unused_warning_same_named_scoped_enum_boundary.ets",
+    const auto diagnostics = GetSemanticDiagnostics("unused_warning_same_named_scoped_enum_boundary.ats",
                                                     SAME_NAMED_SCOPED_ENUM_BOUNDARY_SOURCE);
 
     ExpectDiagnosticCount(diagnostics, "'SameNameEnum' is never used", 1U);
@@ -1260,7 +1260,7 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversSameNamedScopedEnumBoundary)
 
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversSameNamedOuterAndScopedEnumBoundary)
 {
-    const auto diagnostics = GetSemanticDiagnostics("unused_warning_same_named_outer_and_scoped_enum_boundary.ets",
+    const auto diagnostics = GetSemanticDiagnostics("unused_warning_same_named_outer_and_scoped_enum_boundary.ats",
                                                     SAME_NAMED_OUTER_AND_SCOPED_ENUM_BOUNDARY_SOURCE);
 
     ExpectDiagnosticCount(diagnostics, "'SameOuterEnum' is never used", 1U);
@@ -1274,7 +1274,7 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversSameNamedOuterAndScopedEnumBounda
 
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversExpressionReferenceAndContainerTraversalNodes)
 {
-    const auto diagnostics = GetSemanticDiagnostics("unused_warning_reference_traversal_coverage.ets",
+    const auto diagnostics = GetSemanticDiagnostics("unused_warning_reference_traversal_coverage.ats",
                                                     REFERENCE_AND_TRAVERSAL_COVERAGE_SOURCE);
 
     ExpectNoDiagnostics(diagnostics, {
@@ -1300,7 +1300,7 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversExpressionReferenceAndContainerTr
 
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversReadWriteAndHighRiskExpressionCases)
 {
-    const auto diagnostics = GetSemanticDiagnostics("unused_warning_read_write_high_risk_coverage.ets",
+    const auto diagnostics = GetSemanticDiagnostics("unused_warning_read_write_high_risk_coverage.ats",
                                                     READ_WRITE_HIGH_RISK_COVERAGE_SOURCE);
 
     ExpectDiagnostics(diagnostics, {
@@ -1325,7 +1325,7 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversReadWriteAndHighRiskExpressionCas
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversCatchClauseParameters)
 {
     const auto diagnostics =
-        GetSemanticDiagnostics("unused_warning_catch_parameter_coverage.ets", CATCH_PARAMETER_COVERAGE_SOURCE);
+        GetSemanticDiagnostics("unused_warning_catch_parameter_coverage.ats", CATCH_PARAMETER_COVERAGE_SOURCE);
 
     ExpectDiagnostics(diagnostics, {
                                        "'unusedError' is never used",
@@ -1339,8 +1339,8 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversCatchClauseParameters)
 
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversUnusedImportSpecifiersDesiredBehavior)
 {
-    const std::vector<std::string> files = {"unused_warning_import_gap_source.ets",
-                                            "unused_warning_import_gap_main.ets"};
+    const std::vector<std::string> files = {"unused_warning_import_gap_source.ats",
+                                            "unused_warning_import_gap_main.ats"};
     const std::vector<std::string> contents = {UNUSED_IMPORT_GAP_SOURCE, UNUSED_IMPORT_GAP_MAIN};
     auto paths = CreateTempFile(files, contents);
     ASSERT_EQ(paths.size(), files.size());
@@ -1364,7 +1364,7 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversUnusedImportSpecifiersDesiredBeha
 
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversOverloadDeclarationsDesiredBehavior)
 {
-    const auto diagnostics = GetSemanticDiagnostics("unused_warning_overload_declaration_coverage.ets",
+    const auto diagnostics = GetSemanticDiagnostics("unused_warning_overload_declaration_coverage.ats",
                                                     OVERLOAD_DECLARATION_COVERAGE_SOURCE);
 
     ExpectDiagnostics(diagnostics, {
@@ -1382,7 +1382,7 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversOverloadDeclarationsDesiredBehavi
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversDefaultParameterInitializersDesiredBehavior)
 {
     const auto diagnostics =
-        GetSemanticDiagnostics("unused_warning_default_parameter_coverage.ets", DEFAULT_PARAMETER_COVERAGE_SOURCE);
+        GetSemanticDiagnostics("unused_warning_default_parameter_coverage.ats", DEFAULT_PARAMETER_COVERAGE_SOURCE);
 
     ExpectDiagnostics(diagnostics, {
                                        "'unusedDefaultParam' is never used",
@@ -1395,7 +1395,7 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversDefaultParameterInitializersDesir
 
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversComplexTypeReferencePositionsDesiredBehavior)
 {
-    const auto diagnostics = GetSemanticDiagnostics("unused_warning_complex_type_reference_coverage.ets",
+    const auto diagnostics = GetSemanticDiagnostics("unused_warning_complex_type_reference_coverage.ats",
                                                     COMPLEX_TYPE_REFERENCE_COVERAGE_SOURCE);
 
     ExpectNoDiagnostics(diagnostics, {
@@ -1421,7 +1421,7 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversComplexTypeReferencePositionsDesi
 
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversBodylessSignatureParametersBoundary)
 {
-    const auto diagnostics = GetSemanticDiagnostics("unused_warning_bodyless_signature_parameter_boundary.ets",
+    const auto diagnostics = GetSemanticDiagnostics("unused_warning_bodyless_signature_parameter_boundary.ats",
                                                     BODYLESS_SIGNATURE_PARAMETER_BOUNDARY_SOURCE);
 
     ExpectNoDiagnostics(diagnostics, {
@@ -1436,7 +1436,7 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversBodylessSignatureParametersBounda
 
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversShadowingDesiredBehavior)
 {
-    const auto diagnostics = GetSemanticDiagnostics("unused_warning_shadowing_coverage.ets", SHADOWING_COVERAGE_SOURCE);
+    const auto diagnostics = GetSemanticDiagnostics("unused_warning_shadowing_coverage.ats", SHADOWING_COVERAGE_SOURCE);
 
     ExpectDiagnostics(diagnostics, {
                                        "'shadowedValue' is never used",
@@ -1454,7 +1454,7 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversShadowingDesiredBehavior)
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversDestructuringDeclarationsDesiredBehavior)
 {
     const auto diagnostics =
-        GetSemanticDiagnostics("unused_warning_destructuring_coverage.ets", DESTRUCTURING_COVERAGE_SOURCE);
+        GetSemanticDiagnostics("unused_warning_destructuring_coverage.ats", DESTRUCTURING_COVERAGE_SOURCE);
 
     ExpectDiagnostics(diagnostics, {
                                        "'unused' is never used",
@@ -1468,7 +1468,7 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversDestructuringDeclarationsDesiredB
 
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversCatchWithoutParameterDesiredBehavior)
 {
-    const auto diagnostics = GetSemanticDiagnostics("unused_warning_catch_without_parameter_coverage.ets",
+    const auto diagnostics = GetSemanticDiagnostics("unused_warning_catch_without_parameter_coverage.ats",
                                                     CATCH_WITHOUT_PARAMETER_COVERAGE_SOURCE);
 
     ExpectNoDiagnostics(diagnostics, {
@@ -1478,8 +1478,8 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversCatchWithoutParameterDesiredBehav
 
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversMixedImportAndReExport)
 {
-    const std::vector<std::string> files = {"unused_warning_mixed_import_source.ets",
-                                            "unused_warning_mixed_import_main.ets"};
+    const std::vector<std::string> files = {"unused_warning_mixed_import_source.ats",
+                                            "unused_warning_mixed_import_main.ats"};
     const std::vector<std::string> contents = {MIXED_IMPORT_SOURCE, MIXED_IMPORT_MAIN};
     auto paths = CreateTempFile(files, contents);
     ASSERT_EQ(paths.size(), files.size());
@@ -1508,7 +1508,7 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversMixedImportAndReExport)
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversDestructuringElementsAndAssignments)
 {
     const auto diagnostics =
-        GetSemanticDiagnostics("unused_warning_destructuring_edge_coverage.ets", DESTRUCTURING_EDGE_COVERAGE_SOURCE);
+        GetSemanticDiagnostics("unused_warning_destructuring_edge_coverage.ats", DESTRUCTURING_EDGE_COVERAGE_SOURCE);
 
     ExpectDiagnostics(diagnostics, {
                                        "'unusedHole' is never used",
@@ -1525,7 +1525,7 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversDestructuringElementsAndAssignmen
 
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversWriteOnlyDestructuringAssignmentBoundary)
 {
-    const auto diagnostics = GetSemanticDiagnostics("unused_warning_write_only_destructuring_assignment_boundary.ets",
+    const auto diagnostics = GetSemanticDiagnostics("unused_warning_write_only_destructuring_assignment_boundary.ats",
                                                     WRITE_ONLY_DESTRUCTURING_ASSIGNMENT_BOUNDARY_SOURCE);
 
     ExpectDiagnostics(diagnostics, {
@@ -1540,7 +1540,7 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversWriteOnlyDestructuringAssignmentB
 
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversStaticPrivateAccessorsAndConstructors)
 {
-    const auto diagnostics = GetSemanticDiagnostics("unused_warning_static_accessor_constructor_coverage.ets",
+    const auto diagnostics = GetSemanticDiagnostics("unused_warning_static_accessor_constructor_coverage.ats",
                                                     STATIC_ACCESSOR_CONSTRUCTOR_COVERAGE_SOURCE);
 
     ExpectDiagnostics(diagnostics, {
@@ -1568,7 +1568,7 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversStaticPrivateAccessorsAndConstruc
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversArrowScopeCaptureAndShadowing)
 {
     const auto diagnostics =
-        GetSemanticDiagnostics("unused_warning_arrow_shadowing_coverage.ets", ARROW_SHADOWING_COVERAGE_SOURCE);
+        GetSemanticDiagnostics("unused_warning_arrow_shadowing_coverage.ats", ARROW_SHADOWING_COVERAGE_SOURCE);
 
     ExpectDiagnostics(diagnostics, {
                                        "'shadowed' is never used",
@@ -1584,8 +1584,8 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversArrowScopeCaptureAndShadowing)
 
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversNonAliasUnusedNamedImportBoundary)
 {
-    const std::vector<std::string> files = {"unused_warning_non_alias_import_boundary_source.ets",
-                                            "unused_warning_non_alias_import_boundary_main.ets"};
+    const std::vector<std::string> files = {"unused_warning_non_alias_import_boundary_source.ats",
+                                            "unused_warning_non_alias_import_boundary_main.ats"};
     const std::vector<std::string> contents = {NON_ALIAS_IMPORT_BOUNDARY_SOURCE, NON_ALIAS_IMPORT_BOUNDARY_MAIN};
     auto paths = CreateTempFile(files, contents);
     ASSERT_EQ(paths.size(), files.size());
@@ -1608,7 +1608,7 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversNonAliasUnusedNamedImportBoundary
 
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversUseBeforeFunctionDeclarationBoundary)
 {
-    const auto diagnostics = GetSemanticDiagnostics("unused_warning_use_before_declaration_boundary.ets",
+    const auto diagnostics = GetSemanticDiagnostics("unused_warning_use_before_declaration_boundary.ats",
                                                     USE_BEFORE_DECLARATION_BOUNDARY_SOURCE);
 
     ExpectNoDiagnostics(diagnostics, {
@@ -1619,7 +1619,7 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversUseBeforeFunctionDeclarationBound
 
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversSkippedExportAndDeclareDeclarationsBoundary)
 {
-    const auto diagnostics = GetSemanticDiagnostics("unused_warning_skipped_declarations_boundary.ets",
+    const auto diagnostics = GetSemanticDiagnostics("unused_warning_skipped_declarations_boundary.ats",
                                                     SKIPPED_DECLARATIONS_BOUNDARY_SOURCE);
 
     ExpectNoDiagnostics(diagnostics, {
@@ -1636,7 +1636,7 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversSkippedExportAndDeclareDeclaratio
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversPrivateSetterBoundary)
 {
     const auto diagnostics =
-        GetSemanticDiagnostics("unused_warning_private_setter_boundary.ets", PRIVATE_SETTER_BOUNDARY_SOURCE);
+        GetSemanticDiagnostics("unused_warning_private_setter_boundary.ats", PRIVATE_SETTER_BOUNDARY_SOURCE);
 
     ExpectDiagnostics(diagnostics, {
                                        "'unusedSetter' is never used",
@@ -1652,7 +1652,7 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversPrivateSetterBoundary)
 
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversStaticPrivateSetterBoundary)
 {
-    const auto diagnostics = GetSemanticDiagnostics("unused_warning_static_private_setter_boundary.ets",
+    const auto diagnostics = GetSemanticDiagnostics("unused_warning_static_private_setter_boundary.ats",
                                                     STATIC_PRIVATE_SETTER_BOUNDARY_SOURCE);
 
     ExpectDiagnostics(diagnostics, {
@@ -1669,7 +1669,7 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversStaticPrivateSetterBoundary)
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversAccessorPairWithSameNameBoundary)
 {
     const auto diagnostics =
-        GetSemanticDiagnostics("unused_warning_accessor_pair_boundary.ets", ACCESSOR_PAIR_BOUNDARY_SOURCE);
+        GetSemanticDiagnostics("unused_warning_accessor_pair_boundary.ats", ACCESSOR_PAIR_BOUNDARY_SOURCE);
 
     ExpectDiagnostics(diagnostics, {
                                        "'unusedOnly' is never used",
@@ -1688,8 +1688,8 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversAccessorPairWithSameNameBoundary)
 
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversImportShadowedByLocalBindingBoundary)
 {
-    const std::vector<std::string> files = {"unused_warning_import_shadowing_boundary_source.ets",
-                                            "unused_warning_import_shadowing_boundary_main.ets"};
+    const std::vector<std::string> files = {"unused_warning_import_shadowing_boundary_source.ats",
+                                            "unused_warning_import_shadowing_boundary_main.ats"};
     const std::vector<std::string> contents = {IMPORT_SHADOWING_BOUNDARY_SOURCE, IMPORT_SHADOWING_BOUNDARY_MAIN};
     auto paths = CreateTempFile(files, contents);
     ASSERT_EQ(paths.size(), files.size());
@@ -1712,7 +1712,7 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversImportShadowedByLocalBindingBound
 
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversNamespaceMemberNameIsolationBoundary)
 {
-    const auto diagnostics = GetSemanticDiagnostics("unused_warning_namespace_member_isolation_boundary.ets",
+    const auto diagnostics = GetSemanticDiagnostics("unused_warning_namespace_member_isolation_boundary.ats",
                                                     NAMESPACE_MEMBER_ISOLATION_BOUNDARY_SOURCE);
 
     ExpectDiagnostics(diagnostics, {
@@ -1729,7 +1729,7 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversNamespaceMemberNameIsolationBound
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversExpressionNodeBoundaries)
 {
     const auto diagnostics =
-        GetSemanticDiagnostics("unused_warning_expression_node_boundary.ets", EXPRESSION_NODE_BOUNDARY_SOURCE);
+        GetSemanticDiagnostics("unused_warning_expression_node_boundary.ats", EXPRESSION_NODE_BOUNDARY_SOURCE);
 
     ExpectNoDiagnostics(diagnostics, {
                                          "'ConstructedExpressionValue' is never used",
@@ -1753,7 +1753,7 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversExpressionNodeBoundaries)
 
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversComputedMemberAssignmentBoundary)
 {
-    const auto diagnostics = GetSemanticDiagnostics("unused_warning_computed_member_assignment_boundary.ets",
+    const auto diagnostics = GetSemanticDiagnostics("unused_warning_computed_member_assignment_boundary.ats",
                                                     COMPUTED_MEMBER_ASSIGNMENT_BOUNDARY_SOURCE);
 
     ExpectNoDiagnostics(diagnostics, {
@@ -1769,7 +1769,7 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversComputedMemberAssignmentBoundary)
 
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversNonComputedMemberPropertyDoesNotReferenceLocalName)
 {
-    const auto diagnostics = GetSemanticDiagnostics("unused_warning_non_computed_member_property_boundary.ets",
+    const auto diagnostics = GetSemanticDiagnostics("unused_warning_non_computed_member_property_boundary.ats",
                                                     NON_COMPUTED_MEMBER_PROPERTY_BOUNDARY_SOURCE);
 
     ExpectDiagnostics(diagnostics, {
@@ -1784,7 +1784,7 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversNonComputedMemberPropertyDoesNotR
 
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversMemberPropertyDoesNotReferenceTopLevelFunctionBoundary)
 {
-    const auto diagnostics = GetSemanticDiagnostics("unused_warning_member_property_top_level_function_boundary.ets",
+    const auto diagnostics = GetSemanticDiagnostics("unused_warning_member_property_top_level_function_boundary.ats",
                                                     MEMBER_PROPERTY_DOES_NOT_REFERENCE_TOP_LEVEL_FUNCTION_SOURCE);
 
     ExpectDiagnostics(diagnostics, {
@@ -1797,7 +1797,7 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversMemberPropertyDoesNotReferenceTop
 
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversPrivateMemberAccessThroughSameClassInstanceBoundary)
 {
-    const auto diagnostics = GetSemanticDiagnostics("unused_warning_private_member_instance_access_boundary.ets",
+    const auto diagnostics = GetSemanticDiagnostics("unused_warning_private_member_instance_access_boundary.ats",
                                                     PRIVATE_MEMBER_ACCESS_THROUGH_SAME_CLASS_INSTANCE_SOURCE);
 
     ExpectNoDiagnostics(diagnostics, {
@@ -1813,7 +1813,7 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversPrivateMemberAccessThroughSameCla
 
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversConstInitializerReferenceAfterFoldingBoundary)
 {
-    const auto diagnostics = GetSemanticDiagnostics("unused_warning_const_initializer_reference_boundary.ets",
+    const auto diagnostics = GetSemanticDiagnostics("unused_warning_const_initializer_reference_boundary.ats",
                                                     CONST_INITIALIZER_REFERENCE_BOUNDARY_SOURCE);
 
     ExpectDiagnostics(diagnostics, {
@@ -1831,7 +1831,7 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversConstInitializerReferenceAfterFol
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversTopLevelConstBoundary)
 {
     const auto diagnostics =
-        GetSemanticDiagnostics("unused_warning_top_level_const_boundary.ets", TOP_LEVEL_CONST_BOUNDARY_SOURCE);
+        GetSemanticDiagnostics("unused_warning_top_level_const_boundary.ats", TOP_LEVEL_CONST_BOUNDARY_SOURCE);
 
     ExpectDiagnostics(diagnostics, {
                                        "'unusedTopLevelConst' is never used",
@@ -1846,7 +1846,7 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversTopLevelConstBoundary)
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversConstLetMixedBoundary)
 {
     const auto diagnostics =
-        GetSemanticDiagnostics("unused_warning_const_let_mixed_boundary.ets", CONST_LET_MIXED_BOUNDARY_SOURCE);
+        GetSemanticDiagnostics("unused_warning_const_let_mixed_boundary.ats", CONST_LET_MIXED_BOUNDARY_SOURCE);
 
     ExpectDiagnostics(diagnostics, {
                                        "'unusedConst' is never used",
@@ -1861,7 +1861,7 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversConstLetMixedBoundary)
 
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversConstPassedAsArgumentBoundary)
 {
-    const auto diagnostics = GetSemanticDiagnostics("unused_warning_const_passed_as_argument_boundary.ets",
+    const auto diagnostics = GetSemanticDiagnostics("unused_warning_const_passed_as_argument_boundary.ats",
                                                     CONST_PASSED_AS_ARGUMENT_BOUNDARY_SOURCE);
 
     ExpectNoDiagnostics(diagnostics, {
@@ -1874,7 +1874,7 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversConstPassedAsArgumentBoundary)
 
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversNestedBlockDeclarationBoundary)
 {
-    const auto diagnostics = GetSemanticDiagnostics("unused_warning_nested_block_declaration_boundary.ets",
+    const auto diagnostics = GetSemanticDiagnostics("unused_warning_nested_block_declaration_boundary.ats",
                                                     NESTED_BLOCK_DECLARATION_BOUNDARY_SOURCE);
 
     ExpectDiagnostics(diagnostics, {
@@ -1890,7 +1890,7 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversNestedBlockDeclarationBoundary)
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversRestDestructuringBoundary)
 {
     const auto diagnostics =
-        GetSemanticDiagnostics("unused_warning_rest_destructuring_boundary.ets", REST_DESTRUCTURING_BOUNDARY_SOURCE);
+        GetSemanticDiagnostics("unused_warning_rest_destructuring_boundary.ats", REST_DESTRUCTURING_BOUNDARY_SOURCE);
 
     ExpectDiagnostics(diagnostics, {
                                        "'unusedTail' is never used",
@@ -1904,7 +1904,7 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversRestDestructuringBoundary)
 
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversMultiStepDestructuringBoundary)
 {
-    const auto diagnostics = GetSemanticDiagnostics("unused_warning_multi_step_destructuring_boundary.ets",
+    const auto diagnostics = GetSemanticDiagnostics("unused_warning_multi_step_destructuring_boundary.ats",
                                                     MULTI_STEP_DESTRUCTURING_BOUNDARY_SOURCE);
 
     ExpectDiagnostics(diagnostics, {
@@ -1920,7 +1920,7 @@ TEST_F(LSPUnusedWarningAstCoverageTests, CoversMultiStepDestructuringBoundary)
 
 TEST_F(LSPUnusedWarningAstCoverageTests, CoversObjectMemberExtractionBoundary)
 {
-    const auto diagnostics = GetSemanticDiagnostics("unused_warning_object_member_extraction_boundary.ets",
+    const auto diagnostics = GetSemanticDiagnostics("unused_warning_object_member_extraction_boundary.ats",
                                                     OBJECT_MEMBER_EXTRACTION_BOUNDARY_SOURCE);
 
     ExpectDiagnostics(diagnostics, {

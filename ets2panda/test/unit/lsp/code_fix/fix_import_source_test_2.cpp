@@ -122,7 +122,7 @@ private:
 // statement: the declaration range is replaced by the extended specifier list.
 TEST_F(FixImportSourceTest2, MergesIntoExistingNamedImportFromSameSource)
 {
-    std::vector<std::string> fileNames = {"FisMergeSrc.ets", "FisMergeConsumer.ets"};
+    std::vector<std::string> fileNames = {"FisMergeSrc.ats", "FisMergeConsumer.ats"};
     std::vector<std::string> fileContents = {
         R"(export function alphaFn(): void {}
 export function betaFn(): void {}
@@ -169,7 +169,7 @@ function use(): void {
 // inserting a fresh import statement after the existing one.
 TEST_F(FixImportSourceTest2, NamespaceOnlyImportFallsBackToFreshImportStatement)
 {
-    std::vector<std::string> fileNames = {"FisNsSrc.ets", "FisNsConsumer.ets"};
+    std::vector<std::string> fileNames = {"FisNsSrc.ats", "FisNsConsumer.ats"};
     std::vector<std::string> fileContents = {
         R"(export function nsTarget(): void {}
 )",
@@ -210,7 +210,7 @@ function use(): void {
 // Requesting the fix on an already-imported specifier name must not offer another import.
 TEST_F(FixImportSourceTest2, NoReimportWhenRequestedAtImportedSpecifierName)
 {
-    std::vector<std::string> fileNames = {"FisOwnSrc.ets", "FisOwnConsumer.ets"};
+    std::vector<std::string> fileNames = {"FisOwnSrc.ats", "FisOwnConsumer.ats"};
     std::vector<std::string> fileContents = {
         R"(export function alphaFn(): void {}
 )",
@@ -241,7 +241,7 @@ function use(): void {
 // A span touching a non-identifier token (string literal content) yields no action.
 TEST_F(FixImportSourceTest2, NonIdentifierSpanYieldsNoAction)
 {
-    std::vector<std::string> fileNames = {"FisStrConsumer.ets"};
+    std::vector<std::string> fileNames = {"FisStrConsumer.ats"};
     std::vector<std::string> fileContents = {
         R"(function use(): void {
     let msg = "ghostStr";
@@ -267,7 +267,7 @@ TEST_F(FixImportSourceTest2, NonIdentifierSpanYieldsNoAction)
 // keyword cannot build a lowered-export delete range, so no action is offered.
 TEST_F(FixImportSourceTest2, ExportConflictWithoutExportKeywordOffersNoAction)
 {
-    std::vector<std::string> fileNames = {"FisPlainDecl.ets"};
+    std::vector<std::string> fileNames = {"FisPlainDecl.ats"};
     std::vector<std::string> fileContents = {
         R"(function plainHandler(): void {
     return;
@@ -295,7 +295,7 @@ TEST_F(FixImportSourceTest2, ExportConflictWithoutExportKeywordOffersNoAction)
 TEST_F(FixImportSourceTest2, LoweredDefaultExportConflictRemovesStatementWithCrlf)
 {
     const std::string content = "export default class CrlfA {}\r\nexport default class CrlfB {};  \r\n";
-    std::vector<std::string> fileNames = {"FisCrlfDup.ets"};
+    std::vector<std::string> fileNames = {"FisCrlfDup.ats"};
     std::vector<std::string> fileContents = {content};
     auto filePaths = CreateTempFile(fileNames, fileContents);
     ASSERT_EQ(filePaths.size(), fileNames.size());
@@ -327,7 +327,7 @@ TEST_F(FixImportSourceTest2, LoweredDefaultExportConflictRemovesStatementWithCrl
 TEST_F(FixImportSourceTest2, OutOfRangeSpanAnchorsLoweredExportOnCommentedKeyword)
 {
     const std::string content = "// export marker\nfunction tail(): void {\n    return;\n}\n";
-    std::vector<std::string> fileNames = {"FisOobAnchor.ets"};
+    std::vector<std::string> fileNames = {"FisOobAnchor.ats"};
     std::vector<std::string> fileContents = {content};
     auto filePaths = CreateTempFile(fileNames, fileContents);
     ASSERT_EQ(filePaths.size(), fileNames.size());
@@ -359,7 +359,7 @@ TEST_F(FixImportSourceTest2, OutOfRangeSpanAnchorsLoweredExportOnCommentedKeywor
 // no delete range can be built and the provider stays silent.
 TEST_F(FixImportSourceTest2, OutOfRangeSpanWithoutExportTextOffersNoAction)
 {
-    std::vector<std::string> fileNames = {"FisOobNoExport.ets"};
+    std::vector<std::string> fileNames = {"FisOobNoExport.ats"};
     std::vector<std::string> fileContents = {"function tail2(): void {\n    return;\n}\n"};
     auto filePaths = CreateTempFile(fileNames, fileContents);
     ASSERT_EQ(filePaths.size(), fileNames.size());
@@ -382,7 +382,7 @@ TEST_F(FixImportSourceTest2, RedefinitionConflictRemovesConflictingImportLineWit
 {
     const std::string content =
         "import { Aaaa as Xxxx } from './FisCrlfOne';\r\nimport { Aaaa as Xxxx } from './FisCrlfTwo';\r\n";
-    std::vector<std::string> fileNames = {"FisCrlfOne.ets", "FisCrlfTwo.ets", "FisCrlfConsumer.ets"};
+    std::vector<std::string> fileNames = {"FisCrlfOne.ats", "FisCrlfTwo.ats", "FisCrlfConsumer.ats"};
     std::vector<std::string> fileContents = {"export type Aaaa = int;\n", "export type Bbbb = string;\n", content};
     auto filePaths = CreateTempFile(fileNames, fileContents);
     ASSERT_EQ(filePaths.size(), fileNames.size());

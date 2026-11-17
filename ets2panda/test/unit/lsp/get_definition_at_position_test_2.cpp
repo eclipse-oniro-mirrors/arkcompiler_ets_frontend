@@ -29,7 +29,7 @@ class LspGetDefTests2 : public LSPAPITests {};
 // Test: definition of a top-level local variable usage inside an arrow function
 TEST_F(LspGetDefTests2, LocalVariableUsageDefinition)
 {
-    std::vector<std::string> files = {"local_var_def.ets"};
+    std::vector<std::string> files = {"local_var_def.ats"};
     std::vector<std::string> texts = {R"(let factor: number = 2;
 let fn = (): number => { return factor; };
 fn();)"};
@@ -60,7 +60,7 @@ fn();)"};
 // Test: definition of a local function call
 TEST_F(LspGetDefTests2, LocalFunctionCallDefinition)
 {
-    std::vector<std::string> files = {"local_func_def.ets"};
+    std::vector<std::string> files = {"local_func_def.ats"};
     std::vector<std::string> texts = {R"(function add(left: number, right: number): number {
     return left + right;
 }
@@ -90,7 +90,7 @@ let sum = add(1, 2);)"};
 // Test: definition of class name at a new expression
 TEST_F(LspGetDefTests2, ClassDefinitionFromNewExpression)
 {
-    std::vector<std::string> files = {"class_def.ets"};
+    std::vector<std::string> files = {"class_def.ats"};
     std::vector<std::string> texts = {R"(class Widget {
     name: string = "w";
 }
@@ -120,7 +120,7 @@ let widget = new Widget();)"};
 // Test: definition of a method name at a call site
 TEST_F(LspGetDefTests2, MethodCallDefinition)
 {
-    std::vector<std::string> files = {"method_def.ets"};
+    std::vector<std::string> files = {"method_def.ats"};
     std::vector<std::string> texts = {R"(class Calculator {
     multiply(a: number, b: number): number {
         return a * b;
@@ -153,7 +153,7 @@ calc.multiply(3, 4);)"};
 // Test: definition of a property name at an access site
 TEST_F(LspGetDefTests2, PropertyAccessDefinition)
 {
-    std::vector<std::string> files = {"property_def.ets"};
+    std::vector<std::string> files = {"property_def.ats"};
     std::vector<std::string> texts = {R"(class Config {
     timeout: number = 30;
 }
@@ -184,7 +184,7 @@ cfg.timeout = 60;)"};
 // Test: definitions of getter and setter usages point to their declarations
 TEST_F(LspGetDefTests2, GetterSetterDefinition)
 {
-    std::vector<std::string> files = {"getter_setter_def.ets"};
+    std::vector<std::string> files = {"getter_setter_def.ats"};
     std::vector<std::string> texts = {R"(class Box {
     private value_: number = 0;
     get value(): number {
@@ -232,7 +232,7 @@ let current = box.value;)"};
 // Test: definition of the constructor from a new expression
 TEST_F(LspGetDefTests2, ConstructorDefinition)
 {
-    std::vector<std::string> files = {"constructor_def.ets"};
+    std::vector<std::string> files = {"constructor_def.ats"};
     std::vector<std::string> texts = {R"(class Point {
     x: number = 0;
     constructor(x: number) {
@@ -267,7 +267,7 @@ let point = new Point(1);)"};
 // Test: definition of an enum member from a qualified access
 TEST_F(LspGetDefTests2, EnumMemberDefinition)
 {
-    std::vector<std::string> files = {"enum_member_def.ets"};
+    std::vector<std::string> files = {"enum_member_def.ats"};
     std::vector<std::string> texts = {R"(enum Direction {
     North,
     South
@@ -298,7 +298,7 @@ let heading = Direction.South;)"};
 // Test: definition of a namespace member from a qualified access
 TEST_F(LspGetDefTests2, NamespaceMemberDefinition)
 {
-    std::vector<std::string> files = {"namespace_member_def.ets"};
+    std::vector<std::string> files = {"namespace_member_def.ats"};
     std::vector<std::string> texts = {R"(namespace Geometry {
     export function circleArea(radius: number): number {
         return 3 * radius * radius;
@@ -330,7 +330,7 @@ let area = Geometry.circleArea(2);)"};
 // Test: definition of a type alias from a type annotation
 TEST_F(LspGetDefTests2, TypeAliasDefinition)
 {
-    std::vector<std::string> files = {"type_alias_def.ets"};
+    std::vector<std::string> files = {"type_alias_def.ats"};
     std::vector<std::string> texts = {R"(type Callback = () => void;
 let handler: Callback = (): void => {};)"};
     auto filePaths = CreateTempFile(files, texts);
@@ -358,7 +358,7 @@ let handler: Callback = (): void => {};)"};
 // Test: definition of a named import from a usage site (cross file)
 TEST_F(LspGetDefTests2, NamedImportDefinition)
 {
-    std::vector<std::string> files = {"named_import_lib.ets", "named_import_main.ets"};
+    std::vector<std::string> files = {"named_import_lib.ats", "named_import_main.ats"};
     std::vector<std::string> texts = {R"(export function utility(flag: boolean): boolean {
     return !flag;
 })",
@@ -389,7 +389,7 @@ let ok = utility(true);)"};
 // Test: definition of a default import from a usage site (cross file)
 TEST_F(LspGetDefTests2, DefaultImportDefinition)
 {
-    std::vector<std::string> files = {"default_import_lib.ets", "default_import_main.ets"};
+    std::vector<std::string> files = {"default_import_lib.ats", "default_import_main.ats"};
     std::vector<std::string> texts = {R"(export default function helper(): number {
     return 7;
 })",
@@ -420,7 +420,7 @@ let value = helper();)"};
 // Test: definition of an aliased import (import {X as Y}) from a usage site
 TEST_F(LspGetDefTests2, DISABLED_AliasImportDefinition)
 {
-    std::vector<std::string> files = {"alias_import_lib.ets", "alias_import_main.ets"};
+    std::vector<std::string> files = {"alias_import_lib.ats", "alias_import_main.ats"};
     std::vector<std::string> texts = {R"(export function logMessage(message: string): void {})",
                                       R"(import {logMessage as log} from './alias_import_lib';
 log("hi");)"};
@@ -449,7 +449,7 @@ log("hi");)"};
 // Test: definition of the imported name inside an aliased import specifier
 TEST_F(LspGetDefTests2, AliasedImportSpecifierDefinition)
 {
-    std::vector<std::string> files = {"alias_spec_lib.ets", "alias_spec_main.ets"};
+    std::vector<std::string> files = {"alias_spec_lib.ats", "alias_spec_main.ats"};
     std::vector<std::string> texts = {R"(export function logMessage(message: string): void {})",
                                       R"(import {logMessage as log} from './alias_spec_lib';
 log("hi");)"};
@@ -478,7 +478,7 @@ log("hi");)"};
 // Test: definition through a re-export chain (export {X} from) resolves to the original declaration
 TEST_F(LspGetDefTests2, ReExportChainDefinition)
 {
-    std::vector<std::string> files = {"reexport_origin.ets", "reexport_barrel.ets", "reexport_main.ets"};
+    std::vector<std::string> files = {"reexport_origin.ats", "reexport_barrel.ats", "reexport_main.ats"};
     std::vector<std::string> texts = {R"(export function core(): number {
     return 1;
 })",
@@ -511,7 +511,7 @@ let out = core();)"};
 // Test: definition through a barrel chain of two star re-exports resolves to the original declaration
 TEST_F(LspGetDefTests2, BarrelChainDefinition)
 {
-    std::vector<std::string> files = {"barrel_origin.ets", "barrel_mid.ets", "barrel_index.ets", "barrel_main.ets"};
+    std::vector<std::string> files = {"barrel_origin.ats", "barrel_mid.ats", "barrel_index.ats", "barrel_main.ats"};
     std::vector<std::string> texts = {R"(export class Engine {
     start(): void {}
 })",
@@ -544,7 +544,7 @@ let engine = new Engine();)"};
 // Test: definition on the module specifier of an import resolves to the imported file
 TEST_F(LspGetDefTests2, ModuleSpecifierImportDefinition)
 {
-    std::vector<std::string> files = {"module_spec_lib.ets", "module_spec_main.ets"};
+    std::vector<std::string> files = {"module_spec_lib.ats", "module_spec_main.ats"};
     std::vector<std::string> texts = {R"(export function libFunc(): void {})",
                                       R"(import {libFunc} from './module_spec_lib';
 libFunc();)"};
@@ -571,7 +571,7 @@ libFunc();)"};
 // Test: cursor at the start, middle and end of an identifier resolves to the same definition
 TEST_F(LspGetDefTests2, IdentifierBoundaryPositions)
 {
-    std::vector<std::string> files = {"identifier_boundary.ets"};
+    std::vector<std::string> files = {"identifier_boundary.ats"};
     std::vector<std::string> texts = {R"(let counterValue = 0;
 counterValue = 1;)"};
     auto filePaths = CreateTempFile(files, texts);
@@ -608,7 +608,7 @@ counterValue = 1;)"};
 // Test: cursor on whitespace, operator, string literal or comment returns no definition
 TEST_F(LspGetDefTests2, NonIdentifierPositionsReturnEmpty)
 {
-    std::vector<std::string> files = {"non_identifier_pos.ets"};
+    std::vector<std::string> files = {"non_identifier_pos.ats"};
     std::vector<std::string> texts = {R"(let greeting = "hello";
 let doubled = 1 + 2;
 // a trailing comment
@@ -650,7 +650,7 @@ greeting = "world";
 // Test: a shadowing local variable takes precedence over an imported global
 TEST_F(LspGetDefTests2, DISABLED_ShadowingLocalPreferredOverImport)
 {
-    std::vector<std::string> files = {"shadow_lib.ets", "shadow_main.ets"};
+    std::vector<std::string> files = {"shadow_lib.ats", "shadow_main.ats"};
     std::vector<std::string> texts = {R"(export let token: number = 1;)",
                                       R"(import {token} from './shadow_lib';
 function check(): number {
@@ -684,7 +684,7 @@ check();)"};
 // Test: a top-level local variable shadows nothing and resolves from an arrow function
 TEST_F(LspGetDefTests2, TopLevelVariableResolvesFromNestedScope)
 {
-    std::vector<std::string> files = {"top_shadow_main.ets"};
+    std::vector<std::string> files = {"top_shadow_main.ats"};
     std::vector<std::string> texts = {R"(let token = 1;
 let read = (): number => { return token; };
 read();)"};
@@ -715,7 +715,7 @@ read();)"};
 // Test: calls to overloaded functions resolve to the matching overload declaration
 TEST_F(LspGetDefTests2, OverloadResolutionStrategy)
 {
-    std::vector<std::string> files = {"overload_def.ets"};
+    std::vector<std::string> files = {"overload_def.ats"};
     std::vector<std::string> texts = {R"(function render(x: number): number {
     return x;
 }
@@ -757,7 +757,7 @@ let second = render("s");)"};
 // Test: definition of a generic type parameter jumps to its declaration
 TEST_F(LspGetDefTests2, GenericTypeParameterDefinition)
 {
-    std::vector<std::string> files = {"generic_type_param.ets"};
+    std::vector<std::string> files = {"generic_type_param.ats"};
     std::vector<std::string> texts = {R"(function identity<T>(value: T): T {
     return value;
 }
@@ -796,7 +796,7 @@ identity<number>(1);)"};
 // Test: definition on a package module specifier resolves to the package file on disk
 TEST_F(LspGetDefTests2, PackageModuleSpecifierImportDefinition)
 {
-    std::vector<std::string> files = {"package_module_spec_main.ets"};
+    std::vector<std::string> files = {"package_module_spec_main.ats"};
     std::vector<std::string> texts = {R"(import { dbl } from "import_tests/packages/package_module_1";
 let value = dbl;)"};
     auto filePaths = CreateTempFile(files, texts);

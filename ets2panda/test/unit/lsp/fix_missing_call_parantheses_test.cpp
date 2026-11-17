@@ -65,7 +65,7 @@ function getValue(): number {
 )";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx =
-        initializer.CreateContext("fix_missing_call_parantheses_entry.ets", ES2PANDA_STATE_CHECKED, sourceCode.c_str());
+        initializer.CreateContext("fix_missing_call_parantheses_entry.ats", ES2PANDA_STATE_CHECKED, sourceCode.c_str());
     ASSERT_NE(ctx, nullptr);
 
     const auto supportedCodes = ark::es2panda::lsp::CodeFixProvider::Instance().GetSupportedErrorCodes();
@@ -92,7 +92,7 @@ function getValue(): number {
 }
 )";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("fix_missing_call_parantheses_unregistered.ets",
+    es2panda_Context *ctx = initializer.CreateContext("fix_missing_call_parantheses_unregistered.ats",
                                                       ES2PANDA_STATE_CHECKED, sourceCode.c_str());
     ASSERT_NE(ctx, nullptr);
 
@@ -117,7 +117,7 @@ function getValue(): number {
 }
 )";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("fix_missing_call_parantheses_fix_all.ets",
+    es2panda_Context *ctx = initializer.CreateContext("fix_missing_call_parantheses_fix_all.ats",
                                                       ES2PANDA_STATE_CHECKED, sourceCode.c_str());
     ASSERT_NE(ctx, nullptr);
 

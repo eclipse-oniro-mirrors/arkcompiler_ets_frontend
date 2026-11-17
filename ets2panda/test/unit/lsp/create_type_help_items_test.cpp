@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at*
@@ -29,7 +29,7 @@ class LSPCreateTypeHelpItems : public LSPAPITests {};
 
 TEST_F(LSPCreateTypeHelpItems, GetTypeHelpItemClassTest)
 {
-    const auto fileClassTest = "getTypeHelpItemClassTest.ets";
+    const auto fileClassTest = "getTypeHelpItemClassTest.ats";
 
     const auto classTestText = R"(
     class GenericClass<T, U> {
@@ -57,7 +57,7 @@ TEST_F(LSPCreateTypeHelpItems, GetTypeHelpItemClassTest)
 
 TEST_F(LSPCreateTypeHelpItems, GetTypeHelpItemInterfaceTest)
 {
-    const auto fileInterfaceTest = "getTypeHelpItemInterfaceTest.ets";
+    const auto fileInterfaceTest = "getTypeHelpItemInterfaceTest.ats";
     const auto interfaceTestText = R"(
     interface GenericInterface<T, U> {
         method(param: T): U;
@@ -84,7 +84,7 @@ TEST_F(LSPCreateTypeHelpItems, GetTypeHelpItemInterfaceTest)
 
 TEST_F(LSPCreateTypeHelpItems, GetTypeHelpItemGenericTypeTest)
 {
-    const auto fileGenericTypeTest = "getTypeHelpItemGenericTypeTest.ets";
+    const auto fileGenericTypeTest = "getTypeHelpItemGenericTypeTest.ats";
     const auto genericTypeTestText = R"(
     type GenericType<T, U> = { first: T; second: U };
 )";
@@ -114,7 +114,7 @@ TEST_F(LSPCreateTypeHelpItems, GetTypeHelpItemTest)
         constructor(param1: T, param2: U) {}
     }
 )";
-    const auto fileClassTest = "getTypeHelpItemTest.ets";
+    const auto fileClassTest = "getTypeHelpItemTest.ats";
 
     const auto genericText = "GenericClass";
     const auto punctuationText = "<";

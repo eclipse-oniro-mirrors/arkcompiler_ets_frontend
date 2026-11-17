@@ -67,7 +67,7 @@ bool HasEntryWithIdentifier(const std::vector<ark::es2panda::lsp::CompletionEntr
 // Test: re-export module completion - completions from a re-exported module
 TEST_F(LSPCompletionsModuleTests1, ReExportModuleCompletions)
 {
-    std::vector<std::string> files = {"reexport_source.ets", "reexport_middle.ets", "reexport_use.ets"};
+    std::vector<std::string> files = {"reexport_source.ats", "reexport_middle.ats", "reexport_use.ats"};
     std::vector<std::string> texts = {R"(export class SourceClass { value: number = 1; }
 export function sourceFunc(): void {})",
                                       R"(export { SourceClass, sourceFunc } from './reexport_source';)",
@@ -100,7 +100,7 @@ foo.)"};
 // Test: alias export completion - completions for aliased exports
 TEST_F(LSPCompletionsModuleTests1, AliasExportCompletions)
 {
-    std::vector<std::string> files = {"alias_export_source.ets", "alias_export_use.ets"};
+    std::vector<std::string> files = {"alias_export_source.ats", "alias_export_use.ats"};
     std::vector<std::string> texts = {R"(export class OriginalName { value: number = 1; })",
                                       R"(import { OriginalName as AliasedName } from './alias_export_source';
 let foo = new AliasedName();
@@ -131,7 +131,7 @@ foo.)"};
 // Test: namespace member completions - access namespace members
 TEST_F(LSPCompletionsModuleTests1, NamespaceMemberCompletions)
 {
-    std::vector<std::string> files = {"namespace_members.ets"};
+    std::vector<std::string> files = {"namespace_members.ats"};
     std::vector<std::string> texts = {R"(export namespace Utils {
     export function helper(): void {}
     export let counter: number = 0;
@@ -159,7 +159,7 @@ Utils.)"};
 // Test: enum member completions
 TEST_F(LSPCompletionsModuleTests1, EnumMemberCompletions)
 {
-    std::vector<std::string> files = {"enum_completions.ets"};
+    std::vector<std::string> files = {"enum_completions.ats"};
     std::vector<std::string> texts = {R"(enum Direction {
     North = 1,
     South = 2,
@@ -189,7 +189,7 @@ let d = Direction.)"};
 // Test: static member completions
 TEST_F(LSPCompletionsModuleTests1, StaticMemberCompletions)
 {
-    std::vector<std::string> files = {"static_members.ets"};
+    std::vector<std::string> files = {"static_members.ats"};
     std::vector<std::string> texts = {R"(class MathUtils {
     static PI: number = 3.14159;
     static square(x: number): number {
@@ -235,7 +235,7 @@ MathUtils.)"};
 // Test: inherited member completions
 TEST_F(LSPCompletionsModuleTests1, InheritedMemberCompletions)
 {
-    std::vector<std::string> files = {"inherited_members.ets"};
+    std::vector<std::string> files = {"inherited_members.ats"};
     std::vector<std::string> texts = {R"(class Base {
     baseField: number = 1;
     baseMethod(): void {}
@@ -268,7 +268,7 @@ d.)"};
 // Test: this. completions inside class method
 TEST_F(LSPCompletionsModuleTests1, ThisCompletionsInClassMethod)
 {
-    std::vector<std::string> files = {"this_completions.ets"};
+    std::vector<std::string> files = {"this_completions.ats"};
     std::vector<std::string> texts = {R"(class MyClass {
     field1: number = 1;
     field2: string = "test";
@@ -298,7 +298,7 @@ TEST_F(LSPCompletionsModuleTests1, ThisCompletionsInClassMethod)
 // Test: completion after dot access on class instance
 TEST_F(LSPCompletionsModuleTests1, DotAccessCompletions)
 {
-    std::vector<std::string> files = {"dot_access.ets"};
+    std::vector<std::string> files = {"dot_access.ats"};
     std::vector<std::string> texts = {R"(class Foo {
     value: number = 1;
     method(): void {}
@@ -335,7 +335,7 @@ foo.)"};
 // Test: completion in type position
 TEST_F(LSPCompletionsModuleTests1, CompletionInTypePosition)
 {
-    std::vector<std::string> files = {"type_position.ets"};
+    std::vector<std::string> files = {"type_position.ats"};
     std::vector<std::string> texts = {R"(class MyClass {
     value: number = 1;
 }
@@ -361,7 +361,7 @@ let foo:)"
 // Test: completion after new keyword
 TEST_F(LSPCompletionsModuleTests1, CompletionAfterNewKeyword)
 {
-    std::vector<std::string> files = {"new_keyword.ets"};
+    std::vector<std::string> files = {"new_keyword.ats"};
     std::vector<std::string> texts = {R"(class MyClass {
     value: number = 1;
 }
@@ -388,7 +388,7 @@ let foo = new)"
 // declaration is a package module, a plain script is not.
 TEST_F(LSPCompletionsModuleTests1, IsPackageModuleForPackageDeclaration)
 {
-    std::vector<std::string> files = {"is_pkg_module.ets"};
+    std::vector<std::string> files = {"is_pkg_module.ats"};
     std::vector<std::string> texts = {R"(package com.example.pkgtest;
 
 export function pkgFunc(): number {
@@ -411,7 +411,7 @@ export function pkgFunc(): number {
 // a package module.
 TEST_F(LSPCompletionsModuleTests1, IsPackageModuleForPlainScript)
 {
-    std::vector<std::string> files = {"is_plain_script.ets"};
+    std::vector<std::string> files = {"is_plain_script.ats"};
     std::vector<std::string> texts = {R"(let plainVar: number = 1;
 export function plainFunc(): number {
     return plainVar;

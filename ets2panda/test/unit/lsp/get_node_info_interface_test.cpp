@@ -40,8 +40,8 @@ protected:
     }
     static void GenerateContexts(Initializer &initializer)
     {
-        contexts_ = initializer.CreateContext("LspGetNodeInfoIntrfaceTests.ets", ES2PANDA_STATE_PARSED, R"('use static'
-export namespace a {
+        contexts_ =
+            initializer.CreateContext("LspGetNodeInfoIntrfaceTests.ats", ES2PANDA_STATE_PARSED, R"(export namespace a {
     export interface User {
         bar(): void;
     }

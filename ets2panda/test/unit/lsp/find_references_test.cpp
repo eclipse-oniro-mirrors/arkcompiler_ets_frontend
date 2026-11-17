@@ -46,7 +46,7 @@ static auto testCase(vector<SourceFile> &sourceFiles, SourceFile selectedFile, s
     }
 }
 
-vector<string> fileNames = {"findReferencesOne.ets", "findReferencesTwo.ets"};
+vector<string> fileNames = {"findReferencesOne.ats", "findReferencesTwo.ats"};
 vector<string> fileContents = {
     R"(
         export function abc(x: number): void {
@@ -88,7 +88,7 @@ vector<string> fileContents = {
         abc(4);
         )",
     R"(
-        import { dummy, abc, Foo  } from "./findReferencesOne.ets";
+        import { dummy, abc, Foo  } from "./findReferencesOne.ats";
 
         dummy(4);
         dummy(44);
@@ -107,35 +107,35 @@ vector<string> fileContents = {
 const std::string tempDir = "/tmp/lsp_api_test_find_references/";
 
 std::set<ark::es2panda::lsp::ReferencedNode> expected_dummy = {
-    {tempDir + "findReferencesOne.ets", 83, 88, 4, true},     {tempDir + "findReferencesOne.ets", 863, 868, 33, false},
-    {tempDir + "findReferencesOne.ets", 881, 886, 34, false}, {tempDir + "findReferencesTwo.ets", 18, 23, 1, false},
-    {tempDir + "findReferencesTwo.ets", 78, 83, 3, false},    {tempDir + "findReferencesTwo.ets", 96, 101, 4, false},
+    {tempDir + "findReferencesOne.ats", 83, 88, 4, true},     {tempDir + "findReferencesOne.ats", 863, 868, 33, false},
+    {tempDir + "findReferencesOne.ats", 881, 886, 34, false}, {tempDir + "findReferencesTwo.ats", 18, 23, 1, false},
+    {tempDir + "findReferencesTwo.ats", 78, 83, 3, false},    {tempDir + "findReferencesTwo.ats", 96, 101, 4, false},
 };
 
 std::set<ark::es2panda::lsp::ReferencedNode> expected_abc = {
-    {tempDir + "findReferencesOne.ets", 25, 28, 1, true},     {tempDir + "findReferencesOne.ets", 899, 902, 35, false},
-    {tempDir + "findReferencesOne.ets", 915, 918, 36, false}, {tempDir + "findReferencesOne.ets", 931, 934, 37, false},
-    {tempDir + "findReferencesTwo.ets", 25, 28, 1, false},    {tempDir + "findReferencesTwo.ets", 115, 118, 5, false},
-    {tempDir + "findReferencesTwo.ets", 131, 134, 6, false},  {tempDir + "findReferencesTwo.ets", 148, 151, 7, false},
+    {tempDir + "findReferencesOne.ats", 25, 28, 1, true},     {tempDir + "findReferencesOne.ats", 899, 902, 35, false},
+    {tempDir + "findReferencesOne.ats", 915, 918, 36, false}, {tempDir + "findReferencesOne.ats", 931, 934, 37, false},
+    {tempDir + "findReferencesTwo.ats", 25, 28, 1, false},    {tempDir + "findReferencesTwo.ats", 115, 118, 5, false},
+    {tempDir + "findReferencesTwo.ats", 131, 134, 6, false},  {tempDir + "findReferencesTwo.ats", 148, 151, 7, false},
 };
 
 std::set<ark::es2panda::lsp::ReferencedNode> expected_myfoo = {
-    {tempDir + "findReferencesTwo.ets", 171, 176, 9, true},
-    {tempDir + "findReferencesTwo.ets", 280, 285, 12, false},
-    {tempDir + "findReferencesTwo.ets", 337, 342, 14, false},
+    {tempDir + "findReferencesTwo.ats", 171, 176, 9, true},
+    {tempDir + "findReferencesTwo.ats", 280, 285, 12, false},
+    {tempDir + "findReferencesTwo.ats", 337, 342, 14, false},
 };
 
 std::set<ark::es2panda::lsp::ReferencedNode> expected_Foo = {
-    {tempDir + "findReferencesOne.ets", 140, 143, 7, true},
-    {tempDir + "findReferencesTwo.ets", 30, 33, 1, false},
-    {tempDir + "findReferencesTwo.ets", 183, 186, 9, false},
-    {tempDir + "findReferencesTwo.ets", 234, 237, 10, false},
+    {tempDir + "findReferencesOne.ats", 140, 143, 7, true},
+    {tempDir + "findReferencesTwo.ats", 30, 33, 1, false},
+    {tempDir + "findReferencesTwo.ats", 183, 186, 9, false},
+    {tempDir + "findReferencesTwo.ats", 234, 237, 10, false},
 };
 
 std::set<ark::es2panda::lsp::ReferencedNode> expected_name = {
-    {tempDir + "findReferencesOne.ets", 158, 162, 8, true},
-    {tempDir + "findReferencesOne.ets", 362, 366, 13, false},
-    {tempDir + "findReferencesTwo.ets", 343, 347, 14, false},
+    {tempDir + "findReferencesOne.ats", 158, 162, 8, true},
+    {tempDir + "findReferencesOne.ats", 362, 366, 13, false},
+    {tempDir + "findReferencesTwo.ats", 343, 347, 14, false},
 };
 
 class LspFindRefTests : public LSPAPITests {};
@@ -150,7 +150,7 @@ TEST_F(LspFindRefTests, FindReferencesMethodDefinition1)
     }
     ASSERT_TRUE(sourceFiles.size() == fileNames.size());
 
-    // Case 1: Search for the first occurance of "abc" within "findReferencesOne.ets" which is a method definition
+    // Case 1: Search for the first occurance of "abc" within "findReferencesOne.ats" which is a method definition
     {
         auto srcIndex = 0;
         size_t tokenOffset = 25;
@@ -168,7 +168,7 @@ TEST_F(LspFindRefTests, FindReferencesMethodDefinition2)
     }
     ASSERT_TRUE(sourceFiles.size() == fileNames.size());
 
-    // Case 2: Search for the first occurance of "dummy" within "findReferencesOne.ets" which is a method definition
+    // Case 2: Search for the first occurance of "dummy" within "findReferencesOne.ats" which is a method definition
     {
         auto srcIndex = 0;
         size_t tokenOffset = 83;
@@ -186,7 +186,7 @@ TEST_F(LspFindRefTests, FindReferencesImportSpecifier)
     }
     ASSERT_TRUE(sourceFiles.size() == fileNames.size());
 
-    // Case 3: Search for the first occurance of "abc" within "findReferencesTwo.ets" which is an import specifier
+    // Case 3: Search for the first occurance of "abc" within "findReferencesTwo.ats" which is an import specifier
     {
         auto srcIndex = 1;
         size_t tokenOffset = 25;
@@ -204,7 +204,7 @@ TEST_F(LspFindRefTests, FindReferencesCallExpression1)
     }
     ASSERT_TRUE(sourceFiles.size() == fileNames.size());
 
-    // Case 4: Search for the second occurance of "abc" within "findReferencesTwo.ets" which is a function call
+    // Case 4: Search for the second occurance of "abc" within "findReferencesTwo.ats" which is a function call
     // expression
     {
         auto srcIndex = 1;
@@ -223,7 +223,7 @@ TEST_F(LspFindRefTests, FindReferencesCallExpression2)
     }
     ASSERT_TRUE(sourceFiles.size() == fileNames.size());
 
-    // Case 5: Search for the second occurance of "dummy" within "findReferencesTwo.ets" which is a function call
+    // Case 5: Search for the second occurance of "dummy" within "findReferencesTwo.ats" which is a function call
     // expression
     {
         auto srcIndex = 1;
@@ -242,7 +242,7 @@ TEST_F(LspFindRefTests, FindReferencesVariableDefinition)
     }
     ASSERT_TRUE(sourceFiles.size() == fileNames.size());
 
-    // Case 6: Search for the first occurance of "myfoo" within "findReferencesTwo.ets" which is a variable definition
+    // Case 6: Search for the first occurance of "myfoo" within "findReferencesTwo.ats" which is a variable definition
     {
         auto srcIndex = 1;
         size_t tokenOffset = 171;
@@ -260,7 +260,7 @@ TEST_F(LspFindRefTests, FindReferencesInstanceCreation)
     }
     ASSERT_TRUE(sourceFiles.size() == fileNames.size());
 
-    // Case 7: Search for the first occurance of "Foo" within "findReferencesTwo.ets" which is a class instance creation
+    // Case 7: Search for the first occurance of "Foo" within "findReferencesTwo.ats" which is a class instance creation
     {
         auto srcIndex = 1;
         size_t tokenOffset = 30;
@@ -278,7 +278,7 @@ TEST_F(LspFindRefTests, FindReferencesMemberAccess)
     }
     ASSERT_TRUE(sourceFiles.size() == fileNames.size());
 
-    // Case 7: Search for the first occurance of "name" within "findReferencesTwo.ets" which is a reference to a member
+    // Case 7: Search for the first occurance of "name" within "findReferencesTwo.ats" which is a reference to a member
     {
         auto srcIndex = 1;
         size_t tknIndex = 343;

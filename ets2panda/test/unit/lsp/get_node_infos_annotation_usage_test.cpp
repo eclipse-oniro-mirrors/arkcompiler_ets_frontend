@@ -78,7 +78,7 @@ protected:
     static void GenerateContexts(Initializer &initializer)
     {
         contexts_ =
-            initializer.CreateContext("GetInfoAnnotationUsageTest.ets", ES2PANDA_STATE_PARSED, sourceCode_.c_str());
+            initializer.CreateContext("GetInfoAnnotationUsageTest.ats", ES2PANDA_STATE_PARSED, sourceCode_.c_str());
     }
 
     // NOLINTBEGIN(fuchsia-statically-constructed-objects, cert-err58-cpp)

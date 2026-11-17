@@ -202,7 +202,7 @@ TEST_F(ExtractSymbolGlobalClassHelpersTests, GlobalPiecesHelperCapturesMethodPar
 }
 )",
         "base * 7",
-        "GlobalPiecesParam.ets",
+        "GlobalPiecesParam.ats",
         "extract_function_scope_2",
         ark::es2panda::lsp::refactor_name::EXTRACT_FUNCTION_ACTION_NAME,
         "newFunction",
@@ -228,7 +228,7 @@ TEST_F(ExtractSymbolGlobalClassHelpersTests, GlobalPiecesArrowBlockInitializerSe
 }
 )",
         "(v: int): int => {\n            return v + 1;\n        }",
-        "GlobalPiecesArrow.ets",
+        "GlobalPiecesArrow.ats",
         "extract_function_scope_2",
         ark::es2panda::lsp::refactor_name::EXTRACT_FUNCTION_ACTION_NAME,
         "newFunction",
@@ -254,7 +254,7 @@ TEST_F(ExtractSymbolGlobalClassHelpersTests, ClassPiecesStaticMethodShape)
 }
 )",
         "6 * 7",
-        "ClassPiecesStatic.ets",
+        "ClassPiecesStatic.ats",
         "extract_function_scope_1",
         ark::es2panda::lsp::refactor_name::EXTRACT_FUNCTION_ACTION_NAME,
         "newMethod",
@@ -280,7 +280,7 @@ TEST_F(ExtractSymbolGlobalClassHelpersTests, ClassPiecesTwoSpaceMemberIndent)
 }
 )",
         "3 + 4",
-        "ClassPiecesIndent.ets",
+        "ClassPiecesIndent.ats",
         "extract_function_scope_1",
         ark::es2panda::lsp::refactor_name::EXTRACT_FUNCTION_ACTION_NAME,
         "newMethod",
@@ -306,7 +306,7 @@ TEST_F(ExtractSymbolGlobalClassHelpersTests, ClassPiecesHelperCapturesThisMember
 }
 )",
         "this.v * 2",
-        "ClassPiecesThis.ets",
+        "ClassPiecesThis.ats",
         "extract_function_scope_1",
         ark::es2panda::lsp::refactor_name::EXTRACT_FUNCTION_ACTION_NAME,
         "newMethod",
@@ -325,7 +325,7 @@ TEST_F(ExtractSymbolGlobalClassHelpersTests, GlobalFromDeclarationConstThenLet)
     ExpectSemanticExtraction({
         "const k: int = 3;\nlet b = k + 4;\nfunction use(): int { return b; }\n",
         "const k: int = 3;\nlet b = k + 4;",
-        "GlobalDeclSelConst.ets",
+        "GlobalDeclSelConst.ats",
         "extract_function_scope_2",
         ark::es2panda::lsp::refactor_name::EXTRACT_FUNCTION_ACTION_NAME,
         "newFunction",
@@ -345,7 +345,7 @@ TEST_F(ExtractSymbolGlobalClassHelpersTests, GlobalFromDeclarationChainedLet)
     ExpectSemanticExtraction({
         "let s = 11;\nlet t = s * 2;\nfunction use(): int { return t; }\n",
         "let s = 11;\nlet t = s * 2;",
-        "GlobalDeclSelChain.ets",
+        "GlobalDeclSelChain.ats",
         "extract_function_scope_2",
         ark::es2panda::lsp::refactor_name::EXTRACT_FUNCTION_ACTION_NAME,
         "newFunction",
@@ -374,7 +374,7 @@ TEST_F(ExtractSymbolGlobalClassHelpersTests, QualifyGlobalBodyExportedNamespaceV
 }
 )",
         "let s = base + 2;\n        let t = s * 3;",
-        "QualifyNsValue.ets",
+        "QualifyNsValue.ats",
         "extract_function_scope_2",
         ark::es2panda::lsp::refactor_name::EXTRACT_FUNCTION_ACTION_NAME,
         "newFunction",
@@ -406,7 +406,7 @@ TEST_F(ExtractSymbolGlobalClassHelpersTests, QualifyGlobalBodyNestedNamespaceTyp
 }
 )",
         "let t: T = new T();\n            let s = t.v + 1;",
-        "QualifyNestedNs.ets",
+        "QualifyNestedNs.ats",
         "extract_function_scope_2",
         ark::es2panda::lsp::refactor_name::EXTRACT_FUNCTION_ACTION_NAME,
         "newFunction",
@@ -436,7 +436,7 @@ TEST_F(ExtractSymbolGlobalClassHelpersTests, QualifyGlobalBodyNamespaceTypeRefer
 }
 )",
         "let c: C = new C();\n        let s = c.v + 1;",
-        "QualifyNsType.ets",
+        "QualifyNsType.ats",
         "extract_function_scope_2",
         ark::es2panda::lsp::refactor_name::EXTRACT_FUNCTION_ACTION_NAME,
         "newFunction",
@@ -463,7 +463,7 @@ TEST_F(ExtractSymbolGlobalClassHelpersTests, NamespaceQualifierOnGlobalConstantR
 }
 )",
         "base * 2",
-        "NsConstQualifier.ets",
+        "NsConstQualifier.ats",
         "extract_constant_scope_2",
         ark::es2panda::lsp::refactor_name::EXTRACT_CONSTANT_ACTION_NAME,
         "newLocal",

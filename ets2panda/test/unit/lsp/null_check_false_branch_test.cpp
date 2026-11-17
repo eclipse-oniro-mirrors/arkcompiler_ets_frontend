@@ -62,7 +62,7 @@ TEST_F(LspNullCheckFalseBranchTests, GetTouchingToken_NullProgram_ReturnsNull)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(let x = 1;)";
-    es2panda_Context *ctx = initializer.CreateContext("ncb01.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("ncb01.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     // Call with explicit nullptr program (valid parameter). The function
@@ -144,10 +144,10 @@ class MyClass {
 }
 function myFunction(): void {}
 )";
-    es2panda_Context *ctx = initializer.CreateContext("ncb06.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("ncb06.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
-    std::vector<SourceFile> srcFiles = {SourceFile("ncb06.ets", source)};
+    std::vector<SourceFile> srcFiles = {SourceFile("ncb06.ats", source)};
     CancellationToken token(CANCEL_TOKEN_ID, nullptr);
 
     // Invalid regex pattern '[' makes IsPatternValid() return false

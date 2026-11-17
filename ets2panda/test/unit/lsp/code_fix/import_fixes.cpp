@@ -75,7 +75,7 @@ private:
 
 TEST_F(ImportFixesTest, MergeIntoExistingNamedImportFromSameModule)
 {
-    std::vector<std::string> fileNames = {"@kit.ModuleNamed.ets", "@kit.ImportModuleNamed.ets", "MainNamed.ets"};
+    std::vector<std::string> fileNames = {"@kit.ModuleNamed.ats", "@kit.ImportModuleNamed.ats", "MainNamed.ats"};
     std::vector<std::string> fileContents = {
         R"(
 export function a(): void {}
@@ -124,7 +124,7 @@ function useIt(): void {
 
 TEST_F(ImportFixesTest, RewriteDefaultAndAddMissingAsNamedImports)
 {
-    std::vector<std::string> fileNames = {"@kit.ModuleDefault.ets", "@kit.ImportModuleDefault.ets", "MainDefault.ets"};
+    std::vector<std::string> fileNames = {"@kit.ModuleDefault.ats", "@kit.ImportModuleDefault.ats", "MainDefault.ats"};
     std::vector<std::string> fileContents = {
         R"(
 export default class A {}

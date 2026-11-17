@@ -77,7 +77,7 @@ private:
 // Test: undefined variable in function should generate AddLocalVariable fix
 TEST_F(AddLocalVariableTests1, SuggestsLocalVariableForUndefinedVariableInFunction)
 {
-    std::vector<std::string> fileNames = {"SuggestsLocalVariableForUndefinedVariableInFunction.ets"};
+    std::vector<std::string> fileNames = {"SuggestsLocalVariableForUndefinedVariableInFunction.ats"};
     std::vector<std::string> fileContents = {R"(
 function foo(): void {
     count = 1;
@@ -106,7 +106,7 @@ function foo(): void {
 // Test: undefined variable in class method should generate AddLocalVariableForClass fix
 TEST_F(AddLocalVariableTests1, SuggestsLocalVariableForUndefinedVariableInClassMethod)
 {
-    std::vector<std::string> fileNames = {"SuggestsLocalVariableForUndefinedVariableInClassMethod.ets"};
+    std::vector<std::string> fileNames = {"SuggestsLocalVariableForUndefinedVariableInClassMethod.ats"};
     std::vector<std::string> fileContents = {R"(
 class MyClass {
     foo(): void {
@@ -142,7 +142,7 @@ class MyClass {
 // Test: compound assignment on undefined variable should generate fix
 TEST_F(AddLocalVariableTests1, CompoundAssignmentOnUndefinedVariable)
 {
-    std::vector<std::string> fileNames = {"CompoundAssignmentOnUndefinedVariable.ets"};
+    std::vector<std::string> fileNames = {"CompoundAssignmentOnUndefinedVariable.ats"};
     std::vector<std::string> fileContents = {R"(
 function foo(): void {
     count += 1;
@@ -172,7 +172,7 @@ function foo(): void {
 // Test: RHS type inference - string type should be suggested in the fix
 TEST_F(AddLocalVariableTests1, InfersStringTypeFromRHS)
 {
-    std::vector<std::string> fileNames = {"InfersStringTypeFromRHS.ets"};
+    std::vector<std::string> fileNames = {"InfersStringTypeFromRHS.ats"};
     std::vector<std::string> fileContents = {R"(
 function foo(): void {
     message = "hello world";
@@ -210,7 +210,7 @@ function foo(): void {
 // Test: RHS type inference - boolean type
 TEST_F(AddLocalVariableTests1, InfersBooleanTypeFromRHS)
 {
-    std::vector<std::string> fileNames = {"InfersBooleanTypeFromRHS.ets"};
+    std::vector<std::string> fileNames = {"InfersBooleanTypeFromRHS.ats"};
     std::vector<std::string> fileContents = {R"(
 function foo(): void {
     flag = true;
@@ -248,7 +248,7 @@ function foo(): void {
 // Test: RHS type inference - number type
 TEST_F(AddLocalVariableTests1, InfersNumberTypeFromRHS)
 {
-    std::vector<std::string> fileNames = {"InfersNumberTypeFromRHS.ets"};
+    std::vector<std::string> fileNames = {"InfersNumberTypeFromRHS.ats"};
     std::vector<std::string> fileContents = {R"(
 function foo(): void {
     count = 42;

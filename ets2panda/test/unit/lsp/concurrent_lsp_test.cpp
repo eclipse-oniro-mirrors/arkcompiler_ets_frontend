@@ -65,7 +65,7 @@ let b: number = 42;
 function bar(x: number): void { bar(x); }
 )";
 
-    const std::vector<std::string> files = {"concurrent_diag1.ets", "concurrent_diag2.ets"};
+    const std::vector<std::string> files = {"concurrent_diag1.ats", "concurrent_diag2.ats"};
     const std::vector<std::string> sources = {sourceWithError, sourceClean};
     auto filePaths = CreateTempFile(files, sources);
     ASSERT_EQ(filePaths.size(), files.size());
@@ -151,11 +151,11 @@ export function foo(): void { foo(); }
 )";
     // CC-OFFNXT(G.FMT.16-CPP) test logic
     std::string sourceB = R"(
-import { foo } from "./concurrent_rename1.ets";
+import { foo } from "./concurrent_rename1.ats";
 foo();
 )";
 
-    const std::vector<std::string> files = {"concurrent_rename1.ets", "concurrent_rename2.ets"};
+    const std::vector<std::string> files = {"concurrent_rename1.ats", "concurrent_rename2.ats"};
     const std::vector<std::string> sources = {sourceA, sourceB};
     auto filePaths = CreateTempFile(files, sources);
     ASSERT_EQ(filePaths.size(), files.size());
@@ -196,11 +196,11 @@ export function foo(): void {}
 )";
     // CC-OFFNXT(G.FMT.16-CPP) test logic
     std::string sourceB = R"(
-import { foo } from "./concurrent_def1.ets";
+import { foo } from "./concurrent_def1.ats";
 let x = foo;
 )";
 
-    const std::vector<std::string> files = {"concurrent_def1.ets", "concurrent_def2.ets"};
+    const std::vector<std::string> files = {"concurrent_def1.ats", "concurrent_def2.ats"};
     const std::vector<std::string> sources = {sourceA, sourceB};
     auto filePaths = CreateTempFile(files, sources);
     ASSERT_EQ(filePaths.size(), files.size());

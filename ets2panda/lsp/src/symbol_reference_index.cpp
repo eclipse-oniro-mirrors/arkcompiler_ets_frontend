@@ -320,7 +320,9 @@ std::string NormalizeDynamicDeclModuleKey(std::string fileName, const ArkTsConfi
         }
     }
     constexpr std::string_view INTEROP_DECL_SEGMENT = "build-tools/interop/declaration/";
-    constexpr std::string_view DECL_SUFFIX = ".d.ets";
+    // Both the current '.ats' static naming and the legacy interop '.d.ets' one normalize
+    // to the same dynamic module key.
+    constexpr std::string_view DECL_SUFFIXES[] = {".d.ats", ".d.ets"};
     fileName = NormalizeLspFilePath(std::move(fileName));
     auto segmentPos = fileName.find(INTEROP_DECL_SEGMENT);
     if (segmentPos == std::string::npos) {
@@ -333,9 +335,12 @@ std::string NormalizeDynamicDeclModuleKey(std::string fileName, const ArkTsConfi
     if (slashPos != std::string::npos) {
         moduleName = moduleName.substr(slashPos + 1);
     }
-    if (moduleName.size() > DECL_SUFFIX.size() &&
-        moduleName.compare(moduleName.size() - DECL_SUFFIX.size(), DECL_SUFFIX.size(), DECL_SUFFIX) == 0) {
-        moduleName = moduleName.substr(0, moduleName.size() - DECL_SUFFIX.size());
+    for (const auto suffix : DECL_SUFFIXES) {
+        if (moduleName.size() > suffix.size() &&
+            moduleName.compare(moduleName.size() - suffix.size(), suffix.size(), suffix) == 0) {
+            moduleName = moduleName.substr(0, moduleName.size() - suffix.size());
+            break;
+        }
     }
     // Declaration file names carry an '@' prefix for API modules; the dynamic module
     // name referenced by imports (`dynamic@ohos.xxx`) does not.
@@ -1263,12 +1268,21 @@ void BuildReExportReferencesForProgram(const ReExportIndexState &state)
 bool IsImmutableSdkDeclFile(const std::string &fileName)
 {
     static constexpr std::string_view INTEROP_DECL_SEGMENT = "build-tools/interop/";
-    static constexpr std::string_view DECL_SUFFIX = ".d.ets";
+    // Both the current '.ats' static naming and the legacy interop '.d.ets' one are
+    // immutable SDK declarations; a mixed SDK tree must snapshot either.
+    static constexpr std::string_view DECL_SUFFIXES[] = {".d.ats", ".d.ets"};
     const std::string normalized = NormalizeLspFilePath(fileName);
     // Only the declaration files are immutable; the sibling bridge/*.ts sources under the
     // same interop directories are not part of the indexed content.
-    if (normalized.size() < DECL_SUFFIX.size() ||
-        normalized.compare(normalized.size() - DECL_SUFFIX.size(), DECL_SUFFIX.size(), DECL_SUFFIX) != 0) {
+    bool isDeclaration = false;
+    for (const auto suffix : DECL_SUFFIXES) {
+        if (normalized.size() >= suffix.size() &&
+            normalized.compare(normalized.size() - suffix.size(), suffix.size(), suffix) == 0) {
+            isDeclaration = true;
+            break;
+        }
+    }
+    if (!isDeclaration) {
         return false;
     }
     if (normalized.find(INTEROP_DECL_SEGMENT) != std::string::npos ||

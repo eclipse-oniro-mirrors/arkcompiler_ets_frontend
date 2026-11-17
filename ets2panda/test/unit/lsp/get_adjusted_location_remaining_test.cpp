@@ -59,7 +59,7 @@ TEST_F(LspGetAdjustedLocationRemainingTests, GetTouchingIdentifierName_FindsIden
 function foo() {}
 )";
     Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("gal05.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("gal05.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     size_t pos = source.find("foo");
@@ -84,7 +84,7 @@ TEST_F(LspGetAdjustedLocationRemainingTests, FindFirstIdentifier_FindsFirstId)
 {
     const std::string source = R"(let x = 42;)";
     Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("gal06.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("gal06.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -118,7 +118,7 @@ class MyClass {
 }
 )";
     Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("gal10.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("gal10.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);

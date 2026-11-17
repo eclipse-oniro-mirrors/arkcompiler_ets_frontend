@@ -204,7 +204,7 @@ function host(): int {
 }
 )";
     ExpectFunctionExtractionEdits(
-        {code, "() => 2 +\n        3", "extract_function_scope_2", {"return () => 2 +"}, "MultilineArrow.ets"});
+        {code, "() => 2 +\n        3", "extract_function_scope_2", {"return () => 2 +"}, "MultilineArrow.ats"});
 }
 
 // A multiline statement selection is represented as a generated function and a call at the
@@ -219,7 +219,7 @@ function f(a: int): int {
 }
 )";
     ExpectFunctionExtractionEdits(
-        {code, "let v = a +\n        100;", "extract_function_scope_2", {"return a +"}, "MultilineStmt.ets"});
+        {code, "let v = a +\n        100;", "extract_function_scope_2", {"return a +"}, "MultilineStmt.ats"});
 }
 
 // A multiline top-level selection still exposes a global extract-function action and produces a
@@ -228,7 +228,7 @@ TEST_F(ExtractSymbolFunctionShapesTests, EmptyRefactorFallbackTopLevelMultiline)
 {
     const std::string code = "let a = 1;\nlet b = 2;\nfunction use(): int { return a + b; }\n";
     ExpectFunctionExtractionEdits(
-        {code, "let a = 1;\nlet b = 2;", "extract_function_scope_2", {"let a = 1;", "let b = 2;"}, "TopLevel.ets"});
+        {code, "let a = 1;\nlet b = 2;", "extract_function_scope_2", {"let a = 1;", "let b = 2;"}, "TopLevel.ats"});
 }
 
 // A text selection containing a complete declaration plus an extra semicolon exercises the
@@ -236,7 +236,7 @@ TEST_F(ExtractSymbolFunctionShapesTests, EmptyRefactorFallbackTopLevelMultiline)
 TEST_F(ExtractSymbolFunctionShapesTests, EmptyRefactorFallbackDeclarationTextSelection)
 {
     const std::string code = "let q = 5;;\nfunction use(): int { return q; }\n";
-    ExpectFunctionExtractionEdits({code, "let q = 5;;", "extract_function_scope_2", {"return 5;"}, "DeclText.ets"});
+    ExpectFunctionExtractionEdits({code, "let q = 5;;", "extract_function_scope_2", {"return 5;"}, "DeclText.ats"});
 }
 
 // Multiline numeric declarations preserve their initializer expression in the generated helper.
@@ -244,7 +244,7 @@ TEST_F(ExtractSymbolFunctionShapesTests, TopLevelLeadingDeclMultilineNumeric)
 {
     const std::string code = "let v =\n    9;\nfunction use(): int { return 0; }\n";
     ExpectFunctionExtractionEdits(
-        {code, "let v =\n    9;", "extract_function_scope_2", {"return v;"}, "LeadingNumeric.ets"});
+        {code, "let v =\n    9;", "extract_function_scope_2", {"return v;"}, "LeadingNumeric.ats"});
 }
 
 // A declared annotation remains visible as stable semantic information in the generated helper.
@@ -255,7 +255,7 @@ TEST_F(ExtractSymbolFunctionShapesTests, TopLevelLeadingDeclMultilineConstAnnota
                                    "const k: int =\n    12;",
                                    "extract_function_scope_2",
                                    {"const k: int =", "return k;"},
-                                   "LeadingConst.ets"});
+                                   "LeadingConst.ats"});
 }
 
 // A leading block comment remains in the source while extraction inserts a callable helper.
@@ -263,7 +263,7 @@ TEST_F(ExtractSymbolFunctionShapesTests, TopLevelLeadingDeclAfterBlockComment)
 {
     const std::string code = "/* lead */ let k =\n    8;\nfunction use(): int { return 0; }\n";
     ExpectFunctionExtractionEdits(
-        {code, "let k =\n    8;", "extract_function_scope_2", {"/* lead */", "return k;"}, "LeadingComment.ets"});
+        {code, "let k =\n    8;", "extract_function_scope_2", {"/* lead */", "return k;"}, "LeadingComment.ats"});
 }
 
 // Extracting a return statement produces a helper whose result is returned by a call.
@@ -278,7 +278,7 @@ function use(): int {
 }
 )";
     ExpectFunctionExtractionEdits(
-        {code, "return pick(3);", "extract_function_scope_2", {"return pick(3);"}, "CallPlain.ets"});
+        {code, "return pick(3);", "extract_function_scope_2", {"return pick(3);"}, "CallPlain.ats"});
 }
 
 // The await expression is retained inside an async helper and called from the original return.
@@ -294,7 +294,7 @@ async function load(): Promise<int> {
 }
 )";
     ExpectFunctionExtractionEdits(
-        {code, "return await p;", "extract_function_scope_2", {"return await p;"}, "CallAwait.ets"});
+        {code, "return await p;", "extract_function_scope_2", {"return await p;"}, "CallAwait.ats"});
 }
 
 // Extraction inside a generic function preserves explicit type arguments on the generated call.
@@ -310,7 +310,7 @@ function use(): int {
 }
 )";
     ExpectFunctionExtractionEdits(
-        {code, "let copy = a;", "extract_function_scope_2", {"function newFunction<T>("}, "CallGeneric.ets"});
+        {code, "let copy = a;", "extract_function_scope_2", {"function newFunction<T>("}, "CallGeneric.ats"});
 }
 
 // Class-scope extraction generates a private method and calls it through this.
@@ -328,7 +328,7 @@ class C {
 }
 )";
     ExpectFunctionExtractionEdits(
-        {code, "return this.scale(v) * 2;", "extract_function_scope_1", {"return this.scale(v) * 2;"}, "CallThis.ets"});
+        {code, "return this.scale(v) * 2;", "extract_function_scope_1", {"return this.scale(v) * 2;"}, "CallThis.ats"});
 }
 
 // For an expression extraction, the rename anchor points at a generated newFunction token rather
@@ -343,7 +343,7 @@ function use(): int {
     return pick(3);
 }
 )";
-    ExpectFunctionExtractionEdits({code, "pick(3)", "extract_function_scope_2", {}, "CallRenameLoc.ets"});
+    ExpectFunctionExtractionEdits({code, "pick(3)", "extract_function_scope_2", {}, "CallRenameLoc.ats"});
 }
 
 // For a statement extraction, prior helper insertion may shift the rename location; it must still
@@ -363,7 +363,7 @@ function demo(): int {
                                    "acc = acc + 5;\n    acc = acc * factor;",
                                    "extract_function_scope_2",
                                    {"return acc + 5;"},
-                                   "CallRenameLocStmt.ets"});
+                                   "CallRenameLocStmt.ats"});
 }
 
 // Primitive literal declarations expose their inferred return annotation as a semantic marker.
@@ -384,7 +384,7 @@ TEST_F(ExtractSymbolFunctionShapesTests, InferReturnPrimitiveLiteralKinds)
                                        literalCase.decl,
                                        "extract_function_scope_2",
                                        {std::string("function newFunction()") + literalCase.annotation + " {"},
-                                       "InferLiteralPrim.ets"});
+                                       "InferLiteralPrim.ats"});
     }
 }
 
@@ -400,7 +400,7 @@ TEST_F(ExtractSymbolFunctionShapesTests, InferReturnCompositeLiteralKinds)
     for (const auto &declaration : declarations) {
         std::string code = declaration + "\nfunction use(): int { return 0; }\n";
         ExpectFunctionExtractionEdits(
-            {code, declaration, "extract_function_scope_2", {"function newFunction() {"}, "InferLiteralComp.ets"});
+            {code, declaration, "extract_function_scope_2", {"function newFunction() {"}, "InferLiteralComp.ats"});
     }
 }
 
@@ -417,7 +417,7 @@ function host(): int {
                                    "(v: int): int => v + 1",
                                    "extract_function_scope_2",
                                    {"function newFunction() {", "(v: int): int => v + 1"},
-                                   "ParamsSingle.ets"});
+                                   "ParamsSingle.ats"});
 }
 
 // Multiple arrow parameters remain on the preserved arrow expression rather than its wrapper.
@@ -433,7 +433,7 @@ function host(): int {
                                    "(a: int, b: int): int => a + b",
                                    "extract_function_scope_2",
                                    {"function newFunction() {", "(a: int, b: int): int => a + b"},
-                                   "ParamsTwo.ets"});
+                                   "ParamsTwo.ats"});
 }
 
 // A literal-only expression generates a helper without source parameters.
@@ -450,6 +450,6 @@ function host(): int {
                                    "2 +\n        3",
                                    "extract_function_scope_2",
                                    {"function newFunction(", "return 2 +"},
-                                   "ParamsNone.ets"});
+                                   "ParamsNone.ats"});
 }
 }  // namespace

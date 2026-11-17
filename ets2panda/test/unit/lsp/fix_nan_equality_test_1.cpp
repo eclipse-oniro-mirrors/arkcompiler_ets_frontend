@@ -82,7 +82,7 @@ private:
 TEST_F(FixNaNEqualityTests1, LeftNaNOrientationReturnsNoFix)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("NanLeftOrientation.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("NanLeftOrientation.ats", ES2PANDA_STATE_CHECKED,
                                                       R"(function check(x: number): void {
     if (NaN == x) {}
 })");
@@ -102,7 +102,7 @@ TEST_F(FixNaNEqualityTests1, RightNaNStrictEqualityOrientationReturnsNoFix)
     if (x === NaN) {}
 })";
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("NanRightStrict.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("NanRightStrict.ats", ES2PANDA_STATE_CHECKED, source.c_str());
 
     const auto pos = source.find("===");
     ASSERT_NE(pos, std::string::npos);
@@ -118,7 +118,7 @@ TEST_F(FixNaNEqualityTests1, RightNaNStrictEqualityOrientationReturnsNoFix)
 TEST_F(FixNaNEqualityTests1, BothSidesNaNOrientationReturnsNoFix)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("NanBothSides.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("NanBothSides.ats", ES2PANDA_STATE_CHECKED,
                                                       R"(function check(): void {
     if (NaN == NaN) {}
 })");
@@ -138,7 +138,7 @@ TEST_F(FixNaNEqualityTests1, InequalityOrientationReturnsNoFix)
     if (x != NaN) {}
 })";
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("NanInequality.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("NanInequality.ats", ES2PANDA_STATE_CHECKED, source.c_str());
 
     const auto pos = source.find("!=");
     ASSERT_NE(pos, std::string::npos);
@@ -155,7 +155,7 @@ TEST_F(FixNaNEqualityTests1, InequalityOrientationReturnsNoFix)
 TEST_F(FixNaNEqualityTests1, LeftNaNWithMemberAccessOperandReturnsNoFix)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("NanLeftMember.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("NanLeftMember.ats", ES2PANDA_STATE_CHECKED,
                                                       R"(function check(v: number[]): void {
     if (NaN == v[0]) {}
 })");

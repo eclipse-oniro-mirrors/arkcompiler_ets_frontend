@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -47,7 +47,7 @@ namespace A {
     static void GenerateContexts(Initializer &initializer)
     {
         contexts_ =
-            initializer.CreateContext("GetNodeStringLiteralTest.ets", ES2PANDA_STATE_PARSED, sourceCode_.c_str());
+            initializer.CreateContext("GetNodeStringLiteralTest.ats", ES2PANDA_STATE_PARSED, sourceCode_.c_str());
     }
     // NOLINTBEGIN(fuchsia-statically-constructed-objects, cert-err58-cpp)
     static inline es2panda_Context *contexts_ = nullptr;
@@ -124,7 +124,7 @@ namespace A {
 }
 )";
     es2panda_Context *contexts =
-        initializer.CreateContext("GetNodeStringLiteralTest4.ets", ES2PANDA_STATE_PARSED, sourceCode.c_str());
+        initializer.CreateContext("GetNodeStringLiteralTest4.ats", ES2PANDA_STATE_PARSED, sourceCode.c_str());
     LSPAPI const *lspApi = GetImpl();
     const std::string nodeName = "Ark";
     const std::string value = "active1";
@@ -150,7 +150,7 @@ namespace A {
 }
 )";
     es2panda_Context *contexts =
-        initializer.CreateContext("GetNodeStringLiteralTest5.ets", ES2PANDA_STATE_PARSED, sourceCode.c_str());
+        initializer.CreateContext("GetNodeStringLiteralTest5.ats", ES2PANDA_STATE_PARSED, sourceCode.c_str());
     LSPAPI const *lspApi = GetImpl();
     const std::string nodeName = "arg";
     std::vector<NodeInfo> nodeInfos;

@@ -19,8 +19,8 @@ describe('getQuickInfoAtPositionTest', () => {
   const moduleName: string = 'getQuickInfoAtPosition';
   const EXPECT_000 = {
     kind: 'enum member',
-    fileName: getRealPath(moduleName, 'getQuickInfoAtPosition1.ets'),
-    textSpan: { start: 639, length: 1 },
+    fileName: getRealPath(moduleName, 'getQuickInfoAtPosition1.ats'),
+    textSpan: { start: 626, length: 1 },
     displayParts: [
       {
         text: 'MyStrings',
@@ -64,10 +64,10 @@ describe('getQuickInfoAtPositionTest', () => {
     kind: 'class',
     kindModifier: '',
     textSpan: {
-      start: 628,
+      start: 615,
       length: 7
     },
-    fileName: getRealPath(moduleName, 'getQuickInfoAtPosition2.ets'),
+    fileName: getRealPath(moduleName, 'getQuickInfoAtPosition2.ats'),
     displayParts: [
       {
         text: 'class',
@@ -87,10 +87,10 @@ describe('getQuickInfoAtPositionTest', () => {
     kind: 'get',
     kindModifier: 'public abstract',
     textSpan: {
-      start: 674,
+      start: 661,
       length: 3
     },
-    fileName: getRealPath(moduleName, 'getQuickInfoAtPosition3.ets'),
+    fileName: getRealPath(moduleName, 'getQuickInfoAtPosition3.ats'),
     displayParts: [
       {
         text: 'objI',
@@ -122,7 +122,7 @@ describe('getQuickInfoAtPositionTest', () => {
     kind: 'method',
     kindModifier: 'public declare',
     textSpan: {
-      start: 708,
+      start: 695,
       length: 4
     },
     fileName: getSDKPath('@ohos.util.Stack.d.ets'),
@@ -215,10 +215,10 @@ describe('getQuickInfoAtPositionTest', () => {
     kind: 'struct',
     kindModifier: '',
     textSpan: {
-      start: 699,
+      start: 686,
       length: 5
     },
-    fileName: getRealPath(moduleName, 'getQuickInfoAtPosition5.ets'),
+    fileName: getRealPath(moduleName, 'getQuickInfoAtPosition5.ats'),
     displayParts: [
       {
         text: 'struct',
@@ -237,19 +237,19 @@ describe('getQuickInfoAtPositionTest', () => {
   describe('No UI Plugins', () => {
     const lsp = getLsp(moduleName);
     test('getQuickInfoAtPosition_000', () => {
-      const res = lsp.getQuickInfoAtPosition(getRealPath(moduleName, 'getQuickInfoAtPosition1.ets'), 639);
+      const res = lsp.getQuickInfoAtPosition(getRealPath(moduleName, 'getQuickInfoAtPosition1.ats'), 626);
       expect(res).toMatchObject(EXPECT_000);
       expect(res?.documentation).toEqual([]);
       expect(res?.tags).toEqual([]);
     });
     test('getQuickInfoAtPosition_001', () => {
-      const res = lsp.getQuickInfoAtPosition(getRealPath(moduleName, 'getQuickInfoAtPosition2.ets'), 631);
+      const res = lsp.getQuickInfoAtPosition(getRealPath(moduleName, 'getQuickInfoAtPosition2.ats'), 618);
       expect(res).toMatchObject(EXPECT_001);
       expect(res?.documentation).toEqual([]);
       expect(res?.tags).toEqual([]);
     });
     test('getQuickInfoAtPosition_002', () => {
-      const res = lsp.getQuickInfoAtPosition(getRealPath(moduleName, 'getQuickInfoAtPosition3.ets'), 676);
+      const res = lsp.getQuickInfoAtPosition(getRealPath(moduleName, 'getQuickInfoAtPosition3.ats'), 663);
       expect(res).toMatchObject(EXPECT_002);
       expect(res?.documentation).toEqual([]);
       expect(res?.tags).toEqual([]);
@@ -265,13 +265,13 @@ describe('getQuickInfoAtPositionTest', () => {
       return uiLsp;
     };
     (process.env.SKIP_UI_PLUGINS ? test.skip : test)('getQuickInfoAtPosition_003', () => {
-      const res = getUiLspInstance().getQuickInfoAtPosition(getRealPath(moduleName, 'getQuickInfoAtPosition4.ets'), 710);
+      const res = getUiLspInstance().getQuickInfoAtPosition(getRealPath(moduleName, 'getQuickInfoAtPosition4.ats'), 697);
       expect(res).toMatchObject(EXPECT_003);
       expect(res?.documentation).toMatchObject(EXPECT_003.documentation);
       expect(res?.tags).toMatchObject(EXPECT_003.tags);
     });
     (process.env.SKIP_UI_PLUGINS ? test.skip : test)('getQuickInfoAtPosition_004', () => {
-      const res = getUiLspInstance().getQuickInfoAtPosition(getRealPath(moduleName, 'getQuickInfoAtPosition5.ets'), 701);
+      const res = getUiLspInstance().getQuickInfoAtPosition(getRealPath(moduleName, 'getQuickInfoAtPosition5.ats'), 688);
       expect(res).toMatchObject(EXPECT_004);
       expect(res?.documentation).toMatchObject([]);
       expect(res?.tags).toMatchObject([]);

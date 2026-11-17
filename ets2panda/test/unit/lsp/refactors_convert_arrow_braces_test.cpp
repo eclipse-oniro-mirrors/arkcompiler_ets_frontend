@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -63,7 +63,7 @@ TEST_F(LspConvertArrowBracesTests, AddBraces_SimpleLiteral)
     size_t const endPos = 23;
 
     Initializer initializer;
-    auto *refactorContext = CreateArrowBracesContext(initializer, "refactor_add_braces1.ets", code, startPos, endPos);
+    auto *refactorContext = CreateArrowBracesContext(initializer, "refactor_add_braces1.ats", code, startPos, endPos);
     refactorContext->kind = std::string(ADD_BRACES_ACTION.kind);
 
     auto result = GetApplicableRefactorsImpl(refactorContext);
@@ -98,7 +98,7 @@ TEST_F(LspConvertArrowBracesTests, AddBraces_BinaryExpression)
     size_t const endPos = 39;
 
     Initializer initializer;
-    auto *refactorContext = CreateArrowBracesContext(initializer, "refactor_add_braces2.ets", code, startPos, endPos);
+    auto *refactorContext = CreateArrowBracesContext(initializer, "refactor_add_braces2.ats", code, startPos, endPos);
     refactorContext->kind = std::string(ADD_BRACES_ACTION.kind);
 
     auto result = GetApplicableRefactorsImpl(refactorContext);
@@ -136,7 +136,7 @@ TEST_F(LspConvertArrowBracesTests, RemoveBraces_SimpleLiteral)
 
     Initializer initializer;
     auto *refactorContext =
-        CreateArrowBracesContext(initializer, "refactor_remove_braces1.ets", code, startPos, endPos);
+        CreateArrowBracesContext(initializer, "refactor_remove_braces1.ats", code, startPos, endPos);
     refactorContext->kind = std::string(REMOVE_BRACES_ACTION.kind);
 
     auto result = GetApplicableRefactorsImpl(refactorContext);
@@ -174,7 +174,7 @@ TEST_F(LspConvertArrowBracesTests, RemoveBraces_BinaryExpression)
 
     Initializer initializer;
     auto *refactorContext =
-        CreateArrowBracesContext(initializer, "refactor_remove_braces2.ets", code, startPos, endPos);
+        CreateArrowBracesContext(initializer, "refactor_remove_braces2.ats", code, startPos, endPos);
     refactorContext->kind = std::string(REMOVE_BRACES_ACTION.kind);
 
     auto result = GetApplicableRefactorsImpl(refactorContext);
@@ -212,7 +212,7 @@ TEST_F(LspConvertArrowBracesTests, RemoveBraces_EmptyReturnToUndefined)
 
     Initializer initializer;
     auto *refactorContext =
-        CreateArrowBracesContext(initializer, "refactor_remove_braces4.ets", code, startPos, endPos);
+        CreateArrowBracesContext(initializer, "refactor_remove_braces4.ats", code, startPos, endPos);
     refactorContext->kind = std::string(REMOVE_BRACES_ACTION.kind);
 
     auto result = GetApplicableRefactorsImpl(refactorContext);
@@ -251,7 +251,7 @@ TEST_F(LspConvertArrowBracesTests, NotApplicable_MultipleStatements)
 
     Initializer initializer;
     auto *refactorContext =
-        CreateArrowBracesContext(initializer, "refactor_not_applicable.ets", code, startPos, endPos);
+        CreateArrowBracesContext(initializer, "refactor_not_applicable.ats", code, startPos, endPos);
     refactorContext->kind = std::string(REMOVE_BRACES_ACTION.kind);
 
     auto result = GetApplicableRefactorsImpl(refactorContext);

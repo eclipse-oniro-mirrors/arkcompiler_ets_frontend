@@ -124,7 +124,7 @@ private:
 // Test: RHS type inference - null literal falls back to "Object"
 TEST_F(AddLocalVariableTests2, InfersObjectTypeFromNullLiteral)
 {
-    std::vector<std::string> fileNames = {"InfersObjectTypeFromNullLiteral.ets"};
+    std::vector<std::string> fileNames = {"InfersObjectTypeFromNullLiteral.ats"};
     std::vector<std::string> fileContents = {R"(
 function main(): void {
     value = null;
@@ -148,7 +148,7 @@ function main(): void {
 // Test: RHS type inference - call expression falls back to "Object"
 TEST_F(AddLocalVariableTests2, InfersObjectTypeFromCallExpression)
 {
-    std::vector<std::string> fileNames = {"InfersObjectTypeFromCallExpression.ets"};
+    std::vector<std::string> fileNames = {"InfersObjectTypeFromCallExpression.ats"};
     std::vector<std::string> fileContents = {R"(
 function compute(): number {
     return 42;
@@ -175,7 +175,7 @@ function main(): void {
 // Test: RHS type inference - numeric binary expression infers "Double"
 TEST_F(AddLocalVariableTests2, InfersDoubleTypeFromBinaryExpression)
 {
-    std::vector<std::string> fileNames = {"InfersDoubleTypeFromBinaryExpression.ets"};
+    std::vector<std::string> fileNames = {"InfersDoubleTypeFromBinaryExpression.ats"};
     std::vector<std::string> fileContents = {R"(
 function main(): void {
     total = 1 + 2;
@@ -199,7 +199,7 @@ function main(): void {
 // Test: RHS type inference - a binary expression with a string operand infers "String"
 TEST_F(AddLocalVariableTests2, InfersStringTypeFromBinaryExpressionWithStringOperand)
 {
-    std::vector<std::string> fileNames = {"InfersStringTypeFromBinaryExpressionWithStringOperand.ets"};
+    std::vector<std::string> fileNames = {"InfersStringTypeFromBinaryExpressionWithStringOperand.ats"};
     std::vector<std::string> fileContents = {R"(
 function main(): void {
     let name: string = "x";
@@ -226,7 +226,7 @@ function main(): void {
 // local variable declaration for the same source shape as the single-point case.
 TEST_F(AddLocalVariableTests2, FixAllInsertsLocalVariableDeclaration)
 {
-    std::vector<std::string> fileNames = {"FixAllInsertsLocalVariableDeclaration.ets"};
+    std::vector<std::string> fileNames = {"FixAllInsertsLocalVariableDeclaration.ats"};
     std::vector<std::string> fileContents = {R"(
 function main(): void {
     foo = 1;
@@ -258,7 +258,7 @@ function main(): void {
 // a misspelled property read must return both fixes without polluting each other
 TEST_F(AddLocalVariableTests2, SharedErrorCodeReturnsIndependentFixSets)
 {
-    std::vector<std::string> fileNames = {"SharedErrorCodeReturnsIndependentFixSets.ets"};
+    std::vector<std::string> fileNames = {"SharedErrorCodeReturnsIndependentFixSets.ats"};
     std::vector<std::string> fileContents = {R"(
 class MyClass {
     myField: number = 0;

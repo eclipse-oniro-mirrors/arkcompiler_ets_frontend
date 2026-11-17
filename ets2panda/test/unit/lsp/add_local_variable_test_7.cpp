@@ -121,7 +121,7 @@ private:
 // RHS char literal infers "Char" (InferTypeFromLiteral CHAR branch)
 TEST_F(AddLocalVariableTests3, InfersCharTypeFromCharLiteralRhs)
 {
-    std::vector<std::string> fileNames = {"CharLiteralRhs.ets"};
+    std::vector<std::string> fileNames = {"CharLiteralRhs.ats"};
     std::vector<std::string> fileContents = {R"(
 function main(): void {
     gradeMark = c'a';
@@ -145,7 +145,7 @@ function main(): void {
 // of InferTypeFromBinaryExpression (the identifier operand infers Object, which does not mask CHAR).
 TEST_F(AddLocalVariableTests3, InfersCharTypeFromNonConstantBinaryWithCharOperand)
 {
-    std::vector<std::string> fileNames = {"CharBinaryRhs.ets"};
+    std::vector<std::string> fileNames = {"CharBinaryRhs.ats"};
     std::vector<std::string> fileContents = {R"(
 function main(): void {
     let flagOn: boolean = true;
@@ -170,7 +170,7 @@ function main(): void {
 // through its left-side guard and the identifier falls back to an Object-typed declaration.
 TEST_F(AddLocalVariableTests3, RhsIdentifierPositionGetsObjectDeclaration)
 {
-    std::vector<std::string> fileNames = {"RhsIdentifierPosition.ets"};
+    std::vector<std::string> fileNames = {"RhsIdentifierPosition.ats"};
     std::vector<std::string> fileContents = {R"(
 function main(): void {
     stored = provided;
@@ -196,7 +196,7 @@ function main(): void {
 // member-assignment helper exits through its left-side guard and the class field stays Object.
 TEST_F(AddLocalVariableTests3, ClassFieldSuggestedWhenThisMemberIsRhsOfOuterAssignment)
 {
-    std::vector<std::string> fileNames = {"ThisMemberAsRhs.ets"};
+    std::vector<std::string> fileNames = {"ThisMemberAsRhs.ats"};
     std::vector<std::string> fileContents = {R"(
 class Locker {
     open(): void {
@@ -224,7 +224,7 @@ class Locker {
 // helper requires the member access itself to be the assignment target.
 TEST_F(AddLocalVariableTests3, NoClassFieldWhenMemberReadIsRhsOfOuterAssignment)
 {
-    std::vector<std::string> fileNames = {"MemberReadAsRhs.ets"};
+    std::vector<std::string> fileNames = {"MemberReadAsRhs.ats"};
     std::vector<std::string> fileContents = {R"(
 class Device {
     serialNo: string = "";
@@ -257,7 +257,7 @@ function main(): void {
 // finds an insertion point and no fix is offered.
 TEST_F(AddLocalVariableTests3, AbstractMethodNamePositionOffersNoFix)
 {
-    std::vector<std::string> fileNames = {"AbstractMethodPosition.ets"};
+    std::vector<std::string> fileNames = {"AbstractMethodPosition.ats"};
     std::vector<std::string> fileContents = {R"(
 abstract class Shape {
     abstract drawShape(): void;

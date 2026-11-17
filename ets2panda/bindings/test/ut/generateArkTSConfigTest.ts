@@ -43,7 +43,7 @@ function buildDeclFiles(): Record<string, DeclFileEntry> {
   return {
     index: {
       declPath: 'index.d.ets',
-      filePath: path.join(mockProject, 'dynlib', 'index.ets'),
+      filePath: path.join(mockProject, 'dynlib', 'index.ats'),
       ohmUrl: '@normalized:N&undefined&mock&dynlib/index&1.0.0'
     },
     Utils: {
@@ -142,7 +142,7 @@ describe('generateArkTsConfigs dynamic dependency alias test', () => {
       expect(dependencies['dynlib']).toStrictEqual(dependencies['dynlib/index']);
       // 'filePath' from the decl file info is carried into the dependency entry.
       expect(dependencies['dynlib/Utils'].sourceFilePath).toBe(path.join(mockProject, 'dynlib', 'Utils.ets'));
-      expect(dependencies['dynlib'].sourceFilePath).toBe(path.join(mockProject, 'dynlib', 'index.ets'));
+      expect(dependencies['dynlib'].sourceFilePath).toBe(path.join(mockProject, 'dynlib', 'index.ats'));
       // Source-root transformed keys follow the build system ('src/main' stripped).
       expect(Object.keys(dependencies)).toContain('dynlib/src/main/ets/Deep');
       expect(Object.keys(dependencies)).toContain('dynlib/ets/Deep');
@@ -639,6 +639,33 @@ describe('generateArkTsConfigs module language and entry alignment test', () => 
     expect(config.compilerOptions.paths['declaredlib']).toStrictEqual([path.join(projectRoot, 'declaredlib')]);
   });
 
+  // Dual-track static detection: the '.ats' extension alone marks a static module, the
+  // legacy '.ets' + 'use static' directive keeps working, and a plain '.ets' file stays
+  // dynamic.
+  test('file scan classifies .ats and directive-marked .ets as static, plain .ets as dynamic', () => {
+    const spec = createTempProject([
+      {
+        name: 'atsapp',
+        files: { 'src/main/ets/App.ats': 'export let a = 1;\n' },
+      },
+      {
+        name: 'legacyapp',
+        files: { 'src/main/ets/App.ets': "'use static';\nexport let a = 1;\n" },
+      },
+      {
+        name: 'dynapp',
+        files: { 'src/main/ets/App.ets': 'export let a = 1;\n' },
+      }
+    ]);
+    projectRoot = spec.projectRoot;
+
+    const pathConfig: PathConfig = { buildSdkPath: '', projectPath: projectRoot, declgenOutDir: '', cacheDir: '' };
+    const buildConfigs = generateBuildConfigs(pathConfig, spec.descriptors);
+    expect(buildConfigs['atsapp'].language).toBe('1.2');
+    expect(buildConfigs['legacyapp'].language).toBe('1.2');
+    expect(buildConfigs['dynapp'].language).toBe('1.1');
+  });
+
   test('standard hvigor layout entry registers the bare module name', () => {
     const spec = createTempProject([
       {
@@ -648,7 +675,7 @@ describe('generateArkTsConfigs module language and entry alignment test', () => 
       },
       {
         name: 'hvlib',
-        files: { 'src/main/ets/Index.ets': 'export class Entry {}\n', 'src/main/ets/utils/Foo.ets': 'export class Foo {}\n' }
+        files: { 'src/main/ets/Index.ets': 'export class Entry {}\n', 'src/main/ets/utils/Foo.ats': 'export class Foo {}\n' }
       }
     ]);
     projectRoot = spec.projectRoot;
@@ -659,7 +686,7 @@ describe('generateArkTsConfigs module language and entry alignment test', () => 
     try {
       writeDeclEntries(declgenOutDir, 'hvlib', {
         'src/main/ets/Index': entrySource,
-        'src/main/ets/utils/Foo': path.join(hvlibRoot, 'src/main/ets/utils/Foo.ets')
+        'src/main/ets/utils/Foo': path.join(hvlibRoot, 'src/main/ets/utils/Foo.ats')
       });
       const cacheDir = createTempDir();
       try {
@@ -736,8 +763,8 @@ describe('generateArkTsConfigs module language and entry alignment test', () => 
       },
       {
         name: 'staticlib',
-        files: { 'src/main/ets/Foo.ets': "'use static';\nexport class Foo {}\n" },
-        descriptor: { entryFile: 'src/main/ets/Foo.ets' }
+        files: { 'src/main/ets/Foo.ats': "'use static';\nexport class Foo {}\n" },
+        descriptor: { entryFile: 'src/main/ets/Foo.ats' }
       }
     ]);
     projectRoot = spec.projectRoot;
@@ -746,7 +773,7 @@ describe('generateArkTsConfigs module language and entry alignment test', () => 
     const declgenOutDir = createTempDir();
     try {
       writeDeclEntries(declgenOutDir, 'staticlib', {
-        'src/main/ets/Foo': path.join(staticlibRoot, 'src/main/ets/Foo.ets')
+        'src/main/ets/Foo': path.join(staticlibRoot, 'src/main/ets/Foo.ats')
       });
       const cacheDir = createTempDir();
       try {
@@ -761,7 +788,7 @@ describe('generateArkTsConfigs module language and entry alignment test', () => 
         expect(Object.keys(dependencies)).toContain('staticlib/src/main/ets/Foo');
         expect(Object.keys(dependencies)).toContain('staticlib/ets/Foo');
         expect(Object.keys(dependencies)).toContain('staticlib');
-        expect(dependencies['staticlib'].sourceFilePath).toBe(path.join(staticlibRoot, 'src/main/ets/Foo.ets'));
+        expect(dependencies['staticlib'].sourceFilePath).toBe(path.join(staticlibRoot, 'src/main/ets/Foo.ats'));
       } finally {
         fs.rmSync(cacheDir, { recursive: true, force: true });
       }

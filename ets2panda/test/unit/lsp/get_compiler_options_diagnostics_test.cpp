@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -71,7 +71,7 @@ public:
 
 TEST_F(LSPGetCompilerOptionsDiagnosticsTests, GetGlobalDiagnostics1)
 {
-    std::vector<std::string> files = {"get_compiler_options_diagnostics_test_main.ets"};
+    std::vector<std::string> files = {"get_compiler_options_diagnostics_test_main.ats"};
     std::vector<std::string> texts = {
         R"(
 import { test } from "";
@@ -89,7 +89,7 @@ import { test } from "";
 
 TEST_F(LSPGetCompilerOptionsDiagnosticsTests, GetGlobalDiagnostics2)
 {
-    std::vector<std::string> files = {"get_compiler_options_diagnostics_test_main.ets"};
+    std::vector<std::string> files = {"get_compiler_options_diagnostics_test_main.ats"};
     std::vector<std::string> texts = {
         R"(
 import { test } from "@unknown/package";
@@ -107,10 +107,10 @@ import { test } from "@unknown/package";
 
 TEST_F(LSPGetCompilerOptionsDiagnosticsTests, GetGlobalDiagnostics3)
 {
-    std::vector<std::string> files = {"get_compiler_options_diagnostics_test_main.ets"};
+    std::vector<std::string> files = {"get_compiler_options_diagnostics_test_main.ats"};
     std::vector<std::string> texts = {
         R"(
-import { test2 } from "./non_existent.ets";
+import { test2 } from "./non_existent.ats";
 )"};
 
     DiagnosticReferences diagnostics = MockGetGlobalDiagnostics(files, texts);
@@ -128,14 +128,14 @@ import { test2 } from "./non_existent.ets";
 
 TEST_F(LSPGetCompilerOptionsDiagnosticsTests, GetGlobalDiagnostics4)
 {
-    std::vector<std::string> files = {"get_compiler_options_diagnostics_test_main.ets",
-                                      "get_compiler_options_diagnostics_test_helper.ets",
-                                      "get_compiler_options_diagnostics_test_utils.ets"};
+    std::vector<std::string> files = {"get_compiler_options_diagnostics_test_main.ats",
+                                      "get_compiler_options_diagnostics_test_helper.ats",
+                                      "get_compiler_options_diagnostics_test_utils.ats"};
     std::vector<std::string> texts = {
         R"(
-import { helper } from "./get_compiler_options_diagnostics_test_helper.ets";
-import { utils } from "./get_compiler_options_diagnostics_test_utils.ets";
-import { missing } from "./missing.ets";
+import { helper } from "./get_compiler_options_diagnostics_test_helper.ats";
+import { utils } from "./get_compiler_options_diagnostics_test_utils.ats";
+import { missing } from "./missing.ats";
  
 function main() {
     helper(utils.getValue());
@@ -148,7 +148,7 @@ export function helper(value: number) {
 }
 )",
         R"(
-import { test2 } from "./non_existent.ets";
+import { test2 } from "./non_existent.ats";
 export const utils = {
     getValue: () => helper(5)
 })"};
@@ -177,7 +177,7 @@ export const utils = {
 
 TEST_F(LSPGetCompilerOptionsDiagnosticsTests, GetOptionDiagnostics1)
 {
-    std::vector<std::string> files = {"get_compiler_options_diagnostics_test_main.ets", "arktsconfig.json"};
+    std::vector<std::string> files = {"get_compiler_options_diagnostics_test_main.ats", "arktsconfig.json"};
     std::vector<std::string> texts = {
         R"(
 function A(a:number, b:number) {
@@ -204,7 +204,7 @@ function A(a:number, b:number) {
 
 TEST_F(LSPGetCompilerOptionsDiagnosticsTests, GetOptionDiagnostics2)
 {
-    std::vector<std::string> files = {"get_compiler_options_diagnostics_test_main.ets", "arktsconfig.json"};
+    std::vector<std::string> files = {"get_compiler_options_diagnostics_test_main.ats", "arktsconfig.json"};
     std::vector<std::string> texts = {
         R"(
 function A(a:number, b:number) {
@@ -234,7 +234,7 @@ function A(a:number, b:number) {
 
 TEST_F(LSPGetCompilerOptionsDiagnosticsTests, GetOptionDiagnostics3)
 {
-    std::vector<std::string> files = {"get_compiler_options_diagnostics_test_main.ets", "arktsconfig.json"};
+    std::vector<std::string> files = {"get_compiler_options_diagnostics_test_main.ats", "arktsconfig.json"};
     std::vector<std::string> texts = {
         R"(
 function A(a:number, b:number) {
@@ -265,7 +265,7 @@ function A(a:number, b:number) {
 
 TEST_F(LSPGetCompilerOptionsDiagnosticsTests, GetOptionDiagnostics4)
 {
-    std::vector<std::string> files = {"get_compiler_options_diagnostics_test_main.ets", "arktsconfig.json"};
+    std::vector<std::string> files = {"get_compiler_options_diagnostics_test_main.ats", "arktsconfig.json"};
     std::vector<std::string> texts = {
         R"(
 function A(a:number, b:number) {
@@ -303,7 +303,7 @@ function A(a:number, b:number) {
 
 TEST_F(LSPGetCompilerOptionsDiagnosticsTests, GetOptionDiagnostics5)
 {
-    std::vector<std::string> files = {"get_compiler_options_diagnostics_test_main.ets", "arktsconfig.json"};
+    std::vector<std::string> files = {"get_compiler_options_diagnostics_test_main.ats", "arktsconfig.json"};
     std::vector<std::string> texts = {
         R"(
 function A(a:number, b:number) {

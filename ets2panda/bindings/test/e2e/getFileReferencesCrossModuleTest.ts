@@ -46,11 +46,11 @@ describe('getFileReferencesCrossModuleTest', () => {
     { name: 'har', moduleType: 'har', srcPath: 'har' }
   ];
   const lsp = getMultiModuleLsp(projectName, modules, []);
-  const harIndexFile = getRealPath(projectName, 'har/Index.ets');
-  const harSymbolsFile = getRealPath(projectName, 'har/Symbols.ets');
-  const harInternalFile = getRealPath(projectName, 'har/InternalFileReferences.ets');
-  const entryFile1 = getRealPath(projectName, 'entry/EntryFileReferences1.ets');
-  const entryFile2 = getRealPath(projectName, 'entry/EntryFileReferences2.ets');
+  const harIndexFile = getRealPath(projectName, 'har/Index.ats');
+  const harSymbolsFile = getRealPath(projectName, 'har/Symbols.ats');
+  const harInternalFile = getRealPath(projectName, 'har/InternalFileReferences.ats');
+  const entryFile1 = getRealPath(projectName, 'entry/EntryFileReferences1.ats');
+  const entryFile2 = getRealPath(projectName, 'entry/EntryFileReferences2.ats');
   const EXPECT_PACKAGE_REFERENCES = [
     getModuleSpecifierLocation(entryFile1, '../har/Index'),
     getModuleSpecifierLocation(entryFile2, '../har/Index')

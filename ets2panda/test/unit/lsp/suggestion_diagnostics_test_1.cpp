@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -29,7 +29,7 @@ TEST_F(LspSuggestionTests, isFixablePromiseHandler)
         "function fetchData():Promise<string>{\nreturn Promise.resolve(\"Success\");\n}"
         "\nfetchData().then();";
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("sug-diag.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("sug-diag.ats", ES2PANDA_STATE_CHECKED, source);
     std::unordered_map<std::string, bool> visitedNestedConvertibleFunctions;
     auto ast = GetAstFromContext<ark::es2panda::ir::AstNode>(ctx);
     EXPECT_TRUE(ark::es2panda::lsp::IsFixablePromiseHandler(ast, visitedNestedConvertibleFunctions));
@@ -42,7 +42,7 @@ TEST_F(LspSuggestionTests, isFixablePromiseHandler2)
         "function fetchData(name:string):Promise<string>{\nreturn Promise.resolve(\"Success\");\n}"
         "\nfetchData(\"test\").finally();";
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("sug-diag.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("sug-diag.ats", ES2PANDA_STATE_CHECKED, source);
     std::unordered_map<std::string, bool> visitedNestedConvertibleFunctions;
     auto ast = GetAstFromContext<ark::es2panda::ir::AstNode>(ctx);
     EXPECT_TRUE(ark::es2panda::lsp::IsFixablePromiseHandler(ast, visitedNestedConvertibleFunctions));
@@ -56,7 +56,7 @@ TEST_F(LspSuggestionTests, isFixablePromiseHandler3)
         "return Promise.reject(\"Error\");\n}"
         "\nfetchData().catch();";
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("sug-diag.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("sug-diag.ats", ES2PANDA_STATE_CHECKED, source);
     std::unordered_map<std::string, bool> visitedNestedConvertibleFunctions;
     auto ast = GetAstFromContext<ark::es2panda::ir::AstNode>(ctx);
     EXPECT_TRUE(ark::es2panda::lsp::IsFixablePromiseHandler(ast, visitedNestedConvertibleFunctions));
@@ -70,7 +70,7 @@ TEST_F(LspSuggestionTests, isFixablePromiseHandler4)
         "\nreturn Promise.resolve(\"Success\");"
         "\n}\nfetchData(\"test\",\"test2\").finally();";
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("sug-diag.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("sug-diag.ats", ES2PANDA_STATE_CHECKED, source);
     std::unordered_map<std::string, bool> visitedNestedConvertibleFunctions;
     auto ast = GetAstFromContext<ark::es2panda::ir::AstNode>(ctx);
     EXPECT_TRUE(ark::es2panda::lsp::IsFixablePromiseHandler(ast, visitedNestedConvertibleFunctions));
@@ -83,7 +83,7 @@ TEST_F(LspSuggestionTests, isReturnStatementWithFixablePromiseHandler)
         "function fetchData(){\nreturn Promise.resolve(\"h\")\n;}\nfunction processData()"
         "{\nreturn fetchData().then();\n};\nprocessData();\n";
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("sug-diag.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("sug-diag.ats", ES2PANDA_STATE_CHECKED, source);
     std::unordered_map<std::string, bool> visitedNestedConvertibleFunctions;
     auto ast = GetAstFromContext<ark::es2panda::ir::AstNode>(ctx);
     EXPECT_TRUE(ark::es2panda::lsp::IsReturnStatementWithFixablePromiseHandler(ast, visitedNestedConvertibleFunctions));
@@ -96,7 +96,7 @@ TEST_F(LspSuggestionTests, isReturnStatementWithFixablePromiseHandler2)
         "function fetchData(){\nreturn Promise.resolve(\"h\")\n;}\n"
         "\nfunction processData(){\nreturn fetchData().finally();\n};\nprocessData();\n";
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("sug-diag.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("sug-diag.ats", ES2PANDA_STATE_CHECKED, source);
     std::unordered_map<std::string, bool> visitedNestedConvertibleFunctions;
     auto ast = GetAstFromContext<ark::es2panda::ir::AstNode>(ctx);
     EXPECT_TRUE(ark::es2panda::lsp::IsReturnStatementWithFixablePromiseHandler(ast, visitedNestedConvertibleFunctions));
@@ -109,7 +109,7 @@ TEST_F(LspSuggestionTests, isReturnStatementWithFixablePromiseHandler3)
         "function fetchData(){\nreturn Promise.reject(\"h\")\n;}\nfunction processData(){\n"
         "\nreturn fetchData().catch();\n};\nprocessData();\n";
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("sug-diag.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("sug-diag.ats", ES2PANDA_STATE_CHECKED, source);
     std::unordered_map<std::string, bool> visitedNestedConvertibleFunctions;
     auto ast = GetAstFromContext<ark::es2panda::ir::AstNode>(ctx);
     EXPECT_TRUE(ark::es2panda::lsp::IsReturnStatementWithFixablePromiseHandler(ast, visitedNestedConvertibleFunctions));
@@ -122,7 +122,7 @@ TEST_F(LspSuggestionTests, hasReturnStatementWithPromiseHandler)
         "function fetchData(){\nreturn Promise.reject(\"h\")\n;}\nfunction processData()"
         "{\nreturn fetchData().catch();\n};\nprocessData();\n";
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("sug-diag.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("sug-diag.ats", ES2PANDA_STATE_CHECKED, source);
     std::unordered_map<std::string, bool> visitedNestedConvertibleFunctions;
     auto ast = GetAstFromContext<ark::es2panda::ir::AstNode>(ctx);
     EXPECT_TRUE(ark::es2panda::lsp::HasReturnStatementWithPromiseHandler(ast, visitedNestedConvertibleFunctions));
@@ -135,7 +135,7 @@ TEST_F(LspSuggestionTests, hasReturnStatementWithPromiseHandler2)
         "function fetchData(){\nreturn Promise.resolve(\"h\")\n;}\nfunction processData(){\n"
         "\nreturn fetchData().finally();\n};\nprocessData();\n";
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("sug-diag.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("sug-diag.ats", ES2PANDA_STATE_CHECKED, source);
     std::unordered_map<std::string, bool> visitedNestedConvertibleFunctions;
     auto ast = GetAstFromContext<ark::es2panda::ir::AstNode>(ctx);
     EXPECT_TRUE(ark::es2panda::lsp::HasReturnStatementWithPromiseHandler(ast, visitedNestedConvertibleFunctions));
@@ -148,7 +148,7 @@ TEST_F(LspSuggestionTests, isConvertibleFunction)
         "function fetchData(){\nreturn Promise.resolve(\"h\")\n;}\nfunction processData()"
         "{\nreturn fetchData().finally();\n};\nprocessData();\n";
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("sug-diag.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("sug-diag.ats", ES2PANDA_STATE_CHECKED, source);
     std::unordered_map<std::string, bool> visitedNestedConvertibleFunctions;
     auto ast = GetAstFromContext<ark::es2panda::ir::AstNode>(ctx);
     EXPECT_TRUE(ark::es2panda::lsp::IsConvertibleFunction(ast, visitedNestedConvertibleFunctions));
@@ -159,7 +159,7 @@ TEST_F(LspSuggestionTests, isFixablePromiseArgument2)
 {
     const char *source = "function myFun(x: string): string\n {return x;}\nconsole.log(\"add(1+2)\");";
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("sug-diag.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("sug-diag.ats", ES2PANDA_STATE_CHECKED, source);
     std::unordered_map<std::string, bool> visitedNestedConvertibleFunctions;
     auto ast = GetAstFromContext<ark::es2panda::ir::AstNode>(ctx);
     auto node = ast->FindChild([](ark::es2panda::ir::AstNode *childNode) {

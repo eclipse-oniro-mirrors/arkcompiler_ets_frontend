@@ -80,7 +80,7 @@ DiagnosticReferences QueryDuplicateExport(Initializer &initializer, const std::s
 // scan then resumes on the next line and absorbs " ;" after the closing brace.
 TEST_F(LspDiagnosticsTests3, DuplicateExportRangeLineCommentInsideBraces)
 {
-    std::vector<std::string> files = {"DuplicateExportRangeLineCommentInsideBraces.ets"};
+    std::vector<std::string> files = {"DuplicateExportRangeLineCommentInsideBraces.ats"};
     std::vector<std::string> texts = {R"(let a: number = 1;
 export { a };
 export {
@@ -104,7 +104,7 @@ console.log(a);
 // newline until "*/" closes it; none of those characters may terminate or split the export range.
 TEST_F(LspDiagnosticsTests3, DuplicateExportRangeBlockCommentConsumesDelimiters)
 {
-    std::vector<std::string> files = {"DuplicateExportRangeBlockCommentConsumesDelimiters.ets"};
+    std::vector<std::string> files = {"DuplicateExportRangeBlockCommentConsumesDelimiters.ats"};
     std::vector<std::string> texts = {
         "let a: number = 1;\nexport { a };\nexport { /* { ; ' \"\n*/ a };\nconsole.log(a);\n"};
     auto filePaths = CreateTempFile(files, texts);
@@ -119,7 +119,7 @@ TEST_F(LspDiagnosticsTests3, DuplicateExportRangeBlockCommentConsumesDelimiters)
 // statement in one range.
 TEST_F(LspDiagnosticsTests3, DuplicateExportRangeCrLfTerminatesLineComment)
 {
-    std::vector<std::string> files = {"DuplicateExportRangeCrLfTerminatesLineComment.ets"};
+    std::vector<std::string> files = {"DuplicateExportRangeCrLfTerminatesLineComment.ats"};
     std::vector<std::string> texts = {
         "let a: number = 1;\nexport { a };\nexport { // { ; \" x\r\na };\nconsole.log(a);\n"};
     auto filePaths = CreateTempFile(files, texts);
@@ -135,7 +135,7 @@ TEST_F(LspDiagnosticsTests3, DuplicateExportRangeCrLfTerminatesLineComment)
 // so source_ still contains the full raw statement text including the backslash.
 TEST_F(LspDiagnosticsTests3, DuplicateExportEscapedQuoteAliasKeepsRawSourceText)
 {
-    std::vector<std::string> files = {"DuplicateExportEscapedQuoteAliasKeepsRawSourceText.ets"};
+    std::vector<std::string> files = {"DuplicateExportEscapedQuoteAliasKeepsRawSourceText.ats"};
     std::vector<std::string> texts = {R"(let a: number = 1;
 export { a as "esc\"q" };
 export { a as "esc\"q" };
@@ -176,7 +176,7 @@ console.log(a);
 // neither the comment nor anything behind it becomes part of the range.
 TEST_F(LspDiagnosticsTests3, DuplicateExportRangeStopsAtDepthZeroComment)
 {
-    std::vector<std::string> files = {"DuplicateExportRangeStopsAtDepthZeroComment.ets"};
+    std::vector<std::string> files = {"DuplicateExportRangeStopsAtDepthZeroComment.ats"};
     std::vector<std::string> texts = {R"(let a: number = 1;
 export { a };
 export // { ; ' "
@@ -195,7 +195,7 @@ console.log(a);
 // newline and must not absorb it.
 TEST_F(LspDiagnosticsTests3, DuplicateExportNewlineSemicolonNotAbsorbed)
 {
-    std::vector<std::string> files = {"DuplicateExportNewlineSemicolonNotAbsorbed.ets"};
+    std::vector<std::string> files = {"DuplicateExportNewlineSemicolonNotAbsorbed.ats"};
     std::vector<std::string> texts = {R"(let a: number = 1;
 export { a };
 export { a }
@@ -214,7 +214,7 @@ console.log(a);
 // semicolon itself.
 TEST_F(LspDiagnosticsTests3, DuplicateExportSemicolonAfterSpacesAbsorbed)
 {
-    std::vector<std::string> files = {"DuplicateExportSemicolonAfterSpacesAbsorbed.ets"};
+    std::vector<std::string> files = {"DuplicateExportSemicolonAfterSpacesAbsorbed.ats"};
     std::vector<std::string> texts = {"let a: number = 1;\nexport { a }  ;\nexport { a }   ;\nconsole.log(a);\n"};
     auto filePaths = CreateTempFile(files, texts);
     ASSERT_EQ(filePaths.size(), files.size());
@@ -229,7 +229,7 @@ TEST_F(LspDiagnosticsTests3, DuplicateExportSemicolonAfterSpacesAbsorbed)
 TEST_F(LspDiagnosticsTests3, ForbiddenAnyTypeAliasArrayExactSpan)
 {
     Initializer initializer;
-    auto *context = initializer.CreateContext("ForbiddenAnyTypeAliasArrayExactSpan.ets", ES2PANDA_STATE_CHECKED,
+    auto *context = initializer.CreateContext("ForbiddenAnyTypeAliasArrayExactSpan.ats", ES2PANDA_STATE_CHECKED,
                                               R"(type T = any[]
 )");
     ASSERT_NE(context, nullptr);
@@ -254,7 +254,7 @@ TEST_F(LspDiagnosticsTests3, ForbiddenAnyTypeAliasArrayExactSpan)
 TEST_F(LspDiagnosticsTests3, ForbiddenAnyClassPropertyWithCoexistingResolveError)
 {
     Initializer initializer;
-    auto *context = initializer.CreateContext("ForbiddenAnyClassPropertyWithCoexistingResolveError.ets",
+    auto *context = initializer.CreateContext("ForbiddenAnyClassPropertyWithCoexistingResolveError.ats",
                                               ES2PANDA_STATE_CHECKED, R"(class C {
     p: any[] = []
 }
@@ -284,7 +284,7 @@ TEST_F(LspDiagnosticsTests3, ForbiddenAnyClassPropertyWithCoexistingResolveError
 TEST_F(LspDiagnosticsTests3, ForbiddenAnyFunctionParameterExactSpan)
 {
     Initializer initializer;
-    auto *context = initializer.CreateContext("ForbiddenAnyFunctionParameterExactSpan.ets", ES2PANDA_STATE_CHECKED,
+    auto *context = initializer.CreateContext("ForbiddenAnyFunctionParameterExactSpan.ats", ES2PANDA_STATE_CHECKED,
                                               R"(function f(p: any[]): void {}
 )");
     ASSERT_NE(context, nullptr);

@@ -24,7 +24,7 @@ class FixSpellingTests : public LSPAPITests {};
 
 TEST_F(FixSpellingTests, FixSpelling1)
 {
-    std::vector<std::string> files = {"Fix_Spelling1.ets", "Fix_Spelling2.ets"};
+    std::vector<std::string> files = {"Fix_Spelling1.ats", "Fix_Spelling2.ats"};
     std::vector<std::string> texts = {R"(export const spelling = 42;)",
                                       R"(import { speling } from './Fix_Spelling1';)"};
     auto filePaths = CreateTempFile(files, texts);
@@ -64,7 +64,7 @@ TEST_F(FixSpellingTests, FixSpelling3)
     console.log(speling);
     )";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *context = initializer.CreateContext("Fix_Spelling3.ets", ES2PANDA_STATE_CHECKED, source1);
+    es2panda_Context *context = initializer.CreateContext("Fix_Spelling3.ats", ES2PANDA_STATE_CHECKED, source1);
 
     auto ctx = reinterpret_cast<ark::es2panda::public_lib::Context *>(context);
 
@@ -96,7 +96,7 @@ TEST_F(FixSpellingTests, FixSpelling4)
 speling;
     )";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *context = initializer.CreateContext("Fix_Spelling4.ets", ES2PANDA_STATE_CHECKED, source1);
+    es2panda_Context *context = initializer.CreateContext("Fix_Spelling4.ats", ES2PANDA_STATE_CHECKED, source1);
 
     auto ctx = reinterpret_cast<ark::es2panda::public_lib::Context *>(context);
 
@@ -130,7 +130,7 @@ TEST_F(FixSpellingTests, FixSpelling5)
 MyNamspace.x;
     )";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *context = initializer.CreateContext("Fix_Spelling5.ets", ES2PANDA_STATE_CHECKED, source1);
+    es2panda_Context *context = initializer.CreateContext("Fix_Spelling5.ats", ES2PANDA_STATE_CHECKED, source1);
 
     auto ctx = reinterpret_cast<ark::es2panda::public_lib::Context *>(context);
 

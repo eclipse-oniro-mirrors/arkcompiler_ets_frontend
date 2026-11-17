@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -67,7 +67,7 @@ class ModuleClass { }
 }
 )";
     const int index0 = 0;
-    auto tempFiles = CreateTempFile({"format_module_test.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"format_module_test.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
@@ -126,7 +126,7 @@ return result;
 }
 )";
     const int index0 = 0;
-    auto tempFiles = CreateTempFile({"format_parentheses_test.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"format_parentheses_test.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
@@ -164,7 +164,7 @@ return;
 }
 )";
     const int index0 = 0;
-    auto tempFiles = CreateTempFile({"format_return_test.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"format_return_test.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
@@ -200,7 +200,7 @@ return value1 + value2;
 }
 )";
     const int index0 = 0;
-    auto tempFiles = CreateTempFile({"format_letconst_test.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"format_letconst_test.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
@@ -234,7 +234,7 @@ return result;
 }
 )";
     const int index0 = 0;
-    auto tempFiles = CreateTempFile({"format_binarykeyword_test.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"format_binarykeyword_test.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
@@ -268,7 +268,7 @@ delete obj;
 }
 )";
     const int index0 = 0;
-    auto tempFiles = CreateTempFile({"format_delete_test.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"format_delete_test.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
@@ -302,7 +302,7 @@ return type;
 }
 )";
     const int index0 = 0;
-    auto tempFiles = CreateTempFile({"format_typeof_test.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"format_typeof_test.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
@@ -342,7 +342,7 @@ return instance;
 }
 )";
     const int index0 = 0;
-    auto tempFiles = CreateTempFile({"format_new_test.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"format_new_test.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
@@ -380,7 +380,7 @@ return StaticTest.value;
 }
 )";
     const int index0 = 0;
-    auto tempFiles = CreateTempFile({"format_static_test.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"format_static_test.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
@@ -432,7 +432,7 @@ protected protectedMethod(): void {}
 }
 )";
     const int index0 = 0;
-    auto tempFiles = CreateTempFile({"format_access_test.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"format_access_test.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
@@ -468,7 +468,7 @@ return num;
 }
 )";
     const int index0 = 0;
-    auto tempFiles = CreateTempFile({"format_assertion_test.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"format_assertion_test.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
@@ -510,7 +510,7 @@ throw new CustomError("error");
 }
 )";
     const int index0 = 0;
-    auto tempFiles = CreateTempFile({"format_throw_test.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"format_throw_test.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
@@ -550,7 +550,7 @@ abstractMethod(): void {}
 }
 )";
     const int index0 = 0;
-    auto tempFiles = CreateTempFile({"format_abstract_test.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"format_abstract_test.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
@@ -588,7 +588,7 @@ this.readonlyField = value;
 }
 )";
     const int index0 = 0;
-    auto tempFiles = CreateTempFile({"format_readonly_test.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"format_readonly_test.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
@@ -626,7 +626,7 @@ class NamespaceClass {}
 }
 )";
     const int index0 = 0;
-    auto tempFiles = CreateTempFile({"format_namespace_test.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"format_namespace_test.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
@@ -664,7 +664,7 @@ extendedMethod(): void;
 }
 )";
     const int index0 = 0;
-    auto tempFiles = CreateTempFile({"format_interface_spacing_test.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"format_interface_spacing_test.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
@@ -706,7 +706,7 @@ return Color.RED;
 }
 )";
     const int index0 = 0;
-    auto tempFiles = CreateTempFile({"format_enum_spacing_test.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"format_enum_spacing_test.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
@@ -744,7 +744,7 @@ derivedMethod(): void {}
 }
 )";
     const int index0 = 0;
-    auto tempFiles = CreateTempFile({"format_extends_test.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"format_extends_test.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
@@ -782,7 +782,7 @@ interfaceMethod(): void {}
 }
 )";
     const int index0 = 0;
-    auto tempFiles = CreateTempFile({"format_implements_test.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"format_implements_test.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
@@ -816,7 +816,7 @@ final finalMethod(): void {}
 }
 )";
     const int index0 = 0;
-    auto tempFiles = CreateTempFile({"format_final_test.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"format_final_test.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
@@ -866,7 +866,7 @@ let z: number = x * y;
 }
 )";
     const int index0 = 0;
-    auto tempFiles = CreateTempFile({"format_multiline_test.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"format_multiline_test.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
@@ -896,7 +896,7 @@ function alreadyFormatted(): void {
 }
 )";
     const int index0 = 0;
-    auto tempFiles = CreateTempFile({"already_formatted.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"already_formatted.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
@@ -926,7 +926,7 @@ class AlreadyFormatted {
 }
 )";
     const int index0 = 0;
-    auto tempFiles = CreateTempFile({"already_formatted2.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"already_formatted2.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
@@ -962,7 +962,7 @@ return num;
 }
 )";
     const int index0 = 0;
-    auto tempFiles = CreateTempFile({"type_assertion_test.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"type_assertion_test.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
@@ -999,7 +999,7 @@ let z : boolean = true;
 }
 )";
     const int index0 = 0;
-    auto tempFiles = CreateTempFile({"type_annotation_test.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"type_annotation_test.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
@@ -1036,7 +1036,7 @@ return a+b;
 }
 )";
     const int index0 = 0;
-    auto tempFiles = CreateTempFile({"binary_operators_test.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"binary_operators_test.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();

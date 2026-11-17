@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -84,7 +84,7 @@ public:
 TEST_F(LspGenerateGS, OfferOnPrivateUnderscoredFieldAndGenerateTypedAccessors)
 {
     const std::string classBody = "  private _age: number;";
-    auto files = CreateFiles(classBody, "GenGSPrivate.ets");
+    auto files = CreateFiles(classBody, "GenGSPrivate.ats");
     ASSERT_EQ(1, static_cast<int>(files.size()));
 
     Initializer init;
@@ -119,7 +119,7 @@ TEST_F(LspGenerateGS, OfferOnPrivateUnderscoredFieldAndGenerateTypedAccessors)
 TEST_F(LspGenerateGS, OfferOnPlainFieldAndUseNonClashingAccessorNames)
 {
     const std::string classBody = "  name: string;";
-    auto files = CreateFiles(classBody, "GenGSPlain.ets");
+    auto files = CreateFiles(classBody, "GenGSPlain.ats");
     ASSERT_EQ(1, static_cast<int>(files.size()));
 
     Initializer init;
@@ -154,7 +154,7 @@ TEST_F(LspGenerateGS, OfferOnPlainFieldAndUseNonClashingAccessorNames)
 TEST_F(LspGenerateGS, OfferOnCustomClassFieldAndGenerateTypedAccessors)
 {
     const std::string classBody = "  _home: Address = new Address();\n}\n\nclass Address {\n  street: string = \"\";\n";
-    auto files = CreateFiles(classBody, "GenGSCustom.ets");
+    auto files = CreateFiles(classBody, "GenGSCustom.ats");
 
     ASSERT_EQ(1, static_cast<int>(files.size()));
 

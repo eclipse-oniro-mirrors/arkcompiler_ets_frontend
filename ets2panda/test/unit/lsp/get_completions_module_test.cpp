@@ -43,7 +43,7 @@ const ark::es2panda::lsp::CompletionEntry *FindCompletion(
 
 TEST_F(LSPCompletionsModuleTests, ModuleCompletionsVariable)
 {
-    std::vector<std::string> files = {"module_var.ets"};
+    std::vector<std::string> files = {"module_var.ats"};
     std::vector<std::string> texts = {R"(
 export namespace MyModule {
     export let myVar: number = 10;
@@ -75,7 +75,7 @@ let a = MyModule.
 
 TEST_F(LSPCompletionsModuleTests, ModuleCompletionsFunction)
 {
-    std::vector<std::string> files = {"module_func.ets"};
+    std::vector<std::string> files = {"module_func.ats"};
     std::vector<std::string> texts = {R"(
 export namespace MyModule {
     export function myFunc(): void {}
@@ -105,7 +105,7 @@ let a = MyModule.
 
 TEST_F(LSPCompletionsModuleTests, ModuleCompletionsClass)
 {
-    std::vector<std::string> files = {"module_class.ets"};
+    std::vector<std::string> files = {"module_class.ats"};
     std::vector<std::string> texts = {R"(
 export namespace MyModule {
     export class MyClass {}
@@ -135,7 +135,7 @@ let a = MyModule.
 
 TEST_F(LSPCompletionsModuleTests, ModuleCompletionsInterface)
 {
-    std::vector<std::string> files = {"module_interface.ets"};
+    std::vector<std::string> files = {"module_interface.ats"};
     std::vector<std::string> texts = {R"(
 export namespace MyModule {
     export interface MyInterface {}
@@ -165,7 +165,7 @@ let a = MyModule.
 
 TEST_F(LSPCompletionsModuleTests, ModuleCompletionsNestedModule)
 {
-    std::vector<std::string> files = {"module_nested.ets"};
+    std::vector<std::string> files = {"module_nested.ats"};
     std::vector<std::string> texts = {R"(
 export namespace MyModule {
     export namespace NestedModule {}
@@ -195,7 +195,7 @@ let a = MyModule.
 
 TEST_F(LSPCompletionsModuleTests, NamespaceImportCompletesVisibleDirectExports)
 {
-    std::vector<std::string> files = {"namespace_direct_source.ets", "namespace_direct_user.ets"};
+    std::vector<std::string> files = {"namespace_direct_source.ats", "namespace_direct_user.ats"};
     std::vector<std::string> texts = {R"(
 export const VALUE: number = 1;
 export function run(input: number): number { return input; }
@@ -238,8 +238,8 @@ M1.
 
 TEST_F(LSPCompletionsModuleTests, NamespaceImportUsesResolvedReExportClosure)
 {
-    std::vector<std::string> files = {"namespace_leaf_a.ets", "namespace_leaf_b.ets", "namespace_leaf_c.ets",
-                                      "namespace_barrel.ets", "namespace_reexport_user.ets"};
+    std::vector<std::string> files = {"namespace_leaf_a.ats", "namespace_leaf_b.ats", "namespace_leaf_c.ats",
+                                      "namespace_barrel.ats", "namespace_reexport_user.ats"};
     std::vector<std::string> texts = {R"(
 export const A: number = 1;
 )",
@@ -277,7 +277,7 @@ M1.
 
 TEST_F(LSPCompletionsModuleTests, NamespaceImportCompletesCyclicStarExports)
 {
-    std::vector<std::string> files = {"namespace_cycle_a.ets", "namespace_cycle_b.ets", "namespace_cycle_user.ets"};
+    std::vector<std::string> files = {"namespace_cycle_a.ats", "namespace_cycle_b.ats", "namespace_cycle_user.ats"};
     std::vector<std::string> texts = {R"(
 export const A: number = 1;
 export * from './namespace_cycle_b';

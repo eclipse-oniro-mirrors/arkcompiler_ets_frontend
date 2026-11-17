@@ -29,7 +29,7 @@ using ark::es2panda::lsp::Initializer;
 TEST_F(LSPAPITests, GetCurrentTokenValue)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("current_token.ets", ES2PANDA_STATE_CHECKED, "ab");
+    es2panda_Context *ctx = initializer.CreateContext("current_token.ats", ES2PANDA_STATE_CHECKED, "ab");
     LSPAPI const *lspApi = GetImpl();
     size_t offset = 2;
     std::string result = lspApi->getCurrentTokenValue(ctx, offset);
@@ -40,7 +40,7 @@ TEST_F(LSPAPITests, GetCurrentTokenValue)
 TEST_F(LSPAPITests, GetCurrentTokenValue1)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("file1.ets", ES2PANDA_STATE_CHECKED, "\"ab\"");
+    es2panda_Context *ctx = initializer.CreateContext("file1.ats", ES2PANDA_STATE_CHECKED, "\"ab\"");
     size_t offset = 3;
     std::string result = ark::es2panda::lsp::GetCurrentTokenValueImpl(ctx, offset, nullptr);
     std::string expect = "ab";
@@ -51,7 +51,7 @@ TEST_F(LSPAPITests, GetCurrentTokenValue1)
 TEST_F(LSPAPITests, GetCurrentTokenValue2)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("file1.ets", ES2PANDA_STATE_CHECKED, "\'ab\'");
+    es2panda_Context *ctx = initializer.CreateContext("file1.ats", ES2PANDA_STATE_CHECKED, "\'ab\'");
     size_t offset = 3;
     std::string result = ark::es2panda::lsp::GetCurrentTokenValueImpl(ctx, offset, nullptr);
     std::string expect = "ab";
@@ -62,7 +62,7 @@ TEST_F(LSPAPITests, GetCurrentTokenValue2)
 TEST_F(LSPAPITests, GetCurrentTokenValue3)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("file1.ets", ES2PANDA_STATE_CHECKED, "abc");
+    es2panda_Context *ctx = initializer.CreateContext("file1.ats", ES2PANDA_STATE_CHECKED, "abc");
     size_t offset = 2;
     std::string result = ark::es2panda::lsp::GetCurrentTokenValueImpl(ctx, offset, nullptr);
     std::string expect = "ab";
@@ -73,7 +73,7 @@ TEST_F(LSPAPITests, GetCurrentTokenValue3)
 TEST_F(LSPAPITests, GetCurrentTokenValue4)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("current_token.ets", ES2PANDA_STATE_CHECKED, "//中文测试\nab");
+    es2panda_Context *ctx = initializer.CreateContext("current_token.ats", ES2PANDA_STATE_CHECKED, "//中文测试\nab");
     LSPAPI const *lspApi = GetImpl();
     // CC-OFFNXT(G.NAM.03-CPP) project code style
     constexpr size_t OFFSET = 9;
@@ -84,14 +84,13 @@ TEST_F(LSPAPITests, GetCurrentTokenValue4)
 
 TEST_F(LSPAPITests, GetCurrentTokenValueAfterFloatSuffix)
 {
-    const std::string source = R"('use static'
-const value: float = 1f;
+    const std::string source = R"(const value: float = 1f;
 function foo(arg1: int): void {
     arg1
 }
 )";
     Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("float-suffix.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("float-suffix.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     const auto *api = GetImpl();
@@ -109,7 +108,7 @@ TEST_F(LSPAPITests, GetTokenPosOfNode1)
     using ark::es2panda::ir::AstNode;
 
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("token-pos-identifier.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("token-pos-identifier.ats", ES2PANDA_STATE_CHECKED,
                                                       "function A(a:number, b:number) {\n  return a + b;\n}\nA(1, 2);");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
@@ -131,7 +130,7 @@ TEST_F(LSPAPITests, GetTokenPosOfNode2)
     using ark::es2panda::ir::AstNode;
 
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("token-pos-expression.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("token-pos-expression.ats", ES2PANDA_STATE_CHECKED,
                                                       "function A(a:number, b:number) {\n  return a + b;\n}\nA(1, 2);");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
@@ -152,7 +151,7 @@ TEST_F(LSPAPITests, GetTokenPosOfNode3)
 
     Initializer initializer = Initializer();
     es2panda_Context *ctx = initializer.CreateContext(
-        "token-pos-literal.ets", ES2PANDA_STATE_CHECKED,
+        "token-pos-literal.ats", ES2PANDA_STATE_CHECKED,
         "let number_literal: number = 1234;\nlet string_literal: string = \"hello\";\nconst str_property = "
         "\"foo\";\n");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
@@ -173,7 +172,7 @@ TEST_F(LSPAPITests, GetTokenPosOfNode4)
 {
     Initializer initializer = Initializer();
     es2panda_Context *ctx = initializer.CreateContext(
-        "token-pos-literal.ets", ES2PANDA_STATE_CHECKED,
+        "token-pos-literal.ats", ES2PANDA_STATE_CHECKED,
         "//中文测试\nlet number_literal: number = 1234;\nlet string_literal: string = \"hello\";\nconst str_property = "
         "\"foo\";\n");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);

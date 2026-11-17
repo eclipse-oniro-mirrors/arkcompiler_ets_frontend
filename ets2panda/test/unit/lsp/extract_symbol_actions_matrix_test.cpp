@@ -178,7 +178,7 @@ class C {
     ASSERT_NE(start, std::string::npos);
     Initializer initializer;
     auto *refactorContext =
-        MakeContext(&initializer, "ActionsMatrixLocalClass.ets", code, start, start + target.size());
+        MakeContext(&initializer, "ActionsMatrixLocalClass.ats", code, start, start + target.size());
     ASSERT_NE(refactorContext, nullptr);
 
     auto applicable = GetApplicableRefactorsImpl(refactorContext);
@@ -217,7 +217,7 @@ namespace N {
     ASSERT_NE(start, std::string::npos);
     Initializer initializer;
     auto *refactorContext =
-        MakeContext(&initializer, "ActionsMatrixNamespaceClass.ets", code, start, start + target.size());
+        MakeContext(&initializer, "ActionsMatrixNamespaceClass.ats", code, start, start + target.size());
     ASSERT_NE(refactorContext, nullptr);
 
     auto applicable = GetApplicableRefactorsImpl(refactorContext);
@@ -251,7 +251,7 @@ namespace Outer {
     const size_t start = code.find(target);
     ASSERT_NE(start, std::string::npos);
     Initializer initializer;
-    auto *refactorContext = MakeContext(&initializer, "ActionsMatrixNestedNs.ets", code, start, start + target.size());
+    auto *refactorContext = MakeContext(&initializer, "ActionsMatrixNestedNs.ats", code, start, start + target.size());
     ASSERT_NE(refactorContext, nullptr);
 
     auto applicable = GetApplicableRefactorsImpl(refactorContext);
@@ -268,8 +268,9 @@ namespace Outer {
     initializer.DestroyContext(refactorContext->context);
 }
 
-// PE-001: object literal selection without 'use static' -> global constant action
-// suppressed (impl_edits.cpp:1295-1297 disallowGlobalConstant + L1447-1453 flags).
+// PE-001: object literal selection in a dynamic '.ets' file -> global constant action
+// suppressed (impl_edits disallowGlobalConstant for object-literal selections in
+// non-static sources).
 TEST_F(ExtractSymbolActionsMatrixTests, ActionsObjectLiteralDisallowsGlobalConstant)
 {
     const std::string code = R"(
@@ -299,6 +300,37 @@ class C {
     initializer.DestroyContext(refactorContext->context);
 }
 
+// Dual-track counterpart: an '.ats' source is static by its extension alone, so the
+// same object-literal selection DOES offer the global constant action.
+TEST_F(ExtractSymbolActionsMatrixTests, ActionsObjectLiteralInAtsSourceOffersGlobalConstant)
+{
+    const std::string code = R"(
+class C {
+    make(): int {
+        let p = {x: 1};
+        return p.x;
+    }
+}
+)";
+    const std::string target = "{x: 1}";
+    const size_t start = code.find(target);
+    ASSERT_NE(start, std::string::npos);
+    Initializer initializer;
+    auto *refactorContext =
+        MakeContext(&initializer, "ActionsMatrixObjLiteralAts.ats", code, start, start + target.size());
+    ASSERT_NE(refactorContext, nullptr);
+
+    auto applicable = GetApplicableRefactorsImpl(refactorContext);
+    ASSERT_FALSE(applicable.empty());
+    EXPECT_TRUE(HasAction(applicable, "extract_constant_scope_2"));
+    ExpectAction(applicable, "extract_constant_scope_0", "Extract to constant in enclosing scope",
+                 "refactor.extract.constant");
+    ExpectAction(applicable, "extract_constant_scope_1", "Extract to constant in class 'C'",
+                 "refactor.extract.constant");
+
+    initializer.DestroyContext(refactorContext->context);
+}
+
 // PE-001: let with an explicit type annotation, extracted with the variable
 // enclose action kind; the generated declaration carries the annotation.
 TEST_F(ExtractSymbolActionsMatrixTests, ActionsVariableKindExactEditsLetAnnotated)
@@ -314,7 +346,7 @@ function f(): int {
     ASSERT_NE(start, std::string::npos);
     Initializer initializer;
     auto *refactorContext =
-        MakeContext(&initializer, "ActionsMatrixVarAnnotated.ets", code, start, start + target.size());
+        MakeContext(&initializer, "ActionsMatrixVarAnnotated.ats", code, start, start + target.size());
     ASSERT_NE(refactorContext, nullptr);
     auto applicable = GetApplicableRefactorsImpl(refactorContext);
     ASSERT_TRUE(HasAction(applicable, "extract_variable_scope_0"));
@@ -338,7 +370,7 @@ TEST_F(ExtractSymbolActionsMatrixTests, ActionsVariableKindExactEditsConstGlobal
     const size_t start = code.find(target);
     ASSERT_NE(start, std::string::npos);
     Initializer initializer;
-    auto *refactorContext = MakeContext(&initializer, "ActionsMatrixConstGlobal.ets", code, start, start + 2);
+    auto *refactorContext = MakeContext(&initializer, "ActionsMatrixConstGlobal.ats", code, start, start + 2);
     ASSERT_NE(refactorContext, nullptr);
     auto applicable = GetApplicableRefactorsImpl(refactorContext);
     ASSERT_TRUE(HasAction(applicable, "extract_constant_scope_2"));
@@ -375,7 +407,7 @@ function f(): int {
     const size_t start = code.find(target);
     ASSERT_NE(start, std::string::npos);
     Initializer initializer;
-    auto *refactorContext = MakeContext(&initializer, "RenameLocVarEnclose.ets", code, start, start + target.size());
+    auto *refactorContext = MakeContext(&initializer, "RenameLocVarEnclose.ats", code, start, start + target.size());
     ASSERT_NE(refactorContext, nullptr);
     const std::string refactorName = std::string(ark::es2panda::lsp::refactor_name::EXTRACT_VARIABLE_ACTION_NAME);
     auto edits =
@@ -401,7 +433,7 @@ function f(): int {
     const size_t start = code.find(target);
     ASSERT_NE(start, std::string::npos);
     Initializer initializer;
-    auto *refactorContext = MakeContext(&initializer, "RenameLocVarGlobal.ets", code, start, start + target.size());
+    auto *refactorContext = MakeContext(&initializer, "RenameLocVarGlobal.ats", code, start, start + target.size());
     ASSERT_NE(refactorContext, nullptr);
     const std::string refactorName = std::string(ark::es2panda::lsp::refactor_name::EXTRACT_VARIABLE_ACTION_NAME);
     auto edits =
@@ -427,7 +459,7 @@ class C {
     const size_t start = code.find(target);
     ASSERT_NE(start, std::string::npos);
     Initializer initializer;
-    auto *refactorContext = MakeContext(&initializer, "RenameLocConstClass.ets", code, start, start + target.size());
+    auto *refactorContext = MakeContext(&initializer, "RenameLocConstClass.ats", code, start, start + target.size());
     ASSERT_NE(refactorContext, nullptr);
     const std::string refactorName = std::string(ark::es2panda::lsp::refactor_name::EXTRACT_CONSTANT_ACTION_NAME);
     auto edits =
@@ -455,7 +487,7 @@ TEST_F(ExtractSymbolActionsMatrixTests, RebalanceTopLevelLiteralKeepsGlobalOnly)
     const size_t start = code.find(target);
     ASSERT_NE(start, std::string::npos);
     Initializer initializer;
-    auto *refactorContext = MakeContext(&initializer, "RebalanceTopLiteral.ets", code, start, start + 2);
+    auto *refactorContext = MakeContext(&initializer, "RebalanceTopLiteral.ats", code, start, start + 2);
     ASSERT_NE(refactorContext, nullptr);
 
     auto applicable = GetApplicableRefactorsImpl(refactorContext);
@@ -483,7 +515,7 @@ function f(a: int): int {
     const size_t start = code.find(target);
     ASSERT_NE(start, std::string::npos);
     Initializer initializer;
-    auto *refactorContext = MakeContext(&initializer, "RebalanceEnclose.ets", code, start, start + target.size());
+    auto *refactorContext = MakeContext(&initializer, "RebalanceEnclose.ats", code, start, start + target.size());
     ASSERT_NE(refactorContext, nullptr);
 
     auto applicable = GetApplicableRefactorsImpl(refactorContext);
@@ -511,7 +543,7 @@ function f(a: int): int {
     const size_t start = code.find(target);
     ASSERT_NE(start, std::string::npos);
     Initializer initializer;
-    auto *refactorContext = MakeContext(&initializer, "RebalanceMultiline.ets", code, start, start + target.size());
+    auto *refactorContext = MakeContext(&initializer, "RebalanceMultiline.ats", code, start, start + target.size());
     ASSERT_NE(refactorContext, nullptr);
 
     auto applicable = GetApplicableRefactorsImpl(refactorContext);
@@ -543,7 +575,7 @@ class C {
     const size_t start = code.find(target);
     ASSERT_NE(start, std::string::npos);
     Initializer initializer;
-    auto *refactorContext = MakeContext(&initializer, "RebalanceThis.ets", code, start, start + target.size());
+    auto *refactorContext = MakeContext(&initializer, "RebalanceThis.ats", code, start, start + target.size());
     ASSERT_NE(refactorContext, nullptr);
 
     auto applicable = GetApplicableRefactorsImpl(refactorContext);
@@ -581,7 +613,7 @@ TEST_F(ExtractSymbolActionsMatrixTests, ReturnTypeAnnotatedGlobalHelper)
     const size_t start = code.find(target);
     ASSERT_NE(start, std::string::npos);
     Initializer initializer;
-    auto *refactorContext = MakeContext(&initializer, "RetTypeAnnotated.ets", code, start, start + 2);
+    auto *refactorContext = MakeContext(&initializer, "RetTypeAnnotated.ats", code, start, start + 2);
     ASSERT_NE(refactorContext, nullptr);
     auto applicable = GetApplicableRefactorsImpl(refactorContext);
     ASSERT_TRUE(HasAction(applicable, "extract_function_scope_2"));
@@ -612,7 +644,7 @@ TEST_F(ExtractSymbolActionsMatrixTests, ReturnTypeCheckerInferredGlobalHelper)
     const size_t start = code.find(target);
     ASSERT_NE(start, std::string::npos);
     Initializer initializer;
-    auto *refactorContext = MakeContext(&initializer, "RetTypeChecker.ets", code, start, start + 2);
+    auto *refactorContext = MakeContext(&initializer, "RetTypeChecker.ats", code, start, start + 2);
     ASSERT_NE(refactorContext, nullptr);
     auto applicable = GetApplicableRefactorsImpl(refactorContext);
     ASSERT_TRUE(HasAction(applicable, "extract_function_scope_2"));
@@ -649,7 +681,7 @@ TEST_F(ExtractSymbolActionsMatrixTests, ReturnTypeLiteralFallbackNumberStringBoo
         ASSERT_EQ(start, 0U);
         Initializer initializer;
         auto *refactorContext =
-            MakeContext(&initializer, "RetTypeLiteral.ets", code, start, start + strlen(literalCase.decl));
+            MakeContext(&initializer, "RetTypeLiteral.ats", code, start, start + strlen(literalCase.decl));
         ASSERT_NE(refactorContext, nullptr);
         auto applicable = GetApplicableRefactorsImpl(refactorContext);
         ASSERT_TRUE(HasAction(applicable, "extract_function_scope_2"));
@@ -681,7 +713,7 @@ TEST_F(ExtractSymbolActionsMatrixTests, ReturnTypeCharAndNullFallThroughEmpty)
         ASSERT_EQ(start, 0U);
         Initializer initializer;
         auto *refactorContext =
-            MakeContext(&initializer, "RetTypeFallthrough.ets", code, start, start + declaration.size());
+            MakeContext(&initializer, "RetTypeFallthrough.ats", code, start, start + declaration.size());
         ASSERT_NE(refactorContext, nullptr);
         auto applicable = GetApplicableRefactorsImpl(refactorContext);
         ASSERT_TRUE(HasAction(applicable, "extract_function_scope_2"));

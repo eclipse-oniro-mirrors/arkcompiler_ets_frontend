@@ -40,7 +40,7 @@ TEST_F(LspClassifierInternalsTests, InitLexer_ReturnsLexer)
 {
     const std::string source = "let x = 1;";
     Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("cl01.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("cl01.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     auto *publicCtx = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);

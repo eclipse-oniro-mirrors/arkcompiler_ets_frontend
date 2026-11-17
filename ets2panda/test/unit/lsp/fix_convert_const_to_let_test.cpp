@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -77,7 +77,7 @@ private:
 
 TEST_F(FixConvertConstToLetTests, TestFixConvertConstToLet01)
 {
-    std::vector<std::string> fileNames = {"TestFixConvertConstToLet01.ets"};
+    std::vector<std::string> fileNames = {"TestFixConvertConstToLet01.ats"};
     std::vector<std::string> fileContents = {R"(
 const a:Int = 0;
 a = 1;
@@ -116,7 +116,7 @@ a = 1;
 
 TEST_F(FixConvertConstToLetTests, TestFixConvertConstToLet02)
 {
-    std::vector<std::string> fileNames = {"TestFixConvertConstToLet02.ets"};
+    std::vector<std::string> fileNames = {"TestFixConvertConstToLet02.ats"};
     std::vector<std::string> fileContents = {R"(
 const a = 0;
 const b = 1;
@@ -168,7 +168,7 @@ b = 2;
 
 TEST_F(FixConvertConstToLetTests, TestFixConvertConstToLet03)
 {
-    std::vector<std::string> fileNames = {"TestFixConvertConstToLet03.ets"};
+    std::vector<std::string> fileNames = {"TestFixConvertConstToLet03.ats"};
     std::vector<std::string> fileContents = {R"(
 function f() {
 const a = 1;

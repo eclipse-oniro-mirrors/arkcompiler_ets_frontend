@@ -51,7 +51,7 @@ TEST_F(LspMatchFalseBranchTests, MatchClassDefinition_WrongType_ReturnsFalse)
     Initializer initializer = Initializer();
     const std::string source = R"(function foo(): void {}
 struct MyStruct {})";
-    es2panda_Context *ctx = initializer.CreateContext("mfb02.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("mfb02.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto ast = GetAstFromContext<AstNode>(ctx);
     ASSERT_NE(ast, nullptr);
@@ -83,7 +83,7 @@ TEST_F(LspMatchFalseBranchTests, MatchIdentifier_WrongType_ReturnsFalse)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(class C {})";
-    es2panda_Context *ctx = initializer.CreateContext("mfb04.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("mfb04.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto ast = GetAstFromContext<AstNode>(ctx);
     ASSERT_NE(ast, nullptr);
@@ -110,7 +110,7 @@ TEST_F(LspMatchFalseBranchTests, MatchMemberExpression_WrongType_ReturnsFalse)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(let x = 42;)";
-    es2panda_Context *ctx = initializer.CreateContext("mfb06.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("mfb06.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto ast = GetAstFromContext<AstNode>(ctx);
     ASSERT_NE(ast, nullptr);
@@ -137,7 +137,7 @@ TEST_F(LspMatchFalseBranchTests, MatchTSInterfaceDeclaration_WrongType_ReturnsFa
 {
     Initializer initializer = Initializer();
     const std::string source = R"(class C {})";
-    es2panda_Context *ctx = initializer.CreateContext("mfb08.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("mfb08.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto ast = GetAstFromContext<AstNode>(ctx);
     ASSERT_NE(ast, nullptr);
@@ -164,7 +164,7 @@ TEST_F(LspMatchFalseBranchTests, MatchEtsStructDeclaration_WrongType_ReturnsFals
 {
     Initializer initializer = Initializer();
     const std::string source = R"(class C {})";
-    es2panda_Context *ctx = initializer.CreateContext("mfb10.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("mfb10.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto ast = GetAstFromContext<AstNode>(ctx);
     ASSERT_NE(ast, nullptr);
@@ -191,7 +191,7 @@ TEST_F(LspMatchFalseBranchTests, MatchExportSpecifier_WrongType_ReturnsFalse)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(class C {})";
-    es2panda_Context *ctx = initializer.CreateContext("mfb12.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("mfb12.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto ast = GetAstFromContext<AstNode>(ctx);
     ASSERT_NE(ast, nullptr);
@@ -218,7 +218,7 @@ TEST_F(LspMatchFalseBranchTests, MatchSpreadElement_WrongType_ReturnsFalse)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(let x = 42;)";
-    es2panda_Context *ctx = initializer.CreateContext("mfb14.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("mfb14.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto ast = GetAstFromContext<AstNode>(ctx);
     ASSERT_NE(ast, nullptr);

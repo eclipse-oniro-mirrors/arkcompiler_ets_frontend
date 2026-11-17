@@ -40,9 +40,8 @@ protected:
     }
     static void GenerateContexts(Initializer &initializer)
     {
-        contexts_ = initializer.CreateContext("LspGetNodeInfosTypeAliasDeclarationTest.ets", ES2PANDA_STATE_PARSED,
-                                              R"('use static'
-type ID = string | number;
+        contexts_ = initializer.CreateContext("LspGetNodeInfosTypeAliasDeclarationTest.ats", ES2PANDA_STATE_PARSED,
+                                              R"(type ID = string | number;
 type Status = "active" | "inactive" | "pending";
 type List<T> = T[];
 namespace Models {
@@ -76,7 +75,7 @@ TEST_F(LspGetNodeInfoTypeAliasDeclarationTests, GetNodeInfoTypeAliasDeclarationT
 TEST_F(LspGetNodeInfoTypeAliasDeclarationTests, GetNodeInfoTypeAliasDeclarationTest3)
 {
     LSPAPI const *lspApi = GetImpl();
-    const size_t offset = 19;
+    const size_t offset = 6;
     auto result = lspApi->getNodeInfosByDefinitionData(contexts_, nullptr, offset);
     const size_t expectedSize = 1;
     std::vector<NodeInfo> expectedResult = {{"ID", ark::es2panda::ir::AstNodeType::TS_TYPE_ALIAS_DECLARATION}};
@@ -90,7 +89,7 @@ TEST_F(LspGetNodeInfoTypeAliasDeclarationTests, GetNodeInfoTypeAliasDeclarationT
 TEST_F(LspGetNodeInfoTypeAliasDeclarationTests, GetNodeInfoTypeAliasDeclarationTest4)
 {
     LSPAPI const *lspApi = GetImpl();
-    const size_t offset = 47;
+    const size_t offset = 34;
     auto result = lspApi->getNodeInfosByDefinitionData(contexts_, nullptr, offset);
     const size_t expectedSize = 1;
     std::vector<NodeInfo> expectedResult = {{"Status", ark::es2panda::ir::AstNodeType::TS_TYPE_ALIAS_DECLARATION}};
@@ -104,7 +103,7 @@ TEST_F(LspGetNodeInfoTypeAliasDeclarationTests, GetNodeInfoTypeAliasDeclarationT
 TEST_F(LspGetNodeInfoTypeAliasDeclarationTests, GetNodeInfoTypeAliasDeclarationTest5)
 {
     LSPAPI const *lspApi = GetImpl();
-    const size_t offset = 98;
+    const size_t offset = 85;
     auto result = lspApi->getNodeInfosByDefinitionData(contexts_, nullptr, offset);
     const size_t expectedSize = 1;
     std::vector<NodeInfo> expectedResult = {{"List", ark::es2panda::ir::AstNodeType::TS_TYPE_ALIAS_DECLARATION}};
@@ -118,7 +117,7 @@ TEST_F(LspGetNodeInfoTypeAliasDeclarationTests, GetNodeInfoTypeAliasDeclarationT
 TEST_F(LspGetNodeInfoTypeAliasDeclarationTests, GetNodeInfoTypeAliasDeclarationTest6)
 {
     LSPAPI const *lspApi = GetImpl();
-    const size_t offset = 169;
+    const size_t offset = 156;
     auto result = lspApi->getNodeInfosByDefinitionData(contexts_, nullptr, offset);
     const size_t expectedSize = 1;
     std::vector<NodeInfo> expectedResult = {{"Formatter", ark::es2panda::ir::AstNodeType::TS_TYPE_ALIAS_DECLARATION}};

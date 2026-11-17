@@ -71,7 +71,7 @@ public:
 // Test: single file build index then query references returns consistent results
 TEST_F(LSPSymbolReferenceIndexTests, SingleFileBuildIndexReferencesConsistency)
 {
-    std::vector<std::string> files = {"single_index.ets"};
+    std::vector<std::string> files = {"single_index.ats"};
     std::vector<std::string> texts = {R"(let target: number = 1;
 function useTarget(): number {
     return target;
@@ -107,7 +107,7 @@ console.log(target);)"};
 // Test: multi-file build index then references are consistent across files
 TEST_F(LSPSymbolReferenceIndexTests, MultiFileBuildIndexReferencesConsistency)
 {
-    std::vector<std::string> files = {"multi_export.ets", "multi_import.ets"};
+    std::vector<std::string> files = {"multi_export.ats", "multi_import.ats"};
     std::vector<std::string> texts = {R"(export let shared: number = 1;
 console.log(shared);)",
                                       R"(import { shared } from './multi_export';
@@ -148,7 +148,7 @@ console.log(shared);)"};
 // Test: remove index for a file removes its contributions
 TEST_F(LSPSymbolReferenceIndexTests, RemoveSymbolReferenceIndexForFileRemovesContributions)
 {
-    std::vector<std::string> files = {"remove_a.ets", "remove_b.ets"};
+    std::vector<std::string> files = {"remove_a.ats", "remove_b.ats"};
     std::vector<std::string> texts = {R"(export let value: number = 1;)",
                                       R"(import { value } from './remove_a';
 console.log(value);)"};
@@ -174,7 +174,7 @@ console.log(value);)"};
     ASSERT_TRUE(ark::es2panda::lsp::GetIndexedFileSource(filePaths[1]).empty());
 
     // Removing a non-indexed file should return false
-    ASSERT_FALSE(ark::es2panda::lsp::RemoveSymbolReferenceIndexForFile("non_existent_file.ets"));
+    ASSERT_FALSE(ark::es2panda::lsp::RemoveSymbolReferenceIndexForFile("non_existent_file.ats"));
 
     initializer.DestroyContext(ctxA);
     initializer.DestroyContext(ctxB);
@@ -183,7 +183,7 @@ console.log(value);)"};
 // Test: clear index removes all contributions
 TEST_F(LSPSymbolReferenceIndexTests, ClearSymbolReferenceIndexRemovesAll)
 {
-    std::vector<std::string> files = {"clear_a.ets", "clear_b.ets"};
+    std::vector<std::string> files = {"clear_a.ats", "clear_b.ats"};
     std::vector<std::string> texts = {R"(export let clearVar: number = 1;)",
                                       R"(import { clearVar } from './clear_a';
 console.log(clearVar);)"};
@@ -216,7 +216,7 @@ console.log(clearVar);)"};
 // Test: multi-context isolation - building index for one context does not affect another
 TEST_F(LSPSymbolReferenceIndexTests, MultiContextIsolation)
 {
-    std::vector<std::string> files = {"iso_a.ets", "iso_b.ets"};
+    std::vector<std::string> files = {"iso_a.ats", "iso_b.ats"};
     std::vector<std::string> texts = {R"(let localA: number = 1;
 console.log(localA);)",
                                       R"(let localB: string = "hello";
@@ -257,7 +257,7 @@ console.log(localB);)"};
 // Test: external context participates in reference lookup via BuildSymbolReferenceIndexForContextWithExternal
 TEST_F(LSPSymbolReferenceIndexTests, ExternalContextParticipatesInReferenceLookup)
 {
-    std::vector<std::string> files = {"ext_export.ets", "ext_import.ets"};
+    std::vector<std::string> files = {"ext_export.ats", "ext_import.ats"};
     std::vector<std::string> texts = {R"(export class ExternalClass {
     value: number = 1;
 })",
@@ -339,13 +339,13 @@ TEST_F(LSPSymbolReferenceIndexTests, StaticallyParsedDynamicDependencySourceIsNo
     const auto dynlibRoot = tempDir / "stale_dynlib";
     std::filesystem::create_directories(dynlibRoot);
     tempFiles_.push_back(dynlibRoot.string());
-    const auto dynlibSource = (dynlibRoot / "Index.ets").string();
+    const auto dynlibSource = (dynlibRoot / "Index.ats").string();
     {
         std::ofstream outStream(dynlibSource);
         outStream << "export let dynVal: number = 1;\n";
     }
 
-    std::vector<std::string> files = {"stale_dynlib_index.d.ets", "stale_dynlib_use.ets",
+    std::vector<std::string> files = {"stale_dynlib_index.d.ets", "stale_dynlib_use.ats",
                                       "stale_dynlib_arktsconfig.json"};
     const auto dynlibDecl = (tempDir / files[0]).string();
     // 'paths' carries the module-root mapping, 'dependencies' the dynamic record of the same
@@ -392,14 +392,14 @@ export let consumerVal: number = dynVal;)",
 // Test: GetIndexedFileSource returns empty for non-indexed file and correct source for indexed file
 TEST_F(LSPSymbolReferenceIndexTests, GetIndexedFileSourceBehavior)
 {
-    std::vector<std::string> files = {"source_index.ets"};
+    std::vector<std::string> files = {"source_index.ats"};
     std::vector<std::string> texts = {R"(let x: number = 42;)"};
     auto filePaths = CreateTempFile(files, texts);
     ASSERT_EQ(filePaths.size(), files.size());
 
     // Before indexing, source should be empty
     ASSERT_TRUE(ark::es2panda::lsp::GetIndexedFileSource(filePaths[0]).empty());
-    ASSERT_TRUE(ark::es2panda::lsp::GetIndexedFileSource("not_indexed.ets").empty());
+    ASSERT_TRUE(ark::es2panda::lsp::GetIndexedFileSource("not_indexed.ats").empty());
 
     Initializer initializer;
     auto *context = initializer.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
@@ -417,7 +417,7 @@ TEST_F(LSPSymbolReferenceIndexTests, GetIndexedFileSourceBehavior)
 // Test: querying at a position with no symbol returns empty references
 TEST_F(LSPSymbolReferenceIndexTests, QueryAtNoSymbolPositionReturnsEmpty)
 {
-    std::vector<std::string> files = {"no_symbol.ets"};
+    std::vector<std::string> files = {"no_symbol.ats"};
     std::vector<std::string> texts = {R"(let foo: number = 1;
 console.log(foo);)"};
     auto filePaths = CreateTempFile(files, texts);
@@ -456,7 +456,7 @@ TEST_F(LSPSymbolReferenceIndexTests, BuildIndexWithNullProgramReturnsFalse)
 // Test: rebuild index for the same file replaces previous contributions
 TEST_F(LSPSymbolReferenceIndexTests, RebuildIndexReplacesPreviousContributions)
 {
-    std::vector<std::string> files = {"rebuild.ets"};
+    std::vector<std::string> files = {"rebuild.ats"};
     std::vector<std::string> texts = {R"(let counter: number = 0;
 counter = counter + 1;
 console.log(counter);)"};

@@ -83,7 +83,7 @@ class LspExtractSymbolBaseTests : public LSPAPITests {
 public:
     RefactorContext *CreateExtractContext(Initializer *initializer, const std::string &code, size_t start, size_t end)
     {
-        std::vector<std::string> files = {"ExtractSymbolRefactorTest3.ets"};
+        std::vector<std::string> files = {"ExtractSymbolRefactorTest3.ats"};
         std::vector<std::string> texts = {code};
         auto filePaths = CreateTempFile(files, texts);
         auto ctx = initializer->CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
@@ -1130,8 +1130,7 @@ class LspExtractSymbolUseStaticTests : public LspExtractSymbolBaseTests {};
 
 TEST_F(LspExtractSymbolUseStaticTests, UseStaticObjectLiteralWithLocalDependencyReaddsGlobalConstant)
 {
-    const std::string code = R"('use static'
-
+    const std::string code = R"(
 function build(): void {
     let base = 1;
     let cfg = { level: base };
@@ -1171,8 +1170,7 @@ function build(): void {
 // already present (no duplicate action).
 TEST_F(LspExtractSymbolUseStaticTests, UseStaticObjectLiteralWithoutLocalDependencyKeepsGlobalConstant)
 {
-    const std::string code = R"('use static'
-
+    const std::string code = R"(
 let cfg = { level: 1 };
 )";
     const std::string target = "{ level: 1 }";
@@ -1204,8 +1202,7 @@ let cfg = { level: 1 };
 // taken. This documents the reachable behavior and the unreachable fallback.
 TEST_F(LspExtractSymbolUseStaticTests, WholeDeclarationFunctionExtractionUsesDeclaratorText)
 {
-    const std::string code = R"('use static'
-
+    const std::string code = R"(
 interface Point {
     x: number;
     y: number;

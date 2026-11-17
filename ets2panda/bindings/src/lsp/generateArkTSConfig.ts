@@ -52,9 +52,10 @@ function collectModuleInfos(allBuildConfig: Record<string, BuildConfig>): Record
 }
 
 // Resolves the module entry file, mirroring the build system: an entry declared on the
-// module descriptor wins (kept absolute), otherwise the legacy module-root 'Index.ets'
-// and the hvigor 'src/main/ets/Index.ets' convention are probed (case-insensitively,
-// since the decl file keys and the entry comparison are lowercased).
+// module descriptor wins (kept absolute), otherwise the module-root 'Index' file and the
+// hvigor 'src/main/ets/Index' convention are probed with both the current '.ats' and the
+// legacy '.ets' suffix (case-insensitively, since the decl file keys and the entry
+// comparison are lowercased).
 function resolveEntryFile(buildConfig: BuildConfig): string {
   if (buildConfig.entryFile) {
     return path.isAbsolute(buildConfig.entryFile)
@@ -64,18 +65,26 @@ function resolveEntryFile(buildConfig: BuildConfig): string {
   if (buildConfig.packageName === 'entry') {
     return '';
   }
-  const candidates = ['Index.ets', path.join('src', 'main', 'ets', 'Index.ets')];
+  const entryFileNames = ['Index.ats', 'Index.ets'];
+  const candidates = entryFileNames.flatMap((fileName) => [
+    fileName,
+    path.join('src', 'main', 'ets', fileName)
+  ]);
   for (const candidate of candidates) {
     const entryPath = path.join(buildConfig.moduleRootPath, candidate);
     if (fs.existsSync(entryPath)) {
       return entryPath;
     }
     const dir = path.dirname(entryPath);
-    if (fs.existsSync(dir) && fs.readdirSync(dir).some((name) => name.toLowerCase() === 'Index.ets')) {
+    const entryFileName = path.basename(candidate);
+    if (
+      fs.existsSync(dir) &&
+      fs.readdirSync(dir).some((name) => name.toLowerCase() === entryFileName.toLowerCase())
+    ) {
       return entryPath;
     }
   }
-  return path.join(buildConfig.moduleRootPath, 'Index.ets');
+  return path.join(buildConfig.moduleRootPath, 'Index.ats');
 }
 
 export function generateModuleInfo(allBuildConfig: Record<string, BuildConfig>, buildConfig: BuildConfig): ModuleInfo {

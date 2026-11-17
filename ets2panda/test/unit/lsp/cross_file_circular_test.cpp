@@ -96,16 +96,16 @@ class LspCrossFileCircularTests : public LSPAPITests {};
 // The self-import (A->A) case below is unique in the tree.
 TEST_F(LspCrossFileCircularTests, FindReferences_CircularImport_NotDeadlock)
 {
-    const std::vector<std::string> files = {"circularA.ets", "circularB.ets"};
+    const std::vector<std::string> files = {"circularA.ats", "circularB.ats"};
     const std::vector<std::string> texts = {
         R"(
-import { sharedFunc } from "./circularB.ets";
+import { sharedFunc } from "./circularB.ats";
 
 export function alpha(x: number): void {}
 sharedFunc(1);
 )",
         R"(
-import { alpha } from "./circularA.ets";
+import { alpha } from "./circularA.ats";
 
 export function sharedFunc(x: number): void {}
 alpha(2);
@@ -121,7 +121,7 @@ alpha(2);
 
     CancellationToken token {CANCEL_TOKEN_ID, nullptr};
 
-    // Test 1: FindReferences on 'alpha' definition in circularA.ets (offset at 'alpha' in export)
+    // Test 1: FindReferences on 'alpha' definition in circularA.ats (offset at 'alpha' in export)
     size_t offsetAlphaDef = texts[FILE_A_IDX].find(ALPHA_NAME);
     ASSERT_NE(offsetAlphaDef, std::string::npos);
 
@@ -139,7 +139,7 @@ alpha(2);
         ASSERT_NE(expectedAlpha.find(ref), expectedAlpha.end());
     }
 
-    // Test 2: FindReferences on 'sharedFunc' definition in circularB.ets
+    // Test 2: FindReferences on 'sharedFunc' definition in circularB.ats
     size_t offsetSharedDef = texts[FILE_B_IDX].find(SHARED_FUNC_NAME);
     ASSERT_NE(offsetSharedDef, std::string::npos);
 
@@ -163,10 +163,10 @@ alpha(2);
    A→A self-import. FindReferences should not infinite-loop and return finite references. */
 TEST_F(LspCrossFileCircularTests, FindReferences_SelfImportingFile)
 {
-    const std::vector<std::string> files = {"selfImport.ets"};
+    const std::vector<std::string> files = {"selfImport.ats"};
     const std::vector<std::string> texts = {
         R"(
-import { selfFunc } from "./selfImport.ets";
+import { selfFunc } from "./selfImport.ats";
 
 export function selfFunc(x: number): void {}
 selfFunc(1);
@@ -207,16 +207,16 @@ selfFunc(1);
 // Circular-import dimension for rename with exact 3-location sets.
 TEST_F(LspCrossFileCircularTests, FindRenameLocations_CircularImport_NoInfiniteLoop)
 {
-    const std::vector<std::string> files = {"renameA.ets", "renameB.ets"};
+    const std::vector<std::string> files = {"renameA.ats", "renameB.ats"};
     const std::vector<std::string> texts = {
         R"(
-import { sharedFunc } from "./renameB.ets";
+import { sharedFunc } from "./renameB.ats";
 
 export function alpha(x: number): void {}
 sharedFunc(1);
 )",
         R"(
-import { alpha } from "./renameA.ets";
+import { alpha } from "./renameA.ats";
 
 export function sharedFunc(x: number): void {}
 alpha(2);
@@ -264,22 +264,22 @@ alpha(2);
 // Circular re-export graph vs upstream linear ReExportChainDefinition.
 TEST_F(LspCrossFileCircularTests, GetDefinition_CircularReExport_FindsOrigin)
 {
-    const std::vector<std::string> files = {"reexportA.ets", "reexportB.ets", "reexportC.ets"};
+    const std::vector<std::string> files = {"reexportA.ats", "reexportB.ats", "reexportC.ats"};
     const std::vector<std::string> texts = {
         R"(
 export class OriginClass {
     value: number = 42;
 }
 
-export { sharedFunc } from "./reexportB.ets";
+export { sharedFunc } from "./reexportB.ats";
 )",
         R"(
-export { OriginClass } from "./reexportA.ets";
+export { OriginClass } from "./reexportA.ats";
 
 export function sharedFunc(x: number): void {}
 )",
         R"(
-import { OriginClass } from "./reexportA.ets";
+import { OriginClass } from "./reexportA.ats";
 
 let instance = new OriginClass();
 )"};
@@ -298,7 +298,7 @@ let instance = new OriginClass();
 
     auto result = GetDefinitionAndBoundSpan(ctxC, offset);
 
-    // Should resolve to origin in reexportA.ets (definition of OriginClass)
+    // Should resolve to origin in reexportA.ats (definition of OriginClass)
     EXPECT_FALSE(result.definitionInfo.fileName.empty());
     EXPECT_EQ(result.definitionInfo.fileName, filePaths[FILE_A_IDX]);
     // Definition at 'class OriginClass' - find 'OriginClass' in file A
@@ -319,10 +319,10 @@ let instance = new OriginClass();
 // 3-hop named `export {X} from` chain vs upstream 2-hop star re-export.
 TEST_F(LspCrossFileCircularTests, GetDefinition_BarrelFileChain)
 {
-    const std::vector<std::string> files = {"barrelA.ets", "barrelIndex.ets", "barrelB.ets", "barrelC.ets"};
-    const std::vector<std::string> texts = {R"(import { Target } from "./barrelIndex.ets"; let a = new Target();)",
-                                            R"(export { Target } from "./barrelB.ets";)",
-                                            R"(export { Target } from "./barrelC.ets";)",
+    const std::vector<std::string> files = {"barrelA.ats", "barrelIndex.ats", "barrelB.ats", "barrelC.ats"};
+    const std::vector<std::string> texts = {R"(import { Target } from "./barrelIndex.ats"; let a = new Target();)",
+                                            R"(export { Target } from "./barrelB.ats";)",
+                                            R"(export { Target } from "./barrelC.ats";)",
                                             R"(export class Target { value: number = 100; })"};
 
     auto filePaths = CreateTempFile(files, texts);
@@ -339,7 +339,7 @@ TEST_F(LspCrossFileCircularTests, GetDefinition_BarrelFileChain)
 
     auto result = GetDefinitionAndBoundSpan(ctxA, offset);
 
-    // Should resolve to origin in barrelC.ets (actual class definition)
+    // Should resolve to origin in barrelC.ats (actual class definition)
     EXPECT_FALSE(result.definitionInfo.fileName.empty());
     EXPECT_EQ(result.definitionInfo.fileName, filePaths[FILE_D_IDX]);
 
@@ -362,7 +362,7 @@ TEST_F(LspCrossFileCircularTests, GetDefinition_BarrelFileChain)
 // (MultiFileSameNameSymbolsDoNotCross) does not cover FindRenameLocations.
 TEST_F(LspCrossFileCircularTests, FindRenameLocations_ConflictingNamesAcrossFiles)
 {
-    const std::vector<std::string> files = {"conflictA.ets", "conflictB.ets"};
+    const std::vector<std::string> files = {"conflictA.ats", "conflictB.ats"};
     const std::vector<std::string> texts = {
         R"(
 export function conflict(x: number): number { return x + 1; }

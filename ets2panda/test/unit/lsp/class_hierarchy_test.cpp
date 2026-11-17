@@ -30,7 +30,7 @@ class LspClassHierarchyTests : public LSPAPITests {};
 
 TEST_F(LspClassHierarchyTests, GetTypeHierarchiesImpl_001)
 {
-    std::vector<std::string> fileNames = {"aa1.ets", "bb1.ets", "cc1.ets", "ii1.ets", "mm1.ets", "nn1.ets", "pp1.ets"};
+    std::vector<std::string> fileNames = {"aa1.ats", "bb1.ats", "cc1.ats", "ii1.ats", "mm1.ats", "nn1.ats", "pp1.ats"};
     std::vector<std::string> fileContents = {
         R"(
         export class AAA {}
@@ -77,7 +77,7 @@ TEST_F(LspClassHierarchyTests, GetTypeHierarchiesImpl_001)
 
 TEST_F(LspClassHierarchyTests, GetTypeHierarchiesImpl_002)
 {
-    std::vector<std::string> fileNames = {"aa1.ets", "bb1.ets", "cc1.ets"};
+    std::vector<std::string> fileNames = {"aa1.ats", "bb1.ats", "cc1.ats"};
     std::vector<std::string> fileContents = {
         R"(
         //中文测试

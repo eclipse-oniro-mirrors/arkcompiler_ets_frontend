@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -77,7 +77,7 @@ private:
 
 TEST_F(FixRemoveOverrideModifierTests, TestFixRemoveOverrideModifier01)
 {
-    std::vector<std::string> fileNames = {"TestFixRemoveOverrideModifier01.ets"};
+    std::vector<std::string> fileNames = {"TestFixRemoveOverrideModifier01.ats"};
     std::vector<std::string> fileContents = {R"(
 class Animal {
 }

@@ -51,7 +51,7 @@ private privateMethod(): void {
     auto pos = text.find("Child");
     ASSERT_NE(pos, std::string::npos);
     Initializer initializer = Initializer();
-    auto context = initializer.CreateContext("class_hierarchy_info_1.ets", ES2PANDA_STATE_CHECKED, text.c_str());
+    auto context = initializer.CreateContext("class_hierarchy_info_1.ats", ES2PANDA_STATE_CHECKED, text.c_str());
     auto classHierarchy = lspApi->getClassHierarchyInfo(context, pos);
 
     ASSERT_EQ(classHierarchy.size(), 1);
@@ -105,7 +105,7 @@ class Magpie extends Bird {
     auto pos = text.find("Magpie");
     ASSERT_NE(pos, std::string::npos);
     Initializer initializer = Initializer();
-    auto context = initializer.CreateContext("class_hierarchy_info_2.ets", ES2PANDA_STATE_CHECKED, text.c_str());
+    auto context = initializer.CreateContext("class_hierarchy_info_2.ats", ES2PANDA_STATE_CHECKED, text.c_str());
     auto classHierarchy = lspApi->getClassHierarchyInfo(context, pos);
     ASSERT_EQ(classHierarchy.size(), 1);
     ASSERT_EQ(classHierarchy[0].GetName(), "Animal");
@@ -137,7 +137,7 @@ TEST_F(LspGetClassHierarchyInfoTests, GetClassHierarchyInfo_3)
     auto pos = text.find("Animal");
     ASSERT_NE(pos, std::string::npos);
     Initializer initializer = Initializer();
-    auto context = initializer.CreateContext("class_hierarchy_info_3.ets", ES2PANDA_STATE_CHECKED, text.c_str());
+    auto context = initializer.CreateContext("class_hierarchy_info_3.ats", ES2PANDA_STATE_CHECKED, text.c_str());
     auto classHierarchy = lspApi->getClassHierarchyInfo(context, pos);
     ASSERT_TRUE(classHierarchy.empty());
     initializer.DestroyContext(context);
@@ -172,7 +172,7 @@ TEST_F(LspGetClassHierarchyInfoTests, GetClassHierarchyInfo_4)
     auto pos = text.find("jj");
     ASSERT_NE(pos, std::string::npos);
     Initializer initializer = Initializer();
-    auto context = initializer.CreateContext("class_hierarchy_info_4.ets", ES2PANDA_STATE_CHECKED, text.c_str());
+    auto context = initializer.CreateContext("class_hierarchy_info_4.ats", ES2PANDA_STATE_CHECKED, text.c_str());
     auto classHierarchy = lspApi->getClassHierarchyInfo(context, pos);
     ASSERT_EQ(classHierarchy.size(), 1);
     ASSERT_EQ(classHierarchy[0].GetName(), "ii");
@@ -221,7 +221,7 @@ class A extends B<string, number> {/*1*/};)";
     auto pos = text.find("/*1*/");
     ASSERT_NE(pos, std::string::npos);
     Initializer initializer = Initializer();
-    auto context = initializer.CreateContext("class_hierarchy_info_5.ets", ES2PANDA_STATE_CHECKED, text.c_str());
+    auto context = initializer.CreateContext("class_hierarchy_info_5.ats", ES2PANDA_STATE_CHECKED, text.c_str());
     auto classHierarchy = lspApi->getClassHierarchyInfo(context, pos);
     size_t expectInfoListSize = 2;
     ASSERT_EQ(classHierarchy.size(), expectInfoListSize);
@@ -262,7 +262,7 @@ class A extends B {/*1*/};)";
     auto pos = text.find("/*1*/");
     ASSERT_NE(pos, std::string::npos);
     Initializer initializer = Initializer();
-    auto context = initializer.CreateContext("class_hierarchy_info_6.ets", ES2PANDA_STATE_CHECKED, text.c_str());
+    auto context = initializer.CreateContext("class_hierarchy_info_6.ats", ES2PANDA_STATE_CHECKED, text.c_str());
     auto classHierarchy = lspApi->getClassHierarchyInfo(context, pos);
     ASSERT_FALSE(classHierarchy.empty());
     ASSERT_EQ(classHierarchy[0].GetName(), "B");
@@ -306,7 +306,7 @@ class A extends B<string, number> {
     auto pos = text.find("/*1*/");
     ASSERT_NE(pos, std::string::npos);
     Initializer initializer = Initializer();
-    auto context = initializer.CreateContext("class_hierarchy_info_7.ets", ES2PANDA_STATE_CHECKED, text.c_str());
+    auto context = initializer.CreateContext("class_hierarchy_info_7.ats", ES2PANDA_STATE_CHECKED, text.c_str());
     auto classHierarchy = lspApi->getClassHierarchyInfo(context, pos);
     size_t expectInfoListSize = 2;
     ASSERT_EQ(classHierarchy.size(), expectInfoListSize);
@@ -347,7 +347,7 @@ class GrandSon extends Son {/*1*/
     auto pos = text.find("/*1*/");
     ASSERT_NE(pos, std::string::npos);
     Initializer initializer = Initializer();
-    auto context = initializer.CreateContext("class_hierarchy_info_8.ets", ES2PANDA_STATE_CHECKED, text.c_str());
+    auto context = initializer.CreateContext("class_hierarchy_info_8.ats", ES2PANDA_STATE_CHECKED, text.c_str());
     auto classHierarchy = lspApi->getClassHierarchyInfo(context, pos);
     size_t expectInfoListSize = 2;
     ASSERT_EQ(classHierarchy.size(), expectInfoListSize);
@@ -393,7 +393,7 @@ private privateMethod(): void {
     auto pos = 327;
     ASSERT_NE(pos, std::string::npos);
     Initializer initializer = Initializer();
-    auto context = initializer.CreateContext("class_hierarchy_info_9.ets", ES2PANDA_STATE_CHECKED, text.c_str());
+    auto context = initializer.CreateContext("class_hierarchy_info_9.ats", ES2PANDA_STATE_CHECKED, text.c_str());
     auto classHierarchy = lspApi->getClassHierarchyInfo(context, pos);
 
     ASSERT_EQ(classHierarchy.size(), 1);

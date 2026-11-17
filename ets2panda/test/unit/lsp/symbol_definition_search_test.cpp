@@ -60,7 +60,7 @@ public:
 // test_2.cpp (byNameRepo) - the weaker ExactMatch duplicate was removed.
 TEST_F(LspSymbolDefinitionSearchTests, FindSymbolDefinitionsByName_NoMatch)
 {
-    const auto paths = CreateTempFile({"symbol_no_match.ets"}, {"export class MyClass {}"});
+    const auto paths = CreateTempFile({"symbol_no_match.ats"}, {"export class MyClass {}"});
     ASSERT_EQ(paths.size(), 1U);
     Initializer initializer;
     auto *context = initializer.CreateContext(paths[0].c_str(), ES2PANDA_STATE_CHECKED);
@@ -74,7 +74,7 @@ TEST_F(LspSymbolDefinitionSearchTests, FindSymbolDefinitionsByName_NoMatch)
 
 TEST_F(LspSymbolDefinitionSearchTests, FindSymbolDefinitionsByName_CaseSensitive)
 {
-    const auto paths = CreateTempFile({"symbol_case.ets"}, {"export class MyClass {}"});
+    const auto paths = CreateTempFile({"symbol_case.ats"}, {"export class MyClass {}"});
     ASSERT_EQ(paths.size(), 1U);
     Initializer initializer;
     auto *context = initializer.CreateContext(paths[0].c_str(), ES2PANDA_STATE_CHECKED);
@@ -88,7 +88,7 @@ TEST_F(LspSymbolDefinitionSearchTests, FindSymbolDefinitionsByName_CaseSensitive
 
 TEST_F(LspSymbolDefinitionSearchTests, FindExportSymbolDefinitionsByPrefix_EmptyPrefix)
 {
-    const auto paths = CreateTempFile({"symbol_empty_prefix.ets"}, {R"(
+    const auto paths = CreateTempFile({"symbol_empty_prefix.ats"}, {R"(
 export class MyClass {}
 export class MyFunc {}
 )"});
@@ -114,7 +114,7 @@ export class MyFunc {}
 // FileReferencesFromIndexForImportingFile - duplicate copies were removed.
 TEST_F(LspSymbolDefinitionSearchTests, GetFileReferencesFromIndex_EmptyFileName)
 {
-    const auto paths = CreateTempFile({"symbol_empty_name.ets"}, {"export class MyClass {}"});
+    const auto paths = CreateTempFile({"symbol_empty_name.ats"}, {"export class MyClass {}"});
     ASSERT_EQ(paths.size(), 1U);
     Initializer initializer;
     auto *context = initializer.CreateContext(paths[0].c_str(), ES2PANDA_STATE_CHECKED);

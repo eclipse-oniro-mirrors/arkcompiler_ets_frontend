@@ -59,7 +59,7 @@ private:
 
 TEST_F(FixForbiddenAnyTypeTest, FixForbiddenAnyTypeInVariable)
 {
-    std::vector<std::string> fileNames = {"FixAnyToAnyType.ets"};
+    std::vector<std::string> fileNames = {"FixAnyToAnyType.ats"};
     std::vector<std::string> fileContents = {R"(
 let x: any = 1;
 )"};
@@ -88,7 +88,7 @@ let x: Any = 1;
 
 TEST_F(FixForbiddenAnyTypeTest, FixForbiddenAnyTypeInTupleVariable)
 {
-    std::vector<std::string> fileNames = {"FixAnyToAnyTypeTuple.ets"};
+    std::vector<std::string> fileNames = {"FixAnyToAnyTypeTuple.ats"};
     std::vector<std::string> fileContents = {R"(let arr: any = [1, null, "hello", true, null])"};
     auto filePaths = CreateTempFile(fileNames, fileContents);
     ASSERT_EQ(filePaths.size(), fileNames.size());
@@ -113,7 +113,7 @@ TEST_F(FixForbiddenAnyTypeTest, FixForbiddenAnyTypeInTupleVariable)
 
 TEST_F(FixForbiddenAnyTypeTest, FixForbiddenAnyTypeInFunction)
 {
-    std::vector<std::string> fileNames = {"FixAnyToAnyTypeFunc.ets"};
+    std::vector<std::string> fileNames = {"FixAnyToAnyTypeFunc.ats"};
     std::vector<std::string> fileContents = {R"(
 function f(p: any): any {
     return p;
@@ -147,7 +147,7 @@ function f(p: Any): any {
 
 TEST_F(FixForbiddenAnyTypeTest, FixForbiddenAnyTypeInArrayType)
 {
-    std::vector<std::string> fileNames = {"FixAnyToAnyTypeArray.ets"};
+    std::vector<std::string> fileNames = {"FixAnyToAnyTypeArray.ats"};
     std::vector<std::string> fileContents = {R"(let arr: any[] = [1, null, "hello", true, null]
 let arr2: any[] = arr)"};
     auto filePaths = CreateTempFile(fileNames, fileContents);

@@ -108,7 +108,7 @@ static void AssertReferencesAfterFileRemoved(const References &after, const std:
                                              const std::vector<std::string> &texts, es2panda_Context *ctxB,
                                              es2panda_Context *ctxC)
 {
-    // Index of gap_remove_c.ets in the file vectors and the reference count per importing file.
+    // Index of gap_remove_c.ats in the file vectors and the reference count per importing file.
     // NOLINTNEXTLINE(readability-identifier-naming)
     constexpr size_t fileCIndex = 2;
     // NOLINTNEXTLINE(readability-identifier-naming)
@@ -151,7 +151,7 @@ static void AssertReferencesAfterFileRemoved(const References &after, const std:
 // Test: index-based references are consistent with the plain references implementation
 TEST_F(LSPSymbolReferenceIndexGapTests, SingleFileIndexConsistentWithPlainReferences)
 {
-    std::vector<std::string> files = {"gap_plain1.ets"};
+    std::vector<std::string> files = {"gap_plain1.ats"};
     std::vector<std::string> texts = {R"(export let gapVar: number = 1;
 function useGapVar(): number {
     return gapVar;
@@ -188,7 +188,7 @@ console.log(gapVar);)"};
 // Test: index-based cross-file references are consistent with the plain implementation
 TEST_F(LSPSymbolReferenceIndexGapTests, MultiFileIndexConsistentWithPlainReferences)
 {
-    std::vector<std::string> files = {"gap_plain2.ets", "gap_plain3.ets"};
+    std::vector<std::string> files = {"gap_plain2.ats", "gap_plain3.ats"};
     std::vector<std::string> texts = {R"(export let gapShared: number = 1;
 let gapLocal = gapShared;)",
                                       R"(import { gapShared } from './gap_plain2';
@@ -231,7 +231,7 @@ console.log(gapShared);)"};
 // Test: after remove, references from the removed file disappear while other files stay indexed
 TEST_F(LSPSymbolReferenceIndexGapTests, RemoveFileReferencesDisappearOthersUnaffected)
 {
-    std::vector<std::string> files = {"gap_remove_base.ets", "gap_remove_b.ets", "gap_remove_c.ets"};
+    std::vector<std::string> files = {"gap_remove_base.ats", "gap_remove_b.ats", "gap_remove_c.ats"};
     std::vector<std::string> texts = {R"(export let gapShared: number = 1;)",
                                       R"(import { gapShared } from './gap_remove_base';
 console.log(gapShared);)",
@@ -240,7 +240,7 @@ console.log(gapShared);)"};
     auto filePaths = CreateTempFile(files, texts);
     ASSERT_EQ(filePaths.size(), files.size());
 
-    // Index of gap_remove_c.ets in the file vectors and the reference count per importing file.
+    // Index of gap_remove_c.ats in the file vectors and the reference count per importing file.
     // NOLINTNEXTLINE(readability-identifier-naming)
     constexpr size_t fileCIndex = 2;
     // NOLINTNEXTLINE(readability-identifier-naming)
@@ -275,7 +275,7 @@ console.log(gapShared);)"};
 // Test: after clear, index queries return empty results (no stale fallback)
 TEST_F(LSPSymbolReferenceIndexGapTests, ClearIndexQueriesReturnEmpty)
 {
-    std::vector<std::string> files = {"gap_clear_a.ets", "gap_clear_b.ets"};
+    std::vector<std::string> files = {"gap_clear_a.ats", "gap_clear_b.ats"};
     std::vector<std::string> texts = {R"(export let gapVar: number = 1;)",
                                       R"(import { gapVar } from './gap_clear_a';
 console.log(gapVar);)"};
@@ -322,7 +322,7 @@ console.log(gapVar);)"};
 // Test: updating file content and rebuilding the index leaves no stale references
 TEST_F(LSPSymbolReferenceIndexGapTests, RebuildAfterContentUpdateLeavesNoStaleReferences)
 {
-    std::vector<std::string> files = {"gap_update.ets"};
+    std::vector<std::string> files = {"gap_update.ats"};
     std::vector<std::string> texts = {R"(let gapOld: number = 1;
 console.log(gapOld);)"};
     auto filePaths = CreateTempFile(files, texts);
@@ -387,7 +387,7 @@ console.log(gapNew);)"};
 // BuildSymbolReferenceIndexForContextWithExternal does.
 TEST_F(LSPSymbolReferenceIndexGapTests, DeclarationFileIndexingPolicy)
 {
-    std::vector<std::string> files = {"gap_decl_export.ets", "gap_decl_main.ets"};
+    std::vector<std::string> files = {"gap_decl_export.ats", "gap_decl_main.ats"};
     std::vector<std::string> texts = {R"(export let gapDecl: number = 1;)",
                                       R"(import { gapDecl } from './gap_decl_export';
 console.log(gapDecl);)"};
@@ -416,7 +416,7 @@ console.log(gapDecl);)"};
 // participation policy instead of leaving it implicit.
 TEST_F(LSPSymbolReferenceIndexGapTests, CacheFileIndexingPolicy)
 {
-    const std::string fileName = "gap_cache_policy.etscache";
+    const std::string fileName = "gap_cache_policy.atscache";
     const std::string source = "export let cacheValue: number = 1;\nconsole.log(cacheValue);\n";
 
     Initializer initializer;
@@ -439,7 +439,7 @@ TEST_F(LSPSymbolReferenceIndexGapTests, CacheFileIndexingPolicy)
 // Test: contexts opened sequentially A then B - querying references in A does not depend on B
 TEST_F(LSPSymbolReferenceIndexGapTests, SequentialContextsQueryADoesNotDependOnB)
 {
-    std::vector<std::string> files = {"gap_seq_a.ets", "gap_seq_b.ets"};
+    std::vector<std::string> files = {"gap_seq_a.ats", "gap_seq_b.ats"};
     std::vector<std::string> texts = {R"(let gapA: number = 1;
 console.log(gapA);)",
                                       R"(let gapB: string = "hello";
@@ -488,7 +488,7 @@ console.log(gapB);)"};
 // Test: the external (imported) file contributes references when indexed via WithExternal
 TEST_F(LSPSymbolReferenceIndexGapTests, ExternalFileContributesReferences)
 {
-    std::vector<std::string> files = {"gap_ext_export.ets", "gap_ext_main.ets"};
+    std::vector<std::string> files = {"gap_ext_export.ats", "gap_ext_main.ats"};
     std::vector<std::string> texts = {R"(export let gapExt: number = 1;
 let gapExtUse = gapExt;)",
                                       R"(import { gapExt } from './gap_ext_export';
@@ -527,7 +527,7 @@ console.log(gapExt);)"};
     ASSERT_EQ(withExternal.referenceInfos.size(), 4U);
     ASSERT_EQ(CountReferencesInFile(withExternal, filePaths[0]), 2U);
     ASSERT_EQ(CountReferencesInFile(withExternal, filePaths[1]), 2U);
-    // References are sorted by fileName then start; gap_ext_export.ets sorts before gap_ext_main.ets.
+    // References are sorted by fileName then start; gap_ext_export.ats sorts before gap_ext_main.ats.
     ASSERT_EQ(withExternal.referenceInfos[0].fileName, filePaths[0]);
     ASSERT_EQ(withExternal.referenceInfos[0].start, 11U);
     ASSERT_EQ(withExternal.referenceInfos[0].length, 6U);
@@ -550,7 +550,7 @@ console.log(gapExt);)"};
 // Test: GetFileReferencesFromIndex locates import statements that reference a file
 TEST_F(LSPSymbolReferenceIndexGapTests, FileReferencesFromIndexForImportingFile)
 {
-    std::vector<std::string> files = {"gap_fileref_base.ets", "gap_fileref_user.ets"};
+    std::vector<std::string> files = {"gap_fileref_base.ats", "gap_fileref_user.ats"};
     std::vector<std::string> texts = {R"(export let gapBase: number = 1;)",
                                       R"(import { gapBase } from './gap_fileref_base';
 console.log(gapBase);)"};
@@ -585,7 +585,7 @@ console.log(gapBase);)"};
 // code-point offsets; GetIndexedFileSourceWrapper returns the indexed source.
 TEST_F(LSPSymbolReferenceIndexGapTests, SymbolReferenceIndexWrappersRoundTrip)
 {
-    std::vector<std::string> files = {"gap_wrapper_roundtrip.ets"};
+    std::vector<std::string> files = {"gap_wrapper_roundtrip.ats"};
     std::vector<std::string> texts = {R"(let gapWrap: number = 1;
 console.log(gapWrap);)"};
     auto filePaths = CreateTempFile(files, texts);
@@ -635,7 +635,7 @@ console.log(gapWrap);)"};
 // (api.cpp), which is only invoked when the wrapper returns at least two references.
 TEST_F(LSPSymbolReferenceIndexGapTests, WrapperMultiFileReferencesSortedAndDeduplicated)
 {
-    std::vector<std::string> files = {"gap_wrapper_sort_a.ets", "gap_wrapper_sort_b.ets"};
+    std::vector<std::string> files = {"gap_wrapper_sort_a.ats", "gap_wrapper_sort_b.ats"};
     std::vector<std::string> texts = {R"(export let gapSort: number = 1;
 let gapSortLocal = gapSort;)",
                                       R"(import { gapSort } from './gap_wrapper_sort_a';
@@ -700,7 +700,7 @@ console.log(gapSort);)"};
 // given file from the index while other files remain indexed.
 TEST_F(LSPSymbolReferenceIndexGapTests, WrapperRemoveFileLeavesOthersIndexed)
 {
-    std::vector<std::string> files = {"gap_wrapper_remove_a.ets", "gap_wrapper_remove_b.ets"};
+    std::vector<std::string> files = {"gap_wrapper_remove_a.ats", "gap_wrapper_remove_b.ats"};
     std::vector<std::string> texts = {R"(let gapWrapA: number = 1;
 console.log(gapWrapA);)",
                                       R"(let gapWrapB: string = "b";
@@ -740,7 +740,7 @@ console.log(gapWrapB);)"};
 // file still parses and checks successfully afterwards.
 TEST_F(LSPSymbolReferenceIndexGapTests, DeleteProgramForFileWrapper)
 {
-    std::vector<std::string> files = {"gap_delete_program.ets"};
+    std::vector<std::string> files = {"gap_delete_program.ats"};
     std::vector<std::string> texts = {R"(export let gapDeleted: number = 1;)"};
     auto filePaths = CreateTempFile(files, texts);
     ASSERT_EQ(filePaths.size(), files.size());

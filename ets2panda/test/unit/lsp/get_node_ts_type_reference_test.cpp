@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -33,7 +33,7 @@ interface Animal {
 let animal: Animal = { name: "Generic Animal" };
 )";
     es2panda_Context *contexts =
-        initializer.CreateContext("TSTypeReferenceTest1.ets", ES2PANDA_STATE_PARSED, sourceCode.c_str());
+        initializer.CreateContext("TSTypeReferenceTest1.ats", ES2PANDA_STATE_PARSED, sourceCode.c_str());
     LSPAPI const *lspApi = GetImpl();
     const std::string nodeName = "Animal";
     std::vector<NodeInfo> nodeInfos;
@@ -55,7 +55,7 @@ TEST_F(LspGetNodeTSTypeReferenceTests, GetTSTypeReference_TEST2)
 let name: string = "test";
 )";
     es2panda_Context *contexts =
-        initializer.CreateContext("TSTypeReferenceTest2.ets", ES2PANDA_STATE_PARSED, sourceCode.c_str());
+        initializer.CreateContext("TSTypeReferenceTest2.ats", ES2PANDA_STATE_PARSED, sourceCode.c_str());
     LSPAPI const *lspApi = GetImpl();
     const std::string nodeName = "string";
     std::vector<NodeInfo> nodeInfos;
@@ -83,7 +83,7 @@ interface Dog extends Animal {
 let dog: Dog = { name: "Buddy", breed: "Golden Retriever" };
 )";
     es2panda_Context *contexts =
-        initializer.CreateContext("TSTypeReferenceTest3.ets", ES2PANDA_STATE_PARSED, sourceCode.c_str());
+        initializer.CreateContext("TSTypeReferenceTest3.ats", ES2PANDA_STATE_PARSED, sourceCode.c_str());
     LSPAPI const *lspApi = GetImpl();
     const std::string nodeName = "Dog";
     std::vector<NodeInfo> nodeInfos;
@@ -108,7 +108,7 @@ interface Animal {
 let animals: Animal[] = [{ name: "Cat" }, { name: "Dog" }];
 )";
     es2panda_Context *contexts =
-        initializer.CreateContext("TSTypeReferenceTest4.ets", ES2PANDA_STATE_PARSED, sourceCode.c_str());
+        initializer.CreateContext("TSTypeReferenceTest4.ats", ES2PANDA_STATE_PARSED, sourceCode.c_str());
     LSPAPI const *lspApi = GetImpl();
     const std::string nodeName = "Animal";
     std::vector<NodeInfo> nodeInfos;
@@ -135,7 +135,7 @@ function feedAnimal(animal: Animal): void {
 }
 )";
     es2panda_Context *contexts =
-        initializer.CreateContext("TSTypeReferenceTest5.ets", ES2PANDA_STATE_PARSED, sourceCode.c_str());
+        initializer.CreateContext("TSTypeReferenceTest5.ats", ES2PANDA_STATE_PARSED, sourceCode.c_str());
     LSPAPI const *lspApi = GetImpl();
     const std::string nodeName = "Animal";
     std::vector<NodeInfo> nodeInfos;
@@ -160,7 +160,7 @@ interface Animal<T> {
 let animal: Animal<string> = { name: "Generic Animal" };
 )";
     es2panda_Context *contexts =
-        initializer.CreateContext("TSTypeReferenceTest6.ets", ES2PANDA_STATE_PARSED, sourceCode.c_str());
+        initializer.CreateContext("TSTypeReferenceTest6.ats", ES2PANDA_STATE_PARSED, sourceCode.c_str());
     LSPAPI const *lspApi = GetImpl();
     const std::string nodeName = "Animal";
     std::vector<NodeInfo> nodeInfos;
@@ -186,7 +186,7 @@ type Pet = Animal;
 let pet: Pet = { name: "My Pet" };
 )";
     es2panda_Context *contexts =
-        initializer.CreateContext("TSTypeReferenceTest7.ets", ES2PANDA_STATE_PARSED, sourceCode.c_str());
+        initializer.CreateContext("TSTypeReferenceTest7.ats", ES2PANDA_STATE_PARSED, sourceCode.c_str());
     LSPAPI const *lspApi = GetImpl();
     const std::string nodeName = "Pet";
     std::vector<NodeInfo> nodeInfos;
@@ -212,7 +212,7 @@ type Pet = Animal;
 let pet: Pet = { name: "My Pet" };
 )";
     es2panda_Context *contexts =
-        initializer.CreateContext("TSTypeReferenceTest8.ets", ES2PANDA_STATE_PARSED, sourceCode.c_str());
+        initializer.CreateContext("TSTypeReferenceTest8.ats", ES2PANDA_STATE_PARSED, sourceCode.c_str());
     LSPAPI const *lspApi = GetImpl();
     const std::string nodeName = "NotExistingType";
     std::vector<NodeInfo> nodeInfos;

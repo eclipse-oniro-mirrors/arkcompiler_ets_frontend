@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -62,7 +62,7 @@ public:
 
 TEST_F(FixClassIncorrectlyImplementsInterfaceTests, TestImplementMissingGetter)
 {
-    std::vector<std::string> fileNames = {"TestImplementMissingGetter.ets"};
+    std::vector<std::string> fileNames = {"TestImplementMissingGetter.ats"};
     std::vector<std::string> fileContents = {R"(
 interface User {
     get name(): String;
@@ -96,7 +96,7 @@ class Person implements User {
 
 TEST_F(FixClassIncorrectlyImplementsInterfaceTests, TestImplementMissingSetter)
 {
-    std::vector<std::string> fileNames = {"TestImplementMissingSetter.ets"};
+    std::vector<std::string> fileNames = {"TestImplementMissingSetter.ats"};
     std::vector<std::string> fileContents = {R"(
 interface Writable {
     set value(data: String);
@@ -129,7 +129,7 @@ class Writer implements Writable {
 
 TEST_F(FixClassIncorrectlyImplementsInterfaceTests, TestCombinedCodeFixAll)
 {
-    std::vector<std::string> fileNames = {"TestCombinedCodeFixAll.ets"};
+    std::vector<std::string> fileNames = {"TestCombinedCodeFixAll.ats"};
     std::vector<std::string> fileContents = {R"(
 interface PropertyInterface {
     get name(): String;

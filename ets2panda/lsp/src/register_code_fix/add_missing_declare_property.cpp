@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -86,7 +86,7 @@ std::vector<CodeFixAction> AddMissingDeclareProperty::GetCodeActions(const CodeF
         codeAction.fixId = "AddMissingDeclareProperty";
         codeAction.fixAllDescription = "Fix All Description";
         InstallPackageAction codeActionCommand;
-        codeActionCommand.file = "addMissingDeclareProperty.ets";
+        codeActionCommand.file = "addMissingDeclareProperty.ats";
         codeActionCommand.packageName = "dummy-package";
         codeAction.commands.push_back(codeActionCommand);
         returnedActions.push_back(codeAction);

@@ -30,7 +30,7 @@ TEST_F(LspNodeMatchersTests, MatchClassDefinition_MatchesClass)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(class MyClass {})";
-    es2panda_Context *ctx = initializer.CreateContext("class_def_test.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("class_def_test.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
 
     auto ast = GetAstFromContext<AstNode>(ctx);
@@ -50,7 +50,7 @@ TEST_F(LspNodeMatchersTests, MatchIdentifier_MatchesIdentifier)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(let x = 42;)";
-    es2panda_Context *ctx = initializer.CreateContext("ident_test.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("ident_test.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
 
     auto ast = GetAstFromContext<AstNode>(ctx);
@@ -71,7 +71,7 @@ TEST_F(LspNodeMatchersTests, MatchClassProperty_MatchesProperty)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(class MyClass { prop: number = 0; })";
-    es2panda_Context *ctx = initializer.CreateContext("class_prop_test.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("class_prop_test.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
 
     auto ast = GetAstFromContext<AstNode>(ctx);
@@ -93,7 +93,7 @@ TEST_F(LspNodeMatchersTests, MatchMethodDefinition_MatchesMethod)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(class MyClass { myMethod() {} })";
-    es2panda_Context *ctx = initializer.CreateContext("method_test.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("method_test.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
 
     auto ast = GetAstFromContext<AstNode>(ctx);
@@ -116,7 +116,7 @@ TEST_F(LspNodeMatchersTests, MatchTSEnumDeclaration_MatchesEnum)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(enum MyEnum { A, B })";
-    es2panda_Context *ctx = initializer.CreateContext("enum_test.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("enum_test.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
 
     auto ast = GetAstFromContext<AstNode>(ctx);
@@ -136,7 +136,7 @@ TEST_F(LspNodeMatchersTests, MatchTSInterfaceDeclaration_MatchesInterface)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(interface MyInterface { prop: string; })";
-    es2panda_Context *ctx = initializer.CreateContext("interface_test.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("interface_test.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
 
     auto ast = GetAstFromContext<AstNode>(ctx);
@@ -157,7 +157,7 @@ TEST_F(LspNodeMatchersTests, MatchExportSpecifier_MatchesExport)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(export { Foo } from './mod';)";
-    es2panda_Context *ctx = initializer.CreateContext("export_test.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("export_test.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
 
     auto ast = GetAstFromContext<AstNode>(ctx);
@@ -177,7 +177,7 @@ TEST_F(LspNodeMatchersTests, MatchMemberExpression_MatchesMemberAccess)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(obj.prop;)";
-    es2panda_Context *ctx = initializer.CreateContext("member_test.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("member_test.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
 
     auto ast = GetAstFromContext<AstNode>(ctx);
@@ -197,7 +197,7 @@ TEST_F(LspNodeMatchersTests, MatchEtsStructDeclaration_MatchesStruct)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(struct MyStruct { field: number; })";
-    es2panda_Context *ctx = initializer.CreateContext("struct_decl_test.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("struct_decl_test.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
 
     auto ast = GetAstFromContext<AstNode>(ctx);
@@ -218,7 +218,7 @@ TEST_F(LspNodeMatchersTests, MatchCallExpression_MatchesCall)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(myFunc();)";
-    es2panda_Context *ctx = initializer.CreateContext("call_test.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("call_test.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
 
     auto ast = GetAstFromContext<AstNode>(ctx);
@@ -238,7 +238,7 @@ TEST_F(LspNodeMatchersTests, MatchImportSpecifier_MatchesImport)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(import { Foo } from './mod';)";
-    es2panda_Context *ctx = initializer.CreateContext("import_spec_test.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("import_spec_test.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
 
     auto ast = GetAstFromContext<AstNode>(ctx);
@@ -262,7 +262,7 @@ TEST_F(LspNodeMatchersTests, ExtractExportSpecifierIdentifier_ExtractsName)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(export { Foo } from './mod';)";
-    es2panda_Context *ctx = initializer.CreateContext("extract_export_test.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("extract_export_test.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
 
     auto ast = GetAstFromContext<AstNode>(ctx);
@@ -286,7 +286,7 @@ TEST_F(LspNodeMatchersTests, ExtractTSClassImplementsIdentifier_ExtractsName)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(class MyClass implements MyInterface {})";
-    es2panda_Context *ctx = initializer.CreateContext("implements_test.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("implements_test.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
 
     auto ast = GetAstFromContext<AstNode>(ctx);

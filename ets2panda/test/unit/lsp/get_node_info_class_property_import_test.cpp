@@ -41,8 +41,7 @@ protected:
     static void GenerateContexts(Initializer &initializer)
     {
         contexts_ =
-            initializer.CreateContext("GetNodeInfoClassPropertyImport.ets", ES2PANDA_STATE_PARSED, R"('use static'
-const obj = {
+            initializer.CreateContext("GetNodeInfoClassPropertyImport.ats", ES2PANDA_STATE_PARSED, R"(const obj = {
     prop: 'value'
 };
 interface Printable {}
@@ -74,7 +73,7 @@ TEST_F(LspGetNodeInfoClassPropertyImportTests, GetNodeInfoClassPropertyImportTes
 TEST_F(LspGetNodeInfoClassPropertyImportTests, GetNodeInfoClassPropertyImportTest3)
 {
     LSPAPI const *lspApi = GetImpl();
-    const size_t offset = 33;
+    const size_t offset = 20;
     auto result = lspApi->getNodeInfosByDefinitionData(contexts_, nullptr, offset);
     const size_t expectedSize = 2;
     std::vector<NodeInfo> expectedResult = {{"obj", ark::es2panda::ir::AstNodeType::VARIABLE_DECLARATOR},
@@ -89,7 +88,7 @@ TEST_F(LspGetNodeInfoClassPropertyImportTests, GetNodeInfoClassPropertyImportTes
 TEST_F(LspGetNodeInfoClassPropertyImportTests, GetNodeInfoClassPropertyImportTest4)
 {
     LSPAPI const *lspApi = GetImpl();
-    const size_t offset = 103;
+    const size_t offset = 90;
     auto result = lspApi->getNodeInfosByDefinitionData(contexts_, nullptr, offset);
     const size_t expectedSize = 2;
     std::vector<NodeInfo> expectedResult = {{"Document1", ark::es2panda::ir::AstNodeType::CLASS_DECLARATION},
@@ -108,7 +107,7 @@ TEST_F(LspGetNodeInfoClassPropertyImportTests, GetNodeInfoClassPropertyImportTes
     Foo = 1;
 })";
     es2panda_Context *contexts =
-        initializer.CreateContext("GetNodeInfoClassPropertyImport5.ets", ES2PANDA_STATE_PARSED, sourceCode.c_str());
+        initializer.CreateContext("GetNodeInfoClassPropertyImport5.ats", ES2PANDA_STATE_PARSED, sourceCode.c_str());
     LSPAPI const *lspApi = GetImpl();
     const size_t offset = 16;
     const size_t expectedSize = 2;
@@ -129,7 +128,7 @@ TEST_F(LspGetNodeInfoClassPropertyImportTests, GetNodeInfoClassPropertyImportTes
     Initializer initializer = Initializer();
     const std::string sourceCode = R"(export { PI } from "std/math/consts";)";
     es2panda_Context *contexts =
-        initializer.CreateContext("GetNodeInfoClassPropertyImport6.ets", ES2PANDA_STATE_PARSED, sourceCode.c_str());
+        initializer.CreateContext("GetNodeInfoClassPropertyImport6.ats", ES2PANDA_STATE_PARSED, sourceCode.c_str());
     LSPAPI const *lspApi = GetImpl();
     const size_t offset = 9;
     const size_t expectedSize = 1;
@@ -149,7 +148,7 @@ TEST_F(LspGetNodeInfoClassPropertyImportTests, GetNodeInfoClassPropertyImportTes
     Initializer initializer = Initializer();
     const std::string sourceCode = R"(import PI from "std/math/consts";)";
     es2panda_Context *contexts =
-        initializer.CreateContext("GetNodeInfoClassPropertyImport7.ets", ES2PANDA_STATE_PARSED, sourceCode.c_str());
+        initializer.CreateContext("GetNodeInfoClassPropertyImport7.ats", ES2PANDA_STATE_PARSED, sourceCode.c_str());
     LSPAPI const *lspApi = GetImpl();
     const size_t offset = 7;
     const size_t expectedSize = 1;
@@ -169,7 +168,7 @@ TEST_F(LspGetNodeInfoClassPropertyImportTests, GetNodeInfoClassPropertyImportTes
     Initializer initializer = Initializer();
     const std::string sourceCode = R"(import * as All from "std/math";)";
     es2panda_Context *contexts =
-        initializer.CreateContext("GetNodeInfoClassPropertyImport8.ets", ES2PANDA_STATE_PARSED, sourceCode.c_str());
+        initializer.CreateContext("GetNodeInfoClassPropertyImport8.ats", ES2PANDA_STATE_PARSED, sourceCode.c_str());
     LSPAPI const *lspApi = GetImpl();
     const size_t offset = 12;
     const size_t expectedSize = 1;

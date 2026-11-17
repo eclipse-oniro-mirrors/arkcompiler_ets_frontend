@@ -88,7 +88,7 @@ TEST_F(CodeFixAllRouteTests, RemoveCatchTypeAnnotationAllCodeActionsRoute)
 {
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("FixAllRemoveCatchTypeAnnotation.ets", ES2PANDA_STATE_CHECKED, MINIMAL_SOURCE);
+        initializer.CreateContext("FixAllRemoveCatchTypeAnnotation.ats", ES2PANDA_STATE_CHECKED, MINIMAL_SOURCE);
     auto combined = GetAllFor(ctx, codefixes::REMOVE_CATCH_TYPE_ANNOTATION.GetFixId().data());
 
     EXPECT_TRUE(combined.changes_.empty());
@@ -103,7 +103,7 @@ TEST_F(CodeFixAllRouteTests, RemoveAccidentalCallParenthesesAllCodeActionsRoute)
 {
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("FixAllRemoveAccidentalCallParentheses.ets", ES2PANDA_STATE_CHECKED, MINIMAL_SOURCE);
+        initializer.CreateContext("FixAllRemoveAccidentalCallParentheses.ats", ES2PANDA_STATE_CHECKED, MINIMAL_SOURCE);
     auto combined = GetAllFor(ctx, codefixes::REMOVE_ACCIDENTAL_CALL_PARENTHESES.GetFixId().data());
 
     EXPECT_TRUE(combined.changes_.empty());
@@ -127,7 +127,7 @@ TEST_F(CodeFixAllRouteTests, ForgottenThisPropertyAccessAllCodeActionsRoute)
         "}";
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("FixAllForgottenThis.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("FixAllForgottenThis.ats", ES2PANDA_STATE_CHECKED, source.c_str());
 
     // Precondition probe: the re-created fix-all context runs the same CHECKED pipeline over the
     // same source, so the registered int code must be visible through getSemanticDiagnostics.
@@ -151,7 +151,7 @@ TEST_F(CodeFixAllRouteTests, ForgottenThisPropertyAccessAllCodeActionsRoute)
     // so ChangeTracker::MakeEditRange (change_tracker.cpp:101-108) reads Start/End indexes of
     // the detached node and yields {0,0}.
     ASSERT_EQ(combined.changes_.size(), 1U);
-    EXPECT_EQ(combined.changes_[0].fileName, "FixAllForgottenThis.ets");
+    EXPECT_EQ(combined.changes_[0].fileName, "FixAllForgottenThis.ats");
     ASSERT_EQ(combined.changes_[0].textChanges.size(), 1U);
     EXPECT_EQ(combined.changes_[0].textChanges[0].span.start, 0U);
     EXPECT_EQ(combined.changes_[0].textChanges[0].span.length, 0U);
@@ -172,7 +172,7 @@ TEST_F(CodeFixAllRouteTests, FixSpellingAllCodeActionsRoute)
 {
     const std::string source = "let cot: number = 1;\nlet y = cots;";
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("FixAllFixSpelling.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("FixAllFixSpelling.ats", ES2PANDA_STATE_CHECKED, source.c_str());
 
     LSPAPI const *lspApi = GetImpl();
     auto diagnostics = lspApi->getSemanticDiagnostics(ctx);
@@ -194,7 +194,7 @@ TEST_F(CodeFixAllRouteTests, FixReturnTypeInAsyncFunctionAllCodeActionsRoute)
 {
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("FixAllReturnTypeAsync.ets", ES2PANDA_STATE_CHECKED, MINIMAL_SOURCE);
+        initializer.CreateContext("FixAllReturnTypeAsync.ats", ES2PANDA_STATE_CHECKED, MINIMAL_SOURCE);
     auto combined = GetAllFor(ctx, codefixes::FIX_RETURN_TYPE_IN_ASYNC_FUNCTION.GetFixId().data());
 
     EXPECT_TRUE(combined.changes_.empty());
@@ -209,7 +209,7 @@ TEST_F(CodeFixAllRouteTests, RemoveOverrideModifierAllCodeActionsRoute)
 {
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("FixAllRemoveOverrideModifier.ets", ES2PANDA_STATE_CHECKED, MINIMAL_SOURCE);
+        initializer.CreateContext("FixAllRemoveOverrideModifier.ats", ES2PANDA_STATE_CHECKED, MINIMAL_SOURCE);
     auto combined = GetAllFor(ctx, codefixes::REMOVE_OVERRIDE_MODIFIER.GetFixId().data());
 
     EXPECT_TRUE(combined.changes_.empty());
@@ -224,7 +224,7 @@ TEST_F(CodeFixAllRouteTests, FixImportNonExportedMemberAllCodeActionsRoute)
 {
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("FixAllImportNonExportedMember.ets", ES2PANDA_STATE_CHECKED, MINIMAL_SOURCE);
+        initializer.CreateContext("FixAllImportNonExportedMember.ats", ES2PANDA_STATE_CHECKED, MINIMAL_SOURCE);
     auto combined = GetAllFor(ctx, codefixes::FIX_IMPORT_NON_EXPORTED_MEMBER.GetFixId().data());
 
     EXPECT_TRUE(combined.changes_.empty());
@@ -239,7 +239,7 @@ TEST_F(CodeFixAllRouteTests, FixForbiddenAnyTypeAllCodeActionsRoute)
 {
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("FixAllForbiddenAnyType.ets", ES2PANDA_STATE_CHECKED, MINIMAL_SOURCE);
+        initializer.CreateContext("FixAllForbiddenAnyType.ats", ES2PANDA_STATE_CHECKED, MINIMAL_SOURCE);
     auto combined = GetAllFor(ctx, codefixes::FIX_FORBIDDEN_ANY_TYPE.GetFixId().data());
 
     EXPECT_TRUE(combined.changes_.empty());
@@ -253,7 +253,7 @@ TEST_F(CodeFixAllRouteTests, FixForbiddenAnyTypeAllCodeActionsRoute)
 TEST_F(CodeFixAllRouteTests, ExtendsInterfaceBecomesImplementsAllCodeActionsRoute)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("FixAllExtendsInterfaceBecomesImplements.ets",
+    es2panda_Context *ctx = initializer.CreateContext("FixAllExtendsInterfaceBecomesImplements.ats",
                                                       ES2PANDA_STATE_CHECKED, MINIMAL_SOURCE);
     auto combined = GetAllFor(ctx, codefixes::EXTENDS_INTERFACE_BECOMES_IMPLEMENTS.GetFixId().data());
 
@@ -269,7 +269,7 @@ TEST_F(CodeFixAllRouteTests, ClassSuperMustPrecedeThisAccessAllCodeActionsRoute)
 {
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("FixAllSuperMustPrecedeThis.ets", ES2PANDA_STATE_CHECKED, MINIMAL_SOURCE);
+        initializer.CreateContext("FixAllSuperMustPrecedeThis.ats", ES2PANDA_STATE_CHECKED, MINIMAL_SOURCE);
     auto combined = GetAllFor(ctx, codefixes::CLASS_SUPER_MUST_PRECEDE_THIS_ACCESS.GetFixId().data());
 
     EXPECT_TRUE(combined.changes_.empty());
@@ -287,7 +287,7 @@ TEST_F(CodeFixAllRouteTests, AddFunctionReturnStatementAllCodeActionsRoute)
 {
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("FixAllAddFunctionReturn.ets", ES2PANDA_STATE_CHECKED, "function foo(): number {}");
+        initializer.CreateContext("FixAllAddFunctionReturn.ats", ES2PANDA_STATE_CHECKED, "function foo(): number {}");
 
     LSPAPI const *lspApi = GetImpl();
     auto diagnostics = lspApi->getSemanticDiagnostics(ctx);
@@ -310,7 +310,7 @@ TEST_F(CodeFixAllRouteTests, ConstructorDerivedNeedSuperAllCodeActionsRoute)
 {
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("FixAllConstructorDerivedNeedSuper.ets", ES2PANDA_STATE_CHECKED, MINIMAL_SOURCE);
+        initializer.CreateContext("FixAllConstructorDerivedNeedSuper.ats", ES2PANDA_STATE_CHECKED, MINIMAL_SOURCE);
     auto combined = GetAllFor(ctx, codefixes::CONSTRUCTOR_DERIVED_NEED_SUPER.GetFixId().data());
 
     EXPECT_TRUE(combined.changes_.empty());
@@ -325,7 +325,7 @@ TEST_F(CodeFixAllRouteTests, AddNameToNamelessParameterAllCodeActionsRoute)
 {
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("FixAllAddNameToNamelessParameter.ets", ES2PANDA_STATE_CHECKED, MINIMAL_SOURCE);
+        initializer.CreateContext("FixAllAddNameToNamelessParameter.ats", ES2PANDA_STATE_CHECKED, MINIMAL_SOURCE);
     auto combined = GetAllFor(ctx, codefixes::ADD_NAME_TO_NAMELESS_PARAMETER.GetFixId().data());
 
     EXPECT_TRUE(combined.changes_.empty());
@@ -340,7 +340,7 @@ TEST_F(CodeFixAllRouteTests, AddMissingNewOperatorAllCodeActionsRoute)
 {
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("FixAllAddMissingNewOperator.ets", ES2PANDA_STATE_CHECKED, MINIMAL_SOURCE);
+        initializer.CreateContext("FixAllAddMissingNewOperator.ats", ES2PANDA_STATE_CHECKED, MINIMAL_SOURCE);
     auto combined = GetAllFor(ctx, codefixes::FIX_ADD_MISSING_NEW_OPERATOR.GetFixId().data());
 
     EXPECT_TRUE(combined.changes_.empty());
@@ -355,7 +355,7 @@ TEST_F(CodeFixAllRouteTests, AddMissingDeclarePropertyAllCodeActionsRoute)
 {
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("FixAllAddMissingDeclareProperty.ets", ES2PANDA_STATE_CHECKED, MINIMAL_SOURCE);
+        initializer.CreateContext("FixAllAddMissingDeclareProperty.ats", ES2PANDA_STATE_CHECKED, MINIMAL_SOURCE);
     auto combined = GetAllFor(ctx, codefixes::ADD_MISSING_DECLARE_PROPERTY.GetFixId().data());
 
     EXPECT_TRUE(combined.changes_.empty());
@@ -369,7 +369,7 @@ TEST_F(CodeFixAllRouteTests, AddMissingDeclarePropertyAllCodeActionsRoute)
 TEST_F(CodeFixAllRouteTests, UnknownFixIdReturnsEmpty)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("FixAllUnknownId.ets", ES2PANDA_STATE_CHECKED, MINIMAL_SOURCE);
+    es2panda_Context *ctx = initializer.CreateContext("FixAllUnknownId.ats", ES2PANDA_STATE_CHECKED, MINIMAL_SOURCE);
     auto combined = GetAllFor(ctx, "CodeFixThatDoesNotExist");
 
     EXPECT_TRUE(combined.changes_.empty());

@@ -60,6 +60,6 @@ function defineCrossModuleSanityTest(
 defineCrossModuleSanityTest(
   'crossModuleSetupSanityTest_getReferencesAtPositionCrossModule',
   'getReferencesAtPositionCrossModule',
-  'entry/EntryReferences1.ets',
-  'har/Index.ets'
+  'entry/EntryReferences1.ats',
+  'har/Index.ats'
 );

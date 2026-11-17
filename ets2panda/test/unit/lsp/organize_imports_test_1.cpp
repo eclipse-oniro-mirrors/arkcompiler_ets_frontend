@@ -34,7 +34,7 @@ public:
 // Test: side-effect import should be preserved
 TEST_F(OrganizeImportsTests1, PreservesSideEffectImports)
 {
-    std::vector<std::string> files = {"PreservesSideEffectImports.ets", "side_effect_module.ets", "named_module.ets"};
+    std::vector<std::string> files = {"PreservesSideEffectImports.ats", "side_effect_module.ats", "named_module.ats"};
     std::vector<std::string> texts = {
         R"(import './side_effect_module';
 import { Foo } from './named_module';
@@ -70,7 +70,7 @@ Foo;)",
 // Test: export-from should not be removed even if it appears unused
 TEST_F(OrganizeImportsTests1, PreservesExportFromStatements)
 {
-    std::vector<std::string> files = {"PreservesExportFromStatements.ets", "export_from_module.ets"};
+    std::vector<std::string> files = {"PreservesExportFromStatements.ats", "export_from_module.ats"};
     std::vector<std::string> texts = {
         R"(export { Foo } from './export_from_module';
 import { Bar } from './export_from_module';
@@ -102,7 +102,7 @@ export class Bar { value: number = 2; })"};
 // Test: default + named import from same module should be merged
 TEST_F(OrganizeImportsTests1, MergesDefaultAndNamedImportsFromSameModule)
 {
-    std::vector<std::string> files = {"MergesDefaultAndNamedImportsFromSameModule.ets", "default_named_module.ets"};
+    std::vector<std::string> files = {"MergesDefaultAndNamedImportsFromSameModule.ats", "default_named_module.ats"};
     std::vector<std::string> texts = {
         R"(import Default from './default_named_module';
 import { Named } from './default_named_module';
@@ -136,7 +136,7 @@ export class Named { value: number = 2; })"};
 // Test: imports should be sorted alphabetically by module path
 TEST_F(OrganizeImportsTests1, SortsImportsAlphabetically)
 {
-    std::vector<std::string> files = {"SortsImportsAlphabetically.ets", "z_module.ets", "a_module.ets", "m_module.ets"};
+    std::vector<std::string> files = {"SortsImportsAlphabetically.ats", "z_module.ats", "a_module.ats", "m_module.ats"};
     std::vector<std::string> texts = {
         R"(import { Z } from './z_module';
 import { A } from './a_module';
@@ -173,7 +173,7 @@ Z;)",
 // Test: unused imports should be removed
 TEST_F(OrganizeImportsTests1, RemovesUnusedImports)
 {
-    std::vector<std::string> files = {"RemovesUnusedImports.ets", "unused_module.ets", "used_module.ets"};
+    std::vector<std::string> files = {"RemovesUnusedImports.ats", "unused_module.ats", "used_module.ats"};
     std::vector<std::string> texts = {
         R"(import { Unused } from './unused_module';
 import { Used } from './used_module';
@@ -209,7 +209,7 @@ Used;)",
 // Test: namespace import should be preserved
 TEST_F(OrganizeImportsTests1, PreservesNamespaceImports)
 {
-    std::vector<std::string> files = {"PreservesNamespaceImports.ets", "namespace_module.ets"};
+    std::vector<std::string> files = {"PreservesNamespaceImports.ats", "namespace_module.ats"};
     std::vector<std::string> texts = {
         R"(import * as NS from './namespace_module';
 NS.Foo;)",
@@ -244,7 +244,7 @@ export class Bar { value: number = 2; })"};
 // Test: type-only imports should be preserved
 TEST_F(OrganizeImportsTests1, PreservesTypeOnlyImports)
 {
-    std::vector<std::string> files = {"PreservesTypeOnlyImports.ets", "type_only_module.ets"};
+    std::vector<std::string> files = {"PreservesTypeOnlyImports.ats", "type_only_module.ats"};
     std::vector<std::string> texts = {
         R"(import type { TypeOnly } from './type_only_module';
 let x: TypeOnly;
@@ -279,7 +279,7 @@ x;)",
 // Test: mixed import types should be organized correctly
 TEST_F(OrganizeImportsTests1, OrganizesMixedImportTypes)
 {
-    std::vector<std::string> files = {"OrganizesMixedImportTypes.ets", "module_a.ets", "module_b.ets", "module_c.ets"};
+    std::vector<std::string> files = {"OrganizesMixedImportTypes.ats", "module_a.ats", "module_b.ats", "module_c.ats"};
     std::vector<std::string> texts = {
         R"(import { B } from './module_b';
 import './module_c';
@@ -313,7 +313,7 @@ B;)",
 // Test: empty imports section should produce no changes
 TEST_F(OrganizeImportsTests1, EmptyImportsSectionNoChanges)
 {
-    std::vector<std::string> files = {"EmptyImportsSectionNoChanges.ets"};
+    std::vector<std::string> files = {"EmptyImportsSectionNoChanges.ats"};
     std::vector<std::string> texts = {
         R"(let x: number = 1;
 x;)"};
@@ -334,7 +334,7 @@ x;)"};
 // Test: already organized imports should produce minimal or no changes
 TEST_F(OrganizeImportsTests1, AlreadyOrganizedImportsMinimalChanges)
 {
-    std::vector<std::string> files = {"AlreadyOrganizedImportsMinimalChanges.ets", "a_module.ets", "b_module.ets"};
+    std::vector<std::string> files = {"AlreadyOrganizedImportsMinimalChanges.ats", "a_module.ats", "b_module.ats"};
     std::vector<std::string> texts = {
         R"(import { A } from './a_module';
 import { B } from './b_module';

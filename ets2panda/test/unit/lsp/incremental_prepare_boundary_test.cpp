@@ -50,8 +50,8 @@ void CollectRawChange(std::vector<FileTextChanges> &result, const ark::es2panda:
 TEST_F(LspIncrementalPrepareBoundaryTests, MultiFileChanges)
 {
     ark::es2panda::lsp::Initializer initializer;
-    const std::string fileA = "multiFileA.ets";
-    const std::string fileB = "multiFileB.ets";
+    const std::string fileA = "multiFileA.ats";
+    const std::string fileB = "multiFileB.ats";
     const std::string sourceA = "function a() { return 1; }";
     const std::string sourceB = "function b() { return 2; }";
 
@@ -114,8 +114,8 @@ TEST_F(LspIncrementalPrepareBoundaryTests, MultiFileChanges)
 TEST_F(LspIncrementalPrepareBoundaryTests, ConcurrentIndependentTrackers)
 {
     ark::es2panda::lsp::Initializer initializer;
-    const std::string fileA = "concurrentA.ets";
-    const std::string fileB = "concurrentB.ets";
+    const std::string fileA = "concurrentA.ats";
+    const std::string fileB = "concurrentB.ats";
     const std::string sourceA = "let x = 1;";
     const std::string sourceB = "let y = 2;";
 
@@ -166,7 +166,7 @@ TEST_F(LspIncrementalPrepareBoundaryTests, ConcurrentIndependentTrackers)
 TEST_F(LspIncrementalPrepareBoundaryTests, ChangedExportDeletion)
 {
     ark::es2panda::lsp::Initializer initializer;
-    const std::string fileName = "changedExportDeletion.ets";
+    const std::string fileName = "changedExportDeletion.ats";
     const std::string source = "export class A {}";
     es2panda_Context *ctx = initializer.CreateContext(fileName.c_str(), ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
@@ -207,7 +207,7 @@ TEST_F(LspIncrementalPrepareBoundaryTests, ChangedExportDeletion)
 TEST_F(LspIncrementalPrepareBoundaryTests, NoChangeEmptyResult)
 {
     ark::es2panda::lsp::Initializer initializer;
-    const std::string fileName = "noChangeEmptyResult.ets";
+    const std::string fileName = "noChangeEmptyResult.ats";
     const std::string source = "class C {}";
     es2panda_Context *ctx = initializer.CreateContext(fileName.c_str(), ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);

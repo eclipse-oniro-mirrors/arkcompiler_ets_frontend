@@ -62,7 +62,7 @@ public:
     ark::es2panda::lsp::RefactorContext *CreateExtractContext(Initializer *initializer, const std::string &code,
                                                               size_t start, size_t end)
     {
-        std::vector<std::string> files = {"ExtractSymbolInlineInsertionTest.ets"};
+        std::vector<std::string> files = {"ExtractSymbolInlineInsertionTest.ats"};
         std::vector<std::string> texts = {code};
         auto filePaths = CreateTempFile(files, texts);
         auto ctx = initializer->CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);

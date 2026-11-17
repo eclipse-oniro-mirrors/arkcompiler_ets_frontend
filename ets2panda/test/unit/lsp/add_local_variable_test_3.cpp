@@ -121,7 +121,7 @@ private:
 // RHS bigint literal infers "BigInt" (AddLocalVariable::InferTypeFromLiteral BIGINT branch)
 TEST_F(AddLocalVariableTests3, InfersBigIntTypeFromBigIntLiteralRhs)
 {
-    std::vector<std::string> fileNames = {"BigIntLiteralRhs.ets"};
+    std::vector<std::string> fileNames = {"BigIntLiteralRhs.ats"};
     std::vector<std::string> fileContents = {R"(
 function main(): void {
     bigValue = 1n;
@@ -144,7 +144,7 @@ function main(): void {
 // RHS undefined literal falls back to "Object" (InferTypeFromLiteral UNDEFINED branch)
 TEST_F(AddLocalVariableTests3, InfersObjectTypeFromUndefinedLiteralRhs)
 {
-    std::vector<std::string> fileNames = {"UndefinedLiteralRhs.ets"};
+    std::vector<std::string> fileNames = {"UndefinedLiteralRhs.ats"};
     std::vector<std::string> fileContents = {R"(
 function main(): void {
     unsetValue = undefined;
@@ -167,7 +167,7 @@ function main(): void {
 // Object literal RHS infers "Object" (InferTypeFromOtherExpressions object-expression branch)
 TEST_F(AddLocalVariableTests3, InfersObjectTypeFromObjectLiteralRhs)
 {
-    std::vector<std::string> fileNames = {"ObjectLiteralRhs.ets"};
+    std::vector<std::string> fileNames = {"ObjectLiteralRhs.ats"};
     std::vector<std::string> fileContents = {R"(
 function main(): void {
     configBag = {};
@@ -191,7 +191,7 @@ function main(): void {
 // a declaration for the receiver instead (GetTypeFromMemberAssignment property guard).
 TEST_F(AddLocalVariableTests3, ReceiverIdentifierOfMemberAssignmentGetsObjectDeclaration)
 {
-    std::vector<std::string> fileNames = {"ReceiverIdentifierMemberAssignment.ets"};
+    std::vector<std::string> fileNames = {"ReceiverIdentifierMemberAssignment.ats"};
     std::vector<std::string> fileContents = {R"(
 function main(): void {
     cart.boxLabel = "x";
@@ -215,7 +215,7 @@ function main(): void {
 // so no fix is offered at all (non-this property classification without class-field fallback).
 TEST_F(AddLocalVariableTests3, NoFixWhenReceiverOfMemberAssignmentIsUnresolved)
 {
-    std::vector<std::string> fileNames = {"UnresolvedReceiverMemberAssignment.ets"};
+    std::vector<std::string> fileNames = {"UnresolvedReceiverMemberAssignment.ats"};
     std::vector<std::string> fileContents = {R"(
 function main(): void {
     phantom.propField = 7;
@@ -242,7 +242,7 @@ function main(): void {
 // function's own body (FindFunctionInsertionPoint resolves the ScriptFunction body).
 TEST_F(AddLocalVariableTests3, FunctionNamePositionInsertsIntoItsOwnBody)
 {
-    std::vector<std::string> fileNames = {"FunctionNamePosition.ets"};
+    std::vector<std::string> fileNames = {"FunctionNamePosition.ats"};
     std::vector<std::string> fileContents = {R"(
 function runnerFn(): void {
     runnerFn();

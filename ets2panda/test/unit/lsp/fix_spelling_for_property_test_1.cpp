@@ -88,7 +88,7 @@ private:
 // Test: shared PROPERTY_NONEXISTENT errorCode should return both FixSpellingForProperty and AddLocalVariable
 TEST_F(FixSpellingForPropertyTests1, SharedErrorCodeReturnsBothFixes)
 {
-    std::vector<std::string> fileNames = {"SharedErrorCodeReturnsBothFixes.ets"};
+    std::vector<std::string> fileNames = {"SharedErrorCodeReturnsBothFixes.ats"};
     std::vector<std::string> fileContents = {R"(
 class MyClass {
     name: string = "hello";
@@ -134,7 +134,7 @@ function foo(): void {
 // Test: multiple similar candidates - should suggest the closest match
 TEST_F(FixSpellingForPropertyTests1, MultipleCandidatesSuggestsClosest)
 {
-    std::vector<std::string> fileNames = {"MultipleCandidatesSuggestsClosest.ets"};
+    std::vector<std::string> fileNames = {"MultipleCandidatesSuggestsClosest.ats"};
     std::vector<std::string> fileContents = {R"(
 class MyClass {
     name: string = "hello";
@@ -179,7 +179,7 @@ function foo(): void {
 // Test: private member should not be suggested from outside the class
 TEST_F(FixSpellingForPropertyTests1, PrivateMemberNotSuggestedFromOutside)
 {
-    std::vector<std::string> fileNames = {"PrivateMemberNotSuggestedFromOutside.ets"};
+    std::vector<std::string> fileNames = {"PrivateMemberNotSuggestedFromOutside.ats"};
     std::vector<std::string> fileContents = {R"(
 class MyClass {
     private secretField: string = "secret";
@@ -220,7 +220,7 @@ function foo(): void {
 // Test: getter/setter should be suggested
 TEST_F(FixSpellingForPropertyTests1, GetterSetterSuggested)
 {
-    std::vector<std::string> fileNames = {"GetterSetterSuggested.ets"};
+    std::vector<std::string> fileNames = {"GetterSetterSuggested.ats"};
     std::vector<std::string> fileContents = {R"(
 class MyClass {
     private _value: number = 0;

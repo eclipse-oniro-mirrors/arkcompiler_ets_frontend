@@ -25,7 +25,7 @@ class LspGetRenameLocationsFromNodeTest : public LSPAPITests {};
 
 TEST_F(LspGetRenameLocationsFromNodeTest, GetRenameLocationsFromNode_Test)
 {
-    std::vector<std::string> files = {"GetRenameLocationsFromNode1.ets"};
+    std::vector<std::string> files = {"GetRenameLocationsFromNode1.ats"};
     std::vector<std::string> texts = {R"(class Foo {
     Foo = 1;
 })"};
@@ -54,7 +54,7 @@ TEST_F(LspGetRenameLocationsFromNodeTest, GetRenameLocationsFromNode_Test)
 
 TEST_F(LspGetRenameLocationsFromNodeTest, GetRenameLocationsFromNode_Test1)
 {
-    std::vector<std::string> files = {"GetRenameLocationsFromNode2.ets"};
+    std::vector<std::string> files = {"GetRenameLocationsFromNode2.ats"};
     std::vector<std::string> texts = {R"(class Foo {
     Foo () {};
 })"};
@@ -83,7 +83,7 @@ TEST_F(LspGetRenameLocationsFromNodeTest, GetRenameLocationsFromNode_Test1)
 
 TEST_F(LspGetRenameLocationsFromNodeTest, GetRenameLocationsFromNode_Test2)
 {
-    std::vector<std::string> files = {"GetRenameLocationsFromNode2.ets"};
+    std::vector<std::string> files = {"GetRenameLocationsFromNode2.ats"};
     std::vector<std::string> texts = {R"(interface Foo {
     Foo: number;
 })"};
@@ -112,7 +112,7 @@ TEST_F(LspGetRenameLocationsFromNodeTest, GetRenameLocationsFromNode_Test2)
 
 TEST_F(LspGetRenameLocationsFromNodeTest, GetRenameLocationsFromNodeUsesCodePointOffsets)
 {
-    std::vector<std::string> files = {"GetRenameLocationsFromNodeUtf16.ets"};
+    std::vector<std::string> files = {"GetRenameLocationsFromNodeUtf16.ats"};
     std::vector<std::string> texts = {R"(let faces: string = "😀😀😀";
 class Foo {
     Foo = 1;

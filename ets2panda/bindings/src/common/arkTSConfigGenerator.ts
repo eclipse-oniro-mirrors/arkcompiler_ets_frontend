@@ -19,7 +19,7 @@ import * as JSON5 from 'json5';
 
 import { changeFileExtension, ensurePathExists, getFileLanguageVersion } from './utils';
 import { AliasConfig, BuildConfig, ModuleInfo } from './types';
-import { EXTERNAL_API_PATH_FROM_SDK, LANGUAGE_VERSION, PANDA_SDK_PATH_FROM_SDK, SYSTEM_SDK_PATH_FROM_SDK } from './preDefine';
+import { DECL_ETS_SUFFIX, DECL_SUFFIXES, EXTERNAL_API_PATH_FROM_SDK, LANGUAGE_VERSION, PANDA_SDK_PATH_FROM_SDK, SYSTEM_SDK_PATH_FROM_SDK } from './preDefine';
 import { logger } from '../lsp/logger';
 
 // The source root of an ArkTS module, by hvigor convention (see driver/build_system
@@ -106,7 +106,7 @@ export class ArkTSConfigGenerator {
     isInteropSdk: boolean = false,
     relativePath: string = '',
     isExcludedDir: boolean = false,
-    allowedExtensions: string[] = ['.d.ets'],
+    allowedExtensions: string[] = DECL_SUFFIXES,
     collectKitsFile: boolean = false,
     onlyApiFiles: boolean = false
   ): void {
@@ -114,7 +114,8 @@ export class ArkTSConfigGenerator {
     for (const item of items) {
       const itemPath = path.join(currentDir, item);
       const stat = fs.statSync(itemPath);
-      const isAllowedFile = allowedExtensions.some((ext) => item.endsWith(ext));
+      const matchedExtension = allowedExtensions.find((ext) => item.endsWith(ext));
+      const isAllowedFile = matchedExtension !== undefined;
       const separator = isInteropSdk ? '/' : '.';
       if (stat.isFile() && !isAllowedFile) {
         continue;
@@ -126,7 +127,10 @@ export class ArkTSConfigGenerator {
       }
 
       if (stat.isFile()) {
-        const basename = path.basename(item, '.d.ets');
+        // Strip whichever declaration suffix the entry actually carries ('.d.ats' or the
+        // legacy '.d.ets') so both namings produce the same module key.
+        const declSuffix = matchedExtension ?? DECL_ETS_SUFFIX;
+        const basename = path.basename(item, declSuffix);
         const key = isExcludedDir ? basename : relativePath ? `${relativePath}${separator}${basename}` : basename;
         pathSection[prefix + key] = isInteropSdk
           ? {
@@ -135,7 +139,7 @@ export class ArkTSConfigGenerator {
             ohmUrl: '',
             alias: this.buildInteropSdkAlias(key, basename, aliasConfigObj)
           }
-          : [changeFileExtension(itemPath, '', '.d.ets')];
+          : [changeFileExtension(itemPath, '', declSuffix)];
         if (collectKitsFile && isAllowedFile) {
           this.kitsDirectoryFiles.push(itemPath);
         }
@@ -190,7 +194,7 @@ export class ArkTSConfigGenerator {
       // imported by the '@' declarations themselves (e.g. 'arkui.SymbolGlyphModifier'),
       // so they must stay in the path section; no '@' filtering is applied here.
       if (dir === 'kits') {
-        this.traverse(pathSection, sdkPath, undefined, '', false, '', false, ['.d.ets'], true);
+        this.traverse(pathSection, sdkPath, undefined, '', false, '', false, DECL_SUFFIXES, true);
         return;
       }
       this.traverse(pathSection, sdkPath, undefined);
@@ -237,21 +241,21 @@ export class ArkTSConfigGenerator {
         // ('addPathSection' registers every non-1.1 module root and the consumer merges
         // the dependency config in), in addition to its per-file static aliases.
         this.pathSection[depModuleInfo.packageName] = [path.resolve(depModuleInfo.moduleRootPath)];
-        depModuleInfo.compileFiles.forEach((file) => {
-          const firstLine = fs.readFileSync(file, 'utf-8').split('\n')[0];
-          if (firstLine.includes('use static')) {
-            this.pathSection[this.getAlias(file, depModuleInfo.moduleRootPath, depModuleInfo.packageName)] = [
-              path.resolve(file)
-            ];
-          }
-        });
+      depModuleInfo.compileFiles.forEach((file) => {
+        const firstLine = fs.readFileSync(file, 'utf-8').split('\n')[0];
+        if (getFileLanguageVersion(file, firstLine) === LANGUAGE_VERSION.ARKTS_1_2) {
+          this.pathSection[this.getAlias(file, depModuleInfo.moduleRootPath, depModuleInfo.packageName)] = [
+            path.resolve(file)
+          ];
+        }
+      });
       }
     });
 
     if (moduleInfo.language === LANGUAGE_VERSION.ARKTS_HYBRID) {
       moduleInfo.compileFiles.forEach((file) => {
         const firstLine = fs.readFileSync(file, 'utf-8').split('\n')[0];
-        if (getFileLanguageVersion(firstLine) === LANGUAGE_VERSION.ARKTS_1_2) {
+        if (getFileLanguageVersion(file, firstLine) === LANGUAGE_VERSION.ARKTS_1_2) {
           this.pathSection[this.getAlias(file, moduleInfo.moduleRootPath, moduleInfo.packageName)] = [
             path.resolve(file)
           ];
@@ -323,10 +327,15 @@ export class ArkTSConfigGenerator {
     Object.keys(declFilesObject.files).forEach((file: string) => {
       const fileEntry = declFilesObject.files[file];
       // Follows the build system: 'filePath' records the module source file behind the
-      // declaration; older decl files only carry the module relative key.
+      // declaration; older decl files only carry the module relative key, whose source
+      // is resolved with the current '.ats' suffix first and the legacy '.ets' one.
+      const sourceFileCandidates: string[] = [
+        path.resolve(moduleInfo.moduleRootPath, `${file}.ats`),
+        path.resolve(moduleInfo.moduleRootPath, `${file}.ets`)
+      ];
       const sourceFilePath: string = fileEntry.filePath
         ? fileEntry.filePath
-        : path.resolve(moduleInfo.moduleRootPath, `${file}.ets`);
+        : sourceFileCandidates.find((candidate) => fs.existsSync(candidate)) ?? sourceFileCandidates[1];
       const dependencyItem: DependencyItem = {
         language: 'js',
         path: fileEntry.declPath,
@@ -392,7 +401,7 @@ export class ArkTSConfigGenerator {
       if (dirName === 'component') {
         this.traverse(dependencySection, basePath, aliasConfigObj, 'component/', true);
       } else {
-        this.traverse(dependencySection, basePath, aliasConfigObj, 'dynamic', true, '', false, ['.d.ets'], true, true);
+        this.traverse(dependencySection, basePath, aliasConfigObj, 'dynamic', true, '', false, DECL_SUFFIXES, true, true);
       }
     });
   }

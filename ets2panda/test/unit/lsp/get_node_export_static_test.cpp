@@ -56,7 +56,7 @@ export default class Def { }
     static void GenerateContexts(Initializer &initializer)
     {
         contexts_ =
-            initializer.CreateContext("GetNodeExportStaticTest.ets", ES2PANDA_STATE_PARSED, sourceCode_.c_str());
+            initializer.CreateContext("GetNodeExportStaticTest.ats", ES2PANDA_STATE_PARSED, sourceCode_.c_str());
     }
     // NOLINTBEGIN(fuchsia-statically-constructed-objects, cert-err58-cpp)
     static inline es2panda_Context *contexts_ = nullptr;
@@ -74,7 +74,7 @@ declare namespace hilog {
 }
 export default hilog;
 )";
-    auto *ctx = initializer.CreateContext("NamespaceDefaultExport.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    auto *ctx = initializer.CreateContext("NamespaceDefaultExport.ats", ES2PANDA_STATE_PARSED, source.c_str());
     auto *pctx = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     std::cout << "NS-ROOT type=" << ark::es2panda::ir::ToString(pctx->parserProgram->Ast()->Type())
               << " defaultExported=" << pctx->parserProgram->Ast()->IsDefaultExported() << std::endl;

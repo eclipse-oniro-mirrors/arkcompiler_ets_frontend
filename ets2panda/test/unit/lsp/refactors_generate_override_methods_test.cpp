@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -48,7 +48,7 @@ kinds_of_return_type(): Object
 interface Derived1 extends Base {
 }
 )";
-    auto files = CreateTempFile({"Override_Methods_I2I_cmplx.ets"}, {src});
+    auto files = CreateTempFile({"Override_Methods_I2I_cmplx.ats"}, {src});
     ASSERT_FALSE(files.empty());
 
     ark::es2panda::lsp::Initializer init;
@@ -88,7 +88,7 @@ foo (p: string): void
 class Class1 implements Interface {
 }
 )";
-    auto files = CreateTempFile({"override_Methods_implements.ets"}, {src});
+    auto files = CreateTempFile({"override_Methods_implements.ats"}, {src});
     ASSERT_FALSE(files.empty());
 
     ark::es2panda::lsp::Initializer init;
@@ -133,7 +133,7 @@ class Derived extends Base implements Interface {
 }
 
 )";
-    auto files = CreateTempFile({"override_Methods_all_types.ets"}, {src});
+    auto files = CreateTempFile({"override_Methods_all_types.ats"}, {src});
     ASSERT_FALSE(files.empty());
 
     ark::es2panda::lsp::Initializer init;
@@ -174,7 +174,7 @@ TEST_F(LSPGenerateOverrideMethodsTests, Override_Methods_getter_setter)
 class Child extends Base {
 }
 )";
-    auto files = CreateTempFile({"override_Methods_getter_setter.ets"}, {src});
+    auto files = CreateTempFile({"override_Methods_getter_setter.ats"}, {src});
     ASSERT_FALSE(files.empty());
 
     ark::es2panda::lsp::Initializer init;
@@ -220,7 +220,7 @@ return x * 2;
 class Child extends Base {
 }
 )";
-    auto files = CreateTempFile({"generate_override_methods_1.ets"}, {src});
+    auto files = CreateTempFile({"generate_override_methods_1.ats"}, {src});
     ASSERT_FALSE(files.empty());
 
     ark::es2panda::lsp::Initializer init;
@@ -259,7 +259,7 @@ ret(): Base
 interface Derived extends Base {
 }
 )";
-    auto files = CreateTempFile({"override_Methods_I2I.ets"}, {src});
+    auto files = CreateTempFile({"override_Methods_I2I.ats"}, {src});
     ASSERT_FALSE(files.empty());
     const size_t refactorPosition = 87;
 
@@ -300,7 +300,7 @@ interface I1 {
 interface I2 extends I1 {
 }
 )";
-    auto files = CreateTempFile({"override_Methods_I2I_2.ets"}, {src});
+    auto files = CreateTempFile({"override_Methods_I2I_2.ats"}, {src});
     ASSERT_FALSE(files.empty());
     const size_t refactorPosition = 58;
 

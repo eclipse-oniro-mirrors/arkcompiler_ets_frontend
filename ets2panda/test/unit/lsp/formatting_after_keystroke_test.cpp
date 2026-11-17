@@ -46,7 +46,7 @@ let b:number=20+30;
 let b: number = 20 + 30;
 )";
 
-    const char *fileName = "keystroke_semicolon.ets";
+    const char *fileName = "keystroke_semicolon.ats";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx = initializer.CreateContext(fileName, ES2PANDA_STATE_PARSED, code.c_str());
 
@@ -76,7 +76,7 @@ function foo() {
 let obj = {a: 1, b: 2};
 }
 )";
-    const char *fileName = "keystroke_newline.ets";
+    const char *fileName = "keystroke_newline.ats";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx = initializer.CreateContext(fileName, ES2PANDA_STATE_PARSED, code.c_str());
 
@@ -108,7 +108,7 @@ function foo() {
 let obj = {a: 1, b: 2 };
 }
 )";
-    const char *fileName = "keystroke_closing_brace.ets";
+    const char *fileName = "keystroke_closing_brace.ats";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx = initializer.CreateContext(fileName, ES2PANDA_STATE_PARSED, code.c_str());
 
@@ -131,7 +131,7 @@ TEST_F(LSPFormattingAfteyKeystrokeTest, FormatAfterKeystroke_SkipsInsideComment)
 {
     std::string code = R"(// comment {
 )";
-    const char *fileName = "keystroke_comment.ets";
+    const char *fileName = "keystroke_comment.ats";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx = initializer.CreateContext(fileName, ES2PANDA_STATE_PARSED, code.c_str());
 
@@ -160,7 +160,7 @@ function foo() {
 let obj = {a: 1, b: 2};
 }
 )";
-    const char *fileName = "keystroke_newline.ets";
+    const char *fileName = "keystroke_newline.ats";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx = initializer.CreateContext(fileName, ES2PANDA_STATE_PARSED, code.c_str());
 

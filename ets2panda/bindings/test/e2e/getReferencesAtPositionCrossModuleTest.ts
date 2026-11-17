@@ -36,33 +36,33 @@ function expectReferences(references: any, expected: { fileName: string; start: 
 describe('getReferencesAtPositionCrossModuleTest', () => {
   const projectName = 'getReferencesAtPositionCrossModule';
   const REFERENCES_001 = [
-    { fileName: 'EntryReferences1.ets', start: 632, length: 3 },
-    { fileName: 'EntryReferences1.ets', start: 699, length: 3 },
-    { fileName: 'EntryReferences2.ets', start: 632, length: 3 },
-    { fileName: 'EntryReferences2.ets', start: 684, length: 3 },
-    { fileName: 'EntryReferences2.ets', start: 694, length: 3 },
-    { fileName: 'Index.ets', start: 632, length: 3 },
-    { fileName: 'Symbols.ets', start: 636, length: 3 },
-    { fileName: 'Symbols.ets', start: 716, length: 3 },
-    { fileName: 'Symbols.ets', start: 735, length: 3 }
+    { fileName: 'EntryReferences1.ats', start: 618, length: 3 },
+    { fileName: 'EntryReferences1.ats', start: 685, length: 3 },
+    { fileName: 'EntryReferences2.ats', start: 618, length: 3 },
+    { fileName: 'EntryReferences2.ats', start: 670, length: 3 },
+    { fileName: 'EntryReferences2.ats', start: 680, length: 3 },
+    { fileName: 'Index.ats', start: 618, length: 3 },
+    { fileName: 'Symbols.ats', start: 622, length: 3 },
+    { fileName: 'Symbols.ats', start: 702, length: 3 },
+    { fileName: 'Symbols.ats', start: 721, length: 3 }
   ];
   const REFERENCES_002 = [
-    { fileName: 'EntryReferences1.ets', start: 637, length: 6 },
-    { fileName: 'EntryReferences1.ets', start: 735, length: 6 },
-    { fileName: 'EntryReferences2.ets', start: 637, length: 6 },
-    { fileName: 'EntryReferences2.ets', start: 721, length: 6 },
-    { fileName: 'Index.ets', start: 637, length: 6 },
-    { fileName: 'Symbols.ets', start: 758, length: 6 },
-    { fileName: 'Symbols.ets', start: 814, length: 6 }
+    { fileName: 'EntryReferences1.ats', start: 623, length: 6 },
+    { fileName: 'EntryReferences1.ats', start: 721, length: 6 },
+    { fileName: 'EntryReferences2.ats', start: 623, length: 6 },
+    { fileName: 'EntryReferences2.ats', start: 707, length: 6 },
+    { fileName: 'Index.ats', start: 623, length: 6 },
+    { fileName: 'Symbols.ats', start: 744, length: 6 },
+    { fileName: 'Symbols.ats', start: 800, length: 6 }
   ];
   const modules: ModuleDescriptor[] = [
     { name: 'entry', moduleType: 'har', srcPath: 'entry' },
     { name: 'har', moduleType: 'har', srcPath: 'har' }
   ];
-  const entryFile1 = getRealPath(projectName, 'entry/EntryReferences1.ets');
-  const entryFile2 = getRealPath(projectName, 'entry/EntryReferences2.ets');
-  const harFile1 = getRealPath(projectName, 'har/Index.ets');
-  const harFile2 = getRealPath(projectName, 'har/Symbols.ets');
+  const entryFile1 = getRealPath(projectName, 'entry/EntryReferences1.ats');
+  const entryFile2 = getRealPath(projectName, 'entry/EntryReferences2.ats');
+  const harFile1 = getRealPath(projectName, 'har/Index.ats');
+  const harFile2 = getRealPath(projectName, 'har/Symbols.ats');
   const crossModuleTest = process.env.SKIP_UI_PLUGINS ? test.skip : test;
 
   crossModuleTest('getReferencesAtPosition_cross_module_class_and_const', () => {

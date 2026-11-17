@@ -73,7 +73,7 @@ public:
     ark::es2panda::lsp::RefactorContext *CreateExtractContext(Initializer *initializer, const std::string &code,
                                                               size_t start, size_t end)
     {
-        std::vector<std::string> files = {"ExtractInterfaceRefactorTest.ets"};
+        std::vector<std::string> files = {"ExtractInterfaceRefactorTest.ats"};
         std::vector<std::string> texts = {code};
         auto filePaths = CreateTempFile(files, texts);
         auto ctx = initializer->CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_PARSED);
@@ -153,12 +153,10 @@ class Box<T> {
 TEST_F(LspExtrInterfaceGetEditsTests, ExtractInterfaceForInlineObjectVariable)
 {
     const std::string code = R"(
-'use static'
 class A {}
 let a: { n: number; s: string } = { n: 1, s: "value" };
 )";
     const std::string expected = R"(
-'use static'
 class A {}
 interface NewType {
   n: number;
@@ -193,8 +191,7 @@ let a: NewType = { n: 1, s: "value" };
 
 TEST_F(LspExtrInterfaceGetEditsTests, ExtractInterfaceForClassMethodReturn)
 {
-    const std::string code = R"('use static'
-class Circle {
+    const std::string code = R"(class Circle {
     radius: number;
     constructor(radius: number) {
         this.radius = radius;
@@ -207,8 +204,7 @@ class Circle {
         }
     }
 })";
-    const std::string expected = R"('use static'
-interface NewType {
+    const std::string expected = R"(interface NewType {
   width: number;
   height: number;
 }
@@ -253,11 +249,9 @@ class Circle {
 TEST_F(LspExtrInterfaceGetEditsTests, ExtractInterfaceForTypeAssertionObject)
 {
     const std::string code = R"(
-'use static'
 const typed = (value as { n: number; s: string }).s.length;
 )";
     const std::string expected = R"(
-'use static'
 interface NewType {
   n: number;
   s: string;
@@ -291,12 +285,10 @@ const typed = (value as NewType).s.length;)";
 TEST_F(LspExtrInterfaceGetEditsTests, ExtractInterfaceGeneratesUnderscoreSuffixForConflictingName)
 {
     const std::string code = R"(
-'use static'
 interface NewType { old: string }
 const data: { width: number; height: number } = { width: 1, height: 2 };
 )";
     const std::string expected = R"(
-'use static'
 interface NewType { old: string }
 interface NewType_1 {
   width: number;
@@ -331,7 +323,6 @@ const data: NewType_1 = { width: 1, height: 2 };)";
 TEST_F(LspExtrInterfaceGetEditsTests, ExtractInterface1)
 {
     const std::string code = R"(
-'use static'
 class Circle {
   getBoundingBox(): /*start*/{ width: number; height: number }/*end*/ {
     return {
@@ -342,7 +333,6 @@ class Circle {
 }
 )";
     const std::string expected = R"(
-'use static'
 interface NewType {
   width: number;
   height: number;
@@ -384,7 +374,6 @@ class Circle {
 TEST_F(LspExtrInterfaceGetEditsTests, ExtractInterface2)
 {
     const std::string code = R"(
-'use static'
 namespace Sharp {
   class CircleEx {
     getBoundingBox(): /*start*/{ width: number; height: number }/*end*/ {
@@ -397,7 +386,6 @@ namespace Sharp {
 }
 )";
     const std::string expected = R"(
-'use static'
 interface NewType {
   width: number;
   height: number;
@@ -441,14 +429,12 @@ namespace Sharp {
 TEST_F(LspExtrInterfaceGetEditsTests, ExtractInterface3)
 {
     const std::string code = R"(
-'use static'
 
 function createObject(): /*start*/{ x: number, y: number }/*end*/ {
   return { x: 1, y: 2 };
 }
 )";
     const std::string expected = R"(
-'use static'
 
 interface NewType {
   x: number;
@@ -485,7 +471,6 @@ function createObject(): /*start*/NewType/*end*/ {
 TEST_F(LspExtrInterfaceGetEditsTests, ExtractInterface4)
 {
     const std::string code = R"(
-'use static'
 class A {}
 class Logger {
     getFormatter(): /*start*/{ format: (msg: string) => string }/*end*/ {
@@ -494,7 +479,6 @@ class Logger {
 }
 )";
     const std::string expected = R"(
-'use static'
 class A {}
 interface NewType {
   format: (msg: string) => string;
@@ -532,13 +516,11 @@ class Logger {
 TEST_F(LspExtrInterfaceGetEditsTests, ExtractInterface5)
 {
     const std::string code = R"(
-'use static'
 const getPoint = (): /*start*/{ x: number, y: number }/*end*/ => {
   return { x: 0, y: 0 };
 };
 )";
     const std::string expected = R"(
-'use static'
 interface NewType {
   x: number;
   y: number;
@@ -574,7 +556,6 @@ const getPoint = (): /*start*/NewType/*end*/ => {
 TEST_F(LspExtrInterfaceGetEditsTests, ExtractInterface6)
 {
     const std::string code = R"(
-'use static'
 function getUsers(): /*start*/{ id: number, name: string }[]/*end*/ {
   return [{ id: 1, name: "Alice" }];
 }
@@ -595,7 +576,6 @@ function getUsers(): /*start*/{ id: number, name: string }[]/*end*/ {
 TEST_F(LspExtrInterfaceGetEditsTests, ExtractInterface7)
 {
     const std::string code = R"(
-'use static'
 class Config {
     getData(): /*start*/{ a: { b: { c: { d: number, e: string } } } }/*end*/ {
         return { a: { b: { c: { d: 1, e: "test" } } } };
@@ -603,7 +583,6 @@ class Config {
 }
 )";
     const std::string expected = R"(
-'use static'
 interface NewType {
   a: { b: { c: { d: number, e: string } } };
 }
@@ -640,14 +619,12 @@ class Config {
 TEST_F(LspExtrInterfaceGetEditsTests, ExtractInterface8)
 {
     const std::string code = R"(
-'use static'
 class A {}
 interface Handler {
     (data: /*start*/{ value: number, timestamp: number }/*end*/): void;
 }
 )";
     const std::string expected = R"(
-'use static'
 class A {}
 interface NewType {
   value: number;
@@ -684,7 +661,6 @@ interface Handler {
 TEST_F(LspExtrInterfaceGetEditsTests, ExtractInterface9)
 {
     const std::string code = R"(
-'use static'
 function process(data: /*start*/{ type: "a", value: number } | { type: "b", label: string }/*end*/): void {
 }
 )";
@@ -704,7 +680,6 @@ function process(data: /*start*/{ type: "a", value: number } | { type: "b", labe
 TEST_F(LspExtrInterfaceGetEditsTests, ExtractInterface10)
 {
     const std::string code = R"(
-'use static'
 function merge(a: /*start*/{ x: number } & { y: string }/*end*/): void {
 }
 )";
@@ -724,7 +699,6 @@ function merge(a: /*start*/{ x: number } & { y: string }/*end*/): void {
 TEST_F(LspExtrInterfaceGetEditsTests, ExtractInterface11)
 {
     const std::string code = R"(
-'use static'
 class A {}
 interface Handler {
     (data: /*start*/{ value: number, timestamp: number }/*end*/): void;
@@ -734,7 +708,6 @@ async function fetchData(): Promise</*start*/{ id: number, name: string }/*end*/
 }
 )";
     const std::string expected = R"(
-'use static'
 class A {}
 interface Handler {
     (data: /*start*/{ value: number, timestamp: number }/*end*/): void;
@@ -793,7 +766,6 @@ let i: I = /*start*/{ a: 1 }/*end*/;
 TEST_F(LspExtrInterfaceGetEditsTests, ExtractInterface13)
 {
     const std::string code = R"(
-'use static'
 function processItems(items: /*start*/{ id: number, value: string }[]/*end*/): void {
 }
 )";

@@ -24,7 +24,7 @@ class LspQuickInfoTests : public LSPAPITests {};
 
 TEST_F(LspQuickInfoTests, StdLibMapGet)
 {
-    std::vector<std::string> files = {"quick_info_map_get.ets"};
+    std::vector<std::string> files = {"quick_info_map_get.ats"};
     std::vector<std::string> texts = {R"(let map = new Map<string, number>();
 map.set("a", 1);
 let a = map.get("a");
@@ -63,7 +63,7 @@ let a = map.get("a");
 
 TEST_F(LspQuickInfoTests, StdLibMapSet)
 {
-    std::vector<std::string> files = {"quick_info_map_set.ets"};
+    std::vector<std::string> files = {"quick_info_map_set.ats"};
     std::vector<std::string> texts = {R"(let map = new Map<string, number>();
 map.set("a", 1);
 )"};
@@ -106,7 +106,7 @@ TEST_F(LspQuickInfoTests, CreateDisplayForEnum)
 {
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("enum-test.ets", ES2PANDA_STATE_CHECKED, "enum MyEnum { A, B, C }");
+        initializer.CreateContext("enum-test.ats", ES2PANDA_STATE_CHECKED, "enum MyEnum { A, B, C }");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     auto context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto ast = reinterpret_cast<ark::es2panda::ir::AstNode *>(context->parserProgram->Ast());
@@ -129,7 +129,7 @@ TEST_F(LspQuickInfoTests, CreateDisplayForClass1)
 {
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("quick-info-test.ets", ES2PANDA_STATE_CHECKED,
+        initializer.CreateContext("quick-info-test.ats", ES2PANDA_STATE_CHECKED,
                                   "class Test {\n  private _a: number = 1;\n  public get a(): number {\n    "
                                   "return this._a;\n  }\n  public static ccc:number = 1\n\n  constructor(a : "
                                   "number) {\n  }\n}\n\nlet a = 1\nlet test: Test = new Test(a)\nlet t_a = test.a");
@@ -156,7 +156,7 @@ TEST_F(LspQuickInfoTests, CreateDisplayForClass1)
 TEST_F(LspQuickInfoTests, CreateDisplayForUnionTypeAlias)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("union-type-alias-test.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("union-type-alias-test.ats", ES2PANDA_STATE_CHECKED,
                                                       "type TestUnion = string | number;");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     auto context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -182,7 +182,7 @@ TEST_F(LspQuickInfoTests, CreateDisplayForTypeAlias)
 {
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("type-alias-test.ets", ES2PANDA_STATE_CHECKED, "type TestType = string;");
+        initializer.CreateContext("type-alias-test.ats", ES2PANDA_STATE_CHECKED, "type TestType = string;");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     auto context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto ast = reinterpret_cast<ark::es2panda::ir::AstNode *>(context->parserProgram->Ast());
@@ -207,7 +207,7 @@ TEST_F(LspQuickInfoTests, CreateDisplayForInterface)
 {
     Initializer initializer = Initializer();
     es2panda_Context *ctx = initializer.CreateContext(
-        "quick-info-test.ets", ES2PANDA_STATE_CHECKED,
+        "quick-info-test.ats", ES2PANDA_STATE_CHECKED,
         "interface Inner { key : string; }\ninterface Outer { inner : Inner; keyValue : number; }");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     auto context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -232,7 +232,7 @@ TEST_F(LspQuickInfoTests, CreateDisplayForTypeAliasTypeParameter)
 {
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("type-alias-type-param-test.ets", ES2PANDA_STATE_CHECKED, "type list<T> = T[]");
+        initializer.CreateContext("type-alias-type-param-test.ats", ES2PANDA_STATE_CHECKED, "type list<T> = T[]");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     auto context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto ast = reinterpret_cast<ark::es2panda::ir::AstNode *>(context->parserProgram->Ast());
@@ -259,7 +259,7 @@ TEST_F(LspQuickInfoTests, CreateDisplayForTypeAliasTypeParameter)
 TEST_F(LspQuickInfoTests, CreateDisplayForClassDeclarationTypeParameter)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("class-type-param-test.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("class-type-param-test.ats", ES2PANDA_STATE_CHECKED,
                                                       "class Queue<T> { private items: T[] = []; }");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     auto context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -285,7 +285,7 @@ TEST_F(LspQuickInfoTests, CreateDisplayForClassDeclarationTypeParameter)
 TEST_F(LspQuickInfoTests, CreateDisplayForMethodDefinition)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("method-definition-test.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("method-definition-test.ats", ES2PANDA_STATE_CHECKED,
                                                       "function func(a: number): string { return 'function1'; }");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     auto context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -321,7 +321,7 @@ TEST_F(LspQuickInfoTests, CreateDisplayForMethodDefinition)
 TEST_F(LspQuickInfoTests, CreateDisplayForScriptFunctionTypeParameter)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("function-type-param-test.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("function-type-param-test.ats", ES2PANDA_STATE_CHECKED,
                                                       "function identity<T, D>(arg: T): T { return arg }");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     auto context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -360,7 +360,7 @@ TEST_F(LspQuickInfoTests, CreateDisplayForClassProperty1)
 {
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("class-property-test2.ets", ES2PANDA_STATE_CHECKED,
+        initializer.CreateContext("class-property-test2.ats", ES2PANDA_STATE_CHECKED,
                                   "class MyClass {\n  public myProp: number = 0;\n}\n let obj = new MyClass();");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     auto context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -386,7 +386,7 @@ TEST_F(LspQuickInfoTests, CreateDisplayForClassProperty1)
 TEST_F(LspQuickInfoTests, CreateDisplayForClassProperty2)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("class-property-test.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("class-property-test.ats", ES2PANDA_STATE_CHECKED,
                                                       "class MyClass {\n  public myProp: number = 0;\n}");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     auto context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -413,7 +413,7 @@ TEST_F(LspQuickInfoTests, CreateDisplayForClassProperty2)
 TEST_F(LspQuickInfoTests, CreateDisplayForParameterExpression)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("parameter-expression-test.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("parameter-expression-test.ats", ES2PANDA_STATE_CHECKED,
                                                       "function func(param1: string, param2: number) {}");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     auto context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);

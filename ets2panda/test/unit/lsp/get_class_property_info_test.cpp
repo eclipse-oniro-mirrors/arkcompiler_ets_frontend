@@ -220,7 +220,7 @@ TEST_F(LspGetClassPropertyInfoTests, GetClassPropertyInfoMethodTest1)
     constexpr size_t EXPECTED_CLASS_COUNT_ONE = 1;
     constexpr size_t EXPECTED_PROP_COUNT = 20;
 
-    std::vector<std::string> fileNames = {"GetClassPropertyInfoMethodFile1.ets"};
+    std::vector<std::string> fileNames = {"GetClassPropertyInfoMethodFile1.ats"};
 
     auto filePaths = CreateTempFile(fileNames, fileContents);
     std::vector<ark::es2panda::SourceFile> sourceFiles;
@@ -278,9 +278,9 @@ TEST_F(LspGetClassPropertyInfoTests, GetClassPropertyInfoMethodTest2)
     constexpr size_t EXPECTED_CLASS_COUNT_ONE = 1;
     constexpr size_t EXPECTED_PROP_COUNT = 20;
 
-    std::vector<std::string> fileNames2 = {"GetClassPropertyInfo_SelectableControl.ets",
-                                           "GetClassPropertyInfo_SelectableControlClass.ets",
-                                           "GetClassPropertyInfo_Person.ets"};
+    std::vector<std::string> fileNames2 = {"GetClassPropertyInfo_SelectableControl.ats",
+                                           "GetClassPropertyInfo_SelectableControlClass.ats",
+                                           "GetClassPropertyInfo_Person.ats"};
 
     auto filePaths = CreateTempFile(fileNames2, fileContents2);
     std::vector<ark::es2panda::SourceFile> sourceFiles;
@@ -467,14 +467,14 @@ TEST_F(LspGetClassPropertyInfoTests, GetClassPropertyInfoMethod1)
     constexpr size_t EXPECTED_PROP_COUNT = 0;
 
     std::vector<std::string> fileNames3 = {
-        "get_class_property_info_test_m1_01.ets", "get_class_property_info_test_m1_02.ets",
-        "get_class_property_info_test_m1_03.ets", "get_class_property_info_test_m1_04.ets",
-        "get_class_property_info_test_m1_05.ets", "get_class_property_info_test_m1_06.ets",
-        "get_class_property_info_test_m1_07.ets", "get_class_property_info_test_m1_08.ets",
-        "get_class_property_info_test_m1_09.ets", "get_class_property_info_test_m1_10.ets",
-        "get_class_property_info_test_m1_11.ets", "get_class_property_info_test_m1_12.ets",
-        "get_class_property_info_test_m1_13.ets", "get_class_property_info_test_m1_14.ets",
-        "get_class_property_info_test_m1_15.ets"};
+        "get_class_property_info_test_m1_01.ats", "get_class_property_info_test_m1_02.ats",
+        "get_class_property_info_test_m1_03.ats", "get_class_property_info_test_m1_04.ats",
+        "get_class_property_info_test_m1_05.ats", "get_class_property_info_test_m1_06.ats",
+        "get_class_property_info_test_m1_07.ats", "get_class_property_info_test_m1_08.ats",
+        "get_class_property_info_test_m1_09.ats", "get_class_property_info_test_m1_10.ats",
+        "get_class_property_info_test_m1_11.ats", "get_class_property_info_test_m1_12.ats",
+        "get_class_property_info_test_m1_13.ats", "get_class_property_info_test_m1_14.ats",
+        "get_class_property_info_test_m1_15.ats"};
 
     auto filePaths = CreateTempFile(fileNames3, fileContents3);
     std::vector<ark::es2panda::SourceFile> sourceFiles;
@@ -510,14 +510,14 @@ TEST_F(LspGetClassPropertyInfoTests, GetClassPropertyInfoMethod2)
     constexpr size_t EXPECTED_PROP_COUNT = 5;
 
     std::vector<std::string> fileNames3 = {
-        "get_class_property_info_test_m2_01.ets", "get_class_property_info_test_m2_02.ets",
-        "get_class_property_info_test_m2_03.ets", "get_class_property_info_test_m2_04.ets",
-        "get_class_property_info_test_m2_05.ets", "get_class_property_info_test_m2_06.ets",
-        "get_class_property_info_test_m2_07.ets", "get_class_property_info_test_m2_08.ets",
-        "get_class_property_info_test_m2_09.ets", "get_class_property_info_test_m2_10.ets",
-        "get_class_property_info_test_m2_11.ets", "get_class_property_info_test_m2_12.ets",
-        "get_class_property_info_test_m2_13.ets", "get_class_property_info_test_m2_14.ets",
-        "get_class_property_info_test_m2_15.ets"};
+        "get_class_property_info_test_m2_01.ats", "get_class_property_info_test_m2_02.ats",
+        "get_class_property_info_test_m2_03.ats", "get_class_property_info_test_m2_04.ats",
+        "get_class_property_info_test_m2_05.ats", "get_class_property_info_test_m2_06.ats",
+        "get_class_property_info_test_m2_07.ats", "get_class_property_info_test_m2_08.ats",
+        "get_class_property_info_test_m2_09.ats", "get_class_property_info_test_m2_10.ats",
+        "get_class_property_info_test_m2_11.ats", "get_class_property_info_test_m2_12.ats",
+        "get_class_property_info_test_m2_13.ats", "get_class_property_info_test_m2_14.ats",
+        "get_class_property_info_test_m2_15.ats"};
     auto filePaths = CreateTempFile(fileNames3, fileContents3);
     std::vector<ark::es2panda::SourceFile> sourceFiles;
 
@@ -546,14 +546,14 @@ TEST_F(LspGetClassPropertyInfoTests, GetClassPropertyInfoMethod3)
     constexpr size_t EXPECTED_PROP_COUNT = 0;
 
     std::vector<std::string> fileNames3 = {
-        "get_class_property_info_test_m3_01.ets", "get_class_property_info_test_m3_02.ets",
-        "get_class_property_info_test_m3_03.ets", "get_class_property_info_test_m3_04.ets",
-        "get_class_property_info_test_m3_05.ets", "get_class_property_info_test_m3_06.ets",
-        "get_class_property_info_test_m3_07.ets", "get_class_property_info_test_m3_08.ets",
-        "get_class_property_info_test_m3_09.ets", "get_class_property_info_test_m3_10.ets",
-        "get_class_property_info_test_m3_11.ets", "get_class_property_info_test_m3_12.ets",
-        "get_class_property_info_test_m3_13.ets", "get_class_property_info_test_m3_14.ets",
-        "get_class_property_info_test_m3_15.ets"};
+        "get_class_property_info_test_m3_01.ats", "get_class_property_info_test_m3_02.ats",
+        "get_class_property_info_test_m3_03.ats", "get_class_property_info_test_m3_04.ats",
+        "get_class_property_info_test_m3_05.ats", "get_class_property_info_test_m3_06.ats",
+        "get_class_property_info_test_m3_07.ats", "get_class_property_info_test_m3_08.ats",
+        "get_class_property_info_test_m3_09.ats", "get_class_property_info_test_m3_10.ats",
+        "get_class_property_info_test_m3_11.ats", "get_class_property_info_test_m3_12.ats",
+        "get_class_property_info_test_m3_13.ats", "get_class_property_info_test_m3_14.ats",
+        "get_class_property_info_test_m3_15.ats"};
 
     auto filePaths = CreateTempFile(fileNames3, fileContents3);
     std::vector<ark::es2panda::SourceFile> sourceFiles;
@@ -584,14 +584,14 @@ TEST_F(LspGetClassPropertyInfoTests, GetClassPropertyInfoMethod4)
     constexpr size_t EXPECTED_PROP_COUNT = 1;
 
     std::vector<std::string> fileNames3 = {
-        "get_class_property_info_test_m4_01.ets", "get_class_property_info_test_m4_02.ets",
-        "get_class_property_info_test_m4_03.ets", "get_class_property_info_test_m4_04.ets",
-        "get_class_property_info_test_m4_05.ets", "get_class_property_info_test_m4_06.ets",
-        "get_class_property_info_test_m4_07.ets", "get_class_property_info_test_m4_08.ets",
-        "get_class_property_info_test_m4_09.ets", "get_class_property_info_test_m4_10.ets",
-        "get_class_property_info_test_m4_11.ets", "get_class_property_info_test_m4_12.ets",
-        "get_class_property_info_test_m4_13.ets", "get_class_property_info_test_m4_14.ets",
-        "get_class_property_info_test_m4_15.ets"};
+        "get_class_property_info_test_m4_01.ats", "get_class_property_info_test_m4_02.ats",
+        "get_class_property_info_test_m4_03.ats", "get_class_property_info_test_m4_04.ats",
+        "get_class_property_info_test_m4_05.ats", "get_class_property_info_test_m4_06.ats",
+        "get_class_property_info_test_m4_07.ats", "get_class_property_info_test_m4_08.ats",
+        "get_class_property_info_test_m4_09.ats", "get_class_property_info_test_m4_10.ats",
+        "get_class_property_info_test_m4_11.ats", "get_class_property_info_test_m4_12.ats",
+        "get_class_property_info_test_m4_13.ats", "get_class_property_info_test_m4_14.ats",
+        "get_class_property_info_test_m4_15.ats"};
 
     auto filePaths = CreateTempFile(fileNames3, fileContents3);
     std::vector<ark::es2panda::SourceFile> sourceFiles;
@@ -622,14 +622,14 @@ TEST_F(LspGetClassPropertyInfoTests, GetClassPropertyInfoMethod5)
     constexpr size_t EXPECTED_PROP_COUNT = 1;
 
     std::vector<std::string> fileNames3 = {
-        "get_class_property_info_test_m5_01.ets", "get_class_property_info_test_m5_02.ets",
-        "get_class_property_info_test_m5_03.ets", "get_class_property_info_test_m5_04.ets",
-        "get_class_property_info_test_m5_05.ets", "get_class_property_info_test_m5_06.ets",
-        "get_class_property_info_test_m5_07.ets", "get_class_property_info_test_m5_08.ets",
-        "get_class_property_info_test_m5_09.ets", "get_class_property_info_test_m5_10.ets",
-        "get_class_property_info_test_m5_11.ets", "get_class_property_info_test_m5_12.ets",
-        "get_class_property_info_test_m5_13.ets", "get_class_property_info_test_m5_14.ets",
-        "get_class_property_info_test_m5_15.ets"};
+        "get_class_property_info_test_m5_01.ats", "get_class_property_info_test_m5_02.ats",
+        "get_class_property_info_test_m5_03.ats", "get_class_property_info_test_m5_04.ats",
+        "get_class_property_info_test_m5_05.ats", "get_class_property_info_test_m5_06.ats",
+        "get_class_property_info_test_m5_07.ats", "get_class_property_info_test_m5_08.ats",
+        "get_class_property_info_test_m5_09.ats", "get_class_property_info_test_m5_10.ats",
+        "get_class_property_info_test_m5_11.ats", "get_class_property_info_test_m5_12.ats",
+        "get_class_property_info_test_m5_13.ats", "get_class_property_info_test_m5_14.ats",
+        "get_class_property_info_test_m5_15.ats"};
 
     auto filePaths = CreateTempFile(fileNames3, fileContents3);
     std::vector<ark::es2panda::SourceFile> sourceFiles;
@@ -660,14 +660,14 @@ TEST_F(LspGetClassPropertyInfoTests, GetClassPropertyInfoMethod6)
     constexpr size_t EXPECTED_PROP_COUNT = 2;
 
     std::vector<std::string> fileNames3 = {
-        "get_class_property_info_test_m6_01.ets", "get_class_property_info_test_m6_02.ets",
-        "get_class_property_info_test_m6_03.ets", "get_class_property_info_test_m6_04.ets",
-        "get_class_property_info_test_m6_05.ets", "get_class_property_info_test_m6_06.ets",
-        "get_class_property_info_test_m6_07.ets", "get_class_property_info_test_m6_08.ets",
-        "get_class_property_info_test_m6_09.ets", "get_class_property_info_test_m6_10.ets",
-        "get_class_property_info_test_m6_11.ets", "get_class_property_info_test_m6_12.ets",
-        "get_class_property_info_test_m6_13.ets", "get_class_property_info_test_m6_14.ets",
-        "get_class_property_info_test_m6_15.ets"};
+        "get_class_property_info_test_m6_01.ats", "get_class_property_info_test_m6_02.ats",
+        "get_class_property_info_test_m6_03.ats", "get_class_property_info_test_m6_04.ats",
+        "get_class_property_info_test_m6_05.ats", "get_class_property_info_test_m6_06.ats",
+        "get_class_property_info_test_m6_07.ats", "get_class_property_info_test_m6_08.ats",
+        "get_class_property_info_test_m6_09.ats", "get_class_property_info_test_m6_10.ats",
+        "get_class_property_info_test_m6_11.ats", "get_class_property_info_test_m6_12.ats",
+        "get_class_property_info_test_m6_13.ats", "get_class_property_info_test_m6_14.ats",
+        "get_class_property_info_test_m6_15.ats"};
 
     auto filePaths = CreateTempFile(fileNames3, fileContents3);
     std::vector<ark::es2panda::SourceFile> sourceFiles;
@@ -698,14 +698,14 @@ TEST_F(LspGetClassPropertyInfoTests, GetClassPropertyInfoMethod7)
     constexpr size_t EXPECTED_PROP_COUNT = 1;
 
     std::vector<std::string> fileNames3 = {
-        "get_class_property_info_test_m7_01.ets", "get_class_property_info_test_m7_02.ets",
-        "get_class_property_info_test_m7_03.ets", "get_class_property_info_test_m7_04.ets",
-        "get_class_property_info_test_m7_05.ets", "get_class_property_info_test_m7_06.ets",
-        "get_class_property_info_test_m7_07.ets", "get_class_property_info_test_m7_08.ets",
-        "get_class_property_info_test_m7_09.ets", "get_class_property_info_test_m7_10.ets",
-        "get_class_property_info_test_m7_11.ets", "get_class_property_info_test_m7_12.ets",
-        "get_class_property_info_test_m7_13.ets", "get_class_property_info_test_m7_14.ets",
-        "get_class_property_info_test_m7_15.ets"};
+        "get_class_property_info_test_m7_01.ats", "get_class_property_info_test_m7_02.ats",
+        "get_class_property_info_test_m7_03.ats", "get_class_property_info_test_m7_04.ats",
+        "get_class_property_info_test_m7_05.ats", "get_class_property_info_test_m7_06.ats",
+        "get_class_property_info_test_m7_07.ats", "get_class_property_info_test_m7_08.ats",
+        "get_class_property_info_test_m7_09.ats", "get_class_property_info_test_m7_10.ats",
+        "get_class_property_info_test_m7_11.ats", "get_class_property_info_test_m7_12.ats",
+        "get_class_property_info_test_m7_13.ats", "get_class_property_info_test_m7_14.ats",
+        "get_class_property_info_test_m7_15.ats"};
 
     auto filePaths = CreateTempFile(fileNames3, fileContents3);
     std::vector<ark::es2panda::SourceFile> sourceFiles;
@@ -736,14 +736,14 @@ TEST_F(LspGetClassPropertyInfoTests, GetClassPropertyInfoMethod8)
     constexpr size_t EXPECTED_PROP_COUNT = 1;
 
     std::vector<std::string> fileNames3 = {
-        "get_class_property_info_test_m8_01.ets", "get_class_property_info_test_m8_02.ets",
-        "get_class_property_info_test_m8_03.ets", "get_class_property_info_test_m8_04.ets",
-        "get_class_property_info_test_m8_05.ets", "get_class_property_info_test_m8_06.ets",
-        "get_class_property_info_test_m8_07.ets", "get_class_property_info_test_m8_08.ets",
-        "get_class_property_info_test_m8_09.ets", "get_class_property_info_test_m8_10.ets",
-        "get_class_property_info_test_m8_11.ets", "get_class_property_info_test_m8_12.ets",
-        "get_class_property_info_test_m8_13.ets", "get_class_property_info_test_m8_14.ets",
-        "get_class_property_info_test_m8_15.ets"};
+        "get_class_property_info_test_m8_01.ats", "get_class_property_info_test_m8_02.ats",
+        "get_class_property_info_test_m8_03.ats", "get_class_property_info_test_m8_04.ats",
+        "get_class_property_info_test_m8_05.ats", "get_class_property_info_test_m8_06.ats",
+        "get_class_property_info_test_m8_07.ats", "get_class_property_info_test_m8_08.ats",
+        "get_class_property_info_test_m8_09.ats", "get_class_property_info_test_m8_10.ats",
+        "get_class_property_info_test_m8_11.ats", "get_class_property_info_test_m8_12.ats",
+        "get_class_property_info_test_m8_13.ats", "get_class_property_info_test_m8_14.ats",
+        "get_class_property_info_test_m8_15.ats"};
 
     auto filePaths = CreateTempFile(fileNames3, fileContents3);
     std::vector<ark::es2panda::SourceFile> sourceFiles;
@@ -774,14 +774,14 @@ TEST_F(LspGetClassPropertyInfoTests, GetClassPropertyInfoMethod9)
     constexpr size_t EXPECTED_PROP_COUNT = 1;
 
     std::vector<std::string> fileNames3 = {
-        "get_class_property_info_test_m9_01.ets", "get_class_property_info_test_m9_02.ets",
-        "get_class_property_info_test_m9_03.ets", "get_class_property_info_test_m9_04.ets",
-        "get_class_property_info_test_m9_05.ets", "get_class_property_info_test_m9_06.ets",
-        "get_class_property_info_test_m9_07.ets", "get_class_property_info_test_m9_08.ets",
-        "get_class_property_info_test_m9_09.ets", "get_class_property_info_test_m9_10.ets",
-        "get_class_property_info_test_m9_11.ets", "get_class_property_info_test_m9_12.ets",
-        "get_class_property_info_test_m9_13.ets", "get_class_property_info_test_m9_14.ets",
-        "get_class_property_info_test_m9_15.ets"};
+        "get_class_property_info_test_m9_01.ats", "get_class_property_info_test_m9_02.ats",
+        "get_class_property_info_test_m9_03.ats", "get_class_property_info_test_m9_04.ats",
+        "get_class_property_info_test_m9_05.ats", "get_class_property_info_test_m9_06.ats",
+        "get_class_property_info_test_m9_07.ats", "get_class_property_info_test_m9_08.ats",
+        "get_class_property_info_test_m9_09.ats", "get_class_property_info_test_m9_10.ats",
+        "get_class_property_info_test_m9_11.ats", "get_class_property_info_test_m9_12.ats",
+        "get_class_property_info_test_m9_13.ats", "get_class_property_info_test_m9_14.ats",
+        "get_class_property_info_test_m9_15.ats"};
 
     auto filePaths = CreateTempFile(fileNames3, fileContents3);
     std::vector<ark::es2panda::SourceFile> sourceFiles;
@@ -812,14 +812,14 @@ TEST_F(LspGetClassPropertyInfoTests, GetClassPropertyInfoMethod10)
     constexpr size_t EXPECTED_PROP_COUNT = 1;
 
     std::vector<std::string> fileNames3 = {
-        "get_class_property_info_test_m10_01.ets", "get_class_property_info_test_m10_02.ets",
-        "get_class_property_info_test_m10_03.ets", "get_class_property_info_test_m10_04.ets",
-        "get_class_property_info_test_m10_05.ets", "get_class_property_info_test_m10_06.ets",
-        "get_class_property_info_test_m10_07.ets", "get_class_property_info_test_m10_08.ets",
-        "get_class_property_info_test_m10_09.ets", "get_class_property_info_test_m10_10.ets",
-        "get_class_property_info_test_m10_11.ets", "get_class_property_info_test_m10_12.ets",
-        "get_class_property_info_test_m10_13.ets", "get_class_property_info_test_m10_14.ets",
-        "get_class_property_info_test_m10_15.ets"};
+        "get_class_property_info_test_m10_01.ats", "get_class_property_info_test_m10_02.ats",
+        "get_class_property_info_test_m10_03.ats", "get_class_property_info_test_m10_04.ats",
+        "get_class_property_info_test_m10_05.ats", "get_class_property_info_test_m10_06.ats",
+        "get_class_property_info_test_m10_07.ats", "get_class_property_info_test_m10_08.ats",
+        "get_class_property_info_test_m10_09.ats", "get_class_property_info_test_m10_10.ats",
+        "get_class_property_info_test_m10_11.ats", "get_class_property_info_test_m10_12.ats",
+        "get_class_property_info_test_m10_13.ats", "get_class_property_info_test_m10_14.ats",
+        "get_class_property_info_test_m10_15.ats"};
 
     auto filePaths = CreateTempFile(fileNames3, fileContents3);
     std::vector<ark::es2panda::SourceFile> sourceFiles;
@@ -850,14 +850,14 @@ TEST_F(LspGetClassPropertyInfoTests, GetClassPropertyInfoMethod11)
     constexpr size_t EXPECTED_PROP_COUNT = 1;
 
     std::vector<std::string> fileNames3 = {
-        "get_class_property_info_test_m11_01.ets", "get_class_property_info_test_m11_02.ets",
-        "get_class_property_info_test_m11_03.ets", "get_class_property_info_test_m11_04.ets",
-        "get_class_property_info_test_m11_05.ets", "get_class_property_info_test_m11_06.ets",
-        "get_class_property_info_test_m11_07.ets", "get_class_property_info_test_m11_08.ets",
-        "get_class_property_info_test_m11_09.ets", "get_class_property_info_test_m11_10.ets",
-        "get_class_property_info_test_m11_11.ets", "get_class_property_info_test_m11_12.ets",
-        "get_class_property_info_test_m11_13.ets", "get_class_property_info_test_m11_14.ets",
-        "get_class_property_info_test_m11_15.ets"};
+        "get_class_property_info_test_m11_01.ats", "get_class_property_info_test_m11_02.ats",
+        "get_class_property_info_test_m11_03.ats", "get_class_property_info_test_m11_04.ats",
+        "get_class_property_info_test_m11_05.ats", "get_class_property_info_test_m11_06.ats",
+        "get_class_property_info_test_m11_07.ats", "get_class_property_info_test_m11_08.ats",
+        "get_class_property_info_test_m11_09.ats", "get_class_property_info_test_m11_10.ats",
+        "get_class_property_info_test_m11_11.ats", "get_class_property_info_test_m11_12.ats",
+        "get_class_property_info_test_m11_13.ats", "get_class_property_info_test_m11_14.ats",
+        "get_class_property_info_test_m11_15.ats"};
 
     auto filePaths = CreateTempFile(fileNames3, fileContents3);
     std::vector<ark::es2panda::SourceFile> sourceFiles;
@@ -890,14 +890,14 @@ TEST_F(LspGetClassPropertyInfoTests, GetClassPropertyInfoMethod12)
     constexpr size_t EXPECTED_PROP_COUNT = 3;
 
     std::vector<std::string> fileNames3 = {
-        "get_class_property_info_test_m12_01.ets", "get_class_property_info_test_m12_02.ets",
-        "get_class_property_info_test_m12_03.ets", "get_class_property_info_test_m12_04.ets",
-        "get_class_property_info_test_m12_05.ets", "get_class_property_info_test_m12_06.ets",
-        "get_class_property_info_test_m12_07.ets", "get_class_property_info_test_m12_08.ets",
-        "get_class_property_info_test_m12_09.ets", "get_class_property_info_test_m12_10.ets",
-        "get_class_property_info_test_m12_11.ets", "get_class_property_info_test_m12_12.ets",
-        "get_class_property_info_test_m12_13.ets", "get_class_property_info_test_m12_14.ets",
-        "get_class_property_info_test_m12_15.ets"};
+        "get_class_property_info_test_m12_01.ats", "get_class_property_info_test_m12_02.ats",
+        "get_class_property_info_test_m12_03.ats", "get_class_property_info_test_m12_04.ats",
+        "get_class_property_info_test_m12_05.ats", "get_class_property_info_test_m12_06.ats",
+        "get_class_property_info_test_m12_07.ats", "get_class_property_info_test_m12_08.ats",
+        "get_class_property_info_test_m12_09.ats", "get_class_property_info_test_m12_10.ats",
+        "get_class_property_info_test_m12_11.ats", "get_class_property_info_test_m12_12.ats",
+        "get_class_property_info_test_m12_13.ats", "get_class_property_info_test_m12_14.ats",
+        "get_class_property_info_test_m12_15.ats"};
 
     auto filePaths = CreateTempFile(fileNames3, fileContents3);
     std::vector<ark::es2panda::SourceFile> sourceFiles;
@@ -928,14 +928,14 @@ TEST_F(LspGetClassPropertyInfoTests, GetClassPropertyInfoMethod13)
     constexpr size_t EXPECTED_PROP_COUNT = 1;
 
     std::vector<std::string> fileNames3 = {
-        "get_class_property_info_test_m13_01.ets", "get_class_property_info_test_m13_02.ets",
-        "get_class_property_info_test_m13_03.ets", "get_class_property_info_test_m13_04.ets",
-        "get_class_property_info_test_m13_05.ets", "get_class_property_info_test_m13_06.ets",
-        "get_class_property_info_test_m13_07.ets", "get_class_property_info_test_m13_08.ets",
-        "get_class_property_info_test_m13_09.ets", "get_class_property_info_test_m13_10.ets",
-        "get_class_property_info_test_m13_11.ets", "get_class_property_info_test_m13_12.ets",
-        "get_class_property_info_test_m13_13.ets", "get_class_property_info_test_m13_14.ets",
-        "get_class_property_info_test_m13_15.ets"};
+        "get_class_property_info_test_m13_01.ats", "get_class_property_info_test_m13_02.ats",
+        "get_class_property_info_test_m13_03.ats", "get_class_property_info_test_m13_04.ats",
+        "get_class_property_info_test_m13_05.ats", "get_class_property_info_test_m13_06.ats",
+        "get_class_property_info_test_m13_07.ats", "get_class_property_info_test_m13_08.ats",
+        "get_class_property_info_test_m13_09.ats", "get_class_property_info_test_m13_10.ats",
+        "get_class_property_info_test_m13_11.ats", "get_class_property_info_test_m13_12.ats",
+        "get_class_property_info_test_m13_13.ats", "get_class_property_info_test_m13_14.ats",
+        "get_class_property_info_test_m13_15.ats"};
 
     auto filePaths = CreateTempFile(fileNames3, fileContents3);
     std::vector<ark::es2panda::SourceFile> sourceFiles;
@@ -966,14 +966,14 @@ TEST_F(LspGetClassPropertyInfoTests, GetClassPropertyInfoMethod14)
     constexpr size_t EXPECTED_PROP_COUNT = 2;
 
     std::vector<std::string> fileNames3 = {
-        "get_class_property_info_test_m14_01.ets", "get_class_property_info_test_m14_02.ets",
-        "get_class_property_info_test_m14_03.ets", "get_class_property_info_test_m14_04.ets",
-        "get_class_property_info_test_m14_05.ets", "get_class_property_info_test_m14_06.ets",
-        "get_class_property_info_test_m14_07.ets", "get_class_property_info_test_m14_08.ets",
-        "get_class_property_info_test_m14_09.ets", "get_class_property_info_test_m14_10.ets",
-        "get_class_property_info_test_m14_11.ets", "get_class_property_info_test_m14_12.ets",
-        "get_class_property_info_test_m14_13.ets", "get_class_property_info_test_m14_14.ets",
-        "get_class_property_info_test_m14_15.ets"};
+        "get_class_property_info_test_m14_01.ats", "get_class_property_info_test_m14_02.ats",
+        "get_class_property_info_test_m14_03.ats", "get_class_property_info_test_m14_04.ats",
+        "get_class_property_info_test_m14_05.ats", "get_class_property_info_test_m14_06.ats",
+        "get_class_property_info_test_m14_07.ats", "get_class_property_info_test_m14_08.ats",
+        "get_class_property_info_test_m14_09.ats", "get_class_property_info_test_m14_10.ats",
+        "get_class_property_info_test_m14_11.ats", "get_class_property_info_test_m14_12.ats",
+        "get_class_property_info_test_m14_13.ats", "get_class_property_info_test_m14_14.ats",
+        "get_class_property_info_test_m14_15.ats"};
 
     auto filePaths = CreateTempFile(fileNames3, fileContents3);
     std::vector<ark::es2panda::SourceFile> sourceFiles;
@@ -1008,14 +1008,14 @@ TEST_F(LspGetClassPropertyInfoTests, GetClassPropertyInfoMethod15)
     constexpr size_t EXPECTED_PROP_COUNT = 5;
 
     std::vector<std::string> fileNames3 = {
-        "get_class_property_info_test_m2_01.ets", "get_class_property_info_test_m2_02.ets",
-        "get_class_property_info_test_m2_03.ets", "get_class_property_info_test_m2_04.ets",
-        "get_class_property_info_test_m2_05.ets", "get_class_property_info_test_m2_06.ets",
-        "get_class_property_info_test_m2_07.ets", "get_class_property_info_test_m2_08.ets",
-        "get_class_property_info_test_m2_09.ets", "get_class_property_info_test_m2_10.ets",
-        "get_class_property_info_test_m2_11.ets", "get_class_property_info_test_m2_12.ets",
-        "get_class_property_info_test_m2_13.ets", "get_class_property_info_test_m2_14.ets",
-        "get_class_property_info_test_m2_15.ets"};
+        "get_class_property_info_test_m2_01.ats", "get_class_property_info_test_m2_02.ats",
+        "get_class_property_info_test_m2_03.ats", "get_class_property_info_test_m2_04.ats",
+        "get_class_property_info_test_m2_05.ats", "get_class_property_info_test_m2_06.ats",
+        "get_class_property_info_test_m2_07.ats", "get_class_property_info_test_m2_08.ats",
+        "get_class_property_info_test_m2_09.ats", "get_class_property_info_test_m2_10.ats",
+        "get_class_property_info_test_m2_11.ats", "get_class_property_info_test_m2_12.ats",
+        "get_class_property_info_test_m2_13.ats", "get_class_property_info_test_m2_14.ats",
+        "get_class_property_info_test_m2_15.ats"};
 
     auto filePaths = CreateTempFile(fileNames3, fileContents3);
     std::vector<ark::es2panda::SourceFile> sourceFiles;

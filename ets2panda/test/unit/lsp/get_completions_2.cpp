@@ -172,7 +172,7 @@ function testLocal(): void {
     loc
 }
 )delimiter";
-    auto entries = GetCompletionsAfterMarker("local_variables.ets", text, "    loc");
+    auto entries = GetCompletionsAfterMarker("local_variables.ats", text, "    loc");
     ExpectEntry(entries, "localNum: number", CompletionEntryKind::VARIABLE, std::string(GLOBALS_OR_KEYWORDS),
                 "localNum");
     ExpectEntry(entries, "localStr: string", CompletionEntryKind::CONSTANT, std::string(GLOBALS_OR_KEYWORDS),
@@ -192,7 +192,7 @@ class VaultTwo {
     }
 }
 )delimiter";
-    auto entries = GetCompletionsAfterMarker("this_members_private.ets", text, "this.");
+    auto entries = GetCompletionsAfterMarker("this_members_private.ats", text, "this.");
     ASSERT_EQ(entries.size(), 4U);
     ExpectEntry(entries, "secretNum: number", CompletionEntryKind::PROPERTY, std::string(SUGGESTED_CLASS_MEMBERS),
                 "secretNum");
@@ -215,7 +215,7 @@ class RegistryCls {
 }
 RegistryCls.
 )delimiter";
-    auto entries = GetCompletionsAfterMarker("static_members.ets", text, "RegistryCls.");
+    auto entries = GetCompletionsAfterMarker("static_members.ats", text, "RegistryCls.");
     ASSERT_EQ(entries.size(), 2U);
     ExpectEntry(entries, "staticCount: number", CompletionEntryKind::PROPERTY, std::string(SUGGESTED_CLASS_MEMBERS),
                 "staticCount");
@@ -238,7 +238,7 @@ class CarVeh extends BaseVeh {
 let carVehObj = new CarVeh();
 carVehObj.
 )delimiter";
-    auto entries = GetCompletionsAfterMarker("inherited_members.ets", text, "carVehObj.");
+    auto entries = GetCompletionsAfterMarker("inherited_members.ats", text, "carVehObj.");
     ASSERT_EQ(entries.size(), 4U);
     ExpectEntry(entries, "carModel: string", CompletionEntryKind::PROPERTY, std::string(SUGGESTED_CLASS_MEMBERS),
                 "carModel");
@@ -263,7 +263,7 @@ namespace GeoNs {
 }
 let nsUse = GeoNs.
 )delimiter";
-    auto entries = GetCompletionsAfterMarker("namespace_members.ets", text, "GeoNs.");
+    auto entries = GetCompletionsAfterMarker("namespace_members.ats", text, "GeoNs.");
     ASSERT_EQ(entries.size(), 4U);
     ExpectEntry(entries, "nsScale: number", CompletionEntryKind::PROPERTY, std::string(SUGGESTED_CLASS_MEMBERS),
                 "nsScale");
@@ -285,7 +285,7 @@ enum DirectionTwo {
 }
 let dirTwo = DirectionTwo.N
 )delimiter";
-    auto entries = GetCompletionsAfterMarker("enum_members.ets", text, "DirectionTwo.N");
+    auto entries = GetCompletionsAfterMarker("enum_members.ats", text, "DirectionTwo.N");
     ASSERT_EQ(entries.size(), 1U);
     ExpectEntry(entries, "North", CompletionEntryKind::ENUM_MEMBER, std::string(MEMBER_DECLARED_BY_SPREAD_ASSIGNMENT),
                 "North");
@@ -303,7 +303,7 @@ class ShaBox {
 }
 let shaVar: Sha
 )delimiter";
-    auto entries = GetCompletionsAfterMarker("type_position.ets", text, "let shaVar: Sha");
+    auto entries = GetCompletionsAfterMarker("type_position.ats", text, "let shaVar: Sha");
     ExpectEntry(entries, "ShaCircle", CompletionEntryKind::KEYWORD, std::string(GLOBALS_OR_KEYWORDS), "ShaCircle");
     ExpectEntry(entries, "ShaBox", CompletionEntryKind::MODULE, std::string(GLOBALS_OR_KEYWORDS), "ShaBox");
 }
@@ -320,7 +320,7 @@ class ShaBox {
 }
 let shaVar = Sha
 )delimiter";
-    auto entries = GetCompletionsAfterMarker("expression_position.ets", text, "let shaVar = Sha");
+    auto entries = GetCompletionsAfterMarker("expression_position.ats", text, "let shaVar = Sha");
     ExpectEntry(entries, "ShaBox", CompletionEntryKind::MODULE, std::string(GLOBALS_OR_KEYWORDS), "ShaBox");
     ExpectNoEntryWithName(entries, "ShaCircle");
 }
@@ -333,7 +333,7 @@ function kwTest(): number {
     ret
 }
 )delimiter";
-    auto entries = GetCompletionsAfterMarker("keyword_in_body.ets", text, "    ret");
+    auto entries = GetCompletionsAfterMarker("keyword_in_body.ats", text, "    ret");
     ASSERT_EQ(entries.size(), 1U);
     ExpectEntry(entries, "return", CompletionEntryKind::KEYWORD, std::string(GLOBALS_OR_KEYWORDS), "return");
 }
@@ -348,7 +348,7 @@ class KwPoint {
 let kwPoint = new KwPoint();
 kwPoint.
 )delimiter";
-    auto entries = GetCompletionsAfterMarker("keyword_after_point.ets", text, "kwPoint.");
+    auto entries = GetCompletionsAfterMarker("keyword_after_point.ats", text, "kwPoint.");
     ASSERT_EQ(entries.size(), 1U);
     ExpectEntry(entries, "returnValue: number", CompletionEntryKind::PROPERTY, std::string(SUGGESTED_CLASS_MEMBERS),
                 "returnValue");
@@ -374,7 +374,7 @@ class OptWidget {
 let optW: OptWidget | undefined = new OptWidget();
 optW?.
 )delimiter";
-    auto entries = GetCompletionsAfterMarker("optional_chaining.ets", text, "optW?.");
+    auto entries = GetCompletionsAfterMarker("optional_chaining.ats", text, "optW?.");
     ASSERT_TRUE(entries.empty());
 }
 
@@ -392,7 +392,7 @@ class BoxTwo<T> {
 let numBox = new BoxTwo<number>();
 numBox.
 )delimiter";
-    auto entries = GetCompletionsAfterMarker("generic_members.ets", text, "numBox.");
+    auto entries = GetCompletionsAfterMarker("generic_members.ats", text, "numBox.");
     ASSERT_EQ(entries.size(), 3U);
     ExpectEntry(entries, "content: T", CompletionEntryKind::PROPERTY, std::string(SUGGESTED_CLASS_MEMBERS), "content");
     ExpectEntry(entries, "boxSize: number", CompletionEntryKind::PROPERTY, std::string(SUGGESTED_CLASS_MEMBERS),
@@ -422,7 +422,7 @@ function useBoth(v: AlphaTwo & BetaTwo): void {
     v.
 }
 )delimiter";
-    auto entries = GetCompletionsAfterMarker("intersection_members.ets", text, "    v.");
+    auto entries = GetCompletionsAfterMarker("intersection_members.ats", text, "    v.");
     ASSERT_TRUE(entries.empty());
 }
 
@@ -444,7 +444,7 @@ function useUnion(u: UnionA | UnionB): void {
     u.
 }
 )delimiter";
-    auto entries = GetCompletionsAfterMarker("union_members.ets", text, "    u.");
+    auto entries = GetCompletionsAfterMarker("union_members.ats", text, "    u.");
     ASSERT_EQ(entries.size(), 2U);
     ExpectEntry(entries, "sharedProp: number", CompletionEntryKind::PROPERTY, std::string(SUGGESTED_CLASS_MEMBERS),
                 "sharedProp");
@@ -465,7 +465,7 @@ class ProtDerived extends ProtBase {
     }
 }
 )delimiter";
-    auto entries = GetCompletionsAfterMarker("protected_in_derived.ets", text, "this.");
+    auto entries = GetCompletionsAfterMarker("protected_in_derived.ats", text, "this.");
     ASSERT_EQ(entries.size(), 2U);
     ExpectEntry(entries, "heritageTwo: number", CompletionEntryKind::PROPERTY, std::string(SUGGESTED_CLASS_MEMBERS),
                 "heritageTwo");
@@ -477,11 +477,11 @@ class ProtDerived extends ProtBase {
 // Completing another exported class from that module should offer an auto-import action.
 TEST_F(LSPCompletions2Tests, AutoImportSiblingExportFromImportedModule)
 {
-    std::vector<std::string> files = {"a.ets", "b.ets"};
+    std::vector<std::string> files = {"a.ats", "b.ats"};
     std::vector<std::string> texts = {R"(export class aaa {}
 export class bbb {}
 )",
-                                      R"(import {aaa} from './a.ets'
+                                      R"(import {aaa} from './a.ats'
 bb
 )"};
     auto filePaths = CreateTempFile(files, texts);
@@ -512,9 +512,8 @@ bb
 // They must not be exposed as actionless global completions merely because their module is external.
 TEST_F(LSPCompletions2Tests, DISABLED_AutoImportExportFromImportedSdkDeclarationModule)
 {
-    std::vector<std::string> files = {"@ohos.file.fs.d.ets", "sdk_auto_import_query.ets"};
-    std::vector<std::string> texts = {R"('use static'
-export interface TaskSignal {}
+    std::vector<std::string> files = {"@ohos.file.fs.d.ets", "sdk_auto_import_query.ats"};
+    std::vector<std::string> texts = {R"(export interface TaskSignal {}
 export class TaskController {}
 export type TaskAlias = number;
 export function taskFactory(): number {
@@ -558,7 +557,7 @@ Task
 // auto-import completion even when the two files have no import relationship.
 TEST_F(LSPCompletions2Tests, AutoImportInterfaceFromUnrelatedProjectFile)
 {
-    std::vector<std::string> files = {"auto_import_interface_source.ets", "auto_import_interface_query.ets"};
+    std::vector<std::string> files = {"auto_import_interface_source.ats", "auto_import_interface_query.ats"};
     std::vector<std::string> texts = {R"(export interface ImportedAaaInterface {}
 export interface ImportedBbbInterface {}
 )",
@@ -599,7 +598,7 @@ let value: ImportedBbb
 // must not replace the system completion with an auto-import action.
 TEST_F(LSPCompletions2Tests, IndexedExportDoesNotOverrideSameNamedSystemCompletion)
 {
-    std::vector<std::string> files = {"readonly_array_shadow.ets", "readonly_array_query.ets"};
+    std::vector<std::string> files = {"readonly_array_shadow.ats", "readonly_array_query.ats"};
     std::vector<std::string> texts = {R"(export class ReadonlyArray {}
 )",
                                       R"(
@@ -639,7 +638,7 @@ let value: Readonly
 // of which declarations the current stdlib cache exposes to the export index.
 TEST_F(LSPCompletions2Tests, IndexedVisibleSystemExportFromSameSourceRemainsGlobal)
 {
-    std::vector<std::string> files = {"indexed_system_same_source_query.ets"};
+    std::vector<std::string> files = {"indexed_system_same_source_query.ats"};
     std::vector<std::string> texts = {R"(
 let value: Readonly
 )"};
@@ -656,7 +655,7 @@ let value: Readonly
     ASSERT_FALSE(systemSource.empty());
 
     const char *indexedSource = "export interface ReadonlyArray<T> {}";
-    auto indexCtx = initializer.CreateContext("indexed_stdlib_source.ets", ES2PANDA_STATE_CHECKED, indexedSource);
+    auto indexCtx = initializer.CreateContext("indexed_stdlib_source.ats", ES2PANDA_STATE_CHECKED, indexedSource);
     ASSERT_NE(indexCtx, nullptr);
     auto *indexPublicCtx = reinterpret_cast<ark::es2panda::public_lib::Context *>(indexCtx);
     ark::es2panda::SourceFile indexedFile(systemSource, indexedSource, false);
@@ -687,7 +686,7 @@ let value: Readonly
 // the same symbol name from a different project file.
 TEST_F(LSPCompletions2Tests, InvisibleDeclarationExportDoesNotSuppressDifferentSourceAutoImport)
 {
-    std::vector<std::string> files = {"collision_api.d.ets", "collision_auto_import_source.ets", "collision_query.ets"};
+    std::vector<std::string> files = {"collision_api.d.ets", "collision_auto_import_source.ats", "collision_query.ats"};
     std::vector<std::string> texts = {R"(export const collisionAnchor: number = 0;
 export interface ReviewCollisionSignal {}
 )",
@@ -723,8 +722,8 @@ let value: ReviewCollision
 // declaration module has been bound and loaded as an external program.
 TEST_F(LSPCompletions2Tests, NestedDeclarationExportDoesNotSuppressDifferentSourceAutoImport)
 {
-    std::vector<std::string> files = {"nested_collision_api.d.ets", "nested_collision_source.ets",
-                                      "nested_collision_query.ets"};
+    std::vector<std::string> files = {"nested_collision_api.d.ets", "nested_collision_source.ats",
+                                      "nested_collision_query.ats"};
     std::vector<std::string> texts = {
         R"(export const nestedCollisionAnchor: number = 0;
 export namespace CollisionApi {
@@ -762,7 +761,7 @@ let value: NestedCollision
 // Importing a namespace does not expose its members as unqualified globals.
 TEST_F(LSPCompletions2Tests, ImportedNamespaceDoesNotExposeUnqualifiedMembers)
 {
-    std::vector<std::string> files = {"visible_namespace_api.d.ets", "visible_namespace_query.ets"};
+    std::vector<std::string> files = {"visible_namespace_api.d.ets", "visible_namespace_query.ats"};
     std::vector<std::string> texts = {R"(export namespace VisibleApi {
     export interface VisibleNestedSignal {}
 }
@@ -790,7 +789,7 @@ let value: VisibleNested
 // A qualified completion selects the namespace explicitly imported by the user.
 TEST_F(LSPCompletions2Tests, NestedExportUsesItsActualNamespaceOwner)
 {
-    std::vector<std::string> files = {"multiple_namespace_owners.d.ets", "multiple_namespace_owners_query.ets"};
+    std::vector<std::string> files = {"multiple_namespace_owners.d.ets", "multiple_namespace_owners_query.ats"};
     std::vector<std::string> texts = {R"(export namespace FirstApi {
     export class SharedNestedSignal {}
 }
@@ -832,7 +831,7 @@ let value: SecondApi.SharedNested
 // nested declaration completions.
 TEST_F(LSPCompletions2Tests, AliasedNamespaceImportKeepsNestedSystemCompletion)
 {
-    std::vector<std::string> files = {"aliased_namespace_api.d.ets", "aliased_namespace_query.ets"};
+    std::vector<std::string> files = {"aliased_namespace_api.d.ets", "aliased_namespace_query.ats"};
     std::vector<std::string> texts = {R"(export namespace OriginalApi {
     export interface AliasedNestedSignal {}
 }
@@ -870,7 +869,7 @@ let value: ApiAlias.AliasedNested
 // not replace an unrelated project export with an actionless bare-name entry.
 TEST_F(LSPCompletions2Tests, StdLibNamespaceMemberDoesNotSuppressProjectAutoImport)
 {
-    std::vector<std::string> files = {"stdlib_collision_source.ets", "stdlib_collision_query.ets"};
+    std::vector<std::string> files = {"stdlib_collision_source.ats", "stdlib_collision_query.ats"};
     std::vector<std::string> texts = {R"(export class ConcurrentHashMap {}
 )",
                                       R"(let value: ConcurrentHash
@@ -905,7 +904,7 @@ TEST_F(LSPCompletions2Tests, AutoImportDataProducesResolvableSourceWithoutDamagi
 {
     constexpr size_t sourceFileIndex = 0;
     constexpr size_t queryFileIndex = 2;
-    std::vector<std::string> files = {"accept_signal.ets", "accept_sdk.d.ets", "accept_query.ets"};
+    std::vector<std::string> files = {"accept_signal.ats", "accept_sdk.d.ets", "accept_query.ats"};
     std::vector<std::string> texts = {
         "export interface AcceptedSignal { value: number; }",
         "export const anchor: number = 0;\nexport interface AcceptedSignal { wrong: string; }",
@@ -948,7 +947,7 @@ TEST_F(LSPCompletions2Tests, AutoImportDataProducesResolvableSourceWithoutDamagi
 // auto-import choices, with each candidate retaining its own source module.
 TEST_F(LSPCompletions2Tests, SameNamedProjectExportsKeepBothAutoImportSources)
 {
-    std::vector<std::string> files = {"signal_first.ets", "signal_second.ets", "signal_choice_query.ets",
+    std::vector<std::string> files = {"signal_first.ats", "signal_second.ats", "signal_choice_query.ats",
                                       "signal_api.d.ets"};
     std::vector<std::string> texts = {"export interface ChoiceSignal {}", "export interface ChoiceSignal {}",
                                       "import { signalAnchor } from './signal_api.d.ets'\nlet value: ChoiceSig",
@@ -989,7 +988,7 @@ TEST_F(LSPCompletions2Tests, SameNamedProjectExportsKeepBothAutoImportSources)
 // so the indexed export keeps its auto-import action.
 TEST_F(LSPCompletions2Tests, SameSourceViaHardLinkKeepsAutoImportCompletion)
 {
-    std::vector<std::string> files = {"same_source_api.d.ets", "same_source_query.ets"};
+    std::vector<std::string> files = {"same_source_api.d.ets", "same_source_query.ats"};
     std::vector<std::string> texts = {R"(export interface SameSourceSignal {}
 export const sameSourceAnchor: number = 0;
 )",
@@ -1036,9 +1035,8 @@ let value: SameSource
 // request can surface them as auto-import suggestions.
 TEST_F(LSPCompletions2Tests, ApiInfoCollectsDiverseExportKinds)
 {
-    std::vector<std::string> files = {"@cov_api.d.ets", "cov_query.ets"};
-    std::vector<std::string> texts = {R"('use static'
-export @interface CovAnn {
+    std::vector<std::string> files = {"@cov_api.d.ets", "cov_query.ats"};
+    std::vector<std::string> texts = {R"(export @interface CovAnn {
     covField: number;
 }
 export type CovAlias = number;
@@ -1087,9 +1085,8 @@ cov
 // statement from CollectExportsFromProgram.
 TEST_F(LSPCompletions2Tests, ReexportSpecifierCollectsExports)
 {
-    std::vector<std::string> files = {"@reexport_api.d.ets", "reexport_query.ets"};
-    std::vector<std::string> texts = {R"('use static'
-export class CovCls {}
+    std::vector<std::string> files = {"@reexport_api.d.ets", "reexport_query.ats"};
+    std::vector<std::string> texts = {R"(export class CovCls {}
 export let covVar: number = 1;
 export const covConst: number = 2;
 export { covVar, covConst };
@@ -1119,7 +1116,7 @@ cov
 // Namespace member completions after 'NsM.' offer the exported members.
 TEST_F(LSPCompletions2Tests, NamespaceModuleDeclarationExportedMembers)
 {
-    std::vector<std::string> files = {"ns_module_bound.ets"};
+    std::vector<std::string> files = {"ns_module_bound.ats"};
     const std::string text = R"delimiter(
 namespace NsM {
     export class NsClass {}
@@ -1165,7 +1162,7 @@ const globalInitConst: number = 2;
 function globalInitFunc(): void {}
 g
 )delimiter";
-    auto entries = GetCompletionsAfterMarker("global_init_entry.ets", text, "\ng");
+    auto entries = GetCompletionsAfterMarker("global_init_entry.ats", text, "\ng");
     ExpectEntry(entries, "globalInitVar: number", CompletionEntryKind::VARIABLE, std::string(GLOBALS_OR_KEYWORDS),
                 "globalInitVar");
     ExpectEntry(entries, "globalInitConst: number", CompletionEntryKind::CONSTANT, std::string(GLOBALS_OR_KEYWORDS),
@@ -1176,9 +1173,8 @@ g
 
 TEST_F(LSPCompletions2Tests, AutoImportOverridesSystemCompletionForDeclarationExports)
 {
-    std::vector<std::string> files = {"@sys_iface_api.d.ets", "sys_helper_module.ets", "sys_iface_query.ets"};
-    std::vector<std::string> texts = {R"('use static'
-export class SysIfaceClass {
+    std::vector<std::string> files = {"@sys_iface_api.d.ets", "sys_helper_module.ats", "sys_iface_query.ats"};
+    std::vector<std::string> texts = {R"(export class SysIfaceClass {
     sysField: number = 0;
 }
 export const sysIfaceAnchor: number = 0;
@@ -1201,7 +1197,7 @@ sys
     std::filesystem::path pkgDir = queryPath.parent_path() / "sys_pkg";
     ASSERT_TRUE(std::filesystem::create_directory(pkgDir));
     {
-        std::ofstream fraction(pkgDir / "sys_fraction.ets");
+        std::ofstream fraction(pkgDir / "sys_fraction.ats");
         fraction << "export const sysPkgValue: number = 3;\n";
         ASSERT_FALSE(fraction.fail());
     }

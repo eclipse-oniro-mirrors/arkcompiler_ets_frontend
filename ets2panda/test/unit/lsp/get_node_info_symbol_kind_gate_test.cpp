@@ -53,7 +53,7 @@ class Box {}
 )";
     Initializer initializer = Initializer();
     es2panda_Context *context =
-        initializer.CreateContext("node_info_symbol_kind_gate.ets", ES2PANDA_STATE_PARSED, source.c_str());
+        initializer.CreateContext("node_info_symbol_kind_gate.ats", ES2PANDA_STATE_PARSED, source.c_str());
     LSPAPI const *lspApi = GetImpl();
     ASSERT_NE(lspApi, nullptr);
 
@@ -101,7 +101,7 @@ let total = value;
 )";
     Initializer initializer = Initializer();
     es2panda_Context *context =
-        initializer.CreateContext("node_info_identifier_ref_gate.ets", ES2PANDA_STATE_PARSED, source.c_str());
+        initializer.CreateContext("node_info_identifier_ref_gate.ats", ES2PANDA_STATE_PARSED, source.c_str());
     LSPAPI const *lspApi = GetImpl();
     ASSERT_NE(lspApi, nullptr);
 

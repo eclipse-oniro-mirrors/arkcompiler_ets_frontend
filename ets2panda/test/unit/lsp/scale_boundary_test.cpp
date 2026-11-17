@@ -99,7 +99,7 @@ TEST_F(LspScaleBoundaryTests, GetDefinition_DeepNestedAST_50Levels)
     }
     source += ";\n";
 
-    const std::string fileName = "deep_nest_50.ets";
+    const std::string fileName = "deep_nest_50.ats";
     std::vector<std::string> files = {fileName};
     std::vector<std::string> texts = {source};
 
@@ -142,7 +142,7 @@ TEST_F(LspScaleBoundaryTests, QuickInfo_DeepGenericType_20Params)
     const size_t typeParameterCount = 20U;
     std::string source = BuildDeepGenericSource(typeParameterCount);
 
-    const std::string fileName = "deep_generic_20.ets";
+    const std::string fileName = "deep_generic_20.ats";
     std::vector<std::string> files = {fileName};
     std::vector<std::string> texts = {source};
 

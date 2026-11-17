@@ -40,8 +40,8 @@ protected:
     }
     static void GenerateContexts(Initializer &initializer)
     {
-        contexts_ = initializer.CreateContext("GetNodeInfoSpreadElement.ets", ES2PANDA_STATE_PARSED, R"('use static'
-const numbers = [1, 2, 3];
+        contexts_ = initializer.CreateContext("GetNodeInfoSpreadElement.ats", ES2PANDA_STATE_PARSED,
+                                              R"(const numbers = [1, 2, 3];
 const moreNumbers = [0, ...numbers, 4, 5];
 const part1 = [1, 2];
 const part2 = [3, 4];
@@ -74,7 +74,7 @@ TEST_F(LspGetNodeInfoSpreadElementTests, GetNodeInfoSpreadElementTest2)
 TEST_F(LspGetNodeInfoSpreadElementTests, GetNodeInfoSpreadElementTest3)
 {
     LSPAPI const *lspApi = GetImpl();
-    const size_t offset = 69;
+    const size_t offset = 56;
     auto result = lspApi->getNodeInfosByDefinitionData(contexts_, nullptr, offset);
     const size_t expectedSize = 2;
     std::vector<NodeInfo> expectedResult = {{"moreNumbers", ark::es2panda::ir::AstNodeType::VARIABLE_DECLARATOR},
@@ -89,7 +89,7 @@ TEST_F(LspGetNodeInfoSpreadElementTests, GetNodeInfoSpreadElementTest3)
 TEST_F(LspGetNodeInfoSpreadElementTests, GetNodeInfoSpreadElementTest4)
 {
     LSPAPI const *lspApi = GetImpl();
-    const size_t offset = 152;
+    const size_t offset = 139;
     auto result = lspApi->getNodeInfosByDefinitionData(contexts_, nullptr, offset);
     const size_t expectedSize = 2;
     std::vector<NodeInfo> expectedResult = {{"combined", ark::es2panda::ir::AstNodeType::VARIABLE_DECLARATOR},
@@ -104,7 +104,7 @@ TEST_F(LspGetNodeInfoSpreadElementTests, GetNodeInfoSpreadElementTest4)
 TEST_F(LspGetNodeInfoSpreadElementTests, GetNodeInfoSpreadElementTest5)
 {
     LSPAPI const *lspApi = GetImpl();
-    const size_t offset = 162;
+    const size_t offset = 149;
     auto result = lspApi->getNodeInfosByDefinitionData(contexts_, nullptr, offset);
     const size_t expectedSize = 2;
     std::vector<NodeInfo> expectedResult = {{"combined", ark::es2panda::ir::AstNodeType::VARIABLE_DECLARATOR},
@@ -119,7 +119,7 @@ TEST_F(LspGetNodeInfoSpreadElementTests, GetNodeInfoSpreadElementTest5)
 TEST_F(LspGetNodeInfoSpreadElementTests, GetNodeInfoSpreadElementTest6)
 {
     LSPAPI const *lspApi = GetImpl();
-    const size_t offset = 223;
+    const size_t offset = 210;
     auto result = lspApi->getNodeInfosByDefinitionData(contexts_, nullptr, offset);
     const size_t expectedSize = 2;
     std::vector<NodeInfo> expectedResult = {{"copy", ark::es2panda::ir::AstNodeType::VARIABLE_DECLARATOR},

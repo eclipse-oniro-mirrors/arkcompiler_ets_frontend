@@ -38,7 +38,7 @@ class Foo {name: string = "john";}
 )";
     Initializer initializer = Initializer();
     auto context =
-        initializer.CreateContext("find_rename_locations_cross_test.ets", ES2PANDA_STATE_CHECKED, fileContent.c_str());
+        initializer.CreateContext("find_rename_locations_cross_test.ats", ES2PANDA_STATE_CHECKED, fileContent.c_str());
     ASSERT_FALSE(NeedsCrossFileRename(context, fileContent.find("sum =")));   // sum
     ASSERT_FALSE(NeedsCrossFileRename(context, fileContent.find("Foo {")));   // Foo
     ASSERT_FALSE(NeedsCrossFileRename(context, fileContent.find("name: ")));  // Foo name
@@ -47,11 +47,11 @@ class Foo {name: string = "john";}
 
 TEST_F(LspFindRenameLocationsTests, ImportNeedsCrossFileRename)
 {
-    std::vector<std::string> files = {"rename_cross_check_export.ets", "rename_cross_check_import.ets"};
+    std::vector<std::string> files = {"rename_cross_check_export.ats", "rename_cross_check_import.ats"};
     std::vector<std::string> texts = {R"(export class Foo {name: string = "john"}
 export function add(): number {return 123;}
 )",
-                                      R"(import { Foo, add } from './rename_cross_check_export.ets';
+                                      R"(import { Foo, add } from './rename_cross_check_export.ats';
 let foo: Foo = new Foo();
 console.log(foo.name);
 console.log(add());
@@ -98,7 +98,7 @@ export enum Color {
 }
 )";
     auto context =
-        initializer.CreateContext("find_rename_locations_cross_test1.ets", ES2PANDA_STATE_CHECKED, fileContent.c_str());
+        initializer.CreateContext("find_rename_locations_cross_test1.ats", ES2PANDA_STATE_CHECKED, fileContent.c_str());
     ASSERT_TRUE(NeedsCrossFileRename(context, fileContent.find("Foo {")));         // Foo
     ASSERT_TRUE(NeedsCrossFileRename(context, fileContent.find("name: string")));  // Foo name
     ASSERT_FALSE(NeedsCrossFileRename(context, fileContent.find("age: number")));  // Foo age
@@ -117,9 +117,9 @@ export enum Color {
 
 TEST_F(LspFindRenameLocationsTests, ClassAlias)
 {
-    std::vector<std::string> files = {"rename_cross_check_export1.ets", "rename_cross_check_import1.ets"};
+    std::vector<std::string> files = {"rename_cross_check_export1.ats", "rename_cross_check_import1.ats"};
     std::vector<std::string> texts = {R"(export class Foo {name: string = "john"})",
-                                      R"(import { Foo as Fooo } from './rename_cross_check_export1.ets';
+                                      R"(import { Foo as Fooo } from './rename_cross_check_export1.ats';
 let foo: Fooo = new Fooo();
 console.log(foo.name);
 )"};

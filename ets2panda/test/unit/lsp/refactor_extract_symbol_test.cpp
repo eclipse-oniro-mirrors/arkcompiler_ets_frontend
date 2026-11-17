@@ -250,10 +250,11 @@ void ExpectRenameLocOnExtractedCallNameInOriginal(const TextChange *replaceChang
 
 class LspExtrSymblGetEditsTests : public LSPAPITests {
 public:
-    ark::es2panda::lsp::RefactorContext *CreateExtractContext(Initializer *initializer, const std::string &code,
-                                                              size_t start, size_t end)
+    ark::es2panda::lsp::RefactorContext *CreateExtractContext(
+        Initializer *initializer, const std::string &code, size_t start, size_t end,
+        const std::string &fileName = "ExtractSymbolRefactorTest.ats")
     {
-        std::vector<std::string> files = {"ExtractSymbolRefactorTest.ets"};
+        std::vector<std::string> files = {fileName};
         std::vector<std::string> texts = {code};
         auto filePaths = CreateTempFile(files, texts);
         auto ctx = initializer->CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
@@ -309,8 +310,7 @@ std::unique_ptr<ark::es2panda::lsp::RefactorEditInfo> GetEditsViaLspApi(
     return edits;
 }
 
-constexpr std::string_view K_EXTRACT_METHOD_GLOBAL_FOR_RENAME_CODE = R"('use static'
-
+constexpr std::string_view K_EXTRACT_METHOD_GLOBAL_FOR_RENAME_CODE = R"(
 function newFunction(a: number, b: number) {
     let c = a + b;
     return c;
@@ -594,6 +594,8 @@ const a = 1 + 1 * 3
     initializer->DestroyContext(refactorContext->context);
 }
 
+// Legacy dynamic-path coverage: a '.ets' file without the 'use static' directive keeps
+// the dynamic insertion behaviour (global constant inserted above every statement).
 TEST_F(LspExtrSymblGetEditsTests, ExtractVariableTrig)
 {
     const std::string code = R"(
@@ -614,7 +616,8 @@ const a = newLocal;
     const size_t spanEnd = 25;
 
     auto initializer = std::make_unique<Initializer>();
-    auto *refactorContext = CreateExtractContext(initializer.get(), code, spanStart, spanEnd);
+    auto *refactorContext =
+        CreateExtractContext(initializer.get(), code, spanStart, spanEnd, "ExtractVariableTrig.ets");
     // Step 1: get applicable refactors
     auto applicable = GetApplicableRefactorsImpl(refactorContext);
     const std::string_view target = ark::es2panda::lsp::EXTRACT_CONSTANT_ACTION_GLOBAL.name;
@@ -1583,13 +1586,12 @@ TEST_F(LspExtrSymblGetEditsTests, ExtractConstantWrongRange1)
 TEST_F(LspExtrSymblGetEditsTests, ExtractConstantViaPublicAPI7)
 {
     const std::string code = R"(
-'use static'
 
 const a: int = 1 + 1;
 )";
 
-    const size_t spanStart = 30;
-    const size_t spanEnd = 35;
+    const size_t spanStart = 17;
+    const size_t spanEnd = 22;
 
     auto initializer = std::make_unique<Initializer>();
     auto *refactorContext = CreateExtractContext(initializer.get(), code, spanStart, spanEnd);
@@ -1612,11 +1614,10 @@ const a: int = 1 + 1;
     std::string_view newText = fileEdit.textChanges.at(0).newText;
     std::string_view expect = "const newLocal: int = 1 + 1;";
     auto startPos1 = fileEdit.textChanges.at(0).span.start;
-    const int insertPos = 14;
+    const int insertPos = 1;
     EXPECT_EQ(startPos1, insertPos);
     EXPECT_EQ(newText, expect);
     const std::string expected = R"(
-'use static'
 const newLocal: int = 1 + 1;
 const a: int = newLocal;
 )";
@@ -1628,15 +1629,14 @@ const a: int = newLocal;
 TEST_F(LspExtrSymblGetEditsTests, ExtractConstantViaPublicAPI6)
 {
     const std::string code = R"(
-'use static'
 
 class test {
   a = 1 + 1;
 }
 )";
 
-    const size_t spanStart = 34;
-    const size_t spanEnd = 39;
+    const size_t spanStart = 21;
+    const size_t spanEnd = 26;
 
     auto initializer = std::make_unique<Initializer>();
     auto *refactorContext = CreateExtractContext(initializer.get(), code, spanStart, spanEnd);
@@ -1659,11 +1659,10 @@ class test {
     std::string_view newText = fileEdit.textChanges.at(0).newText;
     std::string_view expect = "private readonly newProperty = 1 + 1;\n";
     auto startPos1 = fileEdit.textChanges.at(0).span.start;
-    const int insertPos = 27;
+    const int insertPos = 14;
     EXPECT_EQ(startPos1, insertPos);
     EXPECT_EQ(newText, expect);
     const std::string expected = R"(
-'use static'
 
 class test {
   private readonly newProperty = 1 + 1;
@@ -1679,15 +1678,14 @@ class test {
 TEST_F(LspExtrSymblGetEditsTests, ExtractConstantViaPublicAPI5)
 {
     const std::string code = R"(
-'use static'
 
 class test {
   a = 1 + 1;
 }
 )";
 
-    const size_t spanStart = 34;
-    const size_t spanEnd = 39;
+    const size_t spanStart = 21;
+    const size_t spanEnd = 26;
 
     auto initializer = std::make_unique<Initializer>();
     auto *refactorContext = CreateExtractContext(initializer.get(), code, spanStart, spanEnd);
@@ -1710,11 +1708,10 @@ class test {
     std::string_view newText = fileEdit.textChanges.at(0).newText;
     std::string_view expect = "const newLocal: Int = 1 + 1;";
     auto startPos1 = fileEdit.textChanges.at(0).span.start;
-    const int insertPos = 14;
+    const int insertPos = 1;
     EXPECT_EQ(startPos1, insertPos);
     EXPECT_EQ(newText, expect);
     const std::string expected = R"(
-'use static'
 const newLocal: Int = 1 + 1;
 class test {
   a = newLocal;
@@ -1728,7 +1725,6 @@ class test {
 TEST_F(LspExtrSymblGetEditsTests, ExtractConstantViaPublicAPI4)
 {
     const std::string code = R"(
-'use static'
 
 class test {
   a: string = "dfs";
@@ -1736,8 +1732,8 @@ class test {
 }
 )";
 
-    const size_t spanStart = 70;
-    const size_t spanEnd = 75;
+    const size_t spanStart = 57;
+    const size_t spanEnd = 62;
 
     auto initializer = std::make_unique<Initializer>();
     auto *refactorContext = CreateExtractContext(initializer.get(), code, spanStart, spanEnd);
@@ -1760,11 +1756,10 @@ class test {
     std::string_view newText = fileEdit.textChanges.at(0).newText;
     std::string_view expect = "const newLocal: Int = 1 + 1;";
     auto startPos1 = fileEdit.textChanges.at(0).span.start;
-    const int insertPos = 14;
+    const int insertPos = 1;
     EXPECT_EQ(startPos1, insertPos);
     EXPECT_EQ(newText, expect);
     const std::string expected = R"(
-'use static'
 const newLocal: Int = 1 + 1;
 class test {
   a: string = "dfs";
@@ -1779,7 +1774,6 @@ class test {
 TEST_F(LspExtrSymblGetEditsTests, ExtractConstantViaPublicAPI3)
 {
     const std::string code = R"(
-'use static'
 
 class test {
   a: string = "dfs";
@@ -1787,8 +1781,8 @@ class test {
 }
 )";
 
-    const size_t spanStart = 70;
-    const size_t spanEnd = 75;
+    const size_t spanStart = 57;
+    const size_t spanEnd = 62;
 
     auto initializer = std::make_unique<Initializer>();
     auto *refactorContext = CreateExtractContext(initializer.get(), code, spanStart, spanEnd);
@@ -1811,11 +1805,10 @@ class test {
     std::string_view newText = fileEdit.textChanges.at(0).newText;
     std::string_view expect = "private readonly newProperty = 1 + 1;\n";
     auto startPos1 = fileEdit.textChanges.at(0).span.start;
-    const int insertPos = 48;
+    const int insertPos = 35;
     EXPECT_EQ(startPos1, insertPos);
     EXPECT_EQ(newText, expect);
     const std::string expected = R"(
-'use static'
 
 class test {
   a: string = "dfs";
@@ -1832,15 +1825,14 @@ class test {
 TEST_F(LspExtrSymblGetEditsTests, ExtractConstantViaPublicAPI2)
 {
     const std::string code = R"(
-'use static'
 
 const f = () => {
   return 1 + 1;
 };
 )";
 
-    const size_t spanStart = 41;
-    const size_t spanEnd = 47;
+    const size_t spanStart = 28;
+    const size_t spanEnd = 34;
 
     auto initializer = std::make_unique<Initializer>();
     auto *refactorContext = CreateExtractContext(initializer.get(), code, spanStart, spanEnd);
@@ -1862,11 +1854,10 @@ const f = () => {
     std::string_view newText = fileEdit.textChanges.at(0).newText;
     std::string_view expect = "const newLocal: Int = 1 + 1;";
     auto startPos1 = fileEdit.textChanges.at(0).span.start;
-    const int insertPos = 32;
+    const int insertPos = 19;
     EXPECT_EQ(startPos1, insertPos);
     EXPECT_EQ(newText, expect);
     const std::string expected = R"(
-'use static'
 
 const f = () => {
   const newLocal: Int = 1 + 1;
@@ -2023,8 +2014,7 @@ TEST_F(LspExtrSymblGetEditsTests, ExtractConstantViaGlobalPublicAPI)
 
 TEST_F(LspExtrSymblGetEditsTests, ExtractVariableFromMethodEncloseScope)
 {
-    const std::string code = R"('use static'
-
+    const std::string code = R"(
 class AccountingDepartment {
   name: string = '';
 
@@ -2033,8 +2023,7 @@ class AccountingDepartment {
   }
 }
 )";
-    const std::string expected = R"('use static'
-
+    const std::string expected = R"(
 class AccountingDepartment {
   name: string = '';
 
@@ -2069,6 +2058,9 @@ class AccountingDepartment {
     initializer->DestroyContext(refactorContext->context);
 }
 
+// Legacy dynamic-path coverage: an object-literal selection in a '.ets' file without the
+// 'use static' directive suppresses the global variable/constant actions. The '.ats'
+// static counterpart is covered by ActionsObjectLiteralInAtsSourceOffersGlobalConstant.
 TEST_F(LspExtrSymblGetEditsTests, ExtractVariableGlobalFromObjectLiteralAtTopLevel)
 {
     const std::string code = R"(
@@ -2080,7 +2072,8 @@ let i: I = { a: 1 }
     const size_t spanEnd = spanStart + std::string("{ a: 1 }").size();
 
     auto initializer = std::make_unique<Initializer>();
-    auto *refactorContext = CreateExtractContext(initializer.get(), code, spanStart, spanEnd);
+    auto *refactorContext =
+        CreateExtractContext(initializer.get(), code, spanStart, spanEnd, "ExtractVariableObjLiteral.ets");
 
     auto applicable = GetApplicableRefactorsImpl(refactorContext);
     ASSERT_TRUE(HasExecutableRefactorAction(applicable));
@@ -2296,8 +2289,7 @@ const kks = newFunction();
 
 TEST_F(LspExtrSymblGetEditsTests, ExtractMethodGlobal)
 {
-    const std::string code = R"('use static'
-
+    const std::string code = R"(
 function newFunction(a: number, b: number) {
     let c = a + b;
     return c;
@@ -2312,8 +2304,7 @@ class MyClass {
     }
 }
 )";
-    const std::string expected = R"('use static'
-
+    const std::string expected = R"(
 function newFunction_1(a: number, b: number): number {
     return a + b;
 }
@@ -2356,8 +2347,7 @@ class MyClass {
 
 TEST_F(LspExtrSymblGetEditsTests, ExtractMethodGlobalMultiLineRenameLoc)
 {
-    std::string code = R"('use static'
-
+    std::string code = R"(
 class MyClass {
 
   MyMethod(a: number, b: number) {
@@ -2402,8 +2392,7 @@ class MyClass {
 
 TEST_F(LspExtrSymblGetEditsTests, ExtractMethodHelperGlobalRenameLoc)
 {
-    const std::string code = R"('use static'
-
+    const std::string code = R"(
 class MyClass {
 
   MyMethod(a: number, b: number) {
@@ -2412,8 +2401,7 @@ class MyClass {
   }
 }
 )";
-    const std::string expected = R"('use static'
-
+    const std::string expected = R"(
 function newFunction(a: number, b: number): number {
     return a + b;
 }
@@ -2446,8 +2434,7 @@ class MyClass {
 
 TEST_F(LspExtrSymblGetEditsTests, ExtractMethodHelperClassRenameLoc)
 {
-    const std::string code = R"('use static'
-
+    const std::string code = R"(
 class MyClass {
 
   MyMethod(a: number, b: number) {
@@ -2488,8 +2475,7 @@ class MyClass {
 TEST_F(LspExtrSymblGetEditsTests, ExtractMethodGlobalForRename)
 {
     const std::string code = std::string(K_EXTRACT_METHOD_GLOBAL_FOR_RENAME_CODE);
-    const std::string expected = R"('use static'
-
+    const std::string expected = R"(
 function newFunction_1(a: number, b: number): number {
   return a + b;
 }
@@ -2589,8 +2575,7 @@ class A {
 
 TEST_F(LspExtrSymblGetEditsTests, ExtractMethodClass)
 {
-    const std::string code = R"('use static'
-
+    const std::string code = R"(
 class MyClass {
 
     MyMethod(a: number, b: number) {
@@ -2600,8 +2585,7 @@ class MyClass {
     }
 }
 )";
-    const std::string expected = R"('use static'
-
+    const std::string expected = R"(
 class MyClass {
 
     MyMethod(a: number, b: number) {
@@ -2985,8 +2969,7 @@ TEST_F(LspExtrSymblGetEditsTests, ExtractMethodNestedNamespaceMultiStatementsLin
 
 TEST_F(LspExtrSymblGetEditsTests, ExtractVariableForSpecialCharacters)
 {
-    const std::string code = R"('use static'
-
+    const std::string code = R"(
 class AccountingDepartment {
     //中文测试
     name: string = '中文测试';
@@ -2997,8 +2980,7 @@ class AccountingDepartment {
     }
 }
 )";
-    const std::string expected = R"('use static'
-
+    const std::string expected = R"(
 class AccountingDepartment {
     //中文测试
     name: string = '中文测试';
@@ -3046,8 +3028,7 @@ class AccountingDepartment {
 
 TEST_F(LspExtrSymblGetEditsTests, ExtractMethodForSpecialCharacters)
 {
-    const std::string code = R"('use static'
-
+    const std::string code = R"(
 class MyClass {
     //中文测试
     MyMethod(a: string, b: number) {
@@ -3057,8 +3038,7 @@ class MyClass {
     }
 }
 )";
-    const std::string expected = R"('use static'
-
+    const std::string expected = R"(
 class MyClass {
     //中文测试
     MyMethod(a: string, b: number) {

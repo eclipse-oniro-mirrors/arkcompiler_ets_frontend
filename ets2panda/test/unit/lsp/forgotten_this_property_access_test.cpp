@@ -64,7 +64,7 @@ private:
 TEST_F(ForgottenThisPropertyAccessTests, DISABLED_TestForgottenThisPropertyAccess_BasicCase)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("ForgottenThisPropertyAccess_Basic.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("ForgottenThisPropertyAccess_Basic.ats", ES2PANDA_STATE_CHECKED,
                                                       R"(class Person {
 name = "Alice";
 greet() {
@@ -86,7 +86,7 @@ console.log(name);
 
     ASSERT_TRUE(foundPropAccessError);
 
-    std::string expectedFileName = "ForgottenThisPropertyAccess_Basic.ets";
+    std::string expectedFileName = "ForgottenThisPropertyAccess_Basic.ats";
     const size_t start = LineColToPos(ctx, 4, 13);
     const size_t length = 4;
     std::vector<int> errorCodes(ERROR_CODES.begin(), ERROR_CODES.end());
@@ -112,7 +112,7 @@ TEST_F(ForgottenThisPropertyAccessTests, DISABLED_TestForgottenThisPropertyAcces
 {
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("ForgottenThisPropertyAccess_Multiple.ets", ES2PANDA_STATE_CHECKED,
+        initializer.CreateContext("ForgottenThisPropertyAccess_Multiple.ats", ES2PANDA_STATE_CHECKED,
                                   R"(class Person {
 name = "Alice";
 age = 25;
@@ -128,7 +128,7 @@ console.log(name + " is " + age);
     constexpr size_t EXPECTED_DIAGNOSTIC_COUNT = 2;
     ASSERT_GE(diagnostics.size(), EXPECTED_DIAGNOSTIC_COUNT);
 
-    std::string expectedFileName = "ForgottenThisPropertyAccess_Multiple.ets";
+    std::string expectedFileName = "ForgottenThisPropertyAccess_Multiple.ats";
     const size_t start1 = LineColToPos(ctx, 5, 13);
     const size_t start2 = LineColToPos(ctx, 5, 29);
     const size_t length = 4;

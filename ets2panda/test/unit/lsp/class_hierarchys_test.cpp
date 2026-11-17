@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -119,7 +119,7 @@ TEST_F(LspClassHierarchiesTests, GetClassHierarchiesImpl_001)
     constexpr size_t expectedInfoCount = 5;
     constexpr size_t tokenOffset = 600;
 
-    std::vector<std::string> fileNames = {"GetClassHierarchiesImpl_001_file1.ets"};
+    std::vector<std::string> fileNames = {"GetClassHierarchiesImpl_001_file1.ats"};
 
     auto filePaths = CreateTempFile(fileNames, fileContents);
     std::vector<ark::es2panda::SourceFile> sourceFiles;
@@ -144,7 +144,7 @@ TEST_F(LspClassHierarchiesTests, GetClassHierarchiesImpl_002)
     constexpr size_t expectedInfoCount = 5;
     constexpr size_t tokenOffset = 1100;
 
-    std::vector<std::string> fileNames = {"GetClassHierarchiesImpl_002_file1.ets"};
+    std::vector<std::string> fileNames = {"GetClassHierarchiesImpl_002_file1.ats"};
 
     auto filePaths = CreateTempFile(fileNames, fileContents);
     std::vector<ark::es2panda::SourceFile> sourceFiles;
@@ -169,7 +169,7 @@ TEST_F(LspClassHierarchiesTests, GetClassHierarchiesImpl_003)
     constexpr size_t expectedInfoCount = 7;
     constexpr size_t tokenOffset = 101;  // Note: here will get interface decl: `Iaaa`
 
-    std::vector<std::string> fileNames = {"GetClassHierarchiesImpl_003_file1.ets"};
+    std::vector<std::string> fileNames = {"GetClassHierarchiesImpl_003_file1.ats"};
 
     auto filePaths = CreateTempFile(fileNames, fileContents);
     std::vector<ark::es2panda::SourceFile> sourceFiles;
@@ -194,7 +194,7 @@ TEST_F(LspClassHierarchiesTests, GetClassHierarchiesImpl_004)
     constexpr size_t expectedInfoCount = 7;
     constexpr size_t tokenOffset = 130;
 
-    std::vector<std::string> fileNames = {"GetClassHierarchiesImpl_004_file1.ets"};
+    std::vector<std::string> fileNames = {"GetClassHierarchiesImpl_004_file1.ats"};
 
     auto filePaths = CreateTempFile(fileNames, fileContents);
     std::vector<ark::es2panda::SourceFile> sourceFiles;
@@ -219,7 +219,7 @@ TEST_F(LspClassHierarchiesTests, GetClassHierarchiesImpl_005)
     constexpr size_t expectedInfoCount = 5;
     constexpr size_t tokenOffset = 1000;
 
-    std::vector<std::string> fileNames = {"GetClassHierarchiesImpl_005_file1.ets"};
+    std::vector<std::string> fileNames = {"GetClassHierarchiesImpl_005_file1.ats"};
 
     auto filePaths = CreateTempFile(fileNames, fileContents);
     std::vector<ark::es2panda::SourceFile> sourceFiles;
@@ -350,13 +350,13 @@ TEST_F(LspClassHierarchiesTests, GetClassHierarchiesImpl_006)
     constexpr size_t expectedInfoCount = 8;
     constexpr size_t tokenOffset = 80;
 
-    std::vector<std::string> fileNames = {"GetClassHierarchiesImpl_006_Caa.ets",
-                                          "GetClassHierarchiesImpl_006_Caaa_Caab.ets",
-                                          "GetClassHierarchiesImpl_006_Caaaa_Caaab_Caaba_Caabb.ets",
-                                          "GetClassHierarchiesImpl_006_Iaa.ets",
-                                          "GetClassHierarchiesImpl_006_Iaaa_Iaab.ets",
-                                          "GetClassHierarchiesImpl_006_Iaaaa_Iaaab.ets",
-                                          "GetClassHierarchiesImpl_006_Test.ets"};
+    std::vector<std::string> fileNames = {"GetClassHierarchiesImpl_006_Caa.ats",
+                                          "GetClassHierarchiesImpl_006_Caaa_Caab.ats",
+                                          "GetClassHierarchiesImpl_006_Caaaa_Caaab_Caaba_Caabb.ats",
+                                          "GetClassHierarchiesImpl_006_Iaa.ats",
+                                          "GetClassHierarchiesImpl_006_Iaaa_Iaab.ats",
+                                          "GetClassHierarchiesImpl_006_Iaaaa_Iaaab.ats",
+                                          "GetClassHierarchiesImpl_006_Test.ats"};
     auto filePaths = CreateTempFile(fileNames, fileContentsDisributed);
     std::vector<ark::es2panda::SourceFile> sourceFiles;
     for (size_t i = 0; i < filePaths.size(); ++i) {

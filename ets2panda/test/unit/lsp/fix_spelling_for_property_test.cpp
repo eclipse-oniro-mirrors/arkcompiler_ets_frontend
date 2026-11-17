@@ -80,7 +80,7 @@ private:
 // Test: misspelled field name "nam" should suggest "name"
 TEST_F(FixSpellingForPropertyTests, TestFixSpellingForPropertySuggestField)
 {
-    std::vector<std::string> fileNames = {"TestFixSpellingForPropertySuggestField.ets"};
+    std::vector<std::string> fileNames = {"TestFixSpellingForPropertySuggestField.ats"};
     std::vector<std::string> fileContents = {R"(
 class MyClass {
     name: string = "hello";
@@ -128,7 +128,7 @@ function foo(): void {
 // Test: misspelled method name "myMetho" should suggest "myMethod"
 TEST_F(FixSpellingForPropertyTests, TestFixSpellingForPropertySuggestMethod)
 {
-    std::vector<std::string> fileNames = {"TestFixSpellingForPropertySuggestMethod.ets"};
+    std::vector<std::string> fileNames = {"TestFixSpellingForPropertySuggestMethod.ats"};
     std::vector<std::string> fileContents = {R"(
 class MyClass {
     myMethod(): void {}
@@ -175,7 +175,7 @@ function foo(): void {
 // Test: no similar property found should return empty result
 TEST_F(FixSpellingForPropertyTests, TestFixSpellingForPropertyNoMatch)
 {
-    std::vector<std::string> fileNames = {"TestFixSpellingForPropertyNoMatch.ets"};
+    std::vector<std::string> fileNames = {"TestFixSpellingForPropertyNoMatch.ats"};
     std::vector<std::string> fileContents = {R"(
 class MyClass {
     name: string = "hello";
@@ -215,7 +215,7 @@ function foo(): void {
 // Test: inherited property from base class should be suggested
 TEST_F(FixSpellingForPropertyTests, TestFixSpellingForPropertyInherited)
 {
-    std::vector<std::string> fileNames = {"TestFixSpellingForPropertyInherited.ets"};
+    std::vector<std::string> fileNames = {"TestFixSpellingForPropertyInherited.ats"};
     std::vector<std::string> fileContents = {R"(
 class Base {
     baseValue: number = 42;
@@ -265,7 +265,7 @@ function foo(): void {
 // Test: no similar property found on assignment target should not suggest spelling fix
 TEST_F(FixSpellingForPropertyTests, TestFixSpellingForPropertyAssignmentNoMatch)
 {
-    std::vector<std::string> fileNames = {"TestFixSpellingForPropertyAssignmentNoMatch.ets"};
+    std::vector<std::string> fileNames = {"TestFixSpellingForPropertyAssignmentNoMatch.ats"};
     std::vector<std::string> fileContents = {R"(
 class MyClass {
     myField: number = 0;

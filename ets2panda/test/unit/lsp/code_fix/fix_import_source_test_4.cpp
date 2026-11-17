@@ -67,7 +67,7 @@ private:
 // unresolved-reference diagnostic the combined result carries no edits.
 TEST_F(FixImportSourceTest1, FixAllEntryIsStubAndReturnsNoChanges)
 {
-    std::vector<std::string> fileNames = {"fix_all_consumer.ets"};
+    std::vector<std::string> fileNames = {"fix_all_consumer.ats"};
     std::vector<std::string> fileContents = {
         R"(function main(): void {
     let r = unknownSymbol(5);
@@ -91,7 +91,7 @@ TEST_F(FixImportSourceTest1, FixAllEntryIsStubAndReturnsNoChanges)
 // Test: no fix should be offered when there is no indexed source for the unresolved symbol
 TEST_F(FixImportSourceTest1, NoFixWhenNoIndexedSourceAvailable)
 {
-    std::vector<std::string> fileNames = {"no_source_consumer.ets"};
+    std::vector<std::string> fileNames = {"no_source_consumer.ats"};
     std::vector<std::string> fileContents = {
         R"(function main(): void {
     let r = unknownSymbol(5);

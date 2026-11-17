@@ -158,7 +158,7 @@ TEST_F(LspCrlfUnicodeBoundaryTests, FormatDocumentWithCrlfLineEndings)
     // CC-OFFNXT(G.FMT.16-CPP) test logic
     std::string testCode = "function add(x:number,y:number):number{\r\nreturn x+y;\r\n}\r\n";
 
-    auto tempFiles = CreateTempFile({"format_crlf.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"format_crlf.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -193,7 +193,7 @@ TEST_F(LspCrlfUnicodeBoundaryTests, FormatDocumentWithLfLineEndings)
     // CC-OFFNXT(G.FMT.16-CPP) test logic
     std::string testCode = "function add(x:number,y:number):number{\nreturn x+y;\n}\n";
 
-    auto tempFiles = CreateTempFile({"format_lf.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"format_lf.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -226,7 +226,7 @@ TEST_F(LspCrlfUnicodeBoundaryTests, GetTouchingTokenWithChineseStringLiteral)
     const std::string source = "let msg = \"中文测试\";\nlet foo = 1;\nfoo;\n";
 
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("unicode_token.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("unicode_token.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     // Position at the usage of "foo;" (the second occurrence).
@@ -247,7 +247,7 @@ TEST_F(LspCrlfUnicodeBoundaryTests, GetTouchingTokenAfterEmojiContent)
     const std::string source = "let emoji = \"😀\";\nlet bar = 2;\nbar;\n";
 
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("emoji_token.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("emoji_token.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     const auto barUsage = source.find("bar;");
@@ -267,7 +267,7 @@ TEST_F(LspCrlfUnicodeBoundaryTests, GetDefinitionWithChineseCommentPreservesOffs
     const std::string source = "// 中文注释\nlet target: number = 1;\nfunction use(): number {\n  return target;\n}\n";
 
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("unicode_def.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("unicode_def.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     LSPAPI const *lspApi = GetImpl();

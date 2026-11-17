@@ -28,7 +28,7 @@ import type { Context } from './types';
 
 // CC-OFFNXT(G.NAM.01) project code style
 export class global {
-  public static filePath: string = './examples/input/main.ets';
+  public static filePath: string = './examples/input/main.ats';
 
   private static _config?: KNativePointer;
   public static set config(config: KNativePointer) {

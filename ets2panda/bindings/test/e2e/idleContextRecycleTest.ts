@@ -488,7 +488,7 @@ describe('idleContextRecycleTest', () => {
 
     const quickInfoModuleName = 'getQuickInfoAtPosition';
     const lsp = getLsp(quickInfoModuleName);
-    const testFile = getRealPath(quickInfoModuleName, 'getQuickInfoAtPosition1.ets');
+    const testFile = getRealPath(quickInfoModuleName, 'getQuickInfoAtPosition1.ats');
     const source = fs.readFileSync(testFile, 'utf8');
 
     try {
@@ -500,7 +500,7 @@ describe('idleContextRecycleTest', () => {
       expect(lsp.isIdleRecycleTimerActive()).toBe(false);
 
       // Verify getQuickInfoAtPosition succeeds on recycled context
-      const res = lsp.getQuickInfoAtPosition(testFile, 639);
+      const res = lsp.getQuickInfoAtPosition(testFile, 626);
       expect(res).toBeDefined();
       expect(res?.kind).toBe('enum member');
     } finally {
@@ -524,7 +524,7 @@ describe('idleContextRecycleTest', () => {
       { name: 'library', moduleType: 'har', srcPath: 'library' }
     ];
     const lsp = getMultiModuleLsp(importFixProjectName, modules, []);
-    const file = getRealPath(importFixProjectName, 'entry/Page.ets');
+    const file = getRealPath(importFixProjectName, 'entry/Page.ats');
     const source = fs.readFileSync(file, 'utf8');
 
     try {
@@ -532,7 +532,7 @@ describe('idleContextRecycleTest', () => {
       //    import fix consumes (kit API info, project-wide symbol index).
       lsp.initAstCache();
 
-      // 2. The IDE opens/edits Page.ets: it becomes the active cache entry.
+      // 2. The IDE opens/edits Page.ats: it becomes the active cache entry.
       lsp.modifyFilesMap(file, { newDoc: source });
       expect(lsp.isIdleRecycleTimerActive()).toBe(true);
 

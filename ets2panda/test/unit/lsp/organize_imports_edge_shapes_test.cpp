@@ -27,8 +27,8 @@ class OrganizeImportsEdgeShapesTests : public LSPAPITests {};
 
 // LSP_COVERAGE_V5 P3 tail batch - every test cites its target arm in
 // ets2panda/lsp/src/organize_imports.cpp.
-// NOTE: every module FILE name equals its import specifier + ".ets" (e.g.
-// './edge_named' <-> edge_named.ets); a mismatch silently yields an unresolved
+// NOTE: every module FILE name equals its import specifier + ".ats" (e.g.
+// './edge_named' <-> edge_named.ats); a mismatch silently yields an unresolved
 // module with unbound import specifiers and meaningless results.
 
 // OI-EDGE-01: side-effect import form.  The ETS grammar PROHIBITS the pure
@@ -42,7 +42,7 @@ class OrganizeImportsEdgeShapesTests : public LSPAPITests {};
 // is left untouched by the rewrite.  Measured-then-pinned exact TextChange.
 TEST_F(OrganizeImportsEdgeShapesTests, SideEffectFormNotInOrganizeSpan)
 {
-    std::vector<std::string> files = {"edge_side_main.ets", "edge_side_effect.ets", "edge_named.ets"};
+    std::vector<std::string> files = {"edge_side_main.ats", "edge_side_effect.ats", "edge_named.ats"};
     std::vector<std::string> texts = {
         R"(import { Foo } from './edge_named';
 import './edge_side_effect';
@@ -75,7 +75,7 @@ let foo: Foo = new Foo();)",
 // (newText == "", span == the import declaration).  Exact drop pin.
 TEST_F(OrganizeImportsEdgeShapesTests, AllSpecifiersUnusedWholeImportDropped)
 {
-    std::vector<std::string> files = {"edge_unused_main.ets", "edge_unused_mod.ets"};
+    std::vector<std::string> files = {"edge_unused_main.ats", "edge_unused_mod.ats"};
     std::vector<std::string> texts = {
         R"(import { Gone } from './edge_unused_mod';
 let other = 1;
@@ -105,7 +105,7 @@ other;)",
 // touched by the edit.  The named import with a real usage survives verbatim.
 TEST_F(OrganizeImportsEdgeShapesTests, ReExportStatementSkippedAndUntouched)
 {
-    std::vector<std::string> files = {"edge_reexp_main.ets", "edge_reexp.ets"};
+    std::vector<std::string> files = {"edge_reexp_main.ats", "edge_reexp.ats"};
     std::vector<std::string> texts = {
         R"(import { Bar } from './edge_reexp';
 export { Foo } from './edge_reexp';
@@ -141,7 +141,7 @@ export class Bar { value: number = 2; })"};
 // std::string equality) and is dropped.
 TEST_F(OrganizeImportsEdgeShapesTests, NamespaceQualifiedTypeUseKeepsOnlyUsedNs)
 {
-    std::vector<std::string> files = {"edge_ns_main.ets", "edge_ns.ets"};
+    std::vector<std::string> files = {"edge_ns_main.ats", "edge_ns.ats"};
     std::vector<std::string> texts = {
         R"(import * as NS1 from './edge_ns';
 import * as AB from './edge_ns';
@@ -180,7 +180,7 @@ let t: NS1.T = "hello";)",
 // found == false and the import is removed.
 TEST_F(OrganizeImportsEdgeShapesTests, ShadowedLocalNameImportJudgedUnused)
 {
-    std::vector<std::string> files = {"edge_shadow_main.ets", "edge_shadow.ets"};
+    std::vector<std::string> files = {"edge_shadow_main.ats", "edge_shadow.ats"};
     std::vector<std::string> texts = {
         R"(import { foo } from './edge_shadow';
 class K {
@@ -218,7 +218,7 @@ let v2 = g(1);)",
 // Expected rewrite: "import Foo, { C, one as uno } from './edge_defmid';"
 TEST_F(OrganizeImportsEdgeShapesTests, ExtractDefaultImportDefaultMiddleWithAlias)
 {
-    std::vector<std::string> files = {"edge_defmid_main.ets", "edge_defmid.ets"};
+    std::vector<std::string> files = {"edge_defmid_main.ats", "edge_defmid.ats"};
     std::vector<std::string> texts = {
         R"(import { C, Foo, one as uno } from './edge_defmid';
 let c: number = C;
@@ -252,7 +252,7 @@ export default Foo;)"};
 // Expected rewrite: "import Foo, { one as uno } from './edge_deflast';"
 TEST_F(OrganizeImportsEdgeShapesTests, ExtractDefaultImportDefaultLastSkipsTrailingComma)
 {
-    std::vector<std::string> files = {"edge_deflast_main.ets", "edge_deflast.ets"};
+    std::vector<std::string> files = {"edge_deflast_main.ats", "edge_deflast.ats"};
     std::vector<std::string> texts = {
         R"(import { one as uno, Foo } from './edge_deflast';
 let foo: Foo = new Foo();
@@ -286,7 +286,7 @@ export default Foo;)"};
 // byte-for-byte, including the preserved comment gap.
 TEST_F(OrganizeImportsEdgeShapesTests, MultiImportCommentBridgeExactTextChange)
 {
-    std::vector<std::string> files = {"edge_multi_main.ets", "edge_multi_a.ets", "edge_multi_b.ets"};
+    std::vector<std::string> files = {"edge_multi_main.ats", "edge_multi_a.ats", "edge_multi_b.ats"};
     std::vector<std::string> texts = {
         R"(import { A } from './edge_multi_a';
 // bridge comment

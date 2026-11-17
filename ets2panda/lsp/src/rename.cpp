@@ -115,8 +115,10 @@ bool IsDefinedInLibraryFile(const ir::AstNode *node, const std::string &pandaLib
             etsPath = etsPath.substr(0, pos);
         }
     }
+    // Walking up may exhaust the path (a shallow library root): an empty prefix would
+    // substring-match every file and reject all renames, so only compare real prefixes.
     // check etsPath in openharmony sdk
-    if (filePath.find(etsPath) != std::string::npos) {
+    if (!etsPath.empty() && filePath.find(etsPath) != std::string::npos) {
         return true;
     }
     std::string oh = "openharmony";
@@ -124,7 +126,7 @@ bool IsDefinedInLibraryFile(const ir::AstNode *node, const std::string &pandaLib
     if (pos != std::string::npos) {
         etsPath.replace(pos, oh.size(), "hms");
         // check etsPath in hms sdk
-        if (filePath.find(etsPath) != std::string::npos) {
+        if (!etsPath.empty() && filePath.find(etsPath) != std::string::npos) {
             return true;
         }
     }

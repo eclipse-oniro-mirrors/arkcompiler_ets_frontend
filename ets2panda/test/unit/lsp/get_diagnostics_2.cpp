@@ -93,7 +93,7 @@ private:
 TEST_F(LspDiagnosticsTests2, DiagnosticCodeCalculationBySeverityClass)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("DiagnosticCodeCalculationBySeverityClass.ets",
+    es2panda_Context *ctx = initializer.CreateContext("DiagnosticCodeCalculationBySeverityClass.ats",
                                                       ES2PANDA_STATE_CHECKED, R"(const a: number = "hello";)");
     ASSERT_NE(ctx, nullptr);
     LSPAPI const *lspApi = GetImpl();
@@ -108,7 +108,7 @@ TEST_F(LspDiagnosticsTests2, DiagnosticCodeCalculationBySeverityClass)
 
     Initializer initializer2 = Initializer();
     es2panda_Context *ctx2 =
-        initializer2.CreateContext("DiagnosticCodeCalculationSyntax.ets", ES2PANDA_STATE_CHECKED, R"(let x = ;)");
+        initializer2.CreateContext("DiagnosticCodeCalculationSyntax.ats", ES2PANDA_STATE_CHECKED, R"(let x = ;)");
     ASSERT_NE(ctx2, nullptr);
     auto syntacticResult = lspApi->getSyntacticDiagnostics(ctx2);
     initializer2.DestroyContext(ctx2);
@@ -125,7 +125,7 @@ TEST_F(LspDiagnosticsTests2, DiagnosticCodeCalculationBySeverityClass)
 // Warning diagnostics must use DiagnosticType::WARNING * 1000 + id and Warning severity.
 TEST_F(LspDiagnosticsTests2, WarningDiagnosticCodeCalculation)
 {
-    std::vector<std::string> files = {"WarningDiagnosticCodeCalculation.ets"};
+    std::vector<std::string> files = {"WarningDiagnosticCodeCalculation.ats"};
     std::vector<std::string> texts = {R"(
 let a: number = 1;
 export { a };
@@ -154,7 +154,7 @@ console.log(a);
 TEST_F(LspDiagnosticsTests2, MessageParameterSubstitution)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("MessageParameterSubstitution.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("MessageParameterSubstitution.ats", ES2PANDA_STATE_CHECKED,
                                                       R"(const a: number = "hello";)");
     ASSERT_NE(ctx, nullptr);
     LSPAPI const *lspApi = GetImpl();
@@ -169,7 +169,7 @@ TEST_F(LspDiagnosticsTests2, MessageParameterSubstitution)
 TEST_F(LspDiagnosticsTests2, SeverityClassification)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("SeverityClassification.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("SeverityClassification.ats", ES2PANDA_STATE_CHECKED,
                                                       R"(const a: number = "hello";
 let x = ;)");
     ASSERT_NE(ctx, nullptr);
@@ -183,7 +183,7 @@ let x = ;)");
     ASSERT_GE(syntacticResult.diagnostic.size(), 1U);
     EXPECT_EQ(syntacticResult.diagnostic[0].severity_, DiagnosticSeverity::Error);
 
-    std::vector<std::string> files = {"SeverityClassificationWarning.ets"};
+    std::vector<std::string> files = {"SeverityClassificationWarning.ats"};
     std::vector<std::string> texts = {R"(
 let a: number = 1;
 export { a };
@@ -222,7 +222,7 @@ TEST_F(LspDiagnosticsTests2, RangeCoversOffendingTokenExactly)
     const std::string source = R"(const a: number = "hello";)";
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("RangeCoversOffendingTokenExactly.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("RangeCoversOffendingTokenExactly.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     LSPAPI const *lspApi = GetImpl();
     auto result = lspApi->getSemanticDiagnostics(ctx);
@@ -245,7 +245,7 @@ TEST_F(LspDiagnosticsTests2, RangeCoversOffendingTokenExactly)
 // Diagnostic range must exactly cover the duplicate export statement and match the codefix span.
 TEST_F(LspDiagnosticsTests2, RangeCoversDuplicateExportStatement)
 {
-    std::vector<std::string> files = {"RangeCoversDuplicateExportStatement.ets"};
+    std::vector<std::string> files = {"RangeCoversDuplicateExportStatement.ats"};
     std::vector<std::string> texts = {R"(
 let a: number = 1;
 export { a };
@@ -291,7 +291,7 @@ console.log(a);
 TEST_F(LspDiagnosticsTests2, SourceFieldContainsTokenText)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("SourceFieldContainsTokenText.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("SourceFieldContainsTokenText.ats", ES2PANDA_STATE_CHECKED,
                                                       R"(const a: number = "hello";)");
     ASSERT_NE(ctx, nullptr);
     LSPAPI const *lspApi = GetImpl();
@@ -306,7 +306,7 @@ TEST_F(LspDiagnosticsTests2, SourceFieldContainsTokenText)
 TEST_F(LspDiagnosticsTests2, MultipleDiagnosticsStableOrdering)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("MultipleDiagnosticsStableOrdering.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("MultipleDiagnosticsStableOrdering.ats", ES2PANDA_STATE_CHECKED,
                                                       R"(const a: number = "hello";
 const b: string = 42;
 const c: boolean = "not bool";)");
@@ -341,7 +341,7 @@ const c: boolean = "not bool";)");
 TEST_F(LspDiagnosticsTests2, IncompleteSyntaxDoesNotCrash)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("IncompleteSyntaxDoesNotCrash.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("IncompleteSyntaxDoesNotCrash.ats", ES2PANDA_STATE_CHECKED,
                                                       R"(function add(a: number, b: number {
     return a + b;
 )");
@@ -367,7 +367,7 @@ TEST_F(LspDiagnosticsTests2, RangeNearEofDoesNotOverflow)
     const std::string source = "let x: number = \"hello\"";
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("RangeNearEofDoesNotOverflow.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("RangeNearEofDoesNotOverflow.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     LSPAPI const *lspApi = GetImpl();
     auto result = lspApi->getSemanticDiagnostics(ctx);
@@ -386,7 +386,7 @@ TEST_F(LspDiagnosticsTests2, RangeNearEofDoesNotOverflow)
 // An export-only file must not produce semantic or syntactic diagnostics.
 TEST_F(LspDiagnosticsTests2, ExportOnlyFileNoDiagnostics)
 {
-    std::vector<std::string> files = {"ExportOnlyModule.ets", "export_only_consumer.ets"};
+    std::vector<std::string> files = {"ExportOnlyModule.ats", "export_only_consumer.ats"};
     std::vector<std::string> texts = {R"(export function foo(): number {
     return 1;
 }
@@ -411,7 +411,7 @@ foo();)"};
 // Duplicate import diagnostic must carry the token range and the codefix must remove that token.
 TEST_F(LspDiagnosticsTests2, DuplicateImportDiagnosticRangeMatchesCodeFix)
 {
-    std::vector<std::string> files = {"DuplicateImportDiagnosticRangeMatchesCodeFix.ets", "module1.ets"};
+    std::vector<std::string> files = {"DuplicateImportDiagnosticRangeMatchesCodeFix.ats", "module1.ats"};
     std::vector<std::string> texts = {R"(
 import { A, A } from './module1';
 console.log(A);
@@ -457,7 +457,7 @@ console.log(A);
 // Compiler options diagnostics must report invalid fields of arktsconfig.json.
 TEST_F(LspDiagnosticsTests2, CompilerOptionsDiagnosticsInvalidField)
 {
-    std::vector<std::string> files = {"compiler_options_invalid_field_main.ets", "arktsconfig.json"};
+    std::vector<std::string> files = {"compiler_options_invalid_field_main.ats", "arktsconfig.json"};
     std::vector<std::string> texts = {R"(
 function A(a: number, b: number) {
     return a + b;
@@ -493,7 +493,7 @@ function A(a: number, b: number) {
 // Missing arktsconfig.json must be surfaced as a compiler-options diagnostic.
 TEST_F(LspDiagnosticsTests2, CompilerOptionsDiagnosticsMissingArkTsConfig)
 {
-    std::vector<std::string> files = {"compiler_options_missing_config_main.ets"};
+    std::vector<std::string> files = {"compiler_options_missing_config_main.ats"};
     std::vector<std::string> texts = {R"(function main(): void {})"};
     auto filePaths = CreateTempFile(files, texts);
     ASSERT_EQ(filePaths.size(), files.size());
@@ -523,7 +523,7 @@ TEST_F(LspDiagnosticsTests2, CompilerOptionsDiagnosticsMissingArkTsConfig)
 // Compiler options diagnostics must report invalid paths of arktsconfig.json.
 TEST_F(LspDiagnosticsTests2, CompilerOptionsDiagnosticsInvalidPath)
 {
-    std::vector<std::string> files = {"compiler_options_invalid_path_main.ets", "arktsconfig.json"};
+    std::vector<std::string> files = {"compiler_options_invalid_path_main.ats", "arktsconfig.json"};
     std::vector<std::string> texts = {R"(
 function A(a: number, b: number) {
     return a + b;
@@ -566,7 +566,7 @@ function A(a: number, b: number) {
 // A cancellation-requested token must make getCompilerOptionsDiagnostics return no diagnostics.
 TEST_F(LspDiagnosticsTests2, CompilerOptionsDiagnosticsCancellation)
 {
-    std::vector<std::string> files = {"compiler_options_cancellation_main.ets", "arktsconfig.json"};
+    std::vector<std::string> files = {"compiler_options_cancellation_main.ats", "arktsconfig.json"};
     std::vector<std::string> texts = {R"(
 function A(a: number, b: number) {
     return a + b;

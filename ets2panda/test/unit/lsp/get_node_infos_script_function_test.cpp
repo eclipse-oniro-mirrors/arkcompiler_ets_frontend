@@ -31,7 +31,7 @@ TEST_F(LspGetNodeInfoScriptFunctionTests, GetScriptFunctionInfo_Simple_TEST)
     const std::string sourceCode = R"(function test() {}
 )";
     es2panda_Context *contexts =
-        initializer.CreateContext("ScriptFunctionInfo.ets", ES2PANDA_STATE_PARSED, sourceCode.c_str());
+        initializer.CreateContext("ScriptFunctionInfo.ats", ES2PANDA_STATE_PARSED, sourceCode.c_str());
     LSPAPI const *lspApi = GetImpl();
     const size_t errorOffset = 20;
     auto result = lspApi->getNodeInfosByDefinitionData(contexts, nullptr, errorOffset);
@@ -58,7 +58,7 @@ TEST_F(LspGetNodeInfoScriptFunctionTests, GetScriptFunctionInfo_Arrow_TEST)
 function add(a: number, b: number): number { return a + b; }
 )";
     es2panda_Context *contexts =
-        initializer.CreateContext("ScriptFunctionInfo.ets", ES2PANDA_STATE_PARSED, sourceCode.c_str());
+        initializer.CreateContext("ScriptFunctionInfo.ats", ES2PANDA_STATE_PARSED, sourceCode.c_str());
     LSPAPI const *lspApi = GetImpl();
     const size_t offset = 10;
     const size_t expectedSize = 1;
@@ -83,7 +83,7 @@ async function fetchData(): Promise<string> {
 }
 )";
     es2panda_Context *contexts =
-        initializer.CreateContext("ScriptFunctionInfo.ets", ES2PANDA_STATE_PARSED, sourceCode.c_str());
+        initializer.CreateContext("ScriptFunctionInfo.ats", ES2PANDA_STATE_PARSED, sourceCode.c_str());
     LSPAPI const *lspApi = GetImpl();
     const size_t offset = 16;
     const size_t expectedSize = 1;

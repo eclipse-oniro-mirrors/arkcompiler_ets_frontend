@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -25,7 +25,7 @@ class LSPGetDefinitionAndBoundSpanTests : public LSPAPITests {};
 
 TEST_F(LSPGetDefinitionAndBoundSpanTests, GetDefinitionAndBoundSpan_FunctionReference)
 {
-    const auto fileName = "GetDefinitionAndBoundSpan1.ets";
+    const auto fileName = "GetDefinitionAndBoundSpan1.ats";
     const auto fileContent = R"(
 function sum(a: number, b: number): number {
     return a + b;
@@ -61,7 +61,7 @@ let total = sum(5, 10);
 
 TEST_F(LSPGetDefinitionAndBoundSpanTests, GetDefinitionAndBoundSpan_FunctionReferenceTwoFile)
 {
-    std::vector<std::string> fileNames = {"GetDefinitionAndBoundSpan_export.ets", "GetDefinitionAndBoundSpan2.ets"};
+    std::vector<std::string> fileNames = {"GetDefinitionAndBoundSpan_export.ats", "GetDefinitionAndBoundSpan2.ats"};
     std::vector<std::string> texts = {
         R"(export function A(a:number, b:number): number {
   return a + b;
@@ -70,7 +70,7 @@ export function B(a:number, b:number): number {
   return a + b;
 })",
         R"(import {A} from "./GetDefinitionAndBoundSpan_export";
-import {B} from "./GetDefinitionAndBoundSpan_export.ets";
+import {B} from "./GetDefinitionAndBoundSpan_export.ats";
 A(1, 2);
 B(1, 2);)"};
 

@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -89,7 +89,7 @@ private:
 
 TEST_F(FixAddMissingNewOperatorTests, AddsNewKeywordToConstructorCall)
 {
-    std::vector<std::string> fileNames = {"AddNew_ToConstructorCall.ets"};
+    std::vector<std::string> fileNames = {"AddNew_ToConstructorCall.ats"};
     std::vector<std::string> fileContents = {R"(
 class Foo {}
 let a:Foo = Foo();
@@ -118,7 +118,7 @@ let a:Foo = Foo();
 
 TEST_F(FixAddMissingNewOperatorTests, AddsNew_WhenClassDeclarationUsedWithoutNew)
 {
-    std::vector<std::string> fileNames = {"AddNew_ToClassDeclarationCall.ets"};
+    std::vector<std::string> fileNames = {"AddNew_ToClassDeclarationCall.ats"};
     std::vector<std::string> fileContents = {R"(
 class Bar {}
 let b = Bar();
@@ -150,7 +150,7 @@ let b = Bar();
 
 TEST_F(FixAddMissingNewOperatorTests, AddsNew_ForMultipleCalls)
 {
-    std::vector<std::string> fileNames = {"AddNew_MultipleCalls.ets"};
+    std::vector<std::string> fileNames = {"AddNew_MultipleCalls.ats"};
     std::vector<std::string> fileContents = {R"(
 class Foo {}
 let x = Foo();
@@ -183,7 +183,7 @@ let y = Foo();
 
 TEST_F(FixAddMissingNewOperatorTests, SkipsValidNewCall)
 {
-    std::vector<std::string> fileNames = {"Skip_WhenAlreadyHasNew.ets"};
+    std::vector<std::string> fileNames = {"Skip_WhenAlreadyHasNew.ats"};
     std::vector<std::string> fileContents = {R"(
 class Foo {
     constructor() {}
@@ -210,7 +210,7 @@ const obj = new Foo();
 
 TEST_F(FixAddMissingNewOperatorTests, SkipsNonClassFunctionCalls)
 {
-    std::vector<std::string> fileNames = {"Skip_NonClassFunctionCalls.ets"};
+    std::vector<std::string> fileNames = {"Skip_NonClassFunctionCalls.ats"};
     std::vector<std::string> fileContents = {R"(
 function foo() {}
 foo();

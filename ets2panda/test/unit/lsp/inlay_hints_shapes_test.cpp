@@ -307,7 +307,7 @@ TEST_F(LSPInlayHintsShapesTests, VariableTypeHintLiteralMatrix)
     }
 })";
     Initializer initializer;
-    auto *ctx = initializer.CreateContext("inlay_var_matrix.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    auto *ctx = initializer.CreateContext("inlay_var_matrix.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *astContext = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     ASSERT_NE(astContext, nullptr);
@@ -353,7 +353,7 @@ function drive(): void {
     emptyArgsFn();
     let marker = 1;
 })";
-    auto files = std::vector<std::string> {"inlay_call_shapes.ets"};
+    auto files = std::vector<std::string> {"inlay_call_shapes.ats"};
     auto texts = std::vector<std::string> {source};
     auto filePaths = CreateTempFile(files, texts);
     ASSERT_EQ(filePaths.size(), 1U);
@@ -398,7 +398,7 @@ let iv = 7;
 let sv = "txt";
 let bv = true;)";
     Initializer initializer;
-    auto *ctx = initializer.CreateContext("inlay_save_to_list.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    auto *ctx = initializer.CreateContext("inlay_save_to_list.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *astContext = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     ASSERT_NE(astContext, nullptr);
@@ -450,7 +450,7 @@ let bv = true;)";
 // double-valued member, with each hint at the assignment end.
 TEST_F(LSPInlayHintsShapesTests, EnumMembersFirstMiddleLastAndDoubles)
 {
-    std::vector<std::string> files = {"inlay_enum_members.ets"};
+    std::vector<std::string> files = {"inlay_enum_members.ats"};
     std::vector<std::string> texts = {R"(enum NumShape {
     FIRST = 10,
     MID = 20,
@@ -510,7 +510,7 @@ let e = DblEnum.DA;)"};
 // -1 return (L198).
 TEST_F(LSPInlayHintsShapesTests, GetIndexForEnumNameArms)
 {
-    std::vector<std::string> files = {"inlay_enum_index.ets"};
+    std::vector<std::string> files = {"inlay_enum_index.ats"};
     std::vector<std::string> texts = {R"(class IndexShapes {
     beta: string = "beta";
     names = ["alpha", "beta"];
@@ -565,7 +565,7 @@ TEST_F(LSPInlayHintsShapesTests, GetIndexForEnumNameArms)
 // mixed class-property values and unrelated assignment do not expose enum member values.
 TEST_F(LSPInlayHintsShapesTests, EnumSaveGuardsDirect)
 {
-    std::vector<std::string> files = {"inlay_enum_guards.ets"};
+    std::vector<std::string> files = {"inlay_enum_guards.ats"};
     std::vector<std::string> texts = {R"(class GuardShapes {
     nums = [1, "two"];
     single = 5;
@@ -599,7 +599,7 @@ function guardDrive(x: number): void {
 // typed function tree, while parameter-name hints are emitted at the call arguments.
 TEST_F(LSPInlayHintsShapesTests, FunctionRelatedPreferenceMatrix)
 {
-    std::vector<std::string> files = {"inlay_fn_prefs.ets"};
+    std::vector<std::string> files = {"inlay_fn_prefs.ats"};
     std::vector<std::string> texts = {R"(function matrixFn(a: number, b: string): number {
     return a;
 }
@@ -648,7 +648,7 @@ function driveShapes(): void {
 // hint for this typed assignment and no-argument call.
 TEST_F(LSPInlayHintsShapesTests, ProcessNodePreferenceComboPrecedence)
 {
-    std::vector<std::string> files = {"inlay_combo_prefs.ets"};
+    std::vector<std::string> files = {"inlay_combo_prefs.ats"};
     std::vector<std::string> texts = {R"(enum ComboEnum {
     CA = 5
 }
@@ -701,7 +701,7 @@ class ComboShapes {
 // enum-preference flow combination is measured to stay silent for typed assignments.
 TEST_F(LSPInlayHintsShapesTests, EnumComboFlowAndSpanBoundaries)
 {
-    std::vector<std::string> files = {"inlay_span_bounds.ets"};
+    std::vector<std::string> files = {"inlay_span_bounds.ats"};
     // The class is declared first so the first traversal subtree (TryGetIncludingNode picks
     // the first overlapping child) contains the call expression.
     std::vector<std::string> texts = {R"(class PHolder {
@@ -737,7 +737,7 @@ enum PEnum {
 
     // Span boundaries over a function-shaped source (the lowered tree keeps the whole file
     // inside one ETSGLOBAL subtree): parameter-name hints through the flow.
-    std::vector<std::string> fnFiles = {"inlay_span_bounds_fn.ets"};
+    std::vector<std::string> fnFiles = {"inlay_span_bounds_fn.ats"};
     std::vector<std::string> fnTexts = {R"(function echoNum(n: number): number {
     return n;
 }
@@ -769,7 +769,7 @@ echoNum(7);)"};
 // cancelled run is measured against the identical non-cancelled run.
 TEST_F(LSPInlayHintsShapesTests, CancelledTokenStopsAtFirstCancellableNode)
 {
-    std::vector<std::string> files = {"inlay_cancel_stop.ets"};
+    std::vector<std::string> files = {"inlay_cancel_stop.ats"};
     std::vector<std::string> texts = {R"(function cancelFn(px: number): void {
 }
 function driveC(): void {

@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -49,7 +49,7 @@ protected:
     void RunCodeFixTest(const std::string &initialContent, const std::string &expectedContent, size_t errLine,
                         size_t errCol, size_t length = DEFAULT_LENGTH)
     {
-        std::vector<std::string> fileNames = {"test_case.ets"};
+        std::vector<std::string> fileNames = {"test_case.ats"};
         std::vector<std::string> fileContents = {initialContent};
 
         auto filePaths = CreateTempFile(fileNames, fileContents);

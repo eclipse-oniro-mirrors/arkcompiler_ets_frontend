@@ -51,7 +51,7 @@ TEST_F(LspReferencesInternalsTests, IsValidReference_TrueForIdentifier)
 {
     const std::string source = "let x = 1;";
     Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("ref01.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("ref01.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -75,7 +75,7 @@ TEST_F(LspReferencesInternalsTests, IsValidReference_FalseForLiteral)
 {
     const std::string source = "let x = 42;";
     Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("ref02.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("ref02.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -100,9 +100,9 @@ TEST_F(LspReferencesInternalsTests, IsValidReference_FalseForLiteral)
 TEST_F(LspReferencesInternalsTests, ResolveInfo_ReturnsReferenceInfo)
 {
     // Valid input: fileName and positionInfo in "filename:start:end" format
-    DeclInfoType validInfo = std::make_tuple("test.ets", "someContent:10:20");
+    DeclInfoType validInfo = std::make_tuple("test.ats", "someContent:10:20");
     auto refInfo = ResolveInfo(validInfo);
-    EXPECT_EQ(refInfo.fileName, "test.ets");
+    EXPECT_EQ(refInfo.fileName, "test.ats");
     EXPECT_EQ(refInfo.start, 10U);
     EXPECT_EQ(refInfo.length, 10U);  // 20 - 10 = 10
 
@@ -114,14 +114,14 @@ TEST_F(LspReferencesInternalsTests, ResolveInfo_ReturnsReferenceInfo)
     EXPECT_EQ(emptyRef.length, 0U);
 
     // Invalid position format (no colon) should produce default-constructed ReferenceInfo
-    DeclInfoType badPosInfo = std::make_tuple("test.ets", "noColonHere");
+    DeclInfoType badPosInfo = std::make_tuple("test.ats", "noColonHere");
     auto badRef = ResolveInfo(badPosInfo);
     EXPECT_TRUE(badRef.fileName.empty());
     EXPECT_EQ(badRef.start, 0U);
     EXPECT_EQ(badRef.length, 0U);
 
     // End < start should produce default-constructed ReferenceInfo
-    DeclInfoType reversedInfo = std::make_tuple("test.ets", "content:20:10");
+    DeclInfoType reversedInfo = std::make_tuple("test.ats", "content:20:10");
     auto reversedRef = ResolveInfo(reversedInfo);
     EXPECT_TRUE(reversedRef.fileName.empty());
     EXPECT_EQ(reversedRef.start, 0U);

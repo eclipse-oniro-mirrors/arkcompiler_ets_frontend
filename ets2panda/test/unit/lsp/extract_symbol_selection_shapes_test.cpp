@@ -156,9 +156,9 @@ TEST_F(ExtractSymbolSelectionShapesTests, SlashWrappedSelectionNormalizesToExpre
 
     Initializer initializer;
     auto *wrappedContext =
-        MakeContext(&initializer, "SlashWrapped.ets", code, wrappedStart, wrappedStart + slashWrapped.size());
+        MakeContext(&initializer, "SlashWrapped.ats", code, wrappedStart, wrappedStart + slashWrapped.size());
     ASSERT_NE(wrappedContext, nullptr);
-    auto *plainContext = MakeContext(&initializer, "SlashPlain.ets", code, plainStart, plainStart + plain.size());
+    auto *plainContext = MakeContext(&initializer, "SlashPlain.ats", code, plainStart, plainStart + plain.size());
     ASSERT_NE(plainContext, nullptr);
 
     const std::string refactorName = std::string(ark::es2panda::lsp::refactor_name::EXTRACT_VARIABLE_ACTION_NAME);
@@ -195,7 +195,7 @@ TEST_F(ExtractSymbolSelectionShapesTests, LeadingCommentWithoutCloserInsideSelec
     const size_t closerStar = code.find("*/", openPos);
     ASSERT_NE(closerStar, std::string::npos);
     Initializer initializer;
-    auto *refactorContext = MakeContext(&initializer, "LeadingNoCloser.ets", code, openPos, closerStar);
+    auto *refactorContext = MakeContext(&initializer, "LeadingNoCloser.ats", code, openPos, closerStar);
     ASSERT_NE(refactorContext, nullptr);
 
     auto applicable = GetApplicableRefactorsImpl(refactorContext);
@@ -216,7 +216,7 @@ TEST_F(ExtractSymbolSelectionShapesTests, StringLiteralCommentOpenerNeverTrims)
     // Select from the '/' inside the string literal through the closing quote.
     const size_t selectLen = code.find('"', openPos) + 1 - openPos;
     Initializer initializer;
-    auto *refactorContext = MakeContext(&initializer, "StringOpener.ets", code, openPos, openPos + selectLen);
+    auto *refactorContext = MakeContext(&initializer, "StringOpener.ats", code, openPos, openPos + selectLen);
     ASSERT_NE(refactorContext, nullptr);
 
     auto applicable = GetApplicableRefactorsImpl(refactorContext);
@@ -238,7 +238,7 @@ TEST_F(ExtractSymbolSelectionShapesTests, TrailingCloserBeforeSelectionStartStay
     ASSERT_NE(endPos, std::string::npos);
     const size_t selectEnd = endPos + 2;
     Initializer initializer;
-    auto *refactorContext = MakeContext(&initializer, "TrailingCloser.ets", code, notePos, selectEnd);
+    auto *refactorContext = MakeContext(&initializer, "TrailingCloser.ats", code, notePos, selectEnd);
     ASSERT_NE(refactorContext, nullptr);
 
     auto applicable = GetApplicableRefactorsImpl(refactorContext);
@@ -259,7 +259,7 @@ TEST_F(ExtractSymbolSelectionShapesTests, CommentOnlySelectionOffersNothing)
     ASSERT_NE(commentEnd, std::string::npos);
     const size_t selectEnd = commentEnd + 2;
     Initializer initializer;
-    auto *refactorContext = MakeContext(&initializer, "CommentOnly.ets", code, commentStart, selectEnd);
+    auto *refactorContext = MakeContext(&initializer, "CommentOnly.ats", code, commentStart, selectEnd);
     ASSERT_NE(refactorContext, nullptr);
 
     auto applicable = GetApplicableRefactorsImpl(refactorContext);
@@ -294,7 +294,7 @@ TEST_F(ExtractSymbolSelectionShapesTests, ParamsTextProbeFirstStatementIsFunctio
     const size_t start = code.find(target);
     ASSERT_NE(start, std::string::npos);
     Initializer initializer;
-    auto *refactorContext = MakeContext(&initializer, "ParamsProbe.ets", code, start, start + target.size());
+    auto *refactorContext = MakeContext(&initializer, "ParamsProbe.ats", code, start, start + target.size());
     ASSERT_NE(refactorContext, nullptr);
 
     auto applicable = GetApplicableRefactorsImpl(refactorContext);

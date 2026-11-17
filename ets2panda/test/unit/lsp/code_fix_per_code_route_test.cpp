@@ -104,7 +104,7 @@ TEST_F(CodeFixPerCodeRouteTests, ForgottenThisPropertyAccessPerCodeRoute)
         "}";
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("PerCodeForgottenThis.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("PerCodeForgottenThis.ats", ES2PANDA_STATE_CHECKED, source.c_str());
 
     // Bare `p` on line 4, column 9 (1-based); span covers exactly the identifier.
     const size_t start = LineColToPos(ctx, 4, 9);
@@ -121,7 +121,7 @@ TEST_F(CodeFixPerCodeRouteTests, ForgottenThisPropertyAccessPerCodeRoute)
     EXPECT_EQ(actions[0].additionalMessage_, "");
     EXPECT_TRUE(actions[0].commands_.empty());
     ASSERT_EQ(actions[0].changes_.size(), 1U);
-    EXPECT_EQ(actions[0].changes_[0].fileName, "PerCodeForgottenThis.ets");
+    EXPECT_EQ(actions[0].changes_[0].fileName, "PerCodeForgottenThis.ats");
     ASSERT_EQ(actions[0].changes_[0].textChanges.size(), 1U);
     // Measured current edit shape: span {0,0} newText "this.p". Product finding: DoChanges
     // re-parents the `p` identifier onto a detached synthetic member expression
@@ -147,7 +147,7 @@ TEST_F(CodeFixPerCodeRouteTests, AddMissingDeclarePropertyPerCodeRoute)
         "}";
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("PerCodeAddMissingDeclare.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("PerCodeAddMissingDeclare.ats", ES2PANDA_STATE_CHECKED, source.c_str());
 
     // Property name `a` on line 2, column 5 (1-based).
     const size_t start = LineColToPos(ctx, 2, 5);
@@ -163,7 +163,7 @@ TEST_F(CodeFixPerCodeRouteTests, AddMissingDeclarePropertyPerCodeRoute)
     EXPECT_EQ(actions[0].description_, "Fix Description");
     EXPECT_EQ(actions[0].fixAllDescription_, "Fix All Description");
     ASSERT_EQ(actions[0].changes_.size(), 1U);
-    EXPECT_EQ(actions[0].changes_[0].fileName, "PerCodeAddMissingDeclare.ets");
+    EXPECT_EQ(actions[0].changes_[0].fileName, "PerCodeAddMissingDeclare.ats");
     ASSERT_EQ(actions[0].changes_[0].textChanges.size(), 1U);
     EXPECT_EQ(actions[0].changes_[0].textChanges[0].span.start, start);
     EXPECT_EQ(actions[0].changes_[0].textChanges[0].span.length, 0U);
@@ -173,7 +173,7 @@ TEST_F(CodeFixPerCodeRouteTests, AddMissingDeclarePropertyPerCodeRoute)
     ASSERT_EQ(actions[0].commands_.size(), 1U);
     EXPECT_EQ(actions[0].commands_[0].type_, "install package");
     ASSERT_TRUE(actions[0].commands_[0].file.has_value());
-    EXPECT_EQ(actions[0].commands_[0].file.value(), "addMissingDeclareProperty.ets");
+    EXPECT_EQ(actions[0].commands_[0].file.value(), "addMissingDeclareProperty.ats");
     ASSERT_TRUE(actions[0].commands_[0].packageName.has_value());
     EXPECT_EQ(actions[0].commands_[0].packageName.value(), "dummy-package");
 
@@ -203,7 +203,7 @@ TEST_F(CodeFixPerCodeRouteTests, AddFunctionReturnStatementGuardedEmptyPerCodeRo
         "}";
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("PerCodeAddFunctionReturn.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("PerCodeAddFunctionReturn.ats", ES2PANDA_STATE_CHECKED, source.c_str());
 
     LSPAPI const *lspApi = GetImpl();
     auto diagnostics = lspApi->getSemanticDiagnostics(ctx);
@@ -233,7 +233,7 @@ TEST_F(CodeFixPerCodeRouteTests, FixSpellingNotRegisteredPerCodeRoute)
 {
     const std::string source = "let cot: number = 1;\nlet y = cots;";
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("PerCodeFixSpelling.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("PerCodeFixSpelling.ats", ES2PANDA_STATE_CHECKED, source.c_str());
 
     // Misspelled `cots` on line 2, column 9 (1-based), length 4.
     const size_t start = LineColToPos(ctx, 2, 9);
@@ -267,7 +267,7 @@ TEST_F(CodeFixPerCodeRouteTests, RemoveOverrideModifierPerCodeRoute)
         "}";
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("PerCodeRemoveOverride.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("PerCodeRemoveOverride.ats", ES2PANDA_STATE_CHECKED, source.c_str());
 
     // Method name `foo` on line 2, column 14 (1-based).
     const size_t start = LineColToPos(ctx, 2, 14);
@@ -284,7 +284,7 @@ TEST_F(CodeFixPerCodeRouteTests, RemoveOverrideModifierPerCodeRoute)
     EXPECT_EQ(actions[0].description_, "Remove override modifier");
     EXPECT_EQ(actions[0].fixAllDescription_, "Remove all unnecessary override modifiers");
     ASSERT_EQ(actions[0].changes_.size(), 1U);
-    EXPECT_EQ(actions[0].changes_[0].fileName, "PerCodeRemoveOverride.ets");
+    EXPECT_EQ(actions[0].changes_[0].fileName, "PerCodeRemoveOverride.ats");
     ASSERT_EQ(actions[0].changes_[0].textChanges.size(), 1U);
     // `override` starts on line 2 at column 5 (1-based).
     const size_t overrideKeywordLine = 2;
@@ -304,7 +304,7 @@ TEST_F(CodeFixPerCodeRouteTests, CancelledTokenPerCodeRouteReturnsEmpty)
 {
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("PerCodeCancelled.ets", ES2PANDA_STATE_CHECKED, "let x: number = 1;");
+        initializer.CreateContext("PerCodeCancelled.ats", ES2PANDA_STATE_CHECKED, "let x: number = 1;");
     ark::es2panda::lsp::CancellationToken cancellingToken = CreateCancellingToken();
     CodeFixOptions options = {cancellingToken, ark::es2panda::lsp::FormatCodeSettings(), {}};
     std::vector<int> codes = {codefixes::FORGOTTEN_THIS_PROPERTY_ACCESS.GetSupportedCodeNumbers().at(0)};

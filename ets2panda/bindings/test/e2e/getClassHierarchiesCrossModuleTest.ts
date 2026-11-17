@@ -33,8 +33,8 @@ describe('getClassHierarchiesCrossModuleTest', () => {
     { name: 'har', moduleType: 'har', srcPath: 'har' }
   ];
   const lsp = getMultiModuleLsp(projectName, modules, []);
-  const harBaseFile = getRealPath(projectName, 'har/Base.ets');
-  const entryFile = getRealPath(projectName, 'entry/DerivedClassHierarchy.ets');
+  const harBaseFile = getRealPath(projectName, 'har/Base.ats');
+  const entryFile = getRealPath(projectName, 'entry/DerivedClassHierarchy.ats');
 
   test('getClassHierarchies_cross_module_overriding', () => {
     const offset = getMarkerOffset(harBaseFile, '/*baseMethodTarget*/');

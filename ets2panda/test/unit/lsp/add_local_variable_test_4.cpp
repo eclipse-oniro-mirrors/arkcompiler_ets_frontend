@@ -126,7 +126,7 @@ private:
 // Test: "this.foo = 1" inside a class method should suggest adding class field "foo: number;"
 TEST_F(AddLocalVariableTests2, ThisAssignmentGeneratesClassField)
 {
-    std::vector<std::string> fileNames = {"ThisAssignmentGeneratesClassField.ets"};
+    std::vector<std::string> fileNames = {"ThisAssignmentGeneratesClassField.ats"};
     std::vector<std::string> fileContents = {R"(
 class Foo {
     method(): void {
@@ -156,7 +156,7 @@ class Foo {
 // Test: "arr[i] = 1" must not generate a local variable for the array element identifier
 TEST_F(AddLocalVariableTests2, ArrayElementAssignmentDoesNotGenerateLocalVariable)
 {
-    std::vector<std::string> fileNames = {"ArrayElementAssignmentDoesNotGenerateLocalVariable.ets"};
+    std::vector<std::string> fileNames = {"ArrayElementAssignmentDoesNotGenerateLocalVariable.ats"};
     std::vector<std::string> fileContents = {R"(
 function use(): void {
     let arr: number[] = [1, 2];
@@ -185,7 +185,7 @@ function use(): void {
 // Test: "foo += 1" on an undefined variable generates "let foo: Double;" from the RHS literal
 TEST_F(AddLocalVariableTests2, CompoundAssignmentGeneratesLocalVariableFromRhsLiteral)
 {
-    std::vector<std::string> fileNames = {"CompoundAssignmentGeneratesLocalVariableFromRhsLiteral.ets"};
+    std::vector<std::string> fileNames = {"CompoundAssignmentGeneratesLocalVariableFromRhsLiteral.ats"};
     std::vector<std::string> fileContents = {R"(
 function main(): void {
     foo += 1;
@@ -214,7 +214,7 @@ function main(): void {
 // ConstantExpressionLowering before checking, so it never reaches InferTypeFromBinaryExpression.)
 TEST_F(AddLocalVariableTests2, InfersDoubleTypeFromNonConstantBinaryExpression)
 {
-    std::vector<std::string> fileNames = {"InfersDoubleTypeFromNonConstantBinaryExpression.ets"};
+    std::vector<std::string> fileNames = {"InfersDoubleTypeFromNonConstantBinaryExpression.ats"};
     std::vector<std::string> fileContents = {R"(
 function main(): void {
     let a: number = 1;
@@ -239,7 +239,7 @@ function main(): void {
 // Test: RHS type inference - array literal infers element type with "[]" suffix
 TEST_F(AddLocalVariableTests2, InfersArrayTypeFromArrayLiteral)
 {
-    std::vector<std::string> fileNames = {"InfersArrayTypeFromArrayLiteral.ets"};
+    std::vector<std::string> fileNames = {"InfersArrayTypeFromArrayLiteral.ats"};
     std::vector<std::string> fileContents = {R"(
 function main(): void {
     nums = [1, 2];

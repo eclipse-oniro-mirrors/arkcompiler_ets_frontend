@@ -80,16 +80,16 @@ void WritePrepareAndCheck(const es2panda_Impl *publicApi, es2panda_Context *&ctx
 TEST_F(LspIncrementalPrepareTest, IncrementalPrepareInvalidatesChangedExportWithoutClearingUnrelatedProgram)
 {
     std::vector<std::string> files = {
-        "source.ets",
-        "unrelated.ets",
-        "consumer.ets",
+        "source.ats",
+        "unrelated.ats",
+        "consumer.ats",
     };
     std::vector<std::string> texts = {
         R"ETS(export class Source {})ETS",
         R"ETS(export class Unrelated {})ETS",
         R"ETS(
-            import { Source } from "./source.ets";
-            import { Unrelated } from "./unrelated.ets";
+            import { Source } from "./source.ats";
+            import { Unrelated } from "./unrelated.ats";
             let value: Source | null = null;
             let unrelated: Unrelated | null = null;
             console.log(value, unrelated);
@@ -136,7 +136,7 @@ TEST_F(LspIncrementalPrepareTest, IncrementalPrepareInvalidatesChangedExportWith
 
 TEST_F(LspIncrementalPrepareTest, IncrementalPrepareChangedFileCanProceedToChecked)
 {
-    std::vector<std::string> files = {"changed.ets"};
+    std::vector<std::string> files = {"changed.ats"};
     std::vector<std::string> texts = {
         R"ETS(
             export function value(): int {

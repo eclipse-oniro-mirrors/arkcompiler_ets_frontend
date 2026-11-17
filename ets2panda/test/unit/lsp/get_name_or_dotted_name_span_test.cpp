@@ -41,7 +41,7 @@ std::string ExtractSpanText(const std::string &source, const TextSpan *span)
 class GetNameOrDottedNameSpanTests : public LSPAPITests {};
 TEST_F(GetNameOrDottedNameSpanTests, GetNameSpanFromSimpleIdentifier)
 {
-    std::vector<std::string> fileNames = {"get_name_span_from_simple_identifier.ets"};
+    std::vector<std::string> fileNames = {"get_name_span_from_simple_identifier.ats"};
     std::vector<std::string> fileContents = {
         R"(
 function myMethod() {}
@@ -62,7 +62,7 @@ myMethod();
 
 TEST_F(GetNameOrDottedNameSpanTests, GetNameSpanFromPropertyAccess)
 {
-    std::vector<std::string> fileNames = {"get_name_span_from_property_access.ets"};
+    std::vector<std::string> fileNames = {"get_name_span_from_property_access.ats"};
     std::vector<std::string> fileContents = {
         R"(
 class A {
@@ -85,7 +85,7 @@ A.myMethod();
 
 TEST_F(GetNameOrDottedNameSpanTests, GetNameSpanFromNestedNamespaceClassCall)
 {
-    std::vector<std::string> fileNames = {"get_name_span_from_nested_namespace_class_call.ets"};
+    std::vector<std::string> fileNames = {"get_name_span_from_nested_namespace_class_call.ats"};
     std::vector<std::string> fileContents = {
         R"(
 namespace A {
@@ -110,7 +110,7 @@ A.B.foo();
 
 TEST_F(GetNameOrDottedNameSpanTests, GetNameSpanFromInvalidToken)
 {
-    std::vector<std::string> fileNames = {"get_name_span_from_invalid_token.ets"};
+    std::vector<std::string> fileNames = {"get_name_span_from_invalid_token.ats"};
     std::vector<std::string> fileContents = {
         R"(
 let message = "hello";
@@ -130,7 +130,7 @@ console.log(message);
 
 TEST_F(GetNameOrDottedNameSpanTests, GetNameSpanFromQualifiedNamespaceFunction)
 {
-    std::vector<std::string> fileNames = {"get_name_span_from_qualified_namespace_function.ets"};
+    std::vector<std::string> fileNames = {"get_name_span_from_qualified_namespace_function.ats"};
     std::vector<std::string> fileContents = {
         R"(
 namespace Outer.Inner {

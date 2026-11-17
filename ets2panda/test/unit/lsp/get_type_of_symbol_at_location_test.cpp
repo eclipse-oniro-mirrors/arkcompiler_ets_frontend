@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -37,7 +37,7 @@ TEST_F(LSPAPITests, GetTypeOfSymbolAtLocation1)
     using ark::es2panda::ir::AstNode;
     using ark::es2panda::public_lib::Context;
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("types.ets", ES2PANDA_STATE_CHECKED, g_fileSource);
+    es2panda_Context *ctx = initializer.CreateContext("types.ats", ES2PANDA_STATE_CHECKED, g_fileSource);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
     auto checker = reinterpret_cast<Context *>(ctx)->GetChecker()->AsETSChecker();
@@ -97,7 +97,7 @@ TEST_F(LSPAPITests, GetTypeOfSymbolAtLocation2)
     using ark::es2panda::public_lib::Context;
     Initializer initializer = Initializer();
     es2panda_Context *ctx = initializer.CreateContext(
-        "types.ets", ES2PANDA_STATE_CHECKED,
+        "types.ats", ES2PANDA_STATE_CHECKED,
         "let j: object;\nlet k: string;\nlet l: [];\nlet m: bigint;\nlet n: never;\nlet o: null;\nlet p: "
         "undefined;\nlet tuple: [number, number] = [1, 2];\nlet union: int | null;");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);

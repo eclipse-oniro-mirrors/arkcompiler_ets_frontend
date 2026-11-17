@@ -35,8 +35,8 @@ describe('getTypeHierarchiesCrossModuleTest', () => {
     { name: 'har', moduleType: 'har', srcPath: 'har' }
   ];
   const lsp = getMultiModuleLsp(projectName, modules, []);
-  const harBaseFile = getRealPath(projectName, 'har/Base.ets');
-  const entryFile = getRealPath(projectName, 'entry/DerivedTypeHierarchy.ets');
+  const harBaseFile = getRealPath(projectName, 'har/Base.ats');
+  const entryFile = getRealPath(projectName, 'entry/DerivedTypeHierarchy.ats');
 
   test('getTypeHierarchies_cross_module_superclass', () => {
     const offset = getMarkerOffset(entryFile, '/*derivedTarget*/');

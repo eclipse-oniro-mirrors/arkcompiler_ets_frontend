@@ -29,7 +29,7 @@ class LspGetSafeDeleteInfoTest : public LSPAPITests {};
 
 TEST_F(LspGetSafeDeleteInfoTest, GetSafeDeleteInfoCase1)
 {
-    std::vector<std::string> files = {"get-safe-delete-info-case1.ets"};
+    std::vector<std::string> files = {"get-safe-delete-info-case1.ats"};
     std::vector<std::string> texts = {R"(function a(): Number { return 1; } a())"};
     auto filePaths = CreateTempFile(files, texts);
 
@@ -52,7 +52,7 @@ TEST_F(LspGetSafeDeleteInfoTest, GetSafeDeleteInfoCase1)
 
 TEST_F(LspGetSafeDeleteInfoTest, GetSafeDeleteInfoCase2)
 {
-    std::vector<std::string> files = {"get-safe-delete-info-case2.ets"};
+    std::vector<std::string> files = {"get-safe-delete-info-case2.ats"};
     std::vector<std::string> texts = {R"(export const PI = 3.1415926;)"};
     auto filePaths = CreateTempFile(files, texts);
 
@@ -70,7 +70,7 @@ TEST_F(LspGetSafeDeleteInfoTest, GetSafeDeleteInfoCase2)
 
 TEST_F(LspGetSafeDeleteInfoTest, GetSafeDeleteInfoCase3)
 {
-    std::vector<std::string> files = {"get-safe-delete-info-case3.ets"};
+    std::vector<std::string> files = {"get-safe-delete-info-case3.ats"};
     std::vector<std::string> texts = {R"(
     function setAlarmDefaultTime(alarmItem?: AlarmItem) {
       let hour;
@@ -97,7 +97,7 @@ TEST_F(LspGetSafeDeleteInfoTest, GetSafeDeleteInfoCase3)
 
 TEST_F(LspGetSafeDeleteInfoTest, GetSafeDeleteInfoCase4)
 {
-    std::vector<std::string> files = {"get-safe-delete-info-namespace.ets"};
+    std::vector<std::string> files = {"get-safe-delete-info-namespace.ats"};
     std::vector<std::string> texts = {R"(
     namespace Foo {}
     class Foo2 {}
@@ -123,7 +123,7 @@ TEST_F(LspGetSafeDeleteInfoTest, GetSafeDeleteInfoCase4)
 
 TEST_F(LspGetSafeDeleteInfoTest, GetSafeDeleteInfoCase5)
 {
-    std::vector<std::string> files = {"get-safe-delete-info-typeparam.ets"};
+    std::vector<std::string> files = {"get-safe-delete-info-typeparam.ats"};
     std::vector<std::string> texts = {R"(
     function foo<T>(a: T) { return a; }
     )"};
@@ -143,7 +143,7 @@ TEST_F(LspGetSafeDeleteInfoTest, GetSafeDeleteInfoCase5)
 
 TEST_F(LspGetSafeDeleteInfoTest, GetSafeDeleteInfoCase6)
 {
-    std::vector<std::string> files = {"get-safe-delete-info-import.ets"};
+    std::vector<std::string> files = {"get-safe-delete-info-import.ats"};
     std::vector<std::string> texts = {R"(import { foo } from "./mod";)"};
     auto filePaths = CreateTempFile(files, texts);
 
@@ -166,7 +166,7 @@ TEST_F(LspGetSafeDeleteInfoTest, GetSafeDeleteInfoCase6)
 
 TEST_F(LspGetSafeDeleteInfoTest, GetSafeDeleteInfoCase7)
 {
-    std::vector<std::string> files = {"get-safe-delete-info-arrow.ets"};
+    std::vector<std::string> files = {"get-safe-delete-info-arrow.ats"};
     std::vector<std::string> texts = {R"(
     export const calcDistance = (time: number) => {
         const ret = 0.5 * time * time;
@@ -189,7 +189,7 @@ TEST_F(LspGetSafeDeleteInfoTest, GetSafeDeleteInfoCase7)
 
 TEST_F(LspGetSafeDeleteInfoTest, GetSafeDeleteInfoCase8)
 {
-    std::vector<std::string> files = {"get-safe-delete-info-interface.ets"};
+    std::vector<std::string> files = {"get-safe-delete-info-interface.ats"};
     std::vector<std::string> texts = {R"(
     export interface VideoPlayer {
         prepare(): Promise<void>;
@@ -220,7 +220,7 @@ TEST_F(LspGetSafeDeleteInfoTest, GetSafeDeleteInfoCase8)
 
 TEST_F(LspGetSafeDeleteInfoTest, GetSafeDeleteInfoCase9)
 {
-    std::vector<std::string> files = {"get-safe-delete-info-importdefault.ets"};
+    std::vector<std::string> files = {"get-safe-delete-info-importdefault.ats"};
     std::vector<std::string> texts = {R"(
     import BuildProfile from 'BuildProfile';
     BuildProfile.bundleName
@@ -246,7 +246,7 @@ TEST_F(LspGetSafeDeleteInfoTest, GetSafeDeleteInfoCase9)
 
 TEST_F(LspGetSafeDeleteInfoTest, GetSafeDeleteInfoCase10)
 {
-    std::vector<std::string> files = {"get-safe-delete-info-interface.ets"};
+    std::vector<std::string> files = {"get-safe-delete-info-interface.ats"};
     std::vector<std::string> texts = {R"(
     //中文测试
     export interface VideoPlayer {
@@ -279,7 +279,7 @@ TEST_F(LspGetSafeDeleteInfoTest, GetSafeDeleteInfoCase10)
 
 TEST_F(LspGetSafeDeleteInfoTest, GetSafeDeleteInfoCase11)
 {
-    std::vector<std::string> files = {"get-safe-delete-info-importdefault.ets"};
+    std::vector<std::string> files = {"get-safe-delete-info-importdefault.ats"};
     std::vector<std::string> texts = {R"(
     //中文测试
     import BuildProfile from 'BuildProfile';

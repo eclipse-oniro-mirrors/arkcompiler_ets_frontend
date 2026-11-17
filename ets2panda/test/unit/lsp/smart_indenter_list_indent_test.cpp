@@ -41,7 +41,7 @@ public:
 
     TestResult RunIndentationTest(const std::string &code, size_t position,
                                   const FormatCodeSettings &settings = FormatCodeSettings(),
-                                  const std::string &fileName = "smart_indenter_list_indent_test.ets")
+                                  const std::string &fileName = "smart_indenter_list_indent_test.ats")
     {
         std::vector<std::string> files = {fileName};
         std::vector<std::string> texts = {code};

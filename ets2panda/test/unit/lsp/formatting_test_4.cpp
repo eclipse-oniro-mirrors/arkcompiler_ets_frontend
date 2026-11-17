@@ -52,7 +52,7 @@ let c:number=50*60;)";
     const std::string middleLine = "let b:number=30-40;";
     const size_t rangeLength = middleLine.size();
 
-    auto tempFiles = CreateTempFile({"lsp_format_range_contained.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_range_contained.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -86,7 +86,7 @@ let a:number=1;)";
     std::string expectedCode = R"(// comment   with   weird:spacing,and   kept
 let a: number = 1;)";
 
-    auto tempFiles = CreateTempFile({"lsp_format_line_comment.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_line_comment.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -114,7 +114,7 @@ let a:number=1;)";
     std::string expectedCode = R"(/* block   comment:with   weird,spacing   kept */
 let a: number = 1;)";
 
-    auto tempFiles = CreateTempFile({"lsp_format_block_comment.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_block_comment.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -142,7 +142,7 @@ let a:number=1;)";
     std::string expectedCode = R"(let s = "value:with   weird, spacing inside";
 let a: number = 1;)";
 
-    auto tempFiles = CreateTempFile({"lsp_format_string_literal.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_string_literal.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -170,7 +170,7 @@ let a:number=1;)";
     std::string expectedCode = R"(let t = `value is ${x}`;
 let a: number = 1;)";
 
-    auto tempFiles = CreateTempFile({"lsp_format_template_literal.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_template_literal.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -202,7 +202,7 @@ let c: number = 1;
 let d: number = 2;
 export { c, d };)";
 
-    auto tempFiles = CreateTempFile({"lsp_format_import_export.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_import_export.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -238,7 +238,7 @@ fn(2);
 }
 })";
 
-    auto tempFiles = CreateTempFile({"lsp_format_bodies.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_bodies.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -264,7 +264,7 @@ TEST_F(LSPFormattingTests4, FormatDocument_ObjectLiteralSpacing)
     // CC-OFFNXT(G.FMT.16-CPP) test logic
     std::string expectedCode = R"(let obj = { a: 1, b: 2 };)";
 
-    auto tempFiles = CreateTempFile({"lsp_format_object_literal.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_object_literal.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -290,7 +290,7 @@ TEST_F(LSPFormattingTests4, FormatDocument_NestedArrayLiteralSpacing)
     // CC-OFFNXT(G.FMT.16-CPP) test logic
     std::string expectedCode = R"(let arr = [[1, 2], [3, 4]];)";
 
-    auto tempFiles = CreateTempFile({"lsp_format_nested_array.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_nested_array.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -316,7 +316,7 @@ TEST_F(LSPFormattingTests4, FormatDocument_ChainedCallWithArrowFunctions)
     // CC-OFFNXT(G.FMT.16-CPP) test logic
     std::string expectedCode = R"(let r = arr.filter((x) => x > 0).map((x) => x * 2);)";
 
-    auto tempFiles = CreateTempFile({"lsp_format_chained_call.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_chained_call.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -342,7 +342,7 @@ TEST_F(LSPFormattingTests4, FormatDocument_BlankLinesPreserved)
     // CC-OFFNXT(G.FMT.16-CPP) test logic
     std::string expectedCode = "let a: number = 1;\n\n\nlet b: number = 2;\n";
 
-    auto tempFiles = CreateTempFile({"lsp_format_blank_lines.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_blank_lines.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -368,7 +368,7 @@ TEST_F(LSPFormattingTests4, FormatDocument_CRLFLineEndingsPreserved)
     // CC-OFFNXT(G.FMT.16-CPP) test logic
     std::string expectedCode = "let a: number = 1;\r\nlet b: number = 2;\r\n";
 
-    auto tempFiles = CreateTempFile({"lsp_format_crlf.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_crlf.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -400,7 +400,7 @@ let a:number=1;)";
     // NOLINTNEXTLINE(readability-identifier-naming)
     constexpr size_t thirdChangeIndex = 2;
 
-    auto tempFiles = CreateTempFile({"lsp_format_unicode_offsets.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_unicode_offsets.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -452,7 +452,7 @@ let b:number=30-40;)";
     std::string expectedCode = R"(let a: number = 10 + 20;
 let b: number = 30 - 40;)";
 
-    auto tempFiles = CreateTempFile({"lsp_format_document_wrapper.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_document_wrapper.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -497,7 +497,7 @@ let a:number=1;
 }
 })";
 
-    auto tempFiles = CreateTempFile({"lsp_format_keystroke_open_brace.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_keystroke_open_brace.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -554,7 +554,7 @@ class D {
 constructor(public c?: number) {}
 })";
 
-    auto tempFiles = CreateTempFile({"lsp_format_optional_property.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_optional_property.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -584,7 +584,7 @@ TEST_F(LSPFormattingTests4, FormatDocument_OptionalParameterRemovesSpaceBeforeCo
     // CC-OFFNXT(G.FMT.16-CPP) test logic
     std::string expectedCode = R"(function f(x?: number): void {})";
 
-    auto tempFiles = CreateTempFile({"lsp_format_optional_param.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_optional_param.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -617,7 +617,7 @@ return str ! .length;
 return str!.length;
 })";
 
-    auto tempFiles = CreateTempFile({"lsp_format_non_null.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_non_null.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -656,7 +656,7 @@ return x;
 }
 let v = id<number>(1);)";
 
-    auto tempFiles = CreateTempFile({"lsp_format_generic_call.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_generic_call.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -692,7 +692,7 @@ return [1, 2];
 return [1, 2];
 })";
 
-    auto tempFiles = CreateTempFile({"lsp_format_array_ret_type.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_array_ret_type.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -723,7 +723,7 @@ TEST_F(LSPFormattingTests4, FormatDocument_SemicolonPreferenceRemoveDeletesFollo
     // CC-OFFNXT(G.FMT.16-CPP) test logic
     std::string expectedCode = "let a: number = 1;\n b: number = 2;\n";
 
-    auto tempFiles = CreateTempFile({"lsp_format_semicolon_remove.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_semicolon_remove.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -755,7 +755,7 @@ TEST_F(LSPFormattingTests4, FormatDocument_AsyncArrowFunctionSpacingIsStable)
     // CC-OFFNXT(G.FMT.16-CPP) test logic
     std::string testCode = R"(let f = async (x: number): Promise<number> => x + 1;)";
 
-    auto tempFiles = CreateTempFile({"lsp_format_async_arrow.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_async_arrow.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -789,7 +789,7 @@ TEST_F(LSPFormattingTests4, FormatDocument_ArrayTypeArgumentRemovesSpaceAfterClo
     // CC-OFFNXT(G.FMT.16-CPP) test logic
     std::string expectedCode = R"(let v = id<number[]>(1);)";
 
-    auto tempFiles = CreateTempFile({"lsp_format_array_type_arg.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_array_type_arg.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -836,7 +836,7 @@ let x = new (B)();
 }
 })";
 
-    auto tempFiles = CreateTempFile({"lsp_format_new_grouped.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_new_grouped.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -875,7 +875,7 @@ TEST_F(LSPFormattingTests4, FormatDocument_AngleBracketAssertionRejectedByETSPar
     // CC-OFFNXT(G.FMT.16-CPP) test logic
     std::string testCode = R"(let a = <Foo> (1);)";
 
-    auto tempFiles = CreateTempFile({"lsp_format_angle_assertion.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_angle_assertion.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;

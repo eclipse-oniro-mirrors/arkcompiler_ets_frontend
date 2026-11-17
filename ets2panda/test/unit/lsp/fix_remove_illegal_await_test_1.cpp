@@ -127,7 +127,7 @@ TEST_F(FixRemoveIllegalAwaitFallbackTests, TestCheckedNoSpaceAfterKeywordInserts
 }
 )";
     NullCancellationToken nullHost;
-    std::vector<std::string> fileNames = {"TestCheckedNoSpaceAfterKeywordInsertsBeforeName.ets"};
+    std::vector<std::string> fileNames = {"TestCheckedNoSpaceAfterKeywordInsertsBeforeName.ats"};
     std::vector<std::string> fileContents = {noSpaceSource};
     auto filePaths = CreateTempFile(fileNames, fileContents);
     ASSERT_EQ(fileNames.size(), filePaths.size());
@@ -170,7 +170,7 @@ TEST_F(FixRemoveIllegalAwaitFallbackTests, TestParsedNoSpaceAfterKeywordInsertsA
 }
 )";
     NullCancellationToken nullHost;
-    std::vector<std::string> fileNames = {"TestParsedNoSpaceAfterKeywordInsertsAtKeyword.ets"};
+    std::vector<std::string> fileNames = {"TestParsedNoSpaceAfterKeywordInsertsAtKeyword.ats"};
     std::vector<std::string> fileContents = {noSpaceSource};
     auto filePaths = CreateTempFile(fileNames, fileContents);
     ASSERT_EQ(fileNames.size(), filePaths.size());

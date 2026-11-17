@@ -97,7 +97,7 @@ namespace {
 
 TEST_F(LSPCompletionsTests, getCompletionsIfTypeNarrowingInstance1)
 {
-    std::vector<std::string> files = {"getCompletionsIfTypeNarrowingInstance1.ets"};
+    std::vector<std::string> files = {"getCompletionsIfTypeNarrowingInstance1.ats"};
     std::vector<std::string> texts = {R"delimiter(
 class BaseClass {
     baseValue: number = 5;
@@ -142,7 +142,7 @@ function testClassDeclaration() {
 
 TEST_F(LSPCompletionsTests, getCompletionsIfTypeNarrowingClassProperty2)
 {
-    std::vector<std::string> files = {"getCompletionsIfTypeNarrowingClassProperty2.ets"};
+    std::vector<std::string> files = {"getCompletionsIfTypeNarrowingClassProperty2.ats"};
     std::vector<std::string> texts = {R"delimiter(
 class CC {
     valueCC: number = 10;
@@ -188,7 +188,7 @@ function MyFunc() {
 
 TEST_F(LSPCompletionsTests, getCompletionsIfTypeNarrowingClassProperty1)
 {
-    std::vector<std::string> files = {"getCompletionsIfTypeNarrowingClassProperty1.ets"};
+    std::vector<std::string> files = {"getCompletionsIfTypeNarrowingClassProperty1.ats"};
     std::vector<std::string> texts = {R"delimiter(
 class CC {
     valueCC: number = 10;
@@ -232,7 +232,7 @@ function MyFunc() {
 
 TEST_F(LSPCompletionsTests, getCompletionsIfTypeNarrowingParam3)
 {
-    std::vector<std::string> files = {"getCompletionsIfTypeNarrowingParam3.ets"};
+    std::vector<std::string> files = {"getCompletionsIfTypeNarrowingParam3.ats"};
     std::vector<std::string> texts = {R"delimiter(
 class AA {
   name():void{}
@@ -266,7 +266,7 @@ function MyFunc(demo: string | AA, demo2: AA | number) {
 
 TEST_F(LSPCompletionsTests, getCompletionsIfTypeNarrowingParam2)
 {
-    std::vector<std::string> files = {"getCompletionsIfTypeNarrowingParam2.ets"};
+    std::vector<std::string> files = {"getCompletionsIfTypeNarrowingParam2.ats"};
     std::vector<std::string> texts = {R"delimiter(
 class AA {
   name():void{}
@@ -298,7 +298,7 @@ function MyFunc(demo: string | AA, demo2: AA | number) {
 
 TEST_F(LSPCompletionsTests, getCompletionsIfTypeNarrowingParam1)
 {
-    std::vector<std::string> files = {"getCompletionsIfTypeNarrowingParam1.ets"};
+    std::vector<std::string> files = {"getCompletionsIfTypeNarrowingParam1.ats"};
     std::vector<std::string> texts = {R"delimiter(
 class AA {
   name():void{}
@@ -328,7 +328,7 @@ function MyFunc(demo: string | AA, demo2: AA | number) {
 
 TEST_F(LSPCompletionsTests, DISABLED_getCompletionsAtPosition26)
 {
-    std::vector<std::string> files = {"getCompletionsAtPosition26.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPosition26.ats"};
     std::vector<std::string> texts = {R"delimiter(
 Ab
 )delimiter"};
@@ -350,7 +350,7 @@ Ab
 
 TEST_F(LSPCompletionsTests, getCompletionsUnionSameNameDiffSig)
 {
-    std::vector<std::string> files = {"getCompletionsUnionSameNameDiffSig.ets"};
+    std::vector<std::string> files = {"getCompletionsUnionSameNameDiffSig.ats"};
     std::vector<std::string> texts = {R"delimiter(
 class A {
   foo(a: number): void {}
@@ -384,7 +384,7 @@ function test(o: A | B) {
 
 TEST_F(LSPCompletionsTests, getCompletionsUnionSameNameSameSig)
 {
-    std::vector<std::string> files = {"getCompletionsUnionSameNameSameSig.ets"};
+    std::vector<std::string> files = {"getCompletionsUnionSameNameSameSig.ats"};
     std::vector<std::string> texts = {R"delimiter(
 class A {
   foo(a: number): void {}
@@ -435,7 +435,7 @@ function test(o: A | B) {
 
 TEST_F(LSPCompletionsTests, getCompletionsUnionMixedSig)
 {
-    std::vector<std::string> files = {"getCompletionsUnionMixedSig.ets"};
+    std::vector<std::string> files = {"getCompletionsUnionMixedSig.ats"};
     std::vector<std::string> texts = {R"delimiter(
 class A {
   method(a: number): void {}
@@ -471,7 +471,7 @@ function test(o: A | B | C) {
 
 TEST_F(LSPCompletionsTests, getCompletionsAtPosition25)
 {
-    std::vector<std::string> files = {"getCompletionsAtPosition25.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPosition25.ats"};
     std::vector<std::string> texts = {R"delimiter(
 bo
 )delimiter"};
@@ -497,7 +497,7 @@ bo
 
 TEST_F(LSPCompletionsTests, getCompletionsAtPositionMemberKeyWord)
 {
-    std::vector<std::string> files = {"getCompletionsAtPositionMemberKeyWord.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPositionMemberKeyWord.ats"};
     std::vector<std::string> texts = {R"delimiter(
 class Person {
     name: string = '';
@@ -537,7 +537,7 @@ class Person {
 
 TEST_F(LSPCompletionsTests, getCompletionsAtPositionParamMember)
 {
-    std::vector<std::string> files = {"getCompletionsAtPositionParamMember.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPositionParamMember.ats"};
     std::vector<std::string> texts = {R"delimiter(
 function json2Array(jsonArr: Array<number>) {
       jsonArr.
@@ -562,9 +562,8 @@ function json2Array(jsonArr: Array<number>) {
 
 TEST_F(LSPCompletionsTests, getCompletionsAtPosition24)
 {
-    std::vector<std::string> files = {"getCompletionsAtPosition25.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPosition25.ats"};
     std::vector<std::string> texts = {R"delimiter(
-'use static'
 export fun
 )delimiter"};
     auto filePaths = CreateTempFile(files, texts);
@@ -573,7 +572,7 @@ export fun
     ASSERT_EQ(filePaths.size(), expectedFileCount);
 
     LSPAPI const *lspApi = GetImpl();
-    size_t const offset = 24;
+    size_t const offset = 11;
     Initializer initializer = Initializer();
     auto ctx = initializer.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
     auto expectedEntries = std::vector<CompletionEntry> {CompletionEntry(
@@ -585,9 +584,8 @@ export fun
 
 TEST_F(LSPCompletionsTests, getCompletionsAtPosition23)
 {
-    std::vector<std::string> files = {"getCompletionsAtPosition24.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPosition24.ats"};
     std::vector<std::string> texts = {R"delimiter(
-'use static'
 export function aa(n)
 )delimiter"};
     auto filePaths = CreateTempFile(files, texts);
@@ -596,7 +594,7 @@ export function aa(n)
     ASSERT_EQ(filePaths.size(), expectedFileCount);
 
     LSPAPI const *lspApi = GetImpl();
-    size_t const offset = 34;
+    size_t const offset = 21;
     Initializer initializer = Initializer();
     auto ctx = initializer.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
     auto res = lspApi->getCompletionsAtPosition(ctx, offset);
@@ -606,9 +604,8 @@ export function aa(n)
 
 TEST_F(LSPCompletionsTests, getCompletionsAtPosition22)
 {
-    std::vector<std::string> files = {"getCompletionsAtPosition23.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPosition23.ats"};
     std::vector<std::string> texts = {R"delimiter(
-'use static'
 export function a
 )delimiter"};
     auto filePaths = CreateTempFile(files, texts);
@@ -617,7 +614,7 @@ export function a
     ASSERT_EQ(filePaths.size(), expectedFileCount);
 
     LSPAPI const *lspApi = GetImpl();
-    size_t const offset = 31;
+    size_t const offset = 18;
     Initializer initializer = Initializer();
     auto ctx = initializer.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
     auto res = lspApi->getCompletionsAtPosition(ctx, offset);
@@ -627,7 +624,7 @@ export function a
 
 TEST_F(LSPCompletionsTests, getCompletionsAtPosition21)
 {
-    std::vector<std::string> files = {"getCompletionsAtPosition22.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPosition22.ats"};
     std::vector<std::string> texts = {R"delimiter(
 export interface CommonMethod {
   width(value: number): this;
@@ -661,7 +658,7 @@ Column(new Te) {}
 
 TEST_F(LSPCompletionsTests, getCompletionsAtPosition20)
 {
-    std::vector<std::string> files = {"getCompletionsAtPosition21.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPosition21.ats"};
     std::vector<std::string> texts = {R"delimiter(
 export interface CommonMethod {
   width(value: number): this;
@@ -697,7 +694,7 @@ Column() {
 
 TEST_F(LSPCompletionsTests, getCompletionsAtPositionMultiMember)
 {
-    std::vector<std::string> files = {"getCompletionsAtPositionMultiMember.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPositionMultiMember.ats"};
     std::vector<std::string> texts = {R"delimiter(
 class MyC {
   value: number;
@@ -731,7 +728,7 @@ d.val   // mock next line
 
 TEST_F(LSPCompletionsTests, getCompletionsAtPosition19)
 {
-    std::vector<std::string> files = {"getCompletionsAtPosition20.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPosition20.ats"};
     std::vector<std::string> texts = {R"delimiter(
 deep
 )delimiter"};
@@ -754,7 +751,7 @@ deep
 
 TEST_F(LSPCompletionsTests, getCompletionsAtPosition18)
 {
-    std::vector<std::string> files = {"getCompletionsAtPosition19.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPosition19.ats"};
     std::vector<std::string> texts = {R"delimiter(
 Readonl
 )delimiter"};
@@ -777,7 +774,7 @@ Readonl
 
 TEST_F(LSPCompletionsTests, getCompletionsAtPosition17)
 {
-    std::vector<std::string> files = {"getCompletionsAtPosition18.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPosition18.ats"};
     std::vector<std::string> texts = {R"delimiter(
 con
 )delimiter"};
@@ -803,7 +800,7 @@ con
 
 TEST_F(LSPCompletionsTests, getCompletionsAtPosition16)
 {
-    std::vector<std::string> files = {"getCompletionsAtPosition17.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPosition17.ats"};
     std::vector<std::string> texts = {R"delimiter(
 struct MyClass {
   property: string = '1'
@@ -833,7 +830,7 @@ struct MyClass {
 
 TEST_F(LSPCompletionsTests, getCompletionsAtPosition15)
 {
-    std::vector<std::string> files = {"getCompletionsAtPosition16.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPosition16.ats"};
     std::vector<std::string> texts = {R"delimiter(
 export interface Method {
   get(value: number): this;
@@ -878,7 +875,7 @@ Text("Hello")   // mock next line
 
 TEST_F(LSPCompletionsTests, getCompletionsAtPosition14)
 {
-    std::vector<std::string> files = {"getCompletionsAtPosition15.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPosition15.ats"};
     std::vector<std::string> texts = {R"delimiter(
 export class MyClass0 {
   public property0: string = '0'
@@ -921,7 +918,7 @@ let p = c.
 
 TEST_F(LSPCompletionsTests, getCompletionsAtPosition13)
 {
-    std::vector<std::string> files = {"getCompletionsAtPosition14.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPosition14.ats"};
     std::vector<std::string> texts = {R"delimiter(
 export interface Method {
   get(value: number): this;
@@ -965,7 +962,7 @@ Text("Hello").
 
 TEST_F(LSPCompletionsTests, getCompletionsAtPosition12)
 {
-    std::vector<std::string> files = {"getCompletionsAtPosition13.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPosition13.ats"};
     std::vector<std::string> texts = {R"delimiter(
 class JSON {
   public static stringify(d: byte): String {
@@ -992,7 +989,7 @@ let res = j.)delimiter"};
 
 TEST_F(LSPCompletionsTests, getCompletionsAtPosition11)
 {
-    std::vector<std::string> files = {"getCompletionsAtPosition12.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPosition12.ats"};
     std::vector<std::string> texts = {R"delimiter(
 interface Inner { key : string; }
 let i: Inner
@@ -1015,7 +1012,7 @@ let a = 1;)delimiter"};
 
 TEST_F(LSPCompletionsTests, getCompletionsAtPosition10)
 {
-    std::vector<std::string> files = {"getCompletionsAtPosition11.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPosition11.ats"};
     std::vector<std::string> texts = {R"delimiter(
 interface Inner { key : string; }
 let i: Inner
@@ -1038,7 +1035,7 @@ let a = 1;)delimiter"};
 
 TEST_F(LSPCompletionsTests, getCompletionsAtPosition9)
 {
-    std::vector<std::string> files = {"getCompletionsAtPosition10.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPosition10.ats"};
     std::vector<std::string> texts = {R"delimiter(
 class MyClass {
   public myProp: number = 0;
@@ -1067,7 +1064,7 @@ let a = 1;)delimiter"};
 
 TEST_F(LSPCompletionsTests, getCompletionsAtPosition8)
 {
-    std::vector<std::string> files = {"getCompletionsAtPosition9.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPosition9.ats"};
     std::vector<std::string> texts = {R"delimiter(
 enum Color {
   Red = "red",
@@ -1094,7 +1091,7 @@ let myColor: Color = Color.)delimiter"};
 
 TEST_F(LSPCompletionsTests, getCompletionsAtPosition7)
 {
-    std::vector<std::string> files = {"getCompletionsAtPosition8.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPosition8.ats"};
     const std::string text = R"delimiter(
 let bb = 11;
 class P {
@@ -1133,13 +1130,11 @@ let cc = 11;
 
 TEST_F(LSPCompletionsTests, getImportStatementCompletion1)
 {
-    std::vector<std::string> files = {"exportFile1.ets", "importStatementCompletion1.ets"};
-    std::vector<std::string> texts = {R"('use static'
-namespace expName {}
+    std::vector<std::string> files = {"exportFile1.ats", "importStatementCompletion1.ats"};
+    std::vector<std::string> texts = {R"(namespace expName {}
 export default expName
 )",
-                                      R"('use static'
-import {} f
+                                      R"(import {} f
 )"};
     auto filePaths = CreateTempFile(files, texts);
 
@@ -1160,7 +1155,7 @@ import {} f
 
 TEST_F(LSPCompletionsTests, getImportStatementCompletion2)
 {
-    std::vector<std::string> files = {"exportFile2.ets", "importStatementCompletion2.ets"};
+    std::vector<std::string> files = {"exportFile2.ats", "importStatementCompletion2.ats"};
     std::vector<std::string> texts = {R"(
 namespace expName {}
 export default expName
@@ -1187,7 +1182,7 @@ import {x} f
 
 TEST_F(LSPCompletionsTests, getImportStatementCompletion3)
 {
-    std::vector<std::string> files = {"exportFile3.ets", "getImportStatementCompletion3.ets"};
+    std::vector<std::string> files = {"exportFile3.ats", "getImportStatementCompletion3.ats"};
     std::vector<std::string> texts = {R"(
 export class A {
 }
@@ -1216,7 +1211,7 @@ import { A } from './get'
 // NOTE(dkofanov): deprecated './' package-import functionality, disabled.
 TEST_F(LSPCompletionsTests, DISABLED_importStatementCompletionPath1Conflict)
 {
-    std::vector<std::string> files = {"exportFile4.ets", "importStatementCompletionPath1Conflict.ets"};
+    std::vector<std::string> files = {"exportFile4.ats", "importStatementCompletionPath1Conflict.ats"};
     std::vector<std::string> texts = {R"(
 export class A {
 }
@@ -1251,7 +1246,7 @@ import { A } from './'
 // NOTE(dkofanov): deprecated './' package-import functionality, disabled.
 TEST_F(LSPCompletionsTests, DISABLED_importStatementCompletionPath1Conflict1)
 {
-    std::vector<std::string> files = {"exportFileEmpty.ets", "importStatementCompletionPath1Conflict1.ets"};
+    std::vector<std::string> files = {"exportFileEmpty.ats", "importStatementCompletionPath1Conflict1.ats"};
     std::vector<std::string> texts = {R"(
 export class A {
 }
@@ -1261,9 +1256,9 @@ import { A } from './'
 )"};
     auto filePaths = CreateTempFile(files, texts);
 
-    // Create an empty file with .ets extension
+    // Create an empty file with .ats extension
     std::filesystem::path dir = std::filesystem::path(filePaths[0]).parent_path();
-    std::filesystem::path emptyFile = dir / "EmptyTarget.ets";
+    std::filesystem::path emptyFile = dir / "EmptyTarget.ats";
     std::ofstream emptyOfs(emptyFile);
     emptyOfs.close();
 
@@ -1286,7 +1281,7 @@ import { A } from './'
 // NOTE(dkofanov): deprecated './' package-import functionality, disabled.
 TEST_F(LSPCompletionsTests, DISABLED_importStatementCompletionPath1)
 {
-    std::vector<std::string> files = {"exportFile4.ets", "importStatementCompletionPath1.ets"};
+    std::vector<std::string> files = {"exportFile4.ats", "importStatementCompletionPath1.ats"};
     std::vector<std::string> texts = {R"(
 export class A {
 }
@@ -1314,7 +1309,7 @@ import { A } from './'
 
 TEST_F(LSPCompletionsTests, importStatementCompletionPath2)
 {
-    std::vector<std::string> files = {"exportFile5.ets", "importStatementCompletionPath2.ets"};
+    std::vector<std::string> files = {"exportFile5.ats", "importStatementCompletionPath2.ats"};
     std::vector<std::string> texts = {R"(
 export class A {
 }
@@ -1341,7 +1336,7 @@ import { A }
 
 TEST_F(LSPCompletionsTests, nagetiveGetImportStatementCompletion1)
 {
-    std::vector<std::string> files = {"exportFile6.ets", "nagetiveGetImportStatementCompletion1.ets"};
+    std::vector<std::string> files = {"exportFile6.ats", "nagetiveGetImportStatementCompletion1.ats"};
     std::vector<std::string> texts = {R"(
 export class A {}
 )",
@@ -1367,7 +1362,7 @@ import
 
 TEST_F(LSPCompletionsTests, nagetiveGetImportStatementCompletion2)
 {
-    std::vector<std::string> files = {"exportFile7.ets", "nagetiveGetImportStatementCompletion2.ets"};
+    std::vector<std::string> files = {"exportFile7.ats", "nagetiveGetImportStatementCompletion2.ats"};
     std::vector<std::string> texts = {R"(
 export class A {
 }
@@ -1393,7 +1388,7 @@ import { A } from
 
 TEST_F(LSPCompletionsTests, nagetiveGetImportStatementCompletion3)
 {
-    std::vector<std::string> files = {"exportFile8.ets", "nagetiveGetImportStatementCompletion3.ets"};
+    std::vector<std::string> files = {"exportFile8.ats", "nagetiveGetImportStatementCompletion3.ats"};
     std::vector<std::string> texts = {R"(
 export class A {
 }
@@ -1418,7 +1413,7 @@ import { A } a
 
 TEST_F(LSPCompletionsTests, getCompletionsAtPositionForSpecialCharacters)
 {
-    std::vector<std::string> files = {"getCompletionsAtPositionForSpecialCharacters.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPositionForSpecialCharacters.ats"};
     std::vector<std::string> texts = {R"delimiter(
 class Person {
     name: string = '';
@@ -1462,7 +1457,7 @@ class Person {
 
 TEST_F(LSPCompletionsTests, ClassStaticAccessShouldNotShowInstanceMembers)
 {
-    std::vector<std::string> files = {"class_repro.ets"};
+    std::vector<std::string> files = {"class_repro.ats"};
     std::string programText = {R"delimiter(
 class MyClass {
     instanceProp: number = 1;
@@ -1513,7 +1508,7 @@ let a = MyClass.
 
 TEST_F(LSPCompletionsTests, getCompletionFromIndex1)
 {
-    std::vector<std::string> files = {"exportIndex1.ets", "getCompletionFromIndex1.ets"};
+    std::vector<std::string> files = {"exportIndex1.ats", "getCompletionFromIndex1.ats"};
     std::vector<std::string> texts = {R"(
 export class AAA {
 }
@@ -1540,7 +1535,7 @@ import { A, } from './exportIndex1'
 
 TEST_F(LSPCompletionsTests, getCompletionFromIndex2)
 {
-    std::vector<std::string> files = {"exportIndex2.ets", "getCompletionFromIndex2.ets"};
+    std::vector<std::string> files = {"exportIndex2.ats", "getCompletionFromIndex2.ats"};
     std::vector<std::string> texts = {R"(
 export class A {
 }
@@ -1567,8 +1562,8 @@ import {  } from './exportIndex2'
 
 TEST_F(LSPCompletionsTests, getCompletionFromReExportClosure)
 {
-    std::vector<std::string> files = {"reexport_helper_m1.ets", "reexport_helper_m2.ets", "reexport_m1.ets",
-                                      "importReExportedMembers.ets"};
+    std::vector<std::string> files = {"reexport_helper_m1.ats", "reexport_helper_m2.ats", "reexport_m1.ats",
+                                      "importReExportedMembers.ats"};
     std::vector<std::string> texts = {R"(
 export function A(): string { return "A"; }
 export function B(): string { return "B"; }
@@ -1614,8 +1609,8 @@ import {  } from "./reexport_m1"
 
 TEST_F(LSPCompletionsTests, doNotSuggestAlreadyImportedReExportedFunctionAndVariable)
 {
-    std::vector<std::string> files = {"reexported_duplicate_source.ets", "reexported_duplicate_barrel.ets",
-                                      "importReExportedDuplicate.ets"};
+    std::vector<std::string> files = {"reexported_duplicate_source.ats", "reexported_duplicate_barrel.ats",
+                                      "importReExportedDuplicate.ats"};
     std::vector<std::string> texts = {R"(
 export function A(): string { return "A"; }
 export function B(): string { return "B"; }
@@ -1651,7 +1646,7 @@ import { A, VALUE,  } from "./reexported_duplicate_barrel"
 
 TEST_F(LSPCompletionsTests, getCompletionFromDefaultClassAndExportedTypeAliases)
 {
-    std::vector<std::string> files = {"helper_m1.ets", "importExportedTypes.ets"};
+    std::vector<std::string> files = {"helper_m1.ats", "importExportedTypes.ats"};
     std::vector<std::string> texts = {R"(
 export default class Logger {
     log(msg: string): void {
@@ -1712,7 +1707,7 @@ TEST_F(LSPCompletionsTests, getCompletionFromOnlyExportedTypeAliasesRepro)
 
 TEST_F(LSPCompletionsTests, getCompletionWithoutSelectiveImportBraces)
 {
-    std::vector<std::string> files = {"helper_m2.ets", "importExportedTypesWithoutBraces.ets"};
+    std::vector<std::string> files = {"helper_m2.ats", "importExportedTypesWithoutBraces.ats"};
     std::vector<std::string> texts = {R"(
 export default class Logger {}
 export type UserId = string;
@@ -1744,7 +1739,7 @@ import  from "./helper_m2"
 
 TEST_F(LSPCompletionsTests, getCompletionWithoutSelectiveImportBracesWithCommentedBrace)
 {
-    std::vector<std::string> files = {"commentedBraceHelper.ets", "importCommentedBrace.ets"};
+    std::vector<std::string> files = {"commentedBraceHelper.ats", "importCommentedBrace.ats"};
     std::vector<std::string> texts = {R"(
 export default class Logger {}
 export type UserId = string;
@@ -1776,7 +1771,7 @@ import /* { */ from "./commentedBraceHelper"
 
 TEST_F(LSPCompletionsTests, parseImportFromAsDefaultImportName)
 {
-    std::vector<std::string> files = {"fromNameDefaultHelper.ets", "importFromAsName.ets"};
+    std::vector<std::string> files = {"fromNameDefaultHelper.ats", "importFromAsName.ats"};
     std::vector<std::string> texts = {R"(
 export default class Logger {}
 )",
@@ -1795,7 +1790,7 @@ import from from "./fromNameDefaultHelper"
 
 TEST_F(LSPCompletionsTests, getDefaultCompletionWithoutSelectiveImportBracesWithPrefix)
 {
-    std::vector<std::string> files = {"defaultPrefixHelper.ets", "importDefaultWithPrefix.ets"};
+    std::vector<std::string> files = {"defaultPrefixHelper.ats", "importDefaultWithPrefix.ats"};
     std::vector<std::string> texts = {R"(
 export default class Logger {}
 )",
@@ -1823,7 +1818,7 @@ import Log from "./defaultPrefixHelper"
 
 TEST_F(LSPCompletionsTests, doNotSuggestAlreadyImportedDefaultClass)
 {
-    std::vector<std::string> files = {"defaultHelper.ets", "importDefaultOnce.ets"};
+    std::vector<std::string> files = {"defaultHelper.ats", "importDefaultOnce.ats"};
     std::vector<std::string> texts = {R"(
 export default class Logger {}
 )",
@@ -1849,7 +1844,7 @@ import { default as Existing,  } from "./defaultHelper"
 
 TEST_F(LSPCompletionsTests, useNamedImportForSeparatelyExportedDefaultClass)
 {
-    std::vector<std::string> files = {"namedDefaultHelper.ets", "importNamedDefault.ets"};
+    std::vector<std::string> files = {"namedDefaultHelper.ats", "importNamedDefault.ats"};
     std::vector<std::string> texts = {R"(
 export default class Logger {}
 export Logger
@@ -1880,7 +1875,7 @@ import {  } from "./namedDefaultHelper"
 
 TEST_F(LSPCompletionsTests, getCompletionFromIndex3)
 {
-    std::vector<std::string> files = {"exportIndex3.ets", "getCompletionFromIndex3.ets"};
+    std::vector<std::string> files = {"exportIndex3.ats", "getCompletionFromIndex3.ats"};
     std::vector<std::string> texts = {R"(
 export interface AAA {
 }
@@ -1914,7 +1909,7 @@ import { AAA, } from './exportIndex3'
 
 TEST_F(LSPCompletionsTests, getCompletionFromIndex4)
 {
-    std::vector<std::string> files = {"exportIndex4.ets", "getCompletionFromIndex4.ets"};
+    std::vector<std::string> files = {"exportIndex4.ats", "getCompletionFromIndex4.ats"};
     std::vector<std::string> texts = {R"(
 export interface AAA {
 }
@@ -1948,7 +1943,7 @@ import { AAA, B } from './exportIndex4'
 
 TEST_F(LSPCompletionsTests, negativeGetCompletionFromIndex1)
 {
-    std::vector<std::string> files = {"negativeExportIndex1.ets", "negativeGetCompletionFromIndex1.ets"};
+    std::vector<std::string> files = {"negativeExportIndex1.ats", "negativeGetCompletionFromIndex1.ats"};
     std::vector<std::string> texts = {R"(
 export class AAA {
 }
@@ -1973,7 +1968,7 @@ import { A, } from './exportIndex'
 
 TEST_F(LSPCompletionsTests, negativeGetCompletionFromIndex2)
 {
-    std::vector<std::string> files = {"negativeExportIndex2.ets", "negativeGetCompletionFromIndex2.ets"};
+    std::vector<std::string> files = {"negativeExportIndex2.ats", "negativeGetCompletionFromIndex2.ats"};
     std::vector<std::string> texts = {R"(
 export class A {
 }
@@ -1998,7 +1993,7 @@ import {  } from './exportIndex'
 
 TEST_F(LSPCompletionsTests, negativeGetCompletionFromIndex3)
 {
-    std::vector<std::string> files = {"negativeExportIndex3.ets", "negativeGetCompletionFromIndex3.ets"};
+    std::vector<std::string> files = {"negativeExportIndex3.ats", "negativeGetCompletionFromIndex3.ats"};
     std::vector<std::string> texts = {R"(
 export interface AAA {
 }
@@ -2027,7 +2022,7 @@ import { AAA, } from './exportIndex'
 
 TEST_F(LSPCompletionsTests, negativeGetCompletionFromIndex4)
 {
-    std::vector<std::string> files = {"negativeExportIndex4.ets", "negativeGetCompletionFromIndex4.ets"};
+    std::vector<std::string> files = {"negativeExportIndex4.ats", "negativeGetCompletionFromIndex4.ats"};
     std::vector<std::string> texts = {R"(
 export interface AAA {
 }
@@ -2056,7 +2051,7 @@ import { AAA, B } from './exportIndex'
 
 TEST_F(LSPCompletionsTests, negativeGetImportKeywordCompletion1)
 {
-    std::vector<std::string> files = {"exportKeyword1.ets", "negativeGetImportKeywordCompletion1.ets"};
+    std::vector<std::string> files = {"exportKeyword1.ats", "negativeGetImportKeywordCompletion1.ats"};
     std::vector<std::string> texts = {R"(
 export class A {
 }
@@ -2085,7 +2080,7 @@ import { A } from 'f'
 
 TEST_F(LSPCompletionsTests, getImportKeywordCompletion2)
 {
-    std::vector<std::string> files = {"exportKeyword2.ets", "getImportKeywordCompletion2.ets"};
+    std::vector<std::string> files = {"exportKeyword2.ats", "getImportKeywordCompletion2.ats"};
     std::vector<std::string> texts = {R"(
 export class A {
 }
@@ -2111,7 +2106,7 @@ import { A })"};
 
 TEST_F(LSPCompletionsTests, getImportKeywordCompletion3)
 {
-    std::vector<std::string> files = {"exportKeyword3.ets", "getImportKeywordCompletion3.ets"};
+    std::vector<std::string> files = {"exportKeyword3.ats", "getImportKeywordCompletion3.ats"};
     std::vector<std::string> texts = {R"(
 export class A {
 }
@@ -2136,7 +2131,7 @@ export class A {
 
 TEST_F(LSPCompletionsTests, negativeGetImportKeywordCompletion4)
 {
-    std::vector<std::string> files = {"exportKeyword4.ets", "negativeGetImportKeywordCompletion4.ets"};
+    std::vector<std::string> files = {"exportKeyword4.ats", "negativeGetImportKeywordCompletion4.ats"};
     std::vector<std::string> texts = {R"(
 export class A {
 }
@@ -2160,7 +2155,7 @@ import)"};
 
 TEST_F(LSPCompletionsTests, getCompletionsNewNamespaceClassInstanceMembers)
 {
-    std::vector<std::string> files = {"getCompletionsNamespaceVariableInScope.ets"};
+    std::vector<std::string> files = {"getCompletionsNamespaceVariableInScope.ats"};
     const std::string text = R"delimiter(
 namespace ns {
     export class CC {
@@ -2204,7 +2199,7 @@ new ns.CC(10).
 
 TEST_F(LSPCompletionsTests, getCompletionsNewNamespaceClassInstanceMembersWithPrefix)
 {
-    std::vector<std::string> files = {"getCompletionsNamespaceVariableInScope1WithPrefix.ets"};
+    std::vector<std::string> files = {"getCompletionsNamespaceVariableInScope1WithPrefix.ats"};
     const std::string text = R"delimiter(
 namespace ns {
     export class CC {
@@ -2248,7 +2243,7 @@ new ns.CC(10).v
 
 TEST_F(LSPCompletionsTests, getCompletionsNamespaceLetVariableInScope)
 {
-    std::vector<std::string> files = {"getCompletionsNamespaceVariableInScope.ets"};
+    std::vector<std::string> files = {"getCompletionsNamespaceVariableInScope.ats"};
     const std::string text = R"delimiter(
 namespace A {
     let aaaa = 123;
@@ -2277,7 +2272,7 @@ namespace A {
 
 TEST_F(LSPCompletionsTests, getCompletionsNamespaceMultiLetDeclaratorsInScope)
 {
-    std::vector<std::string> files = {"getCompletionsNamespaceMultiDeclaratorsInScope.ets"};
+    std::vector<std::string> files = {"getCompletionsNamespaceMultiDeclaratorsInScope.ats"};
     const std::string text = R"delimiter(
 namespace A {
     let aaa = 1, bbb = 2;
@@ -2316,7 +2311,7 @@ namespace A {
 
 TEST_F(LSPCompletionsTests, getCompletionsNamespaceLetVariableNotAffectedByDeclarationOrder)
 {
-    std::vector<std::string> files = {"getCompletionsNamespaceLetVariableNotAffectedByDeclarationOrder.ets"};
+    std::vector<std::string> files = {"getCompletionsNamespaceLetVariableNotAffectedByDeclarationOrder.ats"};
     const std::string text = R"delimiter(
 namespace A {
     let n = lat
@@ -2345,7 +2340,7 @@ namespace A {
 
 TEST_F(LSPCompletionsTests, getCompletionsNamespaceExportedClassOnly)
 {
-    std::vector<std::string> files = {"getCompletionsNamespaceVariableInScope.ets"};
+    std::vector<std::string> files = {"getCompletionsNamespaceVariableInScope.ats"};
     const std::string text = R"delimiter(
 namespace ns {
     export class CC {
@@ -2380,16 +2375,13 @@ ns.
 TEST_F(LSPCompletionsTests, getApiCompletionsAtPosition1)
 {
     std::vector<std::string> apiFiles = {"@kit.api1.d.ets", "@kit.api2.d.ets", "@kit.api3.d.ets", "@kit.kits.d.ets",
-                                         "query1.ets"};
-    std::vector<std::string> texts = {R"('use static'
-namespace Accesiblity {}
+                                         "query1.ats"};
+    std::vector<std::string> texts = {R"(namespace Accesiblity {}
 export default Accesiblity
 )",
-                                      R"('use static'
-export class Accee{}
+                                      R"(export class Accee{}
 )",
-                                      R"('use static'
-export interface Accaa{}
+                                      R"(export interface Accaa{}
 )",
                                       R"(
 import { Accesiblity } from './@kit.api1'
@@ -2424,19 +2416,16 @@ Acc
 TEST_F(LSPCompletionsTests, getApiCompletionsAtPosition2)
 {
     std::vector<std::string> apiFiles = {"@kit.api4.d.ets", "@kit.api5.d.ets", "@kit.api6.d.ets", "@kit.kits2.d.ets",
-                                         "query2.ets"};
-    std::vector<std::string> texts = {R"('use static'
-namespace Accesiblity {
+                                         "query2.ats"};
+    std::vector<std::string> texts = {R"(namespace Accesiblity {
     export enum Acc {}
     export interface AccInf{}
 }
 export default Accesiblity
 )",
-                                      R"('use static'
-export class Accee{}
+                                      R"(export class Accee{}
 )",
-                                      R"('use static'
-export struct Accaa{}
+                                      R"(export struct Accaa{}
 )",
                                       R"(
 import { Accesiblity } from './@kit.api4';
@@ -2472,15 +2461,12 @@ Acc
 TEST_F(LSPCompletionsTests, getApiCompletionsAtPosition3)
 {
     std::vector<std::string> apiFiles = {"@kit.unapi1.d.ets", "@kit.unapi2.d.ets", "@kit.unapi3.d.ets",
-                                         "@kit.kits3.d.ets", "query3.ets"};
-    std::vector<std::string> texts = {R"('use static'
-export class foo1 {}
+                                         "@kit.kits3.d.ets", "query3.ats"};
+    std::vector<std::string> texts = {R"(export class foo1 {}
 )",
-                                      R"('use static'
-export enum foo2 {};
+                                      R"(export enum foo2 {};
 )",
-                                      R"('use static'
-export interface foo3 {};
+                                      R"(export interface foo3 {};
 )",
                                       R"(
 import { foo1 } from './@kit.unapi1'
@@ -2514,7 +2500,7 @@ foo
 
 TEST_F(LSPCompletionsTests, getApiCompletionsAtPosition4)
 {
-    std::vector<std::string> files = {"getApiCompletionsAtPosition4.ets"};
+    std::vector<std::string> files = {"getApiCompletionsAtPosition4.ats"};
     const std::string text = R"delimiter(
 enum MyEnum {
 }
@@ -2539,7 +2525,7 @@ My
 
 TEST_F(LSPCompletionsTests, getApiCompletionsAtPosition5)
 {
-    std::vector<std::string> files = {"getApiCompletionsAtPosition5.ets"};
+    std::vector<std::string> files = {"getApiCompletionsAtPosition5.ats"};
     const std::string text = R"delimiter(
 class AAAA {
 }
@@ -2564,9 +2550,8 @@ let a: aAa
 
 TEST_F(LSPCompletionsTests, getCompletionsFunctionParameterScope)
 {
-    std::vector<std::string> files = {"getCompletionsFunctionParameterScope.ets"};
-    const std::string text = R"delimiter('use static'
-
+    std::vector<std::string> files = {"getCompletionsFunctionParameterScope.ats"};
+    const std::string text = R"delimiter(
 class Mes {
     id: int = 1;
     name: string = "a";
@@ -2598,9 +2583,8 @@ export function ns_func1(arg1: Mes): void {
 
 TEST_F(LSPCompletionsTests, getCompletionsExtensionReceiverScope)
 {
-    std::vector<std::string> files = {"getCompletionsExtensionReceiverScope.ets"};
-    const std::string text = R"delimiter('use static'
-
+    std::vector<std::string> files = {"getCompletionsExtensionReceiverScope.ats"};
+    const std::string text = R"delimiter(
 class Mes {}
 
 function ext(this: Mes, arg1: Mes): void {
@@ -2628,9 +2612,8 @@ function ext(this: Mes, arg1: Mes): void {
 
 TEST_F(LSPCompletionsTests, getCompletionsFunctionParameterDotClass)
 {
-    std::vector<std::string> files = {"getCompletionsFunctionParameterDotClass.ets"};
-    const std::string text = R"delimiter('use static'
-
+    std::vector<std::string> files = {"getCompletionsFunctionParameterDotClass.ats"};
+    const std::string text = R"delimiter(
 class Mes {
     id: int = 1;
     name: string = "a";
@@ -2667,9 +2650,8 @@ export function ns_func1(arg1: Mes): void {
 
 TEST_F(LSPCompletionsTests, getCompletionsFunctionParameterDotInterface)
 {
-    std::vector<std::string> files = {"getCompletionsFunctionParameterDotInterface.ets"};
-    const std::string text = R"delimiter('use static'
-
+    std::vector<std::string> files = {"getCompletionsFunctionParameterDotInterface.ats"};
+    const std::string text = R"delimiter(
 namespace ns {
     export interface Mes {
         id: int;
@@ -2715,9 +2697,8 @@ namespace ns {
 
 TEST_F(LSPCompletionsTests, getCompletionsFunctionParameterDotStruct)
 {
-    std::vector<std::string> files = {"getCompletionsFunctionParameterDotStruct.ets"};
-    const std::string text = R"delimiter('use static'
-
+    std::vector<std::string> files = {"getCompletionsFunctionParameterDotStruct.ats"};
+    const std::string text = R"delimiter(
 struct Mes {
     id: int = 1;
     name: string = "a";

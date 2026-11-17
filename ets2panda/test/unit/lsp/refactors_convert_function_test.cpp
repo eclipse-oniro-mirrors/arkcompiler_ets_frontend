@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -31,7 +31,7 @@ public:
 
 TEST_F(LspConvFuncTests, ConvertFunctionRefactor1)
 {
-    std::vector<std::string> files = {"convertFunctionRefactor1.ets"};
+    std::vector<std::string> files = {"convertFunctionRefactor1.ats"};
     std::vector<std::string> texts = {R"(const add = (x: number, y: number): number => {
      return x + y;
  };)"};
@@ -54,7 +54,7 @@ TEST_F(LspConvFuncTests, ConvertFunctionRefactor1)
 
 TEST_F(LspConvFuncTests, ConvertFunctionRefactor2)
 {
-    std::vector<std::string> files = {"convertFunctionRefactor2.ets"};
+    std::vector<std::string> files = {"convertFunctionRefactor2.ats"};
     std::vector<std::string> texts = {R"(function sub(a: number, b: number): number{
      return a - b;
  };)"};
@@ -76,7 +76,7 @@ TEST_F(LspConvFuncTests, ConvertFunctionRefactor2)
 
 TEST_F(LspConvFuncTests, ConvertFunctionRefactor3)
 {
-    std::vector<std::string> files = {"convertFunctionRefactor3.ets"};
+    std::vector<std::string> files = {"convertFunctionRefactor3.ats"};
     std::vector<std::string> texts = {R"(const add = (x: number, y: number): number => {
      return x + y;
  };)"};
@@ -98,7 +98,7 @@ TEST_F(LspConvFuncTests, ConvertFunctionRefactor3)
 
 TEST_F(LspConvFuncTests, ConvertFunctionRefactor4)
 {
-    std::vector<std::string> files = {"convertFunctionRefactor4.ets"};
+    std::vector<std::string> files = {"convertFunctionRefactor4.ats"};
     std::vector<std::string> texts = {R"(const foo = a => {
 let b = 1;
 return a + b;
@@ -121,7 +121,7 @@ return a + b;
 
 TEST_F(LspConvFuncTests, ConvertFunctionRefactor5)
 {
-    std::vector<std::string> files = {"convertFunctionRefactor5.ets"};
+    std::vector<std::string> files = {"convertFunctionRefactor5.ats"};
     std::vector<std::string> texts = {R"(function doSomething(a){}
 doSomething(() => 1 + 1);)"};
     auto filePaths = CreateTempFile(files, texts);
@@ -142,7 +142,7 @@ doSomething(() => 1 + 1);)"};
 
 TEST_F(LspConvFuncTests, ConvertFunctionRefactor6)
 {
-    std::vector<std::string> files = {"convertFunctionRefactor6.ets"};
+    std::vector<std::string> files = {"convertFunctionRefactor6.ats"};
     std::vector<std::string> texts = {R"(const foo = (a,b,c) => a + 1;)"};
     auto filePaths = CreateTempFile(files, texts);
     size_t const expectedFileCount = 1;
@@ -163,7 +163,7 @@ TEST_F(LspConvFuncTests, ConvertFunctionRefactor6)
 
 TEST_F(LspConvFuncTests, ConvertFunctionRefactor7)
 {
-    std::vector<std::string> files = {"convertFunctionRefactor7.ets"};
+    std::vector<std::string> files = {"convertFunctionRefactor7.ats"};
     std::vector<std::string> texts = {R"(const foo = () => //comment
 1)"};
     auto filePaths = CreateTempFile(files, texts);
@@ -185,7 +185,7 @@ TEST_F(LspConvFuncTests, ConvertFunctionRefactor7)
 
 TEST_F(LspConvFuncTests, ConvertFunctionRefactor8)
 {
-    std::vector<std::string> files = {"convertFunctionRefactor8.ets"};
+    std::vector<std::string> files = {"convertFunctionRefactor8.ats"};
     std::vector<std::string> texts = {R"(function func() {
 const test = () => {
 }
@@ -208,7 +208,7 @@ const test = () => {
 
 TEST_F(LspConvFuncTests, ConvertFunctionRefactor9)
 {
-    std::vector<std::string> files = {"convertFunctionRefactor9.ets"};
+    std::vector<std::string> files = {"convertFunctionRefactor9.ats"};
     std::vector<std::string> texts = {R"(class AA {
 func() {
 const test = () => {}
@@ -232,7 +232,7 @@ const test = () => {}
 
 TEST_F(LspConvFuncTests, ConvertFunctionRefactor10)
 {
-    std::vector<std::string> files = {"convertFunctionRefactor10.ets"};
+    std::vector<std::string> files = {"convertFunctionRefactor10.ats"};
     std::vector<std::string> texts = {R"(const func = () => {
 const test = () => {}
 })"};

@@ -32,8 +32,8 @@ describe('moduleSwitchPrepareTest', () => {
   // edit runs the prepare, so the switch-back path has to run it too.
   test('switching back to a module incrementally prepares the new active context', () => {
     const lsp = getMultiModuleLsp(projectName, modules, []);
-    const entryFile = getRealPath(projectName, 'entry/Page.ets');
-    const libraryFile = getRealPath(projectName, 'library/utils/Foo.ets');
+    const entryFile = getRealPath(projectName, 'entry/Page.ats');
+    const libraryFile = getRealPath(projectName, 'library/utils/Foo.ats');
     const entrySource = fs.readFileSync(entryFile, 'utf8');
     const librarySource = fs.readFileSync(libraryFile, 'utf8');
     const offset = entrySource.indexOf('new Foo()') + 'new '.length;
@@ -72,8 +72,8 @@ describe('moduleSwitchPrepareTest', () => {
   // incremental prepare, not only the unchanged-content switch-back.
   test('editing a file of another module incrementally prepares the new active context', () => {
     const lsp = getMultiModuleLsp(projectName, modules, []);
-    const entryFile = getRealPath(projectName, 'entry/Page.ets');
-    const libraryFile = getRealPath(projectName, 'library/utils/Foo.ets');
+    const entryFile = getRealPath(projectName, 'entry/Page.ats');
+    const libraryFile = getRealPath(projectName, 'library/utils/Foo.ats');
     const entrySource = fs.readFileSync(entryFile, 'utf8');
     const librarySource = fs.readFileSync(libraryFile, 'utf8');
     const offset = entrySource.indexOf('new Foo()') + 'new '.length;

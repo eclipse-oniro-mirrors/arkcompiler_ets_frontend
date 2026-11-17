@@ -41,10 +41,10 @@ TEST_F(NavigateToEdgeTests, InvalidRegexPatternReturnsEmpty)
 {
     Initializer initializer;
     const char *source = "function edgeProbe() {\n    let a = 1;\n    return a;\n}\n";
-    es2panda_Context *ctx = initializer.CreateContext("edge_navigate_probe.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("edge_navigate_probe.ats", ES2PANDA_STATE_CHECKED, source);
     ASSERT_NE(ctx, nullptr);
 
-    std::vector<SourceFile> files = {{"edge_navigate_probe.ets", source}};
+    std::vector<SourceFile> files = {{"edge_navigate_probe.ats", source}};
 
     // Case-sensitive invalid regex: unmatched parenthesis.
     auto resSensitive = GetNavigateToItems(ctx, files, 10U, "(", true);
@@ -70,10 +70,10 @@ TEST_F(NavigateToEdgeTests, LimitExhaustionMidIterationThenBudgetBlocksRepeatCal
         "function limitprobe() {\n    let a = 1;\n    return a;\n}\n"
         "function limitprobe2() {\n    let b = 2;\n    return b;\n}\n";
     Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("edge_navigate_limit.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("edge_navigate_limit.ats", ES2PANDA_STATE_CHECKED, source);
     ASSERT_NE(ctx, nullptr);
 
-    std::vector<SourceFile> files = {{"edge_navigate_limit.ets", source}};
+    std::vector<SourceFile> files = {{"edge_navigate_limit.ats", source}};
 
     auto firstCall = GetNavigateToItems(ctx, files, 1U, "limitprobe", false);
     ASSERT_EQ(firstCall.size(), 1U);
@@ -98,10 +98,10 @@ TEST_F(NavigateToEdgeTests, RepeatCallBudgetAccumulatesAcrossCalls)
         "function budgetprobe() {\n    let a = 1;\n    return a;\n}\n"
         "function budgetprobe2() {\n    let b = 2;\n    return b;\n}\n";
     Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("edge_navigate_budget.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("edge_navigate_budget.ats", ES2PANDA_STATE_CHECKED, source);
     ASSERT_NE(ctx, nullptr);
 
-    std::vector<SourceFile> files = {{"edge_navigate_budget.ets", source}};
+    std::vector<SourceFile> files = {{"edge_navigate_budget.ats", source}};
 
     auto firstCall = GetNavigateToItems(ctx, files, 5U, "budgetprobe", false);
     ASSERT_EQ(firstCall.size(), 2U);

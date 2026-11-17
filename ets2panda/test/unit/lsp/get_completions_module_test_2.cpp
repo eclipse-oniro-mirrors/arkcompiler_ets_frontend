@@ -33,7 +33,7 @@ namespace {
 // Test: relative path file completions inside an import path string literal.
 TEST_F(LSPCompletionsModuleTests2, ImportPathFileCompletion)
 {
-    std::vector<std::string> files = {"path_export_one.ets", "path_export_two.ets", "path_use.ets"};
+    std::vector<std::string> files = {"path_export_one.ats", "path_export_two.ats", "path_use.ats"};
     std::vector<std::string> texts = {R"(export class PathExportOne {
 }
 )",
@@ -64,16 +64,16 @@ TEST_F(LSPCompletionsModuleTests2, ImportPathFileCompletion)
     initializer.DestroyContext(ctx);
 }
 
-// Test: import path completions exclude non-.ets files and include directories.
+// Test: import path completions exclude non-.ats files and include directories.
 TEST_F(LSPCompletionsModuleTests2, ImportPathFolderAndFileKinds)
 {
-    std::vector<std::string> files = {"folder_main.ets"};
+    std::vector<std::string> files = {"folder_main.ats"};
     std::vector<std::string> texts = {R"(import { A } from './'
 )"};
     auto filePaths = CreateTempFile(files, texts);
     ASSERT_EQ(filePaths.size(), 1U);
 
-    // Add a subdirectory and a non-.ets file next to the importing file.
+    // Add a subdirectory and a non-.ats file next to the importing file.
     std::filesystem::path dir = std::filesystem::path(filePaths[0]).parent_path();
     std::filesystem::create_directory(dir / "subpkg");
     std::ofstream txtFile(dir / "notes.txt");
@@ -95,7 +95,7 @@ TEST_F(LSPCompletionsModuleTests2, ImportPathFolderAndFileKinds)
     for (const auto &expected : expectedEntries) {
         ASSERT_TRUE(std::find(entries.begin(), entries.end(), expected) != entries.end());
     }
-    // The non-.ets "notes.txt" file must not be offered.
+    // The non-.ats "notes.txt" file must not be offered.
     for (const auto &entry : entries) {
         ASSERT_NE(entry.GetName(), "notes");
     }
@@ -106,7 +106,7 @@ TEST_F(LSPCompletionsModuleTests2, ImportPathFolderAndFileKinds)
 // symbol must be filtered out (negative assertion).
 TEST_F(LSPCompletionsModuleTests2, AlreadyImportedSymbolIsFiltered)
 {
-    std::vector<std::string> files = {"import_filter_lib.ets", "import_filter_use.ets"};
+    std::vector<std::string> files = {"import_filter_lib.ats", "import_filter_use.ats"};
     std::vector<std::string> texts = {R"(export class AlphaCls {
 }
 export class BetaCls {
@@ -145,7 +145,7 @@ export function GammaFunc(): void {
 // as a FOLDER entry and exports from its index file resolve through the package.
 TEST_F(LSPCompletionsModuleTests2, IndexFileModuleCompletion)
 {
-    std::vector<std::string> files = {"pkg_main.ets"};
+    std::vector<std::string> files = {"pkg_main.ats"};
     std::vector<std::string> texts = {R"(import { A } from './'
 )"};
     auto filePaths = CreateTempFile(files, texts);
@@ -154,7 +154,7 @@ TEST_F(LSPCompletionsModuleTests2, IndexFileModuleCompletion)
     std::filesystem::path dir = std::filesystem::path(filePaths[0]).parent_path();
     std::filesystem::path pkgDir = dir / "idxpkg";
     std::filesystem::create_directory(pkgDir);
-    std::ofstream indexFile(pkgDir / "index.ets");
+    std::ofstream indexFile(pkgDir / "index.ats");
     indexFile << "export class IndexCls {\n}\n";
     indexFile.close();
 
@@ -167,7 +167,7 @@ TEST_F(LSPCompletionsModuleTests2, IndexFileModuleCompletion)
     auto entries = res.GetEntries();
 
     // The package directory is offered as a FOLDER entry; exports from its
-    // index.ets are reachable through the package import.
+    // index.ats are reachable through the package import.
     const std::string expectedSortText(ark::es2panda::lsp::sort_text::GLOBALS_OR_KEYWORDS);
     auto expectedEntries = std::vector<CompletionEntry> {
         CompletionEntry("pkg_main", CompletionEntryKind::FILE, expectedSortText, "pkg_main"),
@@ -182,7 +182,7 @@ TEST_F(LSPCompletionsModuleTests2, IndexFileModuleCompletion)
 // Test: completion inside braces of an import from a re-exported module.
 TEST_F(LSPCompletionsModuleTests2, DISABLED_ReExportModuleBraceCompletion)
 {
-    std::vector<std::string> files = {"reexp_impl.ets", "reexp_barrel.ets", "reexp_use.ets"};
+    std::vector<std::string> files = {"reexp_impl.ats", "reexp_barrel.ats", "reexp_use.ats"};
     std::vector<std::string> texts = {R"(export class ImplClass {
     implValue: number = 1;
 }
@@ -237,7 +237,7 @@ reexpObj.
 TEST_F(LSPCompletionsModuleTests2, DetailReturnsPropertyType)
 {
     Initializer initializer = Initializer();
-    std::string fileName = "detail_prop_type.ets";
+    std::string fileName = "detail_prop_type.ats";
     std::string source = R"(class DetailBox {
     detailField: number = 42;
 }
@@ -273,7 +273,7 @@ detailBox.detailField;
 TEST_F(LSPCompletionsModuleTests2, DetailOverloadedMethod)
 {
     Initializer initializer = Initializer();
-    std::string fileName = "detail_overload.ets";
+    std::string fileName = "detail_overload.ats";
     std::string source = R"(class OverloadHost {
     convert(input: string): number {
         return 1;
@@ -316,7 +316,7 @@ overloadHost.convert("a");
 // path information.
 TEST_F(LSPCompletionsModuleTests2, DISABLED_DetailForImportedSymbolProperty)
 {
-    std::vector<std::string> files = {"detail_src.ets", "detail_use.ets"};
+    std::vector<std::string> files = {"detail_src.ats", "detail_use.ats"};
     std::vector<std::string> texts = {R"(/**
  * Source class documentation comment.
  */
@@ -362,7 +362,7 @@ detailUse.srcValue;
 // comments from the source module along with its module source information.
 TEST_F(LSPCompletionsModuleTests2, DISABLED_DetailForImportedSymbolClassWithDocs)
 {
-    std::vector<std::string> files = {"detail_src.ets", "detail_use.ets"};
+    std::vector<std::string> files = {"detail_src.ats", "detail_use.ats"};
     std::vector<std::string> texts = {R"(/**
  * Source class documentation comment.
  */
@@ -407,7 +407,7 @@ detailUse.srcValue;
 TEST_F(LSPCompletionsModuleTests2, DetailLocalSymbolNoSource)
 {
     Initializer initializer = Initializer();
-    std::string fileName = "detail_local.ets";
+    std::string fileName = "detail_local.ats";
     std::string sourceText = R"(class LocalDetailSource {
     localValue: number = 1;
 }
@@ -435,11 +435,11 @@ localObject.localValue;
 }
 
 // Test: completion detail for a symbol imported through a package directory
-// (resolved via its index.ets) carries the package specifier as source, for
+// (resolved via its index.ats) carries the package specifier as source, for
 // both the imported class itself and its members.
 TEST_F(LSPCompletionsModuleTests2, DISABLED_DetailPackageIndexImportSource)
 {
-    std::vector<std::string> files = {"detail_pkg_use.ets"};
+    std::vector<std::string> files = {"detail_pkg_use.ats"};
     std::vector<std::string> texts = {R"(import { PkgCls } from './detail_pkg';
 let pkgObj = new PkgCls();
 pkgObj.pkgValue;
@@ -449,7 +449,7 @@ pkgObj.pkgValue;
 
     std::filesystem::path dir = std::filesystem::path(filePaths[0]).parent_path();
     std::filesystem::create_directory(dir / "detail_pkg");
-    std::ofstream indexFile(dir / "detail_pkg" / "index.ets");
+    std::ofstream indexFile(dir / "detail_pkg" / "index.ats");
     indexFile << "export class PkgCls {\n    pkgValue: number = 1;\n}\n";
     indexFile.close();
 
@@ -486,7 +486,7 @@ pkgObj.pkgValue;
 // specifier named in this file's import as source.
 TEST_F(LSPCompletionsModuleTests2, DISABLED_DetailBarrelReExportSource)
 {
-    std::vector<std::string> files = {"detail_barrel_impl.ets", "detail_barrel.ets", "detail_barrel_use.ets"};
+    std::vector<std::string> files = {"detail_barrel_impl.ats", "detail_barrel.ats", "detail_barrel_use.ats"};
     std::vector<std::string> texts = {R"(export class BarrelImpl {
     implField: number = 1;
 }
@@ -529,7 +529,7 @@ barrelObj.implField;
 TEST_F(LSPCompletionsModuleTests2, DISABLED_IncompleteSyntaxDoesNotCrash)
 {
     Initializer initializer = Initializer();
-    std::string fileName = "incomplete_syntax.ets";
+    std::string fileName = "incomplete_syntax.ats";
     std::string source = "let incompleteVal = 1;\nlet broken = incompleteVal.\nfunction incompleteFunc( {\n";
     es2panda_Context *ctx = initializer.CreateContext(fileName.c_str(), ES2PANDA_STATE_CHECKED, source.c_str());
     LSPAPI const *lspApi = GetImpl();
@@ -560,7 +560,7 @@ TEST_F(LSPCompletionsModuleTests2, DISABLED_IncompleteSyntaxDoesNotCrash)
 // engine must resolve the receiver expression, not a name prefix.
 TEST_F(LSPCompletionsModuleTests2, UnicodeIdentifierNearbyOffset)
 {
-    std::vector<std::string> files = {"unicode_offset.ets"};
+    std::vector<std::string> files = {"unicode_offset.ats"};
     std::vector<std::string> texts = {R"(class UniHolder {
     uniValue: number = 7;
     unicValue: string = "s";
@@ -595,7 +595,7 @@ uniObj.
 // computed from the source, never hardcoded.
 TEST_F(LSPCompletionsModuleTests2, DISABLED_UnicodeMemberCompletion)
 {
-    std::vector<std::string> files = {"unicode_cjk_member.ets"};
+    std::vector<std::string> files = {"unicode_cjk_member.ats"};
     const std::string source = std::string("class CjkHolder {\n    cjkValue: number = 7;\n}\n") +
                                "let cjkObj\xE4\xB8\xAD\xE6\x96\x87 = new CjkHolder();\n" +
                                "cjkObj\xE4\xB8\xAD\xE6\x96\x87.\n" + "let after = 1;\n";

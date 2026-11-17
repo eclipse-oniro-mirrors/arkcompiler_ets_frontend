@@ -199,8 +199,8 @@ class ImportRenameDeclarationKindsTest : public FixImportSourceTest,
 
 TEST_F(FixImportSourceTest, ReImportFromDifSourceFile)
 {
-    std::vector<std::string> fileNames = {"ReImportFromDifSourceFile1.ets", "ReImportFromDifSourceFile2.ets",
-                                          "ReImportFromDifSourceFile3.ets"};
+    std::vector<std::string> fileNames = {"ReImportFromDifSourceFile1.ats", "ReImportFromDifSourceFile2.ats",
+                                          "ReImportFromDifSourceFile3.ats"};
     std::vector<std::string> fileContents = {
         R"(
 export class Aaaa {};
@@ -243,7 +243,7 @@ import { Aaaa } from './ReImportFromDifSourceFile1';
 
 TEST_F(FixImportSourceTest, DupExportFromSourceFile1)
 {
-    std::vector<std::string> fileNames = {"DupExportFromSourceFile1.ets"};
+    std::vector<std::string> fileNames = {"DupExportFromSourceFile1.ats"};
     std::vector<std::string> fileContents = {
         R"(
 function fvvv(): void {}
@@ -278,7 +278,7 @@ export { fvvv };
 
 TEST_F(FixImportSourceTest, DupExportFromSourceFile)
 {
-    std::vector<std::string> fileNames = {"DupExportFromSourceFile.ets"};
+    std::vector<std::string> fileNames = {"DupExportFromSourceFile.ats"};
     std::vector<std::string> fileContents = {
         R"(
 /*
@@ -324,7 +324,7 @@ export { x as Xxxx }
 
 TEST_F(FixImportSourceTest, ImportRenameFunc)
 {
-    std::vector<std::string> fileNames = {"ImportRenameFunc1.ets", "ImportRenameFunc2.ets", "ImportRenameFunc3.ets"};
+    std::vector<std::string> fileNames = {"ImportRenameFunc1.ats", "ImportRenameFunc2.ats", "ImportRenameFunc3.ats"};
     std::vector<std::string> fileContents = {
         R"(
 export function Aaaa(): void {};
@@ -367,7 +367,7 @@ import { Aaaa as Xxxx } from './ImportRenameFunc1';
 
 TEST_F(FixImportSourceTest, NoFixForOverloadedFunctionOutsideImport)
 {
-    std::vector<std::string> fileNames = {"OverloadedFunction.ets"};
+    std::vector<std::string> fileNames = {"OverloadedFunction.ats"};
     std::vector<std::string> fileContents = {
         R"(
 class A {
@@ -396,7 +396,7 @@ overload bar { A.foo }
 
 TEST_F(FixImportSourceTest, ImportRenameClass)
 {
-    std::vector<std::string> fileNames = {"ImportRenameClass1.ets", "ImportRenameClass2.ets", "ImportRenameClass3.ets"};
+    std::vector<std::string> fileNames = {"ImportRenameClass1.ats", "ImportRenameClass2.ats", "ImportRenameClass3.ats"};
     std::vector<std::string> fileContents = {
         R"(
 export class Aaaa {};
@@ -440,7 +440,7 @@ TEST_P(ImportRenameDeclarationKindsTest, RemovesConflictingImport)
 {
     const auto &testCase = GetParam();
     const std::string baseName = "ImportRename" + testCase.name;
-    const std::vector<std::string> fileNames = {baseName + "1.ets", baseName + "2.ets", baseName + "3.ets"};
+    const std::vector<std::string> fileNames = {baseName + "1.ats", baseName + "2.ats", baseName + "3.ats"};
     const std::vector<std::string> fileContents = {testCase.firstDeclaration + "\n", testCase.secondDeclaration + "\n",
                                                    "import { Aaaa as Xxxx } from './" + baseName +
                                                        "1';\n"
@@ -482,7 +482,7 @@ INSTANTIATE_TEST_SUITE_P(
 
 TEST_F(FixImportSourceTest, DuplicateImport)
 {
-    std::vector<std::string> fileNames = {"DuplicateImport1.ets", "DuplicateImport2.ets"};
+    std::vector<std::string> fileNames = {"DuplicateImport1.ats", "DuplicateImport2.ats"};
     std::vector<std::string> fileContents = {
         R"(
 export class Aaaa {};
@@ -521,7 +521,7 @@ import { Aaaa } from './DuplicateImport1';
 
 TEST_F(FixImportSourceTest, ImportClassFromSourceFile)
 {
-    std::vector<std::string> fileNames = {"test1.ets", "test2.ets"};
+    std::vector<std::string> fileNames = {"test1.ats", "test2.ats"};
     std::vector<std::string> fileContents = {
         R"(
 export class classA {};
@@ -553,19 +553,16 @@ let a = new classA();
 
 TEST_F(FixImportSourceTest, ImportMultiClassFromSourceFile)
 {
-    std::vector<std::string> fileNames = {"ImportMultiClassFromSourceFile1.ets", "ImportMultiClassFromSourceFile2.ets",
-                                          "ImportMultiClassFromSourceFile3.ets"};
+    std::vector<std::string> fileNames = {"ImportMultiClassFromSourceFile1.ats", "ImportMultiClassFromSourceFile2.ats",
+                                          "ImportMultiClassFromSourceFile3.ats"};
     std::vector<std::string> fileContents = {
         R"(
-'use static'
 export class classB {};
 )",
         R"(
-'use static'
 export class classB {};
 )",
         R"(
-'use static'
 let a = new classB();
 )"};
     auto filePaths = CreateTempFile(fileNames, fileContents);
@@ -582,14 +579,10 @@ let a = new classB();
     auto updatedSources = ApplyImportSourceFixes(fixes, fileContents[THIRD_FILE_INDEX]);
 
     std::vector<std::string> expected = {
-        R"(
-'use static'
-import { classB } from './ImportMultiClassFromSourceFile1';
+        R"(import { classB } from './ImportMultiClassFromSourceFile1';
 let a = new classB();
 )",
-        R"(
-'use static'
-import { classB } from './ImportMultiClassFromSourceFile2';
+        R"(import { classB } from './ImportMultiClassFromSourceFile2';
 let a = new classB();
 )"};
     std::sort(expected.begin(), expected.end());
@@ -600,7 +593,7 @@ let a = new classB();
 
 TEST_F(FixImportSourceTest, ImportFromSourceFile)
 {
-    std::vector<std::string> fileNames = {"ExportModule.ets", "Consumer.ets"};
+    std::vector<std::string> fileNames = {"ExportModule.ats", "Consumer.ats"};
     std::vector<std::string> fileContents = {
         R"(
 export function foo(): void {}
@@ -645,7 +638,7 @@ function test(): void {
 
 TEST_F(FixImportSourceTest, NoFixForOwnFileDefinition)
 {
-    std::vector<std::string> fileNames = {"SelfRef.ets"};
+    std::vector<std::string> fileNames = {"SelfRef.ats"};
     std::vector<std::string> fileContents = {
         R"(
 function bar(): void {
@@ -674,8 +667,8 @@ function bar(): void {
 
 TEST_F(FixImportSourceTest, ImportFromSiblingDirectory)
 {
-    // Create export file in a sibling directory: sibling/ExportModule.ets
-    // Create consumer file in: consumer/Consumer.ets
+    // Create export file in a sibling directory: sibling/ExportModule.ats
+    // Create consumer file in: consumer/Consumer.ats
     std::filesystem::path baseDir = GetTestTempDir() / "sibling_import";
     std::filesystem::create_directories(baseDir / "sibling");
     std::filesystem::create_directories(baseDir / "consumer");
@@ -689,8 +682,8 @@ function test(): void {
 }
 )";
 
-    auto exportPath = baseDir / "sibling" / "ExportModule.ets";
-    auto consumerPath = baseDir / "consumer" / "Consumer.ets";
+    auto exportPath = baseDir / "sibling" / "ExportModule.ats";
+    auto consumerPath = baseDir / "consumer" / "Consumer.ats";
 
     {
         std::ofstream out(exportPath);

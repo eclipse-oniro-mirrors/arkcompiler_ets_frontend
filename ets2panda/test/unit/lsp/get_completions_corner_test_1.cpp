@@ -44,7 +44,7 @@ bool HasEntryWithPrefix(const std::vector<CompletionEntry> &entries, const std::
 // NOTE: Fixing this requires checker-level support for intersection types.
 TEST_F(LSPCompletionsCornerTests, IntersectionTypeMembersDoesNotCrash)
 {
-    std::vector<std::string> files = {"completion_intersection.ets"};
+    std::vector<std::string> files = {"completion_intersection.ats"};
     const std::string text = R"delimiter(
 class Alpha {
     alphaField: number = 1;
@@ -85,7 +85,7 @@ function use(v: Alpha & Beta): void {
 // Test: generic type member completion - members of a generic class instantiation
 TEST_F(LSPCompletionsCornerTests, GenericTypeMembersOffered)
 {
-    std::vector<std::string> files = {"completion_generic.ets"};
+    std::vector<std::string> files = {"completion_generic.ats"};
     const std::string text = R"delimiter(
 class Holder<T> {
     item: T;
@@ -124,7 +124,7 @@ function use(h: Holder<number>): void {
 // Test: an incomplete imported-symbol prefix currently produces no completions in this temp-file context.
 TEST_F(LSPCompletionsCornerTests, AlreadyImportedSymbolPrefixReturnsEmptyInTempFileContext)
 {
-    std::vector<std::string> files = {"completion_import_source.ets", "completion_import_consumer.ets"};
+    std::vector<std::string> files = {"completion_import_source.ats", "completion_import_consumer.ats"};
     std::vector<std::string> texts = {
         R"(export class ImportedWidget {
     size: number = 0;
@@ -160,7 +160,7 @@ function build(): void {
 // Test: completion at a position after a statement returns local variable completions
 TEST_F(LSPCompletionsCornerTests, CompletionAfterStatementReturnsLocalVariable)
 {
-    std::vector<std::string> files = {"completion_after_stmt.ets"};
+    std::vector<std::string> files = {"completion_after_stmt.ats"};
     const std::string text = R"delimiter(
 let x: number = 1;
 let y = x
@@ -191,7 +191,7 @@ let y = x
 // Test: private member is not offered from outside the declaring class
 TEST_F(LSPCompletionsCornerTests, PrivateMemberNotOfferedFromOutside)
 {
-    std::vector<std::string> files = {"completion_private_outside.ets"};
+    std::vector<std::string> files = {"completion_private_outside.ats"};
     const std::string text = R"delimiter(
 class Vault {
     private secret: number = 42;
@@ -226,7 +226,7 @@ v.
 // Test: protected member is not offered from outside the class hierarchy
 TEST_F(LSPCompletionsCornerTests, ProtectedMemberNotOfferedOutsideHierarchy)
 {
-    std::vector<std::string> files = {"completion_protected_outside.ets"};
+    std::vector<std::string> files = {"completion_protected_outside.ats"};
     const std::string text = R"delimiter(
 class Base {
     protected heritage: number = 1;
@@ -265,7 +265,7 @@ b.
 // kind, sortText, insertText and still expose no data payload on this path.
 TEST_F(LSPCompletionsCornerTests, ScopeDeclCompletionEntriesCarryNoAutoImportData)
 {
-    std::vector<std::string> files = {"completion_scope_decl_data.ets"};
+    std::vector<std::string> files = {"completion_scope_decl_data.ats"};
     const std::string text = R"delimiter(
 let scopeCount: number = 1;
 const scopeLimit: number = 2;
@@ -322,7 +322,7 @@ sco
 // pos == 0 underflowed to at(SIZE_MAX) and raised std::out_of_range.
 TEST_F(LSPCompletionsCornerTests, DISABLED_PositionZeroEmptyFileReturnsEmptyWithoutThrow)
 {
-    std::vector<std::string> files = {"completion_empty_pos_zero.ets"};
+    std::vector<std::string> files = {"completion_empty_pos_zero.ats"};
     const std::string text;
     std::vector<std::string> texts = {text};
     auto filePaths = CreateTempFile(files, texts);
@@ -346,7 +346,7 @@ TEST_F(LSPCompletionsCornerTests, DISABLED_PositionZeroEmptyFileReturnsEmptyWith
 // pos - 1 underflow as the empty-file case, now against a non-empty source.
 TEST_F(LSPCompletionsCornerTests, DISABLED_PositionZeroNonEmptyFileDoesNotThrow)
 {
-    std::vector<std::string> files = {"completion_head_pos_zero.ets"};
+    std::vector<std::string> files = {"completion_head_pos_zero.ats"};
     // No leading whitespace: the first token starts exactly at offset 0.
     const std::string text = "let alpha: number = 1;\nlet beta = alpha\n";
     std::vector<std::string> texts = {text};

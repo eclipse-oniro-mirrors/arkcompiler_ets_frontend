@@ -45,7 +45,7 @@ constexpr size_t THIRD_ELEMENT_INDEX = 2;
 // all three variants produce identical node-info chains.
 TEST_F(LspApiWrapperPathsTests, GetNodeInfosByDefinitionDataResolvesMainProgramByFileName)
 {
-    std::vector<std::string> files = {"WrapperInfosExport.ets", "WrapperInfosImport.ets"};
+    std::vector<std::string> files = {"WrapperInfosExport.ats", "WrapperInfosImport.ats"};
     std::vector<std::string> texts = {"export class Alpha {\n    method(): void {}\n}\n",
                                       R"(import { Alpha } from './WrapperInfosExport';
 
@@ -65,7 +65,7 @@ al.method();)"};
 
     auto byNullName = lspApi->getNodeInfosByDefinitionData(context, nullptr, queryPos);
     auto byMainName = lspApi->getNodeInfosByDefinitionData(context, filePaths[1].c_str(), queryPos);
-    auto byUnknownName = lspApi->getNodeInfosByDefinitionData(context, "unknown_wrapper_file.ets", queryPos);
+    auto byUnknownName = lspApi->getNodeInfosByDefinitionData(context, "unknown_wrapper_file.ats", queryPos);
 
     auto nullContextResult = lspApi->getNodeInfosByDefinitionData(nullptr, filePaths[1].c_str(), queryPos);
     auto beyondEof = lspApi->getNodeInfosByDefinitionData(context, filePaths[1].c_str(),
@@ -97,7 +97,7 @@ al.method();)"};
 // external program AST instead of the importer.
 TEST_F(LspApiWrapperPathsTests, GetNodeInfosByDefinitionDataReadsExternalDeclarationProgram)
 {
-    std::vector<std::string> files = {"WrapperDeclExternal.d.ets", "WrapperDeclImporter.ets"};
+    std::vector<std::string> files = {"WrapperDeclExternal.d.ets", "WrapperDeclImporter.ats"};
     std::vector<std::string> texts = {"export class Delta {\n    run(): void {}\n}\n",
                                       R"(import { Delta } from './WrapperDeclExternal';
 
@@ -131,7 +131,7 @@ d.run();)"};
 // findRenameLocationsFromNode recovers the member-expression property span of `al.method`.
 TEST_F(LspApiWrapperPathsTests, NodeInfoChainRoundTripsToDefinitionAndRenameLocation)
 {
-    std::vector<std::string> files = {"WrapperChainExport.ets", "WrapperChainImport.ets"};
+    std::vector<std::string> files = {"WrapperChainExport.ats", "WrapperChainImport.ats"};
     std::vector<std::string> texts = {"export class Alpha {\n    method(): void {}\n}\n",
                                       R"(import { Alpha } from './WrapperChainExport';
 
@@ -179,7 +179,7 @@ al.method();)"};
 TEST_F(LspApiWrapperPathsTests, FindRenameLocationsFromNodeDefensivePaths)
 {
     Initializer initializer;
-    auto *context = initializer.CreateContext("FindRenameLocationsFromNodeDefensivePaths.ets", ES2PANDA_STATE_PARSED,
+    auto *context = initializer.CreateContext("FindRenameLocationsFromNodeDefensivePaths.ats", ES2PANDA_STATE_PARSED,
                                               "let value = 1;\n");
     ASSERT_NE(context, nullptr);
     LSPAPI const *lspApi = GetImpl();
@@ -221,7 +221,7 @@ TEST_F(LspApiWrapperPathsTests, FindRenameLocationsFromNodeDefensivePaths)
 // offset. Null arguments return empty results instead of crashing.
 TEST_F(LspApiWrapperPathsTests, GetFileReferencesAggregatesCrossFileImportsSorted)
 {
-    std::vector<std::string> files = {"FileRefsTarget.ets", "FileRefsImporterA.ets", "FileRefsImporterB.ets"};
+    std::vector<std::string> files = {"FileRefsTarget.ats", "FileRefsImporterA.ats", "FileRefsImporterB.ats"};
     std::vector<std::string> texts = {"export class Sigma {}\n",
                                       R"(import { Sigma } from './FileRefsTarget';
 let s: Sigma = new Sigma();)",

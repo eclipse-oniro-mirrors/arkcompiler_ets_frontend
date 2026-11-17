@@ -40,7 +40,7 @@ class A {
     method(): void {}
 }
 )";
-    auto filePaths = CreateTempFile({"error_neg_pos.ets"}, {source});
+    auto filePaths = CreateTempFile({"error_neg_pos.ats"}, {source});
     ASSERT_FALSE(filePaths.empty());
 
     Initializer initializer = Initializer();
@@ -67,7 +67,7 @@ TEST_F(LspErrorInputTests, GetDefinition_NegativePosition_NotCrash)
 class A {}
 let a = new A();
 )";
-    auto filePaths = CreateTempFile({"error_neg_def_pos.ets"}, {source});
+    auto filePaths = CreateTempFile({"error_neg_def_pos.ats"}, {source});
     ASSERT_FALSE(filePaths.empty());
 
     Initializer initializer = Initializer();

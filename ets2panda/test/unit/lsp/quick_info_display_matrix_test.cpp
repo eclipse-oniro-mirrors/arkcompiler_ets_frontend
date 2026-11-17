@@ -78,7 +78,7 @@ QuickInfo PropertyQuickInfo(LSPAPI const *lspApi, es2panda_Context *ctx, const s
 {
     auto pos = source.find(name);
     EXPECT_NE(pos, std::string::npos);
-    return lspApi->getQuickInfoAtPosition("qid_properties.ets", ctx, pos);
+    return lspApi->getQuickInfoAtPosition("qid_properties.ats", ctx, pos);
 }
 
 std::vector<SymbolDisplayPart> CtorSignatureParts()
@@ -203,12 +203,12 @@ void ExpectSignatureDisplayShapes(Initializer &initializer, es2panda_Context *ct
     ASSERT_NE(noParamPos, std::string::npos);
     ASSERT_NE(clsParamPos, std::string::npos);
 
-    auto ctorInfo = lspApi->getQuickInfoAtPosition("qid_signature.ets", ctx, ctorPos);
-    auto genericInfo = lspApi->getQuickInfoAtPosition("qid_signature.ets", ctx, genericPos);
-    auto unionInfo = lspApi->getQuickInfoAtPosition("qid_signature.ets", ctx, unionPos);
-    auto optInfo = lspApi->getQuickInfoAtPosition("qid_signature.ets", ctx, optPos);
-    auto noParamInfo = lspApi->getQuickInfoAtPosition("qid_signature.ets", ctx, noParamPos);
-    auto clsParamInfo = lspApi->getQuickInfoAtPosition("qid_signature.ets", ctx, clsParamPos);
+    auto ctorInfo = lspApi->getQuickInfoAtPosition("qid_signature.ats", ctx, ctorPos);
+    auto genericInfo = lspApi->getQuickInfoAtPosition("qid_signature.ats", ctx, genericPos);
+    auto unionInfo = lspApi->getQuickInfoAtPosition("qid_signature.ats", ctx, unionPos);
+    auto optInfo = lspApi->getQuickInfoAtPosition("qid_signature.ats", ctx, optPos);
+    auto noParamInfo = lspApi->getQuickInfoAtPosition("qid_signature.ats", ctx, noParamPos);
+    auto clsParamInfo = lspApi->getQuickInfoAtPosition("qid_signature.ats", ctx, clsParamPos);
     initializer.DestroyContext(ctx);
 
     EXPECT_EQ(ctorInfo.GetKindModifiers(), "public constructor");
@@ -278,7 +278,7 @@ TEST_F(QuickInfoDisplayMatrixTests, TsNamedClassExpressionSourceHasNoClassExpres
 // (statementParser.cpp:2052) and ASparser (ASparser.cpp:1747), while LSP contexts always
 // parse with the ETS parser regardless of the file-name extension, and the ETS parser
 // builds ir::ETSImportDeclaration exclusively (ETSparser.cpp:1171/1201/1204). This extends
-// the pinned .ets proof (LspQuickInfo3Tests.EtsImportsProduceOnlyEtsImportDeclarations)
+// the pinned .ats proof (LspQuickInfo3Tests.EtsImportsProduceOnlyEtsImportDeclarations)
 // to .ts-named files and pins the public hover display on such imports.
 TEST_F(QuickInfoDisplayMatrixTests, TsNamedImportsProduceOnlyEtsImportDeclarations)
 {
@@ -329,7 +329,7 @@ let qidUse4 = qidMa4 + qidMb4;)"};
 // ever binds an ETSImportDeclaration node), so the hovered file name is kept.
 TEST_F(QuickInfoDisplayMatrixTests, ImportedContextualTypeFileName)
 {
-    std::vector<std::string> files = {"qid_gnf_lib.ets", "qid_gnf_main.ets"};
+    std::vector<std::string> files = {"qid_gnf_lib.ats", "qid_gnf_main.ats"};
     std::vector<std::string> texts = {"export interface QidPt4 {\n    x4: number;\n}\n",
                                       R"(import {QidPt4} from './qid_gnf_lib';
 let qidAssign4: QidPt4 = { x4: 0 };
@@ -370,7 +370,7 @@ enum QidStr4 {
 }
 let qpick4: QidNum4 = QidNum4.QGREEN4;)";
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qid_enum_members.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *ctx = initializer.CreateContext("qid_enum_members.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     LSPAPI const *lspApi = GetImpl();
 
@@ -385,11 +385,11 @@ let qpick4: QidNum4 = QidNum4.QGREEN4;)";
     ASSERT_NE(charPos, std::string::npos);
     ASSERT_NE(strPos, std::string::npos);
 
-    auto redInfo = lspApi->getQuickInfoAtPosition("qid_enum_members.ets", ctx, redPos);
-    auto greenInfo = lspApi->getQuickInfoAtPosition("qid_enum_members.ets", ctx, greenPos);
-    auto calcInfo = lspApi->getQuickInfoAtPosition("qid_enum_members.ets", ctx, calcPos);
-    auto charInfo = lspApi->getQuickInfoAtPosition("qid_enum_members.ets", ctx, charPos);
-    auto strInfo = lspApi->getQuickInfoAtPosition("qid_enum_members.ets", ctx, strPos);
+    auto redInfo = lspApi->getQuickInfoAtPosition("qid_enum_members.ats", ctx, redPos);
+    auto greenInfo = lspApi->getQuickInfoAtPosition("qid_enum_members.ats", ctx, greenPos);
+    auto calcInfo = lspApi->getQuickInfoAtPosition("qid_enum_members.ats", ctx, calcPos);
+    auto charInfo = lspApi->getQuickInfoAtPosition("qid_enum_members.ats", ctx, charPos);
+    auto strInfo = lspApi->getQuickInfoAtPosition("qid_enum_members.ats", ctx, strPos);
     initializer.DestroyContext(ctx);
 
     EXPECT_EQ(redInfo.GetDisplayParts(), MakeParts(EnumDisplayTail("QidNum4", "QRED4", "0")));
@@ -414,7 +414,7 @@ TEST_F(QuickInfoDisplayMatrixTests, EnumMemberExoticInitializerDirectDisplay)
         "enum QidEx4 {\n    QBOOL4 = true,\n    QNULL4 = null,\n    QUNDEF4 = undefined,\n"
         "    QBIG4 = 1n\n}";
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qid_enum_exotic.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    auto *ctx = initializer.CreateContext("qid_enum_exotic.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto *pctx = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = pctx->parserProgram->Ast();
@@ -463,7 +463,7 @@ class QidMods12 extends QidBase12 {
 }
 let qm12: QidMods12 = new QidMods12();)";
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qid_modifiers.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *ctx = initializer.CreateContext("qid_modifiers.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     LSPAPI const *lspApi = GetImpl();
 
@@ -477,11 +477,11 @@ let qm12: QidMods12 = new QidMods12();)";
     ASSERT_NE(psmPos, std::string::npos);
     ASSERT_NE(pamPos, std::string::npos);
 
-    auto psrInfo = lspApi->getQuickInfoAtPosition("qid_modifiers.ets", ctx, psrPos);
-    auto pabInfo = lspApi->getQuickInfoAtPosition("qid_modifiers.ets", ctx, pabPos);
-    auto psmInfo = lspApi->getQuickInfoAtPosition("qid_modifiers.ets", ctx, psmPos);
-    auto poInfo = lspApi->getQuickInfoAtPosition("qid_modifiers.ets", ctx, poPos);
-    auto pamInfo = lspApi->getQuickInfoAtPosition("qid_modifiers.ets", ctx, pamPos);
+    auto psrInfo = lspApi->getQuickInfoAtPosition("qid_modifiers.ats", ctx, psrPos);
+    auto pabInfo = lspApi->getQuickInfoAtPosition("qid_modifiers.ats", ctx, pabPos);
+    auto psmInfo = lspApi->getQuickInfoAtPosition("qid_modifiers.ats", ctx, psmPos);
+    auto poInfo = lspApi->getQuickInfoAtPosition("qid_modifiers.ats", ctx, poPos);
+    auto pamInfo = lspApi->getQuickInfoAtPosition("qid_modifiers.ats", ctx, pamPos);
     initializer.DestroyContext(ctx);
 
     EXPECT_EQ(psrInfo.GetKindModifiers(), "static private readonly");
@@ -518,7 +518,7 @@ class QidProps13 {
 }
 let qp13: QidProps13 = new QidProps13();)";
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qid_properties.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *ctx = initializer.CreateContext("qid_properties.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     LSPAPI const *lspApi = GetImpl();
 
@@ -580,7 +580,7 @@ class QidSig14 {
 }
 let qs14: QidSig14 = new QidSig14(1);)";
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qid_signature.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *ctx = initializer.CreateContext("qid_signature.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     ExpectSignatureDisplayShapes(initializer, ctx, source);
 }
@@ -601,12 +601,12 @@ class QidUser15 {
 }
 let qu15: QidUser15 = new QidUser15();)";
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qid_qualified_return.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *ctx = initializer.CreateContext("qid_qualified_return.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     LSPAPI const *lspApi = GetImpl();
     auto methodPos = source.find("q15");
     ASSERT_NE(methodPos, std::string::npos);
-    auto info = lspApi->getQuickInfoAtPosition("qid_qualified_return.ets", ctx, methodPos);
+    auto info = lspApi->getQuickInfoAtPosition("qid_qualified_return.ats", ctx, methodPos);
     initializer.DestroyContext(ctx);
 
     EXPECT_EQ(info.GetKind(), "method");

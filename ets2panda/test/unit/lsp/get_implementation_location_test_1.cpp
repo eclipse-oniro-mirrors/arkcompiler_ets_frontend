@@ -45,7 +45,7 @@ let sqImpl: Square = new Square();
 sqImpl.area();
 )";
     es2panda_Context *ctx =
-        initializer.CreateContext("interface-implementation.ets", ES2PANDA_STATE_CHECKED, source.data());
+        initializer.CreateContext("interface-implementation.ats", ES2PANDA_STATE_CHECKED, source.data());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
     size_t const callOffset = source.rfind("area");
@@ -63,7 +63,7 @@ sqImpl.area();
     constexpr size_t expectedEndCharacter = 117;
 
     ASSERT_EQ(result.size(), 1);
-    EXPECT_EQ(result[0].uri_, "interface-implementation.ets");
+    EXPECT_EQ(result[0].uri_, "interface-implementation.ats");
     EXPECT_EQ(result[0].range_.start.line_, expectedStartLine);
     EXPECT_EQ(result[0].range_.start.character_, expectedStartCharacter);
     EXPECT_EQ(result[0].range_.end.line_, expectedEndLine);
@@ -84,7 +84,7 @@ class Car extends Vehicle {
 let car: Car = new Car();
 car.run();
 )";
-    es2panda_Context *ctx = initializer.CreateContext("abstract-override.ets", ES2PANDA_STATE_CHECKED, source.data());
+    es2panda_Context *ctx = initializer.CreateContext("abstract-override.ats", ES2PANDA_STATE_CHECKED, source.data());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
     size_t const callOffset = source.rfind("run");
@@ -102,7 +102,7 @@ car.run();
     constexpr size_t expectedEndCharacter = 105;
 
     ASSERT_EQ(result.size(), 1);
-    EXPECT_EQ(result[0].uri_, "abstract-override.ets");
+    EXPECT_EQ(result[0].uri_, "abstract-override.ats");
     EXPECT_EQ(result[0].range_.start.line_, expectedStartLine);
     EXPECT_EQ(result[0].range_.start.character_, expectedStartCharacter);
     EXPECT_EQ(result[0].range_.end.line_, expectedEndLine);
@@ -124,7 +124,7 @@ class Dog extends Animal {
 let dog: Dog = new Dog();
 dog.speak();
 )";
-    es2panda_Context *ctx = initializer.CreateContext("base-method.ets", ES2PANDA_STATE_CHECKED, source.data());
+    es2panda_Context *ctx = initializer.CreateContext("base-method.ats", ES2PANDA_STATE_CHECKED, source.data());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
     size_t const callOffset = source.rfind("speak");
@@ -142,7 +142,7 @@ dog.speak();
     constexpr size_t expectedEndCharacter = 96;
 
     ASSERT_EQ(result.size(), 1);
-    EXPECT_EQ(result[0].uri_, "base-method.ets");
+    EXPECT_EQ(result[0].uri_, "base-method.ats");
     EXPECT_EQ(result[0].range_.start.line_, expectedStartLine);
     EXPECT_EQ(result[0].range_.start.character_, expectedStartCharacter);
     EXPECT_EQ(result[0].range_.end.line_, expectedEndLine);
@@ -168,7 +168,7 @@ let c: Drawable = new Circle();
 c.draw();
 )";
     es2panda_Context *ctx =
-        initializer.CreateContext("multi-implementation.ets", ES2PANDA_STATE_CHECKED, source.data());
+        initializer.CreateContext("multi-implementation.ats", ES2PANDA_STATE_CHECKED, source.data());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
     size_t const callOffset = source.rfind("draw");
@@ -177,8 +177,8 @@ c.draw();
     initializer.DestroyContext(ctx);
 
     ASSERT_EQ(result.size(), 2U);
-    EXPECT_EQ(result[0].uri_, "multi-implementation.ets");
-    EXPECT_EQ(result[1].uri_, "multi-implementation.ets");
+    EXPECT_EQ(result[0].uri_, "multi-implementation.ats");
+    EXPECT_EQ(result[1].uri_, "multi-implementation.ats");
     EXPECT_EQ(result[0].range_.start.line_, 5U);
     EXPECT_EQ(result[1].range_.start.line_, 9U);
     EXPECT_EQ(result[0].range_.start.character_, source.find("draw(): void", source.find("class Circle")));
@@ -204,7 +204,7 @@ let bird: Flyable = new Bird();
 bird.fly();
 )";
     es2panda_Context *ctx =
-        initializer.CreateContext("interface-decl-cursor.ets", ES2PANDA_STATE_CHECKED, source.data());
+        initializer.CreateContext("interface-decl-cursor.ats", ES2PANDA_STATE_CHECKED, source.data());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
     size_t const declOffset = source.find("fly");
@@ -213,8 +213,8 @@ bird.fly();
     initializer.DestroyContext(ctx);
 
     ASSERT_EQ(result.size(), 2U);
-    EXPECT_EQ(result[0].uri_, "interface-decl-cursor.ets");
-    EXPECT_EQ(result[1].uri_, "interface-decl-cursor.ets");
+    EXPECT_EQ(result[0].uri_, "interface-decl-cursor.ats");
+    EXPECT_EQ(result[1].uri_, "interface-decl-cursor.ats");
     EXPECT_EQ(result[0].range_.start.line_, 5U);
     EXPECT_EQ(result[1].range_.start.line_, 9U);
     EXPECT_EQ(result[0].range_.start.character_, source.find("fly(): void", source.find("class Bird")));
