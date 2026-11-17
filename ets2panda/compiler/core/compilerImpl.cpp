@@ -152,7 +152,10 @@ void HandleGenerateDecl(public_lib::Context *context, const parser::Program *pro
     dumper.GetDeclgen()->Run();
     dumper.DumpExports(program);
 
-    std::string res = "'use static'\n";
+    std::string res;
+    if (!util::StringView(outputPath).EndsWith(util::ImportPathManager::D_ATS_SUFFIX)) {
+        res = "'use static'\n";
+    }
     dg.DumpImports(res);
     res += dumper.Str();
 

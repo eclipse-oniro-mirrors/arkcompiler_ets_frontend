@@ -91,6 +91,7 @@ namespace ark::es2panda::public_lib {
 
 static const char *ETSCACHE_SUFFIX = ".etscache";
 static const char *DECL_ETS_SUFFIX = ".d.ets";
+static const char *DECL_ATS_SUFFIX = ".d.ats";
 
 struct TokenTypeToStr {
     lexer::TokenType token;
@@ -2032,7 +2033,8 @@ __attribute__((unused)) static bool HandleMultiFileMode(Context *ctxImpl, const 
         return HandleMultiFileModeTemplate(ctxImpl, outputPath, findPathFunc, compareFunc);
     }
 
-    if (util::StringView(outputPath).EndsWith(DECL_ETS_SUFFIX)) {
+    if (util::StringView(outputPath).EndsWith(DECL_ETS_SUFFIX) ||
+        util::StringView(outputPath).EndsWith(DECL_ATS_SUFFIX)) {
         auto findPathFunc = [ctxImpl](const std::string &path) -> std::pair<bool, const std::string> {
             /**
              * path = declgenV2OutPath + /direct1/direct2/file.d.ets

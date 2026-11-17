@@ -17,6 +17,7 @@ endif()
 
 add_subdirectory(cfg)
 add_subdirectory(declgen)
+add_subdirectory(decl_dump)
 add_subdirectory(dynamic)
 add_subdirectory(lowerings)
 add_subdirectory(public)

@@ -1,0 +1,55 @@
+{
+  "compilerOptions": {
+    "baseUrl": "${ES2PANDA_PATH}${DELIM}test${DELIM}unit${DELIM}decl_dump${DELIM}basic",
+    "package": "decl_dump",
+    "declgenV2OutPath": "${CMAKE_CURRENT_BINARY_DIR}${DELIM}decl_dump",
+    "cacheDir": "${CMAKE_BINARY_DIR}${DELIM}plugins${DELIM}ets${DELIM}stdlib${DELIM}decls",
+    "dependencies": {
+      "std/core": {
+        "path": "${CMAKE_BINARY_DIR}${DELIM}plugins${DELIM}ets${DELIM}etsstdlib.abc"
+      },
+      "std/math": {
+        "path": "${CMAKE_BINARY_DIR}${DELIM}plugins${DELIM}ets${DELIM}etsstdlib.abc"
+      },
+      "std/math/consts": {
+        "path": "${CMAKE_BINARY_DIR}${DELIM}plugins${DELIM}ets${DELIM}etsstdlib.abc"
+      },
+      "std/containers": {
+        "path": "${CMAKE_BINARY_DIR}${DELIM}plugins${DELIM}ets${DELIM}etsstdlib.abc"
+      },
+      "std/interop/js": {
+        "path": "${CMAKE_BINARY_DIR}${DELIM}plugins${DELIM}ets${DELIM}etsstdlib.abc"
+      },
+      "std/time": {
+        "path": "${CMAKE_BINARY_DIR}${DELIM}plugins${DELIM}ets${DELIM}etsstdlib.abc"
+      },
+      "std/debug": {
+        "path": "${CMAKE_BINARY_DIR}${DELIM}plugins${DELIM}ets${DELIM}etsstdlib.abc"
+      },
+      "std/debug/concurrency": {
+        "path": "${CMAKE_BINARY_DIR}${DELIM}plugins${DELIM}ets${DELIM}etsstdlib.abc"
+      },
+      "std/dfx": {
+        "path": "${CMAKE_BINARY_DIR}${DELIM}plugins${DELIM}ets${DELIM}etsstdlib.abc"
+      },
+      "std/testing": {
+        "path": "${CMAKE_BINARY_DIR}${DELIM}plugins${DELIM}ets${DELIM}etsstdlib.abc"
+      },
+      "std/concurrency": {
+        "path": "${CMAKE_BINARY_DIR}${DELIM}plugins${DELIM}ets${DELIM}etsstdlib.abc"
+      },
+      "std/annotations": {
+        "path": "${CMAKE_BINARY_DIR}${DELIM}plugins${DELIM}ets${DELIM}etsstdlib.abc"
+      },
+      "std/interop": {
+        "path": "${CMAKE_BINARY_DIR}${DELIM}plugins${DELIM}ets${DELIM}etsstdlib.abc"
+      },
+      "escompat": {
+        "path": "${CMAKE_BINARY_DIR}${DELIM}plugins${DELIM}ets${DELIM}etsstdlib.abc"
+      },
+      "arkruntime": {
+        "path": "${CMAKE_BINARY_DIR}${DELIM}plugins${DELIM}ets${DELIM}etsstdlib.abc"
+      }
+    }
+  }
+}

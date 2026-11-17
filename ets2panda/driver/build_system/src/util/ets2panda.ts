@@ -45,6 +45,8 @@ import {
     unlinkSync,
 } from './utils';
 import {
+    ATS_SUFFIX,
+    DECL_ATS_SUFFIX,
     DECL_ETS_SUFFIX,
     ENABLE_DECLARATION_BARRIER,
     MERGED_INTERMEDIATE_FILE,
@@ -347,7 +349,7 @@ export class Ets2panda {
             // since es2panda doesn't know about ohos modules right now
             const relative: string = changeFileExtension(
                 path.relative(job.moduleRoot, fi.input),
-                DECL_ETS_SUFFIX
+                fi.input.endsWith(ATS_SUFFIX) ? DECL_ATS_SUFFIX : DECL_ETS_SUFFIX
             );
             const declEtsOutputPath: string = path.resolve(
                 this.declgenV2OutDir,
