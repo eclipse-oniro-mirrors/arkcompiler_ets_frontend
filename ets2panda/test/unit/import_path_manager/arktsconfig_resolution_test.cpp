@@ -115,7 +115,7 @@ TEST_F(ArkTsConfigTest, SourcePathMapIndexesOnlyPhysicalSourcesAndGenerationIsId
     EXPECT_EQ(fs::path(data.Path()), Path("input/Real.d.ats"));
     EXPECT_EQ(data.MainFile(), "Entry");
     EXPECT_EQ(data.Alias(), (std::vector<std::string> {"renamed", "second"}));
-    EXPECT_EQ(config_->Dependencies().at("declaration").GetLanguage().GetId(), Language::Id::ETS);
+    EXPECT_EQ(config_->Dependencies().at("declaration").GetLanguage().GetId(), Language::Id::ATS);
     EXPECT_TRUE(config_->Dependencies().at("external").Path().empty());
     config_->GenerateSourcePathMap();
     ASSERT_EQ(config_->SourcePathMap().size(), 1U);

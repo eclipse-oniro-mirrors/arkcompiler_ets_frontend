@@ -341,34 +341,50 @@ void Options::InitializeWarnings()
     }
 }
 
+bool Options::DetermineProjectExtension()
+{
+    if (WasSetExtension() && gen::Options::GetExtension() != "ats") {
+        diagnosticEngine_.LogDiagnostic(diagnostic::PROJECT_EXT_NOT_ETS, DiagnosticMessageParams {});
+        return false;
+    }
+    extension_ = ScriptExtension::ATS;
+    return true;
+}
+
+bool Options::CheckArktsConfigFile()
+{
+#if defined(PANDA_TARGET_WINDOWS)
+    std::ifstream inputStream {ark::os::file::File::GetExtendedFilePath(GetArktsconfig())};
+#else
+    std::ifstream inputStream(GetArktsconfig());
+#endif
+    if (inputStream.fail()) {
+        diagnosticEngine_.LogDiagnostic(diagnostic::OPEN_FAILED_ARKTSCONF,
+                                        util::DiagnosticMessageParams {GetArktsconfig()});
+        return false;
+    }
+    return true;
+}
+
 bool Options::DetermineExtension()
 {
     if (compilationMode_ == CompilationMode::PROJECT) {
-        if (WasSetExtension() && gen::Options::GetExtension() != "ets" && gen::Options::GetExtension() != "ats") {
-            diagnosticEngine_.LogDiagnostic(diagnostic::PROJECT_EXT_NOT_ETS, DiagnosticMessageParams {});
-            return false;
-        }
-        extension_ = ScriptExtension::ATS;
-        return true;
+        return DetermineProjectExtension();
     }
-    std::string rawSourceFileExtension = SourceFileName().substr(SourceFileName().find_last_of('.') + 1);
-    // Note: the file suffix `.ets` is a legacy alias for the canonical `.ats` suffix
-    std::string sourceFileExtension = rawSourceFileExtension == "ats" ? "ets" : rawSourceFileExtension;
-    std::string requestedExtension = WasSetExtension() ? gen::Options::GetExtension() : rawSourceFileExtension;
-    requestedExtension = requestedExtension == "ets" ? "ats" : requestedExtension;
-    if (!SourceFileName().empty() && WasSetExtension() && gen::Options::GetExtension() != rawSourceFileExtension &&
-        gen::Options::GetExtension() != sourceFileExtension) {
+
+    std::string sourceFileExtension = SourceFileName().substr(SourceFileName().find_last_of('.') + 1);
+    if (!SourceFileName().empty() && WasSetExtension() && gen::Options::GetExtension() != sourceFileExtension) {
         diagnosticEngine_.LogDiagnostic(diagnostic::EXTENSION_MISMATCH,
-                                        DiagnosticMessageParams {std::string_view(rawSourceFileExtension),
+                                        DiagnosticMessageParams {std::string_view(sourceFileExtension),
                                                                  std::string_view(gen::Options::GetExtension())});
     }
-    auto tempExtension = requestedExtension;
-    if (gen::extension::FromString(tempExtension) == ScriptExtension::INVALID) {
+    auto requestedExtension = WasSetExtension() ? gen::Options::GetExtension() : sourceFileExtension;
+    if (gen::extension::FromString(requestedExtension) == ScriptExtension::INVALID) {
         diagnosticEngine_.LogDiagnostic(diagnostic::UNKNOWN_EXT, DiagnosticMessageParams {});
         return false;
     }
 
-    extension_ = gen::extension::FromString(tempExtension);
+    extension_ = gen::extension::FromString(requestedExtension);
     switch (extension_) {
 #ifndef PANDA_WITH_ECMASCRIPT
         case ScriptExtension::JS: {
@@ -376,19 +392,8 @@ bool Options::DetermineExtension()
             return false;
         }
 #endif
-        case ScriptExtension::ATS: {
-#if defined(PANDA_TARGET_WINDOWS)
-            std::ifstream inputStream {ark::os::file::File::GetExtendedFilePath(GetArktsconfig())};
-#else
-            std::ifstream inputStream(GetArktsconfig());
-#endif
-            if (inputStream.fail()) {
-                diagnosticEngine_.LogDiagnostic(diagnostic::OPEN_FAILED_ARKTSCONF,
-                                                util::DiagnosticMessageParams {GetArktsconfig()});
-                return false;
-            }
-            return true;
-        }
+        case ScriptExtension::ATS:
+            return CheckArktsConfigFile();
         default:
             return true;
     }

@@ -825,7 +825,7 @@ bool IsDynamicStaticInteropImport(const ir::Identifier *ownerIdent, const ir::As
     if (ownerIdent != nullptr && ownerIdent->Parent() != nullptr && ownerIdent->Parent()->Parent() != nullptr &&
         ownerIdent->Parent()->Parent()->IsETSImportDeclaration()) {
         auto *importDecl = ownerIdent->Parent()->Parent()->AsETSImportDeclaration();
-        return importDecl->ImportInfo().Lang() != Language::Id::ETS;
+        return importDecl->ImportInfo().Lang() != Language::Id::ATS;
     }
     return false;
 }

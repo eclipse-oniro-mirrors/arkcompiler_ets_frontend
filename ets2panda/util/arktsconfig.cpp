@@ -445,7 +445,7 @@ static void ParseLanguage(const std::string *langValue, std::optional<Language> 
     if (langValue != nullptr) {
         lang = Language::FromString(*langValue);
     } else {
-        lang = Language {Language::Id::ETS};
+        lang = Language {Language::Id::ATS};
     }
 }
 

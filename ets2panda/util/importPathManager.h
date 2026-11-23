@@ -106,7 +106,7 @@ struct ModuleInfo {
     // 'Program::MaybeTransformToDeclarationModule'.
     bool isDeclForDynamicStaticInterop {};
     // NOLINTEND(misc-non-private-member-variables-in-classes)
-    Language lang = Language(Language::Id::ETS);
+    Language lang = Language(Language::Id::ATS);
 };
 
 class ImportPathManager;
@@ -117,7 +117,7 @@ private:
 
 public:
     // NOTE(dkofanov): 'lang' and 'isExternalModule' are to be reduced.
-    ImportInfo(const ImportPathManager &ipm, std::string_view resolvedSource, Language::Id lang = Language::Id::ETS,
+    ImportInfo(const ImportPathManager &ipm, std::string_view resolvedSource, Language::Id lang = Language::Id::ATS,
                bool isExternalModule = false);
     ImportInfo() = default;
     ImportInfo(const ImportInfo &other);
@@ -217,7 +217,7 @@ private:
 
     // NOTE(dkofanov): #32416 These fields should be refactored:
     const ArkTsConfig::ExternalModuleData *extModuleData_ {};
-    Language::Id lang_ {Language::Id::ETS};
+    Language::Id lang_ {Language::Id::ATS};
 
     // NOTE(dkofanov): #32416 These interfaces are deprecated:
 public:

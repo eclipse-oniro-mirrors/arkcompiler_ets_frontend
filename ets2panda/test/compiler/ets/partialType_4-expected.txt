@@ -7883,4 +7883,4 @@
     }
   }
 }
-TypeError: Type 'S' cannot be assigned to type 'T' [partialType_4.ets:77:32]
+TypeError: Type 'S' cannot be assigned to type 'T' [partialType_4.ats:77:32]

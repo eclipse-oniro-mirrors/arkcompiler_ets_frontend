@@ -328,7 +328,7 @@ TEST_F(LspApiWrapperPathsTests, IncrementalPrepareProgramAfterSecondaryContextDe
 
 TEST_F(LspApiWrapperPathsTests, ProceedToStateBinGeneratedAfterFreeCompilerPartMemory)
 {
-    std::vector<std::string> files = {"BinAfterFreeTarget.ets"};
+    std::vector<std::string> files = {"BinAfterFreeTarget.ats"};
     std::vector<std::string> texts = {"export const x: number = 1;\n"};
     auto filePaths = CreateTempFile(files, texts);
     ASSERT_EQ(filePaths.size(), files.size());
@@ -453,7 +453,7 @@ TEST_F(LspApiWrapperPathsTests, GetNodeInfosByDefinitionDataResolvesTransitiveKi
 
     const auto buildBinDir = buildDir + "/bin/";
     const auto configOption = "--arktsconfig=" + fixture.configPath;
-    std::array<const char *, 6U> argv = {buildBinDir.c_str(), "--extension=ets",        configOption.c_str(),
+    std::array<const char *, 6U> argv = {buildBinDir.c_str(), "--extension=ats",        configOption.c_str(),
                                          "--simultaneous",    "--unused-vars-analyzer", fixture.consumerPath.c_str()};
     auto const *impl = es2panda_GetImpl(ES2PANDA_LIB_VERSION);
     ASSERT_NE(impl, nullptr);

@@ -46,7 +46,7 @@ public:
         FunctionSignature &&signature;
         ir::ScriptFunctionFlags funcFlags = ir::ScriptFunctionFlags::NONE;
         ir::ModifierFlags flags = ir::ModifierFlags::NONE;
-        ark::es2panda::Language lang {Language::Id::ETS};
+        ark::es2panda::Language lang {Language::Id::ATS};
     };
 
     ScriptFunction() = delete;

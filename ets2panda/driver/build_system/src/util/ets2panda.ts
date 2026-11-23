@@ -245,7 +245,7 @@ export class Ets2panda {
         const ets2pandaCmd: string[] = [
             '_',
             '--extension',
-            'ets',
+            'ats',
             '--arktsconfig',
             job.arktsConfig
         ]
@@ -315,7 +315,7 @@ export class Ets2panda {
         const ets2pandaCmd: string[] = [
             '_',
             '--extension',
-            'ets',
+            'ats',
             '--arktsconfig',
             job.arktsConfig
         ]

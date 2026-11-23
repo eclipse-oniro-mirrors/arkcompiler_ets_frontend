@@ -546,7 +546,7 @@ parser::PackageProgram *ImportPathManager::NewEmptyPackage(const ImportInfo &imp
     auto ident = allocator->New<ir::Identifier>(compiler::Signatures::ETS_GLOBAL, allocator);
     ArenaVector<ir::Statement *> stmts(allocator->Adapter());
     auto etsModule = allocator->New<ir::ETSModule>(allocator, std::move(stmts), ident, ir::ModuleFlag::ETSSCRIPT,
-                                                   Language::Id::ETS, package);
+                                                   Language::Id::ATS, package);
     package->SetAst(etsModule);
     return package;
 }
@@ -563,7 +563,7 @@ void ImportPathManager::SetupGlobalProgram(public_lib::Context *ctx)
         normalizedPathForGlobalProg = ark::os::NormalizePath(std::string(ctx->sourceFile->filePath));
     }
 
-    if constexpr (LANG_ID == Language::Id::ETS) {
+    if constexpr (LANG_ID == Language::Id::ATS) {
         util::ImportInfo importInfo {*this, normalizedPathForGlobalProg};
         importInfo.SetData<ModuleKind::MODULE>(normalizedPathForGlobalProg, std::string(ctx->input));
         ctx->parserProgram = IntroduceProgram<ModuleKind::MODULE, VarBinderT>(importInfo);
@@ -600,7 +600,7 @@ void ImportPathManager::SetupGlobalProgram()
         case ScriptExtension::AS:
             return SetupGlobalProgram<varbinder::ASBinder, Language::Id::AS>(Context());
         case ScriptExtension::ATS:
-            return SetupGlobalProgram<varbinder::ETSBinder, Language::Id::ETS>(Context());
+            return SetupGlobalProgram<varbinder::ETSBinder, Language::Id::ATS>(Context());
         case ScriptExtension::JS:
             return SetupGlobalProgram<varbinder::JSBinder, Language::Id::JS>(Context());
         default:
@@ -686,7 +686,7 @@ void ImportPathManager::IntroduceMainProgramForSimult()
     auto ident = allocator->New<ir::Identifier>(compiler::Signatures::ETS_GLOBAL, allocator);
     ArenaVector<ir::Statement *> stmts(allocator->Adapter());
     auto etsModule = allocator->New<ir::ETSModule>(allocator, std::move(stmts), ident, ir::ModuleFlag::ETSSCRIPT,
-                                                   Language::Id::ETS, program);
+                                                   Language::Id::ATS, program);
     program->SetAst(etsModule);
     Context()->parserProgram = program;
 }
@@ -831,7 +831,7 @@ parser::PackageProgram *ImportPathManager::RegisterSourcesForPackageFromGlobbedD
             continue;
         }
 
-        ImportInfo globElemImportInfo {*this, entry.path().string(), Language::Id::ETS};
+        ImportInfo globElemImportInfo {*this, entry.path().string(), Language::Id::ATS};
         RegisterPackageFraction(package, &globElemImportInfo);
     }
 #endif
@@ -863,7 +863,7 @@ void ImportPathManager::UnixRegisterSourcesForPackageFromGlobbedDirectory(parser
         }
 
         std::string filePath = directoryPath + "/" + entry->d_name;
-        ImportInfo globElemImportInfo {*this, filePath, Language::Id::ETS};
+        ImportInfo globElemImportInfo {*this, filePath, Language::Id::ATS};
         RegisterPackageFraction(package, &globElemImportInfo);
     }
 
@@ -1649,11 +1649,11 @@ parser::Program *ImportPathManager::FindOrIntroduceProgramForIncremental(std::st
 {
     auto normalized = NormalizeDriveLetter(absolutePath);
 #ifdef PANDA_TARGET_WINDOWS
-    if (auto *existing = SearchResolved(ImportInfo {*this, normalized, Language::Id::ETS}); existing != nullptr) {
+    if (auto *existing = SearchResolved(ImportInfo {*this, normalized, Language::Id::ATS}); existing != nullptr) {
         return existing;
     }
     if (auto alt = AlternateWindowsDriveLetter(normalized); !alt.empty()) {
-        if (auto *existing = SearchResolved(ImportInfo {*this, alt, Language::Id::ETS}); existing != nullptr) {
+        if (auto *existing = SearchResolved(ImportInfo {*this, alt, Language::Id::ATS}); existing != nullptr) {
             return existing;
         }
     }
@@ -1664,7 +1664,7 @@ parser::Program *ImportPathManager::FindOrIntroduceProgramForIncremental(std::st
 template <bool ATTACH_TO_GLOBAL_EXTERNAL_SOURCES>
 parser::Program *ImportPathManager::FindOrIntroduceProgram(std::string_view absolutePath)
 {
-    ImportInfo importInfo {*this, absolutePath, Language::Id::ETS};
+    ImportInfo importInfo {*this, absolutePath, Language::Id::ATS};
     return LookupImportDataAndIntroduceProgram<ATTACH_TO_GLOBAL_EXTERNAL_SOURCES>(&importInfo);
 }
 
@@ -1842,7 +1842,7 @@ void ImportPathManager::SetEtsTextFileByExtension(ImportInfo *importInfo, const 
 void ImportPathManager::LookupSourceFile(ImportInfo *importInfo)
 {
     if (importInfo->HasSpecifiedDeclPath() && !importInfo->ReferencesABC()) {
-        if (IsDepAnalyzerMode() && importInfo->Lang() != Language::Id::ETS &&
+        if (IsDepAnalyzerMode() && importInfo->Lang() != Language::Id::ATS &&
             !ImportFileExists(*fsQueryCache_, std::string(importInfo->DeclPath()))) {
             // The static importer diagnoses a deleted declaration. Keep its logical dependency as a leaf without
             // reading the dynamic source or emitting an unrelated file-open error from dependency analysis.
@@ -1853,7 +1853,7 @@ void ImportPathManager::LookupSourceFile(ImportInfo *importInfo)
         // logical key as the graph node identity.
         const auto textSource = IsDepAnalyzerMode() ? std::string(importInfo->ResolvedSource()) : std::string {};
         importInfo->SetTextFile<ModuleKind::SOURCE_DECL>(std::string(importInfo->DeclPath()), DE(), textSource);
-    } else if (importInfo->Lang() != Language::Id::ETS) {
+    } else if (importInfo->Lang() != Language::Id::ATS) {
         importInfo->SetData<ModuleKind::DECLLESS_DYNAMIC, false>(std::string(importInfo->ResolvedSource()), "");
     } else {
         SetEtsTextFileByExtension(importInfo, std::string(importInfo->ResolvedSource()));

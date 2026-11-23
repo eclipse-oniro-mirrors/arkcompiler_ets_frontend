@@ -81,7 +81,7 @@ static ir::ClassDeclaration *BuildClass(checker::ETSChecker *checker, util::Stri
 
     auto *classDef =
         checker->ProgramAllocNode<ir::ClassDefinition>(allocator, classId, ir::ClassDefinitionModifiers::CLASS_DECL,
-                                                       ir::ModifierFlags::NONE, Language(Language::Id::ETS));
+                                                       ir::ModifierFlags::NONE, Language(Language::Id::ATS));
 
     auto *classDecl = checker->ProgramAllocNode<ir::ClassDeclaration>(classDef, allocator);
 

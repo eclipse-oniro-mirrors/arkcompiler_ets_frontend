@@ -293,7 +293,7 @@ ir::ClassDefinition *NewClassDefinition(ArenaAllocator *allocator)
     ArenaVector<ir::AstNode *> body {allocator->Adapter()};
     return allocator
         ->New<ir::ClassDefinition>(allocator, nullptr, std::move(body), ir::ClassDefinitionModifiers::NONE,
-                                   ir::ModifierFlags::NONE, Language::Id::ETS)
+                                   ir::ModifierFlags::NONE, Language::Id::ATS)
         ->AsClassDefinition();
 }
 

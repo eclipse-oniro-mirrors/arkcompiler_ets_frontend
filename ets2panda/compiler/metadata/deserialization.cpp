@@ -587,7 +587,7 @@ public:
         auto *const classId = Context()->AllocNode<ir::Identifier>(name, allocator);
         auto *const classDefLocal = Context()->AllocNode<ir::ClassDefinition>(
             allocator, classId, ir::ClassDefinitionModifiers::CLASS_DECL | ir::ClassDefinitionModifiers::DECLARATION,
-            ir::ModifierFlags::NONE, Language(Language::Id::ETS));
+            ir::ModifierFlags::NONE, Language(Language::Id::ATS));
         auto *const classDecl = Context()->AllocNode<ir::ClassDeclaration>(classDefLocal, allocator);
         classDefLocal->SetParent(classDecl);
         auto *const clsScope = ArenaAllocator::New<varbinder::ClassScope>(allocator, parentScope_);
@@ -769,7 +769,7 @@ ir::TSEnumDeclaration *MetadataDeserializationPhase::CreateOrigEnumDecl(const Me
 
     auto *origEnumDecl = ctx->AllocNode<ir::TSEnumDeclaration>(
         allocator, ctx->AllocNode<ir::Identifier>(classDef->Ident()->Name(), allocator), std::move(enumMembers),
-        ir::TSEnumDeclaration::ConstructorFlags {false}, underlyingType, Language(Language::Id::ETS));
+        ir::TSEnumDeclaration::ConstructorFlags {false}, underlyingType, Language(Language::Id::ATS));
     origEnumDecl->SetScope(allocator->New<varbinder::LocalScope>(allocator, classDef->Scope()));
     return origEnumDecl;
 }
