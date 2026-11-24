@@ -38,19 +38,25 @@ export function createComputeInteropClosureStage(): common.framework.pipeline.Pr
       run: (scope): InteropClosures => {
         const entryFiles = scope.get(INTEROP_ENTRY_FILES_ARTIFACT);
         const dependencyGraph = scope.get(DEPENDENCY_GRAPH_ARTIFACT);
-        validateSentinels(scope.context, entryFiles, dependencyGraph);
-        return {
-          staticClosure: getDeclgenInputClosure(
-            entryFiles.staticEntryFiles,
-            dependencyGraph,
-            scope.context.fileManager,
-          ),
-          dynamicClosure: getDeclgenInputClosure(
-            entryFiles.dynamicEntryFiles,
-            dependencyGraph,
-            scope.context.fileManager,
-          ),
-        };
+        const exemptedSentinels = validateSentinels(scope.context, entryFiles, dependencyGraph);
+        const staticClosure = getDeclgenInputClosure(
+          entryFiles.staticEntryFiles,
+          dependencyGraph,
+          scope.context.fileManager,
+        );
+        const dynamicClosure = getDeclgenInputClosure(
+          entryFiles.dynamicEntryFiles,
+          dependencyGraph,
+          scope.context.fileManager,
+        );
+        extendClosuresWithExemptedSentinels(
+          exemptedSentinels,
+          staticClosure,
+          dynamicClosure,
+          dependencyGraph,
+          scope.context.fileManager,
+        );
+        return { staticClosure, dynamicClosure };
       },
     })
     .provides(INTEROP_CLOSURES_ARTIFACT, {
@@ -62,8 +68,9 @@ function validateSentinels(
   context: Context,
   entryFiles: InteropEntryFiles,
   dependencyGraph: dependencyResolver.DependencyGraph,
-): void {
+): string[] {
   const unconfiguredEntries: { fileName: string; error: SentinelNotConfiguredError }[] = [];
+  const exemptedSentinels: string[] = [];
   const bytecodePackages = collectBytecodePackages(context.buildConfig);
   for (const sentinel of dependencyGraph.getSentinels()) {
     if (
@@ -89,6 +96,7 @@ function validateSentinels(
       bytecodePackages.has(moduleInfo.packageName) &&
       importers.every((importer) => isFileInBytecodeModule(context, bytecodePackages, importer))
     ) {
+      exemptedSentinels.push(sentinel.fileName);
       continue;
     }
     unconfiguredEntries.push({
@@ -108,6 +116,7 @@ function validateSentinels(
     unconfiguredEntries.sort((left, right) => comparePath(left.fileName, right.fileName));
     throw new common.errors.AggregateUserError(unconfiguredEntries.map((entry) => entry.error));
   }
+  return exemptedSentinels;
 }
 
 /**
@@ -165,6 +174,26 @@ function comparePath(left: string, right: string): number {
     return 0;
   }
   return left < right ? -1 : 1;
+}
+
+function extendClosuresWithExemptedSentinels(
+  exemptedSentinels: readonly string[],
+  staticClosure: Set<string>,
+  dynamicClosure: Set<string>,
+  dependencyGraph: dependencyResolver.DependencyGraph,
+  fileManager: common.fileManager.FileManager,
+): void {
+  for (const fileName of exemptedSentinels) {
+    const isDynamic = fileManager.queryFileMeta(fileName)?.language === common.fileUtils.Language.DYNAMIC;
+    const closure = isDynamic ? dynamicClosure : staticClosure;
+    closure.add(fileName);
+    const reachable = dependencyGraph.getPartialDependencyChain(fileName, (node) =>
+      fileManager.isSourceFile(node.fileName),
+    );
+    for (const file of reachable) {
+      closure.add(file);
+    }
+  }
 }
 
 function getDeclgenInputClosure(
