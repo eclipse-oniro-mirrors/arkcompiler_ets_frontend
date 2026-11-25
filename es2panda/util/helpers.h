@@ -47,6 +47,13 @@ struct PkgInfo {
     std::string version {};
 };
 
+// The info of duplicate HAR packages for an abc file. When a HAR package is deduplicated by the toolchain,
+// the ohmurls importing it need to update their module name segment to the target module name.
+struct DeduplicatedHarInfo {
+    std::vector<std::string> deduplicateHarList {};
+    std::string moduleName {};
+};
+
 struct CompileContextInfo {
     std::vector<std::string> compileEntries;
     std::set<std::string> externalPkgNames;
@@ -61,6 +68,10 @@ struct CompileContextInfo {
     bool needModifyRecord {false};
     std::string bundleName {};
     std::unordered_map<std::string, std::vector<std::string>> replaceRecords {};
+    // The key of deduplicatedHarInfo is the package name for an abc file, and the value contains the names of
+    // its dependent duplicate HAR packages and the target module name. When compiling the abc file, the module
+    // name segment of ohmurls whose package name hits the deduplicateHarList is replaced with the moduleName.
+    std::unordered_map<std::string, DeduplicatedHarInfo> deduplicatedHarInfo {};
 };
 
 struct CompileOhmurlVersionConfig {

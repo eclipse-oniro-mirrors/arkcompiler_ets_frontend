@@ -1,0 +1,1 @@
+noentry-static-import.ts

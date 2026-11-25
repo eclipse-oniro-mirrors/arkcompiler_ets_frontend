@@ -69,6 +69,8 @@ std::string GetPkgNameFromNormalizedImport(const std::string &normalizedImport);
 std::string UpdatePackageVersionIfNeeded(const std::string &ohmurl,
                                          const std::unordered_map<std::string, PkgInfo> &pkgContextInfo);
 std::string UpdatePackageNameIfNeeded(const std::string &ohmurl, const std::string &modifiedPkgName);
+std::string UpdateModuleNameIfNeeded(const std::string &ohmurl, const std::string &targetModuleName,
+                                     const std::set<std::string_view> &toBeUpdatedPkgNames);
 std::string UpdateBundleNameIfNeeded(std::string &ohmurl, const std::string &bundleName,
                                      const std::set<std::string> &externalPkgNames);
 bool RecordNotGeneratedFromBytecode(std::string recordName);

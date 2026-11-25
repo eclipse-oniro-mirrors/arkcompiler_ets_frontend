@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -139,14 +139,50 @@ std::string UpdatePackageNameIfNeeded(const std::string &ohmurl, const std::stri
     }
     std::string packageName = util::GetPkgNameFromNormalizedOhmurl(ohmurl);
     std::vector<std::string> pkgNames = Split(modifiedPkgName, COLON_SEPARATOR);
-    if (packageName == pkgNames[ORIGINAL_PKG_NAME_POS]) {
-        size_t pos = ohmurl.find(NORMALIZED_OHMURL_SEPARATOR + packageName) + 1;
-        std::string modified = ohmurl;
-        std::string target = pkgNames[TARGET_PKG_NAME_POS];
-        modified.replace(pos, packageName.length(), target);
-        return modified;
+    if (packageName.empty() || packageName != pkgNames[ORIGINAL_PKG_NAME_POS]) {
+        return ohmurl;
     }
-    return ohmurl;
+    // Replace the package name prefix of the normalized import segment by position: searching for
+    // '&' + packageName in the whole ohmurl could hit the module name or bundle name segment first
+    // when they start with the same package name, and corrupt that segment instead.
+    auto items = Split(ohmurl, NORMALIZED_OHMURL_SEPARATOR);
+    if (items.size() <= NORMALIZED_IMPORT_POS ||
+        items[NORMALIZED_IMPORT_POS].compare(0, packageName.size(), packageName) != 0) {
+        return ohmurl;
+    }
+    items[NORMALIZED_IMPORT_POS] =
+        pkgNames[TARGET_PKG_NAME_POS] + items[NORMALIZED_IMPORT_POS].substr(packageName.size());
+    return GetStringByVectorElementsWithDelimiter(items, NORMALIZED_OHMURL_SEPARATOR);
+}
+
+/**
+ * Update the module name segment of the ohmurl for deduplicated HAR packages. The ohmurl is updated only when:
+ * 1. The ohmurl is an imported non-native ohmurl (starts with @normalized:N).
+ * 2. The ohmurl has a complete segment layout (segment count greater than VERSION_POS).
+ * 3. The package name extracted from the normalized import segment is in the toBeUpdatedPkgNames set.
+ * Only the [module name] segment is rewritten, all other segments are kept byte-for-byte.
+ * SO ohmurls (@normalized:Y) are out of scope: native modules do not involve ohmurl rewriting.
+ * Return the original ohmurl otherwise.
+ */
+std::string UpdateModuleNameIfNeeded(const std::string &ohmurl, const std::string &targetModuleName,
+                                     const std::set<std::string_view> &toBeUpdatedPkgNames)
+{
+    if (ohmurl.find(util::NORMALIZED_OHMURL_NOT_SO) != 0) {
+        return ohmurl;
+    }
+    auto items = Split(ohmurl, NORMALIZED_OHMURL_SEPARATOR);
+    // Incorrect ohmurl format: The quantity of '&' is incorrect
+    if (items.size() <= VERSION_POS) {
+        return ohmurl;
+    }
+    std::string packageName = GetPkgNameFromNormalizedImport(items[NORMALIZED_IMPORT_POS]);
+    // Incorrect ohmurl format: no package name or the package is not a deduplicated HAR, skip module name update
+    if (packageName.empty() ||
+        toBeUpdatedPkgNames.find(std::string_view(packageName)) == toBeUpdatedPkgNames.end()) {
+        return ohmurl;
+    }
+    items[MODULE_NAME_POS] = targetModuleName;
+    return GetStringByVectorElementsWithDelimiter(items, NORMALIZED_OHMURL_SEPARATOR);
 }
 
 /**

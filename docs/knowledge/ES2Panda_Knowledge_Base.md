@@ -59,7 +59,7 @@ Optional paths:
 **Facts:**
 - `MemManager` initializes the Panda memory pool; inspect its constants and configuration in `es2panda/aot/main.cpp` for the current sizing policy
 - `--merge-abc` mode merges all programs into a single ABC; `EmitMergedAbcJob` waits for all dependencies before executing
-- `--compile-context-info` accepts a JSON file with: compile entries, HSP package names, version info, replace records
+- `--compile-context-info` accepts a JSON file with: compile entries, HSP package names, version info, replace records, deduplicate HAR info (`deduplicatedHarInfo`: per-abc-package entries of `deduplicateHarList` + target `moduleName`, used to rewrite the module name segment of matched import ohmurls)
 - Hot-reload/patch modes: `--generate-patch` / `--hot-reload` / `--cold-reload` / `--cold-fix` + `--input-symbol-table`
 - `CheckMergeModeConsistency()` validates merge/non-merge consistency
 - `RemoveRedundantRecord()` optional optimization step (`--remove-redundant-file` on ABC input with compile entries, `Options::NeedRemoveRedundantRecord()`): `Helpers::RemoveProgramsRedundantData()` (`es2panda/util/helpers.cpp`) erases programs whose records are absent from `resolvedDepsRelation`

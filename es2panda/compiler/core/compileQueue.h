@@ -1,5 +1,5 @@
-/*
- * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+/**
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -16,6 +16,7 @@
 #ifndef ES2PANDA_COMPILER_CORE_COMPILEQUEUE_H
 #define ES2PANDA_COMPILER_CORE_COMPILEQUEUE_H
 
+#include <functional>
 #include <aot/options.h>
 #include <macros.h>
 #include <os/thread.h>
@@ -91,6 +92,7 @@ private:
     void CompileProgram();
     void OptimizeAndCacheProgram(panda::pandasm::Program *prog);
     bool RetrieveProgramFromCacheFiles(const std::string &buffer, bool isAbcFile = false);
+    void AppendDeduplicatedHarInfoToHash(std::string &hashBuf);
     void CompileAbcFileJobInParallel(es2panda::Compiler &compiler);
     void InsertAbcCachePrograms(uint32_t hashCode,
                                 std::map<std::string, panda::es2panda::util::ProgramCache *> &abcProgramsInfo);
@@ -123,6 +125,7 @@ public:
     }
     void UpdatePkgNameOfImportOhmurl(panda::pandasm::Program *prog, const panda::es2panda::CompilerOptions &options);
     void UpdateAbcImportAndStrings(panda::pandasm::Program *prog, const panda::es2panda::CompilerOptions &options);
+    bool UpdateModuleNameOfImportOhmurl(panda::pandasm::Program *prog, const panda::es2panda::CompilerOptions &options);
 
     NO_COPY_SEMANTIC(CompileAbcClassJob);
     NO_MOVE_SEMANTIC(CompileAbcClassJob);
@@ -137,6 +140,8 @@ private:
     void UpdateStaticImport(panda::pandasm::Program *prog,
         const std::unordered_map<std::string, panda::es2panda::PkgInfo> &pkgContextInfo);
     void UpdateBundleNameOfOhmurl(std::string &ohmurl);
+    void TraverseImportOhmurls(panda::pandasm::Program *prog, const std::function<void(std::string &)> &cb);
+    void RebuildProgramStrings(panda::pandasm::Program *prog);
 
     es2panda::SourceFile *src_;
     const uint32_t classId_;

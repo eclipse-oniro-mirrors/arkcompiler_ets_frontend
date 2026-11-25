@@ -1,0 +1,19 @@
+{
+    "compileEntries": [
+        "&myapp/hap-file-exec&"
+    ],
+    "hspPkgNames": [],
+    "updateVersionInfo": {
+        "bytecodehar1": {
+            "lib": "2.0.0"
+        }
+    },
+    "deduplicatedHarInfo": {
+        "bytecodehar1": {
+            "deduplicateHarList": [
+                "lib"
+            ],
+            "moduleName": "entry"
+        }
+    }
+}
