@@ -49,11 +49,11 @@ protected:
 
     void ExpectStrictDiagnostic(const std::string &source, uint32_t id)
     {
-        // Apply the opt-in policy to an AST accepted by the legacy checker.
+        // Enable the real strict option for assignment analysis of a legacy-checked AST.
         CONTEXT(ES2PANDA_STATE_CHECKED, source.c_str())
         {
             auto &engine = *reinterpret_cast<public_lib::Context *>(GetContext())->diagnosticEngine;
-            AssignAnalyzer(GetChecker(), InitializationPolicy {true}).Analyze(GetAst());
+            AnalyzeWithStrictMode();
             const auto &errors = engine.GetDiagnosticStorage(util::DiagnosticType::SEMANTIC);
             EXPECT_EQ(errors.size(), 1U);
             if (!errors.empty()) {
@@ -87,6 +87,20 @@ protected:
             ++index;
         }
         GetImpl()->DestroyContext(context);
+        GetImpl()->DestroyConfig(config);
+    }
+
+    void AnalyzeWithStrictMode()
+    {
+        auto *context = reinterpret_cast<public_lib::Context *>(GetContext());
+        const auto executable = ::test::utils::PandaExecutablePathGetter::Get()[0];
+        const std::array args {executable, "--extension=ets", "--strict=true"};
+        auto *config = GetImpl()->CreateConfig(args.size(), args.data());
+        ASSERT_NE(config, nullptr);
+        auto *previousConfig = context->config;
+        context->config = reinterpret_cast<public_lib::ConfigImpl *>(config);
+        AssignAnalyzer(GetChecker()).Analyze(GetAst());
+        context->config = previousConfig;
         GetImpl()->DestroyConfig(config);
     }
 
@@ -124,7 +138,7 @@ protected:
             context->config = reinterpret_cast<public_lib::ConfigImpl *>(config);
             auto &engine = *context->diagnosticEngine;
             engine.ClearDiagnostics();
-            AssignAnalyzer(GetChecker(), InitializationPolicy {strict}).Analyze(GetAst());
+            AssignAnalyzer(GetChecker()).Analyze(GetAst());
             const auto &errors = engine.GetDiagnosticStorage(util::DiagnosticType::SEMANTIC);
             EXPECT_EQ(errors.size(), expectedErrors);
             for (const auto &error : errors) {
@@ -194,6 +208,16 @@ TEST_F(StrictInitializationTest, ChecksNullComparisons)
     }
 }
 
+TEST_F(StrictInitializationTest, TracksAssignmentsThroughBooleanLiteralConditions)
+{
+    ExpectModeDiagnostics({"--strict=true"}, "let b: int; if (true) { b = 1; } else {} console.log(b);", {});
+    ExpectModeDiagnostics({"--strict=true"}, "function f(): int { let b: int; if (true) { b = 1; } return b; }", {});
+    ExpectModeDiagnostics({"--strict=true"},
+                          "function f(): int { let b: int; if (false) {} else { b = 1; } return b; }", {});
+    ExpectModeDiagnostics({"--strict=true"}, "function f(): int { let b: int; if (false) { b = 1; } return b; }",
+                          {diagnostic::USE_BEFORE_INIT.Id()});
+}
+
 TEST_F(StrictInitializationTest, ChecksConstantConditionOperands)
 {
     ExpectStrictDiagnostic("function f(): void { let x: int; if (x == null) { console.log(1); } }",
@@ -216,13 +240,13 @@ TEST_F(StrictInitializationTest, MergesShortCircuitExpressionStatements)
 
 TEST_F(StrictInitializationTest, PreservesUndefinedDefaultInStrictPolicy)
 {
-    // Protect the boundary of the new default-value policy: undefined unions
+    // Protect the strict initialization boundary: undefined unions
     // must not be rejected together with non-null value types.
     CONTEXT(ES2PANDA_STATE_CHECKED, "function f(): int | undefined { let x: int | undefined; return x; }")
     {
         auto &engine = *reinterpret_cast<public_lib::Context *>(GetContext())->diagnosticEngine;
         const auto before = engine.Save();
-        AssignAnalyzer(GetChecker(), InitializationPolicy {true}).Analyze(GetAst());
+        AnalyzeWithStrictMode();
         EXPECT_FALSE(engine.HasErrorsSince(before));
     }
 }

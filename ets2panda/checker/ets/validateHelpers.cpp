@@ -522,7 +522,10 @@ static bool IsStrictBooleanOperand(Type const *type, bool ignoreNullish, StrictB
 
 bool ETSChecker::CheckStrictBooleanType(Type *type, const lexer::SourcePosition &pos)
 {
-    if (!VarBinder()->GetContext()->config->options->IsStrictMode() || type == nullptr || type->IsTypeError()) {
+    if (!VarBinder()->GetContext()->config->options->IsStrictMode()) {
+        return true;
+    }
+    if (type == nullptr || type->IsTypeError()) {
         return true;
     }
 

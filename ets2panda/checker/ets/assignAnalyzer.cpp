@@ -16,6 +16,7 @@
 #include "assignAnalyzer.h"
 
 #include <algorithm>
+#include <optional>
 
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
@@ -46,6 +47,7 @@
 #include "ir/expressions/arrowFunctionExpression.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/binaryExpression.h"
+#include "ir/expressions/literals/booleanLiteral.h"
 #include "ir/expressions/conditionalExpression.h"
 #include "ir/expressions/functionExpression.h"
 #include "ir/expressions/memberExpression.h"
@@ -127,7 +129,12 @@ static std::string Capitalize(const util::StringView &str)
     return ret;
 }
 
-AssignAnalyzer::AssignAnalyzer(ETSChecker *checker, InitializationPolicy policy) : checker_(checker), policy_(policy) {}
+AssignAnalyzer::AssignAnalyzer(ETSChecker *checker) : checker_(checker) {}
+
+bool AssignAnalyzer::IsStrictMode() const
+{
+    return checker_->VarBinder()->GetContext()->config->options->IsStrictMode();
+}
 
 void AssignAnalyzer::Analyze(const ir::AstNode *node)
 {
@@ -202,7 +209,7 @@ bool AssignAnalyzer::AnalyzeStmtNode1(const ir::AstNode *node, const ir::AstNode
     switch (node->Type()) {
         case ir::AstNodeType::EXPRESSION_STATEMENT: {
             AnalyzeNode(node->AsExpressionStatement()->GetExpression(), currentTopLevelDecl);
-            if (policy_.CheckExpressionFlow() && inits_.IsReset()) {
+            if (IsStrictMode() && inits_.IsReset()) {
                 // A short-circuit expression can leave separate true/false states.
                 Merge();
             }
@@ -420,8 +427,8 @@ void AssignAnalyzer::AnalyzeClassDef(const ir::ClassDefinition *classDef)
 // NOTE (pantos) awkward methods to conform method length/complexity requirements of CI...
 void AssignAnalyzer::ProcessClassDefStaticFields(const ir::ClassDefinition *classDef)
 {
-    const bool checkStdlibInitializers = checker_->VarBinder()->GetContext()->config->options->IsGenStdlib() &&
-                                         !policy_.AllowValueTypeDefaultInitialization();
+    const bool checkStdlibInitializers =
+        checker_->VarBinder()->GetContext()->config->options->IsGenStdlib() && IsStrictMode();
     for (const auto it : classDef->Body()) {
         if (IsStaticClassProperty(it)) {
             NewVar(it->AsClassProperty());
@@ -979,22 +986,32 @@ void AssignAnalyzer::AnalyzeExprs(const ArenaVector<ir::Expression *> &exprs, co
     }
 }
 
+static std::optional<bool> GetConstantBooleanValue(const ir::Expression *expr)
+{
+    if (expr->IsBooleanLiteral()) {
+        return expr->AsBooleanLiteral()->Value();
+    }
+    const auto *type = expr->TsType();
+    if (type != nullptr && type->IsETSBooleanType() && type->HasTypeFlag(TypeFlag::CONSTANT)) {
+        return type->AsETSBooleanType()->GetValue();
+    }
+    return std::nullopt;
+}
+
 void AssignAnalyzer::AnalyzeCond(const ir::AstNode *node, const ir::AstNode *currentTopLevelDecl)
 {
     ES2PANDA_ASSERT(node->IsExpression());
     const ir::Expression *expr = node->AsExpression();
 
-    if (auto etype = expr->TsType();
-        etype != nullptr && etype->IsETSBooleanType() && etype->HasTypeFlag(TypeFlag::CONSTANT)) {
-        if (policy_.CheckExpressionFlow()) {
+    if (const auto value = GetConstantBooleanValue(expr); value.has_value()) {
+        if (IsStrictMode()) {
             // A constant result does not imply that evaluating its operands is safe.
             AnalyzeExpr(node, currentTopLevelDecl);
         }
-        const ETSBooleanType *condType = etype->AsETSBooleanType();
         if (inits_.IsReset()) {
             Merge();
         }
-        if (condType->GetValue()) {
+        if (*value) {
             initsWhenFalse_ = inits_;
             initsWhenFalse_.InclRange(firstAdr_, nextAdr_);
             uninitsWhenFalse_ = uninits_;
@@ -1027,7 +1044,7 @@ void AssignAnalyzer::AnalyzeId(const ir::Identifier *id, const ir::AstNode *curr
         return;  // inside ObjectExpression
     }
 
-    if (policy_.AllowUninitializedNullComparison() && id->Parent()->IsBinaryExpression()) {
+    if (!IsStrictMode() && id->Parent()->IsBinaryExpression()) {
         const ir::BinaryExpression *binExpr = id->Parent()->AsBinaryExpression();
         if ((binExpr->OperatorType() == lexer::TokenType::PUNCTUATOR_EQUAL ||
              binExpr->OperatorType() == lexer::TokenType::PUNCTUATOR_NOT_EQUAL) &&
@@ -1492,7 +1509,7 @@ const ir::AstNode *AssignAnalyzer::GetDeclaringNode(const ir::AstNode *node)
     return ret;
 }
 
-static bool IsDefaultValueType(const Type *type, const InitializationPolicy &policy)
+static bool IsDefaultValueType(const Type *type, bool strict)
 {
     if (type == nullptr) {
         return false;
@@ -1503,7 +1520,7 @@ static bool IsDefaultValueType(const Type *type, const InitializationPolicy &pol
     bool boxedPrimitive = (type->IsETSObjectType() && type->AsETSObjectType()->IsBoxedPrimitive());
     bool nullOrUndefined = type->IsETSUndefinedType() || type->IsETSNullType();
     if (boxedPrimitive) {
-        return policy.AllowValueTypeDefaultInitialization();
+        return !strict;
     }
     if (nullOrUndefined) {
         return true;
@@ -1533,7 +1550,7 @@ bool AssignAnalyzer::VariableHasDefaultValue(const ir::AstNode *node)
     } else {
         ES2PANDA_UNREACHABLE();
     }
-    return IsDefaultValueType(type, policy_);
+    return IsDefaultValueType(type, IsStrictMode());
 }
 
 void AssignAnalyzer::LetInit(const ir::AstNode *node)
