@@ -451,7 +451,11 @@ static void ParseLanguage(const std::string *langValue, std::optional<Language> 
 
 static std::string MakeAbsolutePath(const std::string &path, const std::string &base)
 {
-    return IsAbsolute(path) ? ark::os::GetAbsolutePath(path) : MakeAbsolute(path, base);
+    if (!IsAbsolute(path)) {
+        return MakeAbsolute(path, base);
+    }
+    auto absPath = ark::os::GetAbsolutePath(path);
+    return absPath.empty() ? ark::os::NormalizePath(path) : absPath;
 }
 
 bool ArkTsConfig::ParseDependency(size_t keyIdx, const std::unique_ptr<ark::JsonObject> *dependencies,
