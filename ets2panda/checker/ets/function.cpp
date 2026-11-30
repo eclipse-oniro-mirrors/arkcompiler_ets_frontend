@@ -3211,11 +3211,15 @@ static Signature *ResolveTrailingLambda(ETSChecker *checker, ArenaVector<Signatu
         return sig;
     }
 
+    // The trailing-lambda probe rolls back diagnostics, so its contextual argument types must
+    // also be cleared before the fallback rechecks the original arguments.
+    CleanArgumentsInformation(argumentsWithoutTrailingLambda);
+    InferMatchContext fallbackMatchContext(checker, util::DiagnosticType::SEMANTIC, callExpr->Range());
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     sig = checker->MatchOrderSignatures(signatures, argumentsWithoutTrailingLambda, callExpr, TypeRelationFlag::NONE,
                                         reportError ? "call" : "");
     sig = CheckDerivedStaticMethodCall(checker, callExpr, sig);
-    if (sig != nullptr) {
+    if (sig != nullptr && fallbackMatchContext.ValidMatchStatus()) {
         EnsureValidCurlyBrace(checker, callExpr);
     }
 
