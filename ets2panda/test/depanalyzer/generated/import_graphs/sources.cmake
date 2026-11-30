@@ -1,0 +1,11 @@
+set(GRAPH_CORPUS_SOURCES
+    generated/import_graphs/case_lookup.cpp
+    generated/import_graphs/entry_without_imports.cpp
+    generated/import_graphs/entry_imports_3.cpp
+    generated/import_graphs/entry_imports_2.cpp
+    generated/import_graphs/entry_imports_2_3.cpp
+    generated/import_graphs/entry_imports_1.cpp
+    generated/import_graphs/entry_imports_1_3.cpp
+    generated/import_graphs/entry_imports_1_2.cpp
+    generated/import_graphs/entry_imports_1_2_3.cpp
+)

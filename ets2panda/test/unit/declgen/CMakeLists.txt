@@ -15,6 +15,24 @@ if (PANDA_ENABLE_ADDRESS_SANITIZER OR PANDA_ENABLE_THREAD_SANITIZER)
     return()
 endif()
 
+if(PANDA_WITH_ETS AND NOT PANDA_TARGET_MOBILE)
+    include(generated/type_projections/sources.cmake)
+    ets2panda_add_gtest(es2panda_declgen_project_tests CPP_SOURCES
+        multi_file_declarations_test.cpp
+        declaration_stages_test.cpp
+        generic_type_projection_test.cpp
+        ${TYPE_CORPUS_SOURCES}
+    )
+    if(PANDA_TARGET_UNIX AND NOT CMAKE_CROSSCOMPILING)
+        panda_target_sources(es2panda_declgen_project_tests PRIVATE glue_bytecode_bindings_test.cpp declaration_cli_test.cpp)
+        panda_target_compile_definitions(es2panda_declgen_project_tests PRIVATE
+            DECLGEN_TEST_EXECUTABLE="$<TARGET_FILE:declgen_ets2ts>"
+        )
+        add_dependencies(es2panda_declgen_project_tests declgen_ets2ts)
+    endif()
+    add_dependencies(es2panda_declgen_project_tests etsstdlib)
+endif()
+
 set(COMMON_SOURCE_FILES
     "util.cpp"
 )

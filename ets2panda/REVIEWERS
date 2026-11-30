@@ -49,7 +49,7 @@
 /ets2panda/test/arkts_bindings @mbolshov @lirismankarina @okolnovevgeny ^igelhaus ^Prof
 /ets2panda/test/ast ^ozerovnikita ^igelhaus ^Prof @xingshunxiang
 /ets2panda/test/benchmarks @pishin
-/ets2panda/test/depanalyzer ^trubachevilya ^Nojpg ^v-cherkashin ^shimenkovmikhail ^igelhaus ^Prof
+/ets2panda/test/depanalyzer @luchenxu @Wchlove_ ^trubachevilya ^Nojpg ^v-cherkashin ^shimenkovmikhail ^igelhaus ^Prof
 /ets2panda/test/srcdump @xingshunxiang ^mbolshov ^igelhaus ^Prof
 /ets2panda/test/test-lists @xingshunxiang
 /ets2panda/test/utils ^igelhaus ^Prof
