@@ -23,9 +23,11 @@
 #include "arktsconfig.h"
 #include "es2panda.h"
 
+#include <cstdint>
 #include <exception>
 #include <fstream>
 #include <iostream>
+#include <unordered_map>
 #include <variant>
 
 namespace ark::es2panda::util {
@@ -48,7 +50,7 @@ public:
     }
     NO_COPY_SEMANTIC(Options);
     NO_MOVE_SEMANTIC(Options);
-    ~Options() = default;
+    ~Options();
 
     bool Parse(Span<const char *const> args);
 
@@ -71,7 +73,7 @@ public:
 
     const ArkTsConfig &ArkTSConfig() const
     {
-        return *arktsConfig_;
+        return activeArktsConfig_ != nullptr ? *activeArktsConfig_ : *arktsConfig_;
     }
 
     Logger::Level LogLevel() const
@@ -180,6 +182,29 @@ public:
     }
 
 private:
+    struct ArkTsConfigFileStamp {
+        int64_t mtimeStamp {0};
+        uint64_t fileSize {0};
+        bool valid {false};
+    };
+
+    struct CachedArkTsConfig {
+        std::unique_ptr<ArkTsConfig> config;
+        ArkTsConfigFileStamp stamp;
+    };
+
+    static ArkTsConfigFileStamp ReadArktsConfigFileStamp(std::string_view configPath);
+    static bool HasSameFileStamp(const ArkTsConfigFileStamp &lhs, const ArkTsConfigFileStamp &rhs);
+
+    friend class OptionsArkTsConfigAccess;
+
+    const ArkTsConfig *ActiveArkTsConfigPtr() const
+    {
+        return activeArktsConfig_ != nullptr ? activeArktsConfig_ : arktsConfig_.get();
+    }
+
+    bool SwitchArkTsConfig(std::string_view configPath);
+
     template <typename T>
     static bool CallPandArgParser(const std::vector<std::string> &args, T &options,
                                   util::DiagnosticEngine &diagnosticEngine);
@@ -188,6 +213,7 @@ private:
     bool DetermineExtension();
     bool ProcessEtsSpecificOptions();
     std::optional<std::unique_ptr<ArkTsConfig>> ParseArktsConfig();
+    void FinalizeArktsConfig(ArkTsConfig &config) const;
     void InitCompilerOptions();
     void InitAstVerifierOptions();
     void InitializeWarnings();
@@ -195,6 +221,11 @@ private:
 private:
     ark::PandArg<std::string> inputFile_ {"input", "", "input file"};
     std::unique_ptr<ArkTsConfig> arktsConfig_ {};
+    std::string initialArktsConfigPath_ {};
+    ArkTsConfigFileStamp initialArktsConfigStamp_ {};
+    std::unique_ptr<util::DiagnosticEngine> switchDiagnosticEngine_ {};
+    std::unordered_map<std::string, CachedArkTsConfig> cachedArktsConfigs_ {};
+    const ArkTsConfig *activeArktsConfig_ {nullptr};
     ScriptExtension extension_ {ScriptExtension::INVALID};
     CompilationMode compilationMode_ {};
     std::set<std::string> skipPhases_ {};

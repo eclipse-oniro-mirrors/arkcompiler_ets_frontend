@@ -14,14 +14,18 @@
  */
 
 #include "options.h"
+#include "arktsconfig.h"
+#include "es2panda.h"
 #include "util/diagnostic.h"
 #include "util/diagnosticEngine.h"
 #include "util/ustring.h"
+#include "libarkbase/os/file.h"
 #include "libarkbase/os/filesystem.h"
 #include "libarkbase/utils/pandargs.h"
-#include "arktsconfig.h"
 #include "generated/diagnostic.h"
 
+#include <algorithm>
+#include <cctype>
 #include <random>
 #include <unordered_set>
 #include <utility>
@@ -35,7 +39,40 @@
 #include "generated/es2panda_build_info.h"
 #endif
 
+#ifdef PANDA_TARGET_WINDOWS
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#ifdef GetMessage
+#undef GetMessage
+#endif
+#ifdef SetPrinter
+#undef SetPrinter
+#endif
+#else
+#include <sys/stat.h>
+#endif
+
 namespace ark::es2panda::util {
+
+Options::~Options()
+{
+    cachedArktsConfigs_.clear();
+    // DiagnosticEngine's destructor unconditionally clears g_diagnosticEngine = nullptr; preserve any
+    // active external g_diagnosticEngine when tearing down the auxiliary switch engine (LSP single-threaded).
+    if (switchDiagnosticEngine_ != nullptr) {
+        auto *savedEngine = ark::es2panda::g_diagnosticEngine;
+        auto *switchPtr = switchDiagnosticEngine_.get();
+        switchDiagnosticEngine_.reset();
+        if (savedEngine != switchPtr) {
+            ark::es2panda::g_diagnosticEngine = savedEngine;
+        }
+    }
+}
 
 static std::string Usage(const ark::PandArgParser &argparser)
 {
@@ -408,6 +445,89 @@ bool Options::ProcessEtsSpecificOptions()
     return false;
 }
 
+void Options::FinalizeArktsConfig(ArkTsConfig &config) const
+{
+    if (WasSetStdlib()) {
+        config.FixupWithStdlibOption(GetStdlib());
+    }
+    config.FixupWithoutStdlibOption();
+    config.ResolveAllDependenciesInArkTsConfig();
+    config.GenerateSourcePathMap();
+}
+
+static std::string NormalizeArktsConfigPath(std::string_view configPath);
+
+#ifdef PANDA_TARGET_WINDOWS
+static std::wstring ToWidePath(const std::string &path, UINT codePage, DWORD flags)
+{
+    const int wideLen = ::MultiByteToWideChar(codePage, flags, path.c_str(), -1, nullptr, 0);
+    if (wideLen <= 0) {
+        return {};
+    }
+    std::wstring wide(static_cast<size_t>(wideLen), L'\0');
+    if (::MultiByteToWideChar(codePage, flags, path.c_str(), -1, wide.data(), wideLen) <= 0) {
+        return {};
+    }
+    if (!wide.empty() && wide.back() == L'\0') {
+        wide.pop_back();
+    }
+    return wide;
+}
+
+Options::ArkTsConfigFileStamp Options::ReadArktsConfigFileStamp(std::string_view configPath)
+{
+    if (configPath.empty()) {
+        return {};
+    }
+    const std::string extendedPath = ark::os::file::File::GetExtendedFilePath(std::string(configPath));
+    std::wstring widePath = ToWidePath(extendedPath, CP_UTF8, MB_ERR_INVALID_CHARS);
+    if (widePath.empty()) {
+        widePath = ToWidePath(extendedPath, CP_ACP, 0);
+    }
+    if (widePath.empty()) {
+        return {};
+    }
+    WIN32_FILE_ATTRIBUTE_DATA data {};
+    if (::GetFileAttributesExW(widePath.c_str(), GetFileExInfoStandard, &data) == 0) {
+        return {};
+    }
+    if ((data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0U) {
+        return {};
+    }
+    constexpr uint32_t highDwordShift = 32U;
+    const uint64_t ticks = (static_cast<uint64_t>(data.ftLastWriteTime.dwHighDateTime) << highDwordShift) |
+                           static_cast<uint64_t>(data.ftLastWriteTime.dwLowDateTime);
+    const uint64_t size =
+        (static_cast<uint64_t>(data.nFileSizeHigh) << highDwordShift) | static_cast<uint64_t>(data.nFileSizeLow);
+    return {static_cast<int64_t>(ticks), size, true};
+}
+#else
+Options::ArkTsConfigFileStamp Options::ReadArktsConfigFileStamp(std::string_view configPath)
+{
+    if (configPath.empty()) {
+        return {};
+    }
+    struct stat st {};
+    if (::stat(std::string(configPath).c_str(), &st) != 0 || !S_ISREG(st.st_mode) || st.st_size < 0) {
+        return {};
+    }
+    constexpr uint64_t nsPerSecond = 1000000000ULL;
+    const uint64_t sec = static_cast<uint64_t>(st.st_mtime);
+#if defined(__APPLE__)
+    const uint64_t nsec = static_cast<uint64_t>(st.st_mtimespec.tv_nsec);
+#else
+    const uint64_t nsec = static_cast<uint64_t>(st.st_mtim.tv_nsec);
+#endif
+    const uint64_t mtimeNs = sec * nsPerSecond + nsec;
+    return {static_cast<int64_t>(mtimeNs), static_cast<uint64_t>(st.st_size), true};
+}
+#endif
+
+bool Options::HasSameFileStamp(const ArkTsConfigFileStamp &lhs, const ArkTsConfigFileStamp &rhs)
+{
+    return lhs.valid && rhs.valid && lhs.mtimeStamp == rhs.mtimeStamp && lhs.fileSize == rhs.fileSize;
+}
+
 std::optional<std::unique_ptr<ArkTsConfig>> Options::ParseArktsConfig()
 {
     auto config = std::make_unique<ArkTsConfig>(GetArktsconfig(), diagnosticEngine_);
@@ -416,13 +536,78 @@ std::optional<std::unique_ptr<ArkTsConfig>> Options::ParseArktsConfig()
                                         util::DiagnosticMessageParams {util::StringView(GetArktsconfig())});
         return std::nullopt;
     }
-    if (WasSetStdlib()) {
-        config->FixupWithStdlibOption(GetStdlib());
-    }
-    config->FixupWithoutStdlibOption();
-    config->ResolveAllDependenciesInArkTsConfig();
-    config->GenerateSourcePathMap();
+    FinalizeArktsConfig(*config);
+    initialArktsConfigPath_ = NormalizeArktsConfigPath(GetArktsconfig());
+    initialArktsConfigStamp_ = ReadArktsConfigFileStamp(GetArktsconfig());
     return config;
+}
+
+static std::string NormalizeArktsConfigPath(std::string_view configPath)
+{
+    std::string pathStr(configPath);
+    std::string normalized = ark::os::GetAbsolutePath(pathStr);
+    if (normalized.empty()) {
+        normalized = ark::os::NormalizePath(pathStr);
+    }
+#ifdef PANDA_TARGET_WINDOWS
+    std::transform(normalized.begin(), normalized.end(), normalized.begin(),
+                   [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
+#endif
+    return normalized;
+}
+
+bool Options::SwitchArkTsConfig(std::string_view configPath)
+{
+    if (arktsConfig_ == nullptr || configPath.empty()) {
+        return false;
+    }
+    if (initialArktsConfigPath_.empty()) {
+        initialArktsConfigPath_ = NormalizeArktsConfigPath(arktsConfig_->ConfigPath());
+        initialArktsConfigStamp_ = ReadArktsConfigFileStamp(arktsConfig_->ConfigPath());
+    }
+    auto normalizedPath = NormalizeArktsConfigPath(configPath);
+    auto currentStamp = ReadArktsConfigFileStamp(normalizedPath);
+    if (!currentStamp.valid) {
+        currentStamp = ReadArktsConfigFileStamp(configPath);
+    }
+    if (normalizedPath == initialArktsConfigPath_) {
+        if (initialArktsConfigStamp_.valid && !HasSameFileStamp(initialArktsConfigStamp_, currentStamp)) {
+            return false;
+        }
+        activeArktsConfig_ = nullptr;
+        return true;
+    }
+    if (auto it = cachedArktsConfigs_.find(normalizedPath); it != cachedArktsConfigs_.end()) {
+        if (!HasSameFileStamp(it->second.stamp, currentStamp)) {
+            return false;
+        }
+        activeArktsConfig_ = it->second.config.get();
+        return true;
+    }
+    if (!currentStamp.valid) {
+        return false;
+    }
+
+    // Lazy-init the isolated switch DiagnosticEngine; its constructor overwrites g_diagnosticEngine = this,
+    // so save and restore the outer global pointer around construction (LSP switching is single-threaded per process).
+    if (switchDiagnosticEngine_ == nullptr) {
+        auto *savedEngine = ark::es2panda::g_diagnosticEngine;
+        switchDiagnosticEngine_ = std::make_unique<util::DiagnosticEngine>();
+        ark::es2panda::g_diagnosticEngine = savedEngine;
+    }
+    switchDiagnosticEngine_->ClearDiagnostics();
+    auto config = std::make_unique<ArkTsConfig>(configPath, *switchDiagnosticEngine_);
+    if (!config->Parse()) {
+        return false;
+    }
+    FinalizeArktsConfig(*config);
+    // Surviving declaration Programs in ImportPathManager hold raw ImportInfo::extModuleData_ pointers into
+    // ArkTsConfig::dependencies_, so cached entries cannot be individually evicted while this Options/Context
+    // lives; all entries are freed together in Options::~Options() (bounded by LSP per-context cap & MemGuard).
+    auto [inserted, _] =
+        cachedArktsConfigs_.emplace(std::move(normalizedPath), CachedArkTsConfig {std::move(config), currentStamp});
+    activeArktsConfig_ = inserted->second.config.get();
+    return true;
 }
 
 }  // namespace ark::es2panda::util

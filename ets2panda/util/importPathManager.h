@@ -477,7 +477,11 @@ private:
     void RemoveReverseFileDependency(const ArenaString &dependency, const ArenaString &file);
 
 private:
+    friend class ImportPathManagerLspAccess;
+
     ResolutionCacheKey BuildResolutionCacheKey(std::string_view path) const;
+    std::vector<parser::Program *> EvictResolvedPrograms(
+        const std::function<bool(const parser::Program *)> &shouldEvict);
 
     public_lib::Context &ctx_;
     ArenaVector<ParseInfo> parseQueue_;
@@ -489,6 +493,7 @@ private:
     mutable lexer::SourcePosition srcPos_ {};
     bool isDynamic_ = false;
     std::unordered_map<std::string, std::unique_ptr<panda_file::MetadataAccessor>> processedAbcFiles_;
+    std::string lastEtscacheDir_ {};
 
     FileDependenciesMap fileDependencies_;
     FileDependenciesMap reverseFileDependencies_;

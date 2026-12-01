@@ -457,6 +457,17 @@ typedef struct LSPAPI {
     // same version so bindings can probe before using the slots.
     uint64_t (*getSymbolIdAtPosition)(es2panda_Context *context, const char *fileName, size_t position);
     DefinitionInfo (*getDefinitionDataBySymbolId)(uint64_t symbolId);
+    // Not thread-safe: must be called serially on the single LSP host thread with no concurrent
+    // SwitchArkTsConfig calls or concurrent Options/Config construction or destruction in the same
+    // process (mutates Config::options in place and saves/restores process-global g_diagnosticEngine
+    // when initializing or destroying the auxiliary switch DiagnosticEngine).
+    // Note: declaration modules (SOURCE_DECL / METADATA_DECL) are preserved across config switches,
+    // so callers must ensure modules sharing a Context do not bind the same virtual dependency key
+    // to different declaration files (or fall back to a temporary/rebuilt context on conflict).
+    // Transitional design note: in-place switching avoids duplicating full stdlib/SDK state while
+    // ets2panda lacks a shared read-only stdlib/SDK base across isolated per-config Contexts; returns
+    // -1 if a cached config file changed on disk (mtime/size mismatch) so callers rebuild the Context.
+    int (*SwitchArkTsConfig)(es2panda_Context *context, const char *arktsConfigPath);
 } LSPAPI;
 CAPI_EXPORT LSPAPI const *GetImpl();
 CAPI_EXPORT bool HasLspCapability(const char *capabilityName);

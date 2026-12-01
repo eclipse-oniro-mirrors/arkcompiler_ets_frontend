@@ -1171,6 +1171,10 @@ export class Es2pandaNativeModule {
     throw new Error('Not implemented');
   }
 
+  _SwitchArkTsConfig(contextPtr: KPtr, arktsConfigPath: String): KInt {
+    throw new Error('Not implemented');
+  }
+
   _getNameByNodeInfo(nodeInfo: KPtr): KPtr {
     throw new Error('Not implemented');
   }

@@ -666,11 +666,27 @@ parser::Program *ImportPathManager::IntroduceStdlibImportProgram(std::string &&c
     return IntroduceProgram<ModuleKind::MODULE>(importInfo);
 }
 
+static void PruneNullAbcEntries(
+    std::unordered_map<std::string, std::unique_ptr<panda_file::MetadataAccessor>> &processedAbcFiles)
+{
+    for (auto it = processedAbcFiles.begin(); it != processedAbcFiles.end();) {
+        it = (it->second == nullptr) ? processedAbcFiles.erase(it) : std::next(it);
+    }
+}
+
 void ImportPathManager::ClearResolutionCaches()
 {
     fsQueryCache_->Clear();
     appendExtensionOrIndexFileCache_.clear();
     arkTsPathCache_.clear();
+    if (ctx_.config == nullptr || ctx_.config->options == nullptr) {
+        return;
+    }
+    const auto &currentCacheDir = ArkTSConfig().CacheDir();
+    if (currentCacheDir != lastEtscacheDir_) {
+        PruneNullAbcEntries(processedAbcFiles_);
+        lastEtscacheDir_ = currentCacheDir;
+    }
 }
 
 void ImportPathManager::IntroduceMainProgramForSimult()
@@ -1487,7 +1503,31 @@ public:
         UnregisterFromModules(program);
     }
 
+    std::vector<parser::Program *> EvictPrograms(const std::function<bool(const parser::Program *)> &shouldEvict)
+    {
+        std::vector<parser::Program *> evicted {};
+        EraseMatchingFromMap(progsByResolvedPath_, shouldEvict, evicted);
+        EraseMatchingFromMap(exactProgsByResolvedPath_, shouldEvict, evicted);
+        for (auto *prog : evicted) {
+            UnregisterFromModules(prog);
+        }
+        return evicted;
+    }
+
 private:
+    template <typename MapType, typename Pred>
+    static void EraseMatchingFromMap(MapType &programMap, Pred &&pred, std::vector<parser::Program *> &evicted)
+    {
+        for (auto it = programMap.begin(); it != programMap.end();) {
+            if (pred(it->second)) {
+                evicted.push_back(it->second);
+                it = programMap.erase(it);
+            } else {
+                ++it;
+            }
+        }
+    }
+
     void EraseResolvedPathEntry(const ArenaString &key)
     {
         progsByResolvedPath_.erase(key);
@@ -1634,6 +1674,12 @@ bool ImportPathManager::IsReplacedExactSource(const parser::Program *program) co
     return resolvedSources_.IsReplacedExactSource(program);
 }
 
+std::vector<parser::Program *> ImportPathManager::EvictResolvedPrograms(
+    const std::function<bool(const parser::Program *)> &shouldEvict)
+{
+    return resolvedSources_.EvictPrograms(shouldEvict);
+}
+
 void ImportPathManager::RemoveProgramFromResolvedSources(const ArenaString &filename)
 {
     auto normalized = NormalizeDriveLetter(std::string_view {filename.data(), filename.size()});
@@ -1683,15 +1729,18 @@ parser::Program *ImportPathManager::EnsurePackageIsRegisteredByPackageFraction(p
 template <bool ATTACH_TO_GLOBAL_EXTERNAL_SOURCES>
 parser::Program *ImportPathManager::LookupImportDataAndIntroduceProgram(ImportInfo *importInfo)
 {
-    ES2PANDA_ASSERT(SearchResolved(GetGlobalProgram()->GetImportInfo()) != nullptr);
+    // After an LSP config switch evicts the previous active parserProgram, incremental re-introduction (<false>)
+    // may run before ctx_.parserProgram is reassigned; all other callers keep GetGlobalProgram() registered.
+    ES2PANDA_ASSERT((!ATTACH_TO_GLOBAL_EXTERNAL_SOURCES && (ctx_.isLspUsage || GetGlobalProgram() == nullptr)) ||
+                    (GetGlobalProgram() != nullptr && SearchResolved(GetGlobalProgram()->GetImportInfo()) != nullptr));
     // NOTE(dkofanov): This step (caching the result) is essential. It is so because:
     // 1. `es2panda` may call `GatherImportInfo` at any lowering/plugin.
     // 2. Cache-update may occur after some lowering or even by another thread.
     // In order for a source-representation (i.e. "parser::Program") to be consistent during compilation routine, it
     // should always be resolved to the same program.
     if (auto resolved = SearchResolved(*importInfo); resolved != nullptr) {
-        // #32418.
         if constexpr (ATTACH_TO_GLOBAL_EXTERNAL_SOURCES) {
+            // #32418.
             resolvedSources_.MaybeAddToExternalSources(resolved, GetGlobalProgram()->GetExternalPrograms());
             auto *exact = SearchResolvedExact(*importInfo);
             if (exact != nullptr && exact != resolved) {
@@ -1758,6 +1807,7 @@ void ImportPathManager::LookupDiskData(ImportInfo *importInfo)
             return;
         }
         ExtractEtscacheToFile(*pf, abcPath, ArkTSConfig().CacheDir());
+        lastEtscacheDir_ = ArkTSConfig().CacheDir();
     };
     const auto shouldReadMetadata = ShouldUseMetadata(&ctx_);
 
@@ -1789,6 +1839,7 @@ void ImportPathManager::LookupDiskData(ImportInfo *importInfo)
     }
 
     ExtractEtscacheToFile(*pf, abcPath, ArkTSConfig().CacheDir());
+    lastEtscacheDir_ = ArkTSConfig().CacheDir();
     ES2PANDA_ASSERT(importInfo->Data().Kind() == ModuleKind::UNKNOWN);
     LookupEtscacheFile(importInfo);
 }

@@ -496,13 +496,19 @@ extern "C" __attribute__((unused)) int IncrementalPrepareProgram(es2panda_Contex
                                                                  const char *sourceText, bool isChanged)
 {
     ES2PANDA_ASSERT(context != nullptr);
+    if (fileName == nullptr || *fileName == '\0') {
+        return -1;
+    }
     auto *ctx = reinterpret_cast<Context *>(context);
-    if (ctx->phaseManager == nullptr) {
+    if (ctx->phaseManager == nullptr || ctx->parser == nullptr || ctx->parser->GetImportPathManager() == nullptr) {
         return -1;
     }
     compiler::SetPhaseManager(ctx->phaseManager);
     parser::Program *targetProgram =
         ctx->parser->GetImportPathManager()->FindOrIntroduceProgramForIncremental(fileName);
+    if (targetProgram == nullptr) {
+        return -1;
+    }
     const std::string_view incomingSource =
         (sourceText != nullptr) ? std::string_view {sourceText} : std::string_view {};
     const bool analysisSatisfied = !ctx->isLspUsage || (ctx->state == ES2PANDA_STATE_PARSED) ||
