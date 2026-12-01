@@ -142,7 +142,7 @@ describe('computeInteropClosure stage', () => {
     expect([...closures.staticClosure]).toEqual([]);
   });
 
-  it('skips a bytecode-HAR-module sentinel whose opposite-language importers are all in bytecode modules', async () => {
+  it('declares a bytecode-HAR-module sentinel whose opposite-language importers are all in bytecode modules', async () => {
     setupDependencyModuleContext({ byteCodeHar: true });
     const entryFiles = createEntryFiles();
     const graph = createDependencyGraph([
@@ -152,10 +152,10 @@ describe('computeInteropClosure stage', () => {
     const closures = await runStage(context, entryFiles, graph);
 
     expect([...closures.staticClosure]).toEqual([]);
-    expect([...closures.dynamicClosure]).toEqual([]);
+    expect([...closures.dynamicClosure]).toEqual([dependencyDynamicFile]);
   });
 
-  it('skips an HSP-module sentinel whose opposite-language importers are all in HSP modules', async () => {
+  it('declares an HSP-module sentinel whose opposite-language importers are all in HSP modules', async () => {
     setupDependencyModuleContext({ moduleType: 'shared', byteCodeHar: false });
     const entryFiles = createEntryFiles();
     const graph = createDependencyGraph([
@@ -165,7 +165,65 @@ describe('computeInteropClosure stage', () => {
     const closures = await runStage(context, entryFiles, graph);
 
     expect([...closures.staticClosure]).toEqual([]);
+    expect([...closures.dynamicClosure]).toEqual([dependencyDynamicFile]);
+  });
+
+  it('declares a bytecode-module static sentinel whose dynamic importers are all in bytecode modules', async () => {
+    setupDependencyModuleContext({ byteCodeHar: true });
+    const entryFiles = createEntryFiles();
+    const graph = createDependencyGraph([
+      [dependencyStaticFile, dependencyResolver.NodeType.STATIC, [dependencyDynamicFile]],
+    ]);
+
+    const closures = await runStage(context, entryFiles, graph);
+
+    expect([...closures.staticClosure]).toEqual([dependencyStaticFile]);
     expect([...closures.dynamicClosure]).toEqual([]);
+  });
+
+  it('declares the same-language dependency chain of an exempted sentinel', async () => {
+    setupDependencyModuleContext({ byteCodeHar: true });
+    const secondDynamicFile = common.fileUtils.normalizePath(
+      path.join(dependencyModulePath, 'src', 'main', 'ets', 'secondDynamic.ts'),
+    );
+    context = {
+      ...context,
+      fileManager: new common.fileManager.FileManagerBuilder()
+        .addModuleList([
+          {
+            packageName: PACKAGE_NAME,
+            modulePath,
+            staticFiles: [staticFile, secondStaticFile],
+            dynamicFiles: [dynamicFile],
+          },
+          {
+            packageName: DEPENDENCY_PACKAGE_NAME,
+            modulePath: dependencyModulePath,
+            staticFiles: [dependencyStaticFile],
+            dynamicFiles: [dependencyDynamicFile, secondDynamicFile],
+          },
+        ])
+        .build(),
+    };
+    const entryFiles = createEntryFiles();
+    const nodes = [
+      createDependencyNode(
+        dependencyDynamicFile,
+        dependencyResolver.NodeType.DYNAMIC,
+        true,
+        [secondDynamicFile],
+        [dependencyStaticFile],
+      ),
+      createDependencyNode(secondDynamicFile, dependencyResolver.NodeType.DYNAMIC, false, [], [dependencyDynamicFile]),
+    ];
+    const graph = new dependencyResolver.DependencyGraph(
+      new Map<string, dependencyResolver.DependencyNode>(nodes.map((node) => [node.fileName, node])),
+    );
+
+    const closures = await runStage(context, entryFiles, graph);
+
+    expect([...closures.staticClosure]).toEqual([]);
+    expect([...closures.dynamicClosure]).toEqual([dependencyDynamicFile, secondDynamicFile]);
   });
 
   it('reports a source-HAR-module sentinel whose opposite-language importers are all in that module', async () => {
@@ -220,7 +278,7 @@ describe('computeInteropClosure stage', () => {
     });
   });
 
-  it('skips a bytecode-module sentinel that has no opposite-language importers', async () => {
+  it('declares a bytecode-module sentinel that has no opposite-language importers', async () => {
     setupDependencyModuleContext({ byteCodeHar: true });
     const entryFiles = createEntryFiles();
     const graph = createDependencyGraph([[dependencyDynamicFile, dependencyResolver.NodeType.DYNAMIC]]);
@@ -228,7 +286,7 @@ describe('computeInteropClosure stage', () => {
     const closures = await runStage(context, entryFiles, graph);
 
     expect([...closures.staticClosure]).toEqual([]);
-    expect([...closures.dynamicClosure]).toEqual([]);
+    expect([...closures.dynamicClosure]).toEqual([dependencyDynamicFile]);
   });
 
   it('reports a source-module sentinel whose importers are all in bytecode modules', async () => {
@@ -306,20 +364,29 @@ describe('computeInteropClosure stage', () => {
       | readonly [string, dependencyResolver.NodeType, readonly string[]]
     )[],
   ): dependencyResolver.DependencyGraph {
-    const nodes = new Map<string, dependencyResolver.DependencyNode>(
-      sentinels.map(([fileName, type, dependants]) => [
-        fileName,
-        {
-          fileName,
-          type,
-          isSentinel: true,
-          isResolved: false,
-          dependencies: [],
-          dependants: [...(dependants ?? [])],
-        },
-      ]),
+    const nodes = sentinels.map(([fileName, type, dependants]) =>
+      createDependencyNode(fileName, type, true, [], dependants ?? []),
     );
-    return new dependencyResolver.DependencyGraph(nodes);
+    return new dependencyResolver.DependencyGraph(
+      new Map<string, dependencyResolver.DependencyNode>(nodes.map((node) => [node.fileName, node])),
+    );
+  }
+
+  function createDependencyNode(
+    fileName: string,
+    type: dependencyResolver.NodeType,
+    isSentinel: boolean,
+    dependencies: readonly string[],
+    dependants: readonly string[],
+  ): dependencyResolver.DependencyNode {
+    return {
+      fileName,
+      type,
+      isSentinel,
+      isResolved: !isSentinel,
+      dependencies: [...dependencies],
+      dependants: [...dependants],
+    };
   }
 
   it('lists the importing files in the sentinel error more info', async () => {
