@@ -209,7 +209,7 @@ std::string GenerateLogFileName()
 void PruneOldLogFiles(const fs::path &dir, std::size_t maxCount, log::Logger &logger)
 {
     std::error_code ec;
-    if (!fs::is_directory(dir, ec)) {
+    if (!fs::is_directory(ToLongPathIfNeeded(dir), ec)) {
         if (ec) {
             GLUEGEN_LOG_WARN(logger) << "Failed to check log directory for pruning: " << dir.string() << " ("
                                      << ec.message() << ")";
@@ -217,20 +217,21 @@ void PruneOldLogFiles(const fs::path &dir, std::size_t maxCount, log::Logger &lo
         return;
     }
 
-    std::vector<fs::directory_entry> logFiles;
-    for (const auto &entry : fs::directory_iterator(dir, ec)) {
+    std::vector<fs::path> logFiles;
+    for (const auto &entry : fs::directory_iterator(ToLongPathIfNeeded(dir), ec)) {
         if (ec) {
             GLUEGEN_LOG_WARN(logger) << "Failed to iterate log directory for pruning: " << dir.string() << " ("
                                      << ec.message() << ")";
             return;
         }
-        const auto fileName = entry.path().filename().string();
+        const auto filePath = dir / entry.path().filename();
+        const auto fileName = filePath.filename().string();
         const bool hasPrefix = fileName.compare(0, std::strlen(LOG_FILE_PREFIX), LOG_FILE_PREFIX) == 0;
         const auto suffixLen = std::strlen(LOG_FILE_SUFFIX);
         const bool hasSuffix = fileName.size() >= suffixLen &&
                                fileName.compare(fileName.size() - suffixLen, suffixLen, LOG_FILE_SUFFIX) == 0;
-        if (fs::is_regular_file(entry.path(), ec) && hasPrefix && hasSuffix) {
-            logFiles.push_back(entry);
+        if (fs::is_regular_file(ToLongPathIfNeeded(filePath), ec) && hasPrefix && hasSuffix) {
+            logFiles.push_back(filePath);
         }
     }
     if (logFiles.size() <= maxCount) {
@@ -241,13 +242,14 @@ void PruneOldLogFiles(const fs::path &dir, std::size_t maxCount, log::Logger &lo
     std::sort(logFiles.begin(), logFiles.end(), [](const auto &lhs, const auto &rhs) {
         std::error_code lhsEc;
         std::error_code rhsEc;
-        return fs::last_write_time(lhs, lhsEc) > fs::last_write_time(rhs, rhsEc);
+        return fs::last_write_time(ToLongPathIfNeeded(lhs), lhsEc) >
+               fs::last_write_time(ToLongPathIfNeeded(rhs), rhsEc);
     });
     for (std::size_t i = maxCount; i < logFiles.size(); ++i) {
-        fs::remove(logFiles[i], ec);
+        fs::remove(ToLongPathIfNeeded(logFiles[i]), ec);
         if (ec) {
-            GLUEGEN_LOG_WARN(logger) << "Failed to prune old log file: " << logFiles[i].path().string() << " ("
-                                     << ec.message() << ")";
+            GLUEGEN_LOG_WARN(logger) << "Failed to prune old log file: " << logFiles[i].string() << " (" << ec.message()
+                                     << ")";
             ec.clear();
         }
     }
@@ -542,9 +544,9 @@ ark::Expected<std::monostate, std::string> Gluegen::Initialize()
         static constexpr std::size_t MAX_LOG_FILES_KEPT = 5;
         const auto logDir = fs::path(options_.cacheDir);
         std::error_code ec;
-        fs::create_directories(logDir, ec);
+        fs::create_directories(ToLongPathIfNeeded(logDir), ec);
         const auto logPath = logDir / GenerateLogFileName();
-        context_.logger.AddSink(std::make_shared<log::FileSink>(logPath.string()));
+        context_.logger.AddSink(std::make_shared<log::FileSink>(ToLongPathIfNeeded(logPath).string()));
         PruneOldLogFiles(logDir, MAX_LOG_FILES_KEPT, context_.logger);
     }
 #ifndef NDEBUG
@@ -1103,14 +1105,14 @@ ark::Expected<std::monostate, std::string> Gluegen::ValidateOptions()
         return ark::Unexpected<std::string>(message);
     }
     for (auto &filePath : options_.sourceFiles) {
-        if (!fs::exists(filePath)) {
+        if (!fs::exists(ToLongPathIfNeeded(filePath))) {
             const std::string message = "Source file does not exist: " + filePath;
             context_.diagnosticEngine.Error(DiagnosticCode::INVALID_CONFIG, message);
             return ark::Unexpected<std::string>(message);
         }
         filePath = NormalizePath(filePath);
     }
-    if (!fs::exists(options_.arktsconfigPath)) {
+    if (!fs::exists(ToLongPathIfNeeded(options_.arktsconfigPath))) {
         const std::string message = "Arktsconfig file does not exist: " + options_.arktsconfigPath;
         context_.diagnosticEngine.Error(DiagnosticCode::INVALID_CONFIG, message);
         return ark::Unexpected<std::string>(message);
