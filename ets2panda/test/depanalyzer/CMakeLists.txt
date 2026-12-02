@@ -28,12 +28,15 @@ add_custom_target(path_getter
     DEPENDS ${GEN_INCLUDE_DIR}/path_getter.h)
 add_dependencies(panda_gen_files path_getter)
 
+include(generated/import_graphs/sources.cmake)
 panda_add_gtest(
         TEST_GROUP es2panda_gtests
         STASH_LIST ets_stash_list
         NAME es2panda_depanalyz_tests
         SOURCES
             test.cpp
+            import_graph_reachability_test.cpp
+            ${GRAPH_CORPUS_SOURCES}
         LIBRARIES
             es2panda-public
             es2panda-lib
@@ -50,3 +53,10 @@ panda_add_gtest(
 )
 
 add_dependencies(es2panda_depanalyz_tests path_getter)
+
+if(PANDA_TARGET_UNIX AND NOT PANDA_TARGET_MOBILE AND NOT CMAKE_CROSSCOMPILING)
+    panda_target_sources(es2panda_depanalyz_tests PRIVATE dependency_analyzer_cli_test.cpp)
+    panda_target_compile_definitions(es2panda_depanalyz_tests PRIVATE
+        DEP_ANALYZER_BIN="$<TARGET_FILE:dependency_analyzer>")
+    add_dependencies(es2panda_depanalyz_tests dependency_analyzer)
+endif()

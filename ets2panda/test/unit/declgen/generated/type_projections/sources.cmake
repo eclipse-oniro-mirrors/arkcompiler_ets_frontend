@@ -1,0 +1,13 @@
+set(TYPE_CORPUS_SOURCES
+    generated/type_projections/case_lookup.cpp
+    generated/type_projections/single_wrapper.cpp
+    generated/type_projections/two_nested_wrappers.cpp
+    generated/type_projections/array_element_depth_three.cpp
+    generated/type_projections/set_element_depth_three.cpp
+    generated/type_projections/promise_result_depth_three.cpp
+    generated/type_projections/box_argument_depth_three.cpp
+    generated/type_projections/map_value_depth_three.cpp
+    generated/type_projections/map_key_depth_three.cpp
+    generated/type_projections/pair_second_depth_three.cpp
+    generated/type_projections/pair_first_depth_three.cpp
+)
