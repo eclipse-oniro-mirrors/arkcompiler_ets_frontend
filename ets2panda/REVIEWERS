@@ -56,7 +56,7 @@
 /ets2panda/util/ ^shimenkovmikhail ^dkofanov ^igelhaus ^Prof @wang-zhengjij @xingshunxiang
 /ets2panda/util/arktsconfig* ^Nojpg ^v-cherkashin ^trubachevilya ^shimenkovmikhail ^igelhaus ^Prof @luchenxu @Ascnbio @Wchlove_ ^Wangyuzhong11 ^wang-zhengjij ^xingshunxiang
 /ets2panda/util/diagnostic* ^shimenkovmikhail ^igelhaus ^Prof @fanglou
-/ets2panda/util/diagnosticEngine* ^chernykhsergey ^shimenkovmikhail ^igelhaus ^Prof @fanglou
+/ets2panda/util/diagnosticEngine* ^shimenkovmikhail ^igelhaus ^Prof @fanglou
 /ets2panda/util/eheap.* ^vpukhov ^dkofanov ^Prof ^igelhaus @Sprouted_Potato
 /ets2panda/util/importPathManager* ^Nojpg ^v-cherkashin ^shimenkovmikhail ^trubachevilya ^igelhaus ^Prof @luchenxu @Ascnbio @Wchlove_ ^Wangyuzhong11 ^dkofanov ^wang-zhengjij ^xingshunxiang
 /ets2panda/util/internalAPIWhitelist.* ^vpukhov ^Prof ^igelhaus ^Nojpg
