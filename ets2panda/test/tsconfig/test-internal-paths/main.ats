@@ -17,3 +17,6 @@ import { A } from 'arkui.component.builder';
 import { B } from 'arkui.component.builder/Foo';
 import { C } from 'arkui.component/other';
 import { MockApi } from '@ohos.mockapi';
+
+initModule('arkui.component.builder');
+initModule('@ohos.mockapi');
