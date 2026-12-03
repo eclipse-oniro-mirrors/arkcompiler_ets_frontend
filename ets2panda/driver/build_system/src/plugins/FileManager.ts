@@ -88,9 +88,6 @@ export class FileManager {
 
     getLanguageVersionByFilePath(filePath: string): string {
         const path = toUnixPath(filePath);
-        if (path.endsWith('.ats')) {
-            return LANGUAGE_VERSION.ARKTS_1_2;
-        }
         for (const apiPath of FileManager.staticApiPath) {
             if (path.startsWith(apiPath)) {
                 return LANGUAGE_VERSION.ARKTS_1_2;
@@ -124,7 +121,7 @@ export class FileManager {
                 return language;
             }
         }
-        return LANGUAGE_VERSION.ARKTS_1_1;
+        return isStaticSource(filePath) ? LANGUAGE_VERSION.ARKTS_1_2 : LANGUAGE_VERSION.ARKTS_1_1;
     }
 
     private getHybridLanguageVersion(

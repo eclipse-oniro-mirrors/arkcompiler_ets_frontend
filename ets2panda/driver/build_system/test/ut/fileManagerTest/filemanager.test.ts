@@ -84,6 +84,7 @@ describe('class FileManager', () => {
     test('get language version', () => {
         FileManager.init(mockBuildConfig as any);
         let fm = FileManager.getInstance();
+        jest.spyOn(utils, 'isStaticSource').mockReturnValue(false);
         expect(fm.getLanguageVersionByFilePath('/mock/staticApi/abc.ets')).toBe(LANGUAGE_VERSION.ARKTS_1_2);
         const [dynPath] = Array.from(FileManager.dynamicApiPath);
         expect(fm.getLanguageVersionByFilePath(`${dynPath}/abc.ets`)).toBe(LANGUAGE_VERSION.ARKTS_1_1);
@@ -105,7 +106,7 @@ describe('class FileManager', () => {
         // Make tsc ignore the access of private member or type error
         // @ts-ignore
         jest.spyOn(utils, 'isStaticSource').mockReturnValue(true);
-        expect(fm.getLanguageVersionByFilePath('/mock/hybrid/file.ets')).toBe(LANGUAGE_VERSION.ARKTS_1_1);
+        expect(fm.getLanguageVersionByFilePath('/mock/hybrid/file.ets')).toBe(LANGUAGE_VERSION.ARKTS_1_2);
         FileManager.init({
             dependencyModuleList: [
                 {
@@ -186,7 +187,19 @@ describe('class FileManager', () => {
         // @ts-ignore
         FileManager.buildConfig = { compileFiles: [] };
         const fm = FileManager.getInstance();
+        jest.spyOn(utils, 'isStaticSource').mockReturnValue(false);
         expect(fm.getLanguageVersionByFilePath('/any/path/file.ets')).toBe(LANGUAGE_VERSION.ARKTS_1_1);
+    });
+
+    test('getLanguageVersionByFilePath classifies .ats files by context', () => {
+        FileManager.init(mockBuildConfig as any);
+        const fm = FileManager.getInstance();
+        const [dynPath] = Array.from(FileManager.dynamicApiPath);
+
+        expect(fm.getLanguageVersionByFilePath('/other/path/file.ats')).toBe(LANGUAGE_VERSION.ARKTS_1_2);
+        expect(fm.getLanguageVersionByFilePath(`${dynPath}/abc.ats`)).toBe(LANGUAGE_VERSION.ARKTS_1_1);
+        expect(fm.getLanguageVersionByFilePath('/mock/staticApi/abc.ats')).toBe(LANGUAGE_VERSION.ARKTS_1_2);
+        expect(fm.getLanguageVersionByFilePath('/mock/path/modA/file.ats')).toBe(LANGUAGE_VERSION.ARKTS_1_2);
     });
 
     test('initSDK', () => {
@@ -215,6 +228,7 @@ describe('class FileManager', () => {
             compileFiles: []
         } as any);
         const fm = FileManager.getInstance();
+        jest.spyOn(utils, 'isStaticSource').mockReturnValue(false);
         
         expect(fm.getLanguageVersionByFilePath('/mock/library1/file.ets')).toBe(LANGUAGE_VERSION.ARKTS_1_1);
         expect(fm.getLanguageVersionByFilePath('/mock/library/file.ets')).toBe(LANGUAGE_VERSION.ARKTS_1_2);

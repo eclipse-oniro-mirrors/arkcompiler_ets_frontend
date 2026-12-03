@@ -27,6 +27,7 @@ import {
     CONTEXT_DATA_STORAGE_BUNDLE,
     DYNAMIC_ABC_FILE,
     DECL_ETS_SUFFIX,
+    DECL_ATS_SUFFIX,
     MERGED_INTERMEDIATE_FILE,
     DEFAULT_WORKER_NUMS,
     DECL_FILE_MAP_NAME,
@@ -1138,8 +1139,11 @@ export abstract class BaseMode {
                 )
             );
         });
+        const declFilter = (file: string): boolean => {
+            return !file.endsWith(DECL_ETS_SUFFIX) && !file.endsWith(DECL_ATS_SUFFIX) && !file.endsWith(ETSCACHE_SUFFIX);
+        };
         if (!this.buildConfig.enableDeclgenEts2Ts && !this.buildConfig.frameworkMode) {
-            this.entryFiles = new Set([...this.entryFiles].filter(file => !file.endsWith(DECL_ETS_SUFFIX) && !file.endsWith(ETSCACHE_SUFFIX)));
+            this.entryFiles = new Set([...this.entryFiles].filter(declFilter));
         }
     }
 

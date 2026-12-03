@@ -519,22 +519,23 @@ describe('BaseMode', () => {
         }).toThrow(DriverError);
     });
 
-    test('processEntryFiles filters out .d.ets when enableDeclgenEts2Ts is false', () => {
-        const declSuffix = require('../../../src/pre_define').DECL_ETS_SUFFIX;
-        const dFile = `/mock/module/src/a${declSuffix}`;
+    test('processEntryFiles filters out .d.ets and .d.ats when enableDeclgenEts2Ts is false', () => {
+        const { DECL_ETS_SUFFIX, DECL_ATS_SUFFIX } = require('../../../src/pre_define');
+        const dEtsFile = `/mock/module/src/a${DECL_ETS_SUFFIX}`;
+        const dAtsFile = `/mock/module/src/a${DECL_ATS_SUFFIX}`;
         const normalFile = '/mock/module/src/b.ets';
+        const normalAtsFile = '/mock/module/src/b.ats';
         const moduleInfo = createMockModuleInfo({ packageName: 'mod1', moduleRootPath: '/mock/module' });
         const cfg = createMockBuildConfig({ enableDeclgenEts2Ts: false });
         (testMode as any).buildConfig = cfg;
 
         (testMode as any).moduleInfos = new Map<string, any>([['mod1', moduleInfo]]);
-        (testMode as any).entryFiles = new Set<string>([dFile, normalFile]);
+        (testMode as any).entryFiles = new Set<string>([dEtsFile, dAtsFile, normalFile, normalAtsFile]);
 
         (testMode as any).processEntryFiles();
 
         const remaining = Array.from((testMode as any).entryFiles) as string[];
-        expect(remaining).toEqual(expect.arrayContaining([normalFile]));
-        expect(remaining).not.toEqual(expect.arrayContaining([dFile]));
+        expect(remaining).toEqual([normalFile, normalAtsFile]);
     });
 
     test('runParallel calls mergeAbcFiles on success', async () => {

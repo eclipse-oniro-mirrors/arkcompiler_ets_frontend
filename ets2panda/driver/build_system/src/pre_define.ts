@@ -34,6 +34,7 @@ export const PROJECT_BUILD_CONFIG_FILE: string = 'projectionConfig.json';
 export const FILE_HASH_CACHE: string = 'hash_cache.json';
 export const DECL_FILE_MAP_NAME: string = 'decl_file_map.json';
 export const DECL_ETS_SUFFIX: string = '.d.ets';
+export const DECL_ATS_SUFFIX: string = '.d.ats';
 export const DECL_TS_SUFFIX: string = '.d.ts';
 export const ETS_SUFFIX: string = '.ets';
 export const ATS_SUFFIX: string = '.ats';
