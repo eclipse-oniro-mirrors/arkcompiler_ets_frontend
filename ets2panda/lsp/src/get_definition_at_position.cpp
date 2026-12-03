@@ -18,10 +18,17 @@
 #include <utility>
 
 #include "checker/exportClosureResolver.h"
+#include "checker/types/ets/etsFunctionType.h"
+#include "checker/types/signature.h"
 #include "compiler/lowering/util.h"
 #include "internal_api.h"
 #include "ir/astNode.h"
+#include "ir/base/methodDefinition.h"
 #include "ir/ets/etsReExportDeclaration.h"
+#include "ir/expressions/assignmentExpression.h"
+#include "ir/expressions/callExpression.h"
+#include "ir/expressions/memberExpression.h"
+#include "ir/expressions/updateExpression.h"
 #include "ir/module/importSpecifier.h"
 #include "public/public.h"
 #include "varbinder/ETSBinder.h"
@@ -222,6 +229,99 @@ static ir::Identifier *FindInvalidTypeOnlyImportDefinition(es2panda_Context *con
     return target;
 }
 
+static ir::MethodDefinition *FindEnclosingMethodDefinition(ir::AstNode *node)
+{
+    while (node != nullptr && !node->IsMethodDefinition()) {
+        node = node->Parent();
+    }
+    return node != nullptr ? node->AsMethodDefinition() : nullptr;
+}
+
+static bool IsWriteAccessExpression(const ir::AstNode *accessExpr)
+{
+    if (accessExpr == nullptr || accessExpr->Parent() == nullptr) {
+        return false;
+    }
+    const auto *parent = accessExpr->Parent();
+    if (parent->IsAssignmentExpression()) {
+        return parent->AsAssignmentExpression()->Left() == accessExpr;
+    }
+    if (parent->IsUpdateExpression()) {
+        return parent->AsUpdateExpression()->Argument() == accessExpr;
+    }
+    return false;
+}
+
+static ir::MethodDefinition *SelectAccessorOverload(ir::MethodDefinition *methodDef, ir::MethodDefinitionKind kind)
+{
+    if (methodDef == nullptr) {
+        return nullptr;
+    }
+    if (methodDef->Kind() == kind) {
+        return methodDef;
+    }
+    for (auto *overload : methodDef->Overloads()) {
+        if (overload != nullptr && overload->Kind() == kind) {
+            return overload;
+        }
+    }
+    return nullptr;
+}
+
+static ir::AstNode *ResolveAccessorDefinitionForUsage(ir::AstNode *clickedNode, ir::AstNode *declNode,
+                                                      varbinder::Variable *resolvedVariable)
+{
+    if (clickedNode == nullptr || !clickedNode->IsIdentifier() || clickedNode->Parent() == nullptr ||
+        !clickedNode->Parent()->IsMemberExpression() ||
+        clickedNode->Parent()->AsMemberExpression()->Property() != clickedNode) {
+        return declNode;
+    }
+    const bool isWrite = IsWriteAccessExpression(clickedNode->Parent());
+    if (resolvedVariable != nullptr && resolvedVariable->TsType() != nullptr &&
+        resolvedVariable->TsType()->IsETSFunctionType()) {
+        auto *funcType = resolvedVariable->TsType()->AsETSFunctionType();
+        auto *sig = isWrite ? funcType->FindSetter() : funcType->FindGetter();
+        if (sig != nullptr && sig->HasFunction()) {
+            if (auto *target = FindEnclosingMethodDefinition(sig->Function()); target != nullptr) {
+                return target;
+            }
+        }
+    }
+    auto *methodDef = FindEnclosingMethodDefinition(declNode);
+    if (methodDef == nullptr ||
+        (methodDef->Kind() != ir::MethodDefinitionKind::GET && methodDef->Kind() != ir::MethodDefinitionKind::SET)) {
+        return declNode;
+    }
+    const auto wantedKind = isWrite ? ir::MethodDefinitionKind::SET : ir::MethodDefinitionKind::GET;
+    auto *matched = SelectAccessorOverload(methodDef, wantedKind);
+    return matched != nullptr ? matched : declNode;
+}
+
+static ir::AstNode *ResolveCallOverloadDefinition(ir::AstNode *clickedNode, ir::AstNode *declNode)
+{
+    if (clickedNode == nullptr || !clickedNode->IsIdentifier() || clickedNode->Parent() == nullptr) {
+        return declNode;
+    }
+    const ir::CallExpression *callExpr = nullptr;
+    auto *parent = clickedNode->Parent();
+    if (parent->IsCallExpression() && parent->AsCallExpression()->Callee() == clickedNode) {
+        callExpr = parent->AsCallExpression();
+    } else if (parent->IsMemberExpression() && parent->AsMemberExpression()->Property() == clickedNode &&
+               parent->Parent() != nullptr && parent->Parent()->IsCallExpression() &&
+               parent->Parent()->AsCallExpression()->Callee() == parent) {
+        callExpr = parent->Parent()->AsCallExpression();
+    }
+    if (callExpr == nullptr || callExpr->Signature() == nullptr || !callExpr->Signature()->HasFunction()) {
+        return declNode;
+    }
+    auto *sigFunc = callExpr->Signature()->Function();
+    if (sigFunc->Id() == nullptr || sigFunc->Id()->Name() != clickedNode->AsIdentifier()->Name()) {
+        return declNode;
+    }
+    auto *methodDef = FindEnclosingMethodDefinition(sigFunc);
+    return methodDef != nullptr ? methodDef : declNode;
+}
+
 static std::string GetDefinitionFileName(ir::AstNode *node)
 {
     while (node != nullptr) {
@@ -258,7 +358,10 @@ DefinitionTarget GetDefinitionTargetAtPosition(es2panda_Context *context, size_t
         if (!importNamespaceAliasFilePath.empty()) {
             return {std::move(importNamespaceAliasFilePath), {}, 0, 0};
         }
-        targetNode = FindDefinitionIdentifier(declInfo.first, declInfo.second, resolvedVariable);
+        auto *clickedNode = GetTouchingTokenRightMatch(context, position);
+        auto *resolvedDecl = ResolveAccessorDefinitionForUsage(clickedNode, declInfo.first, resolvedVariable);
+        resolvedDecl = ResolveCallOverloadDefinition(clickedNode, resolvedDecl);
+        targetNode = FindDefinitionIdentifier(resolvedDecl, declInfo.second, resolvedVariable);
     }
     if (targetNode == nullptr) {
         targetNode = FindInvalidTypeOnlyImportDefinition(context, position, resolver);

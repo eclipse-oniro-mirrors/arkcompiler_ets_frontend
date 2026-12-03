@@ -76,8 +76,17 @@ function getEtsFiles(modulePath: string): string[] {
   const files: string[] = [];
 
   const shouldSkipDirectory = (relativePath: string): boolean => {
-    const filterList = [`src${path.sep}test`, `src${path.sep}ohosTest`, `build${path.sep}`, `oh_modules${path.sep}`];
-    return filterList.some((directoryPrefix: string) => relativePath.startsWith(directoryPrefix));
+    const filterList = [
+      `src${path.sep}test`,
+      `src${path.sep}ohosTest`,
+      'build',
+      'oh_modules',
+      'interop-declaration'
+    ];
+    return filterList.some(
+      (directoryPrefix: string) =>
+        relativePath === directoryPrefix || relativePath.startsWith(`${directoryPrefix}${path.sep}`)
+    );
   };
 
   const processEntry = (dir: string, entry: fs.Dirent): void => {
@@ -402,8 +411,11 @@ function collectRepairDeclRoots(
 // legacy '.ets' one stays the fallback (also when neither exists), so a key with an '.ats'
 // source never records a nonexistent '.ets' path that downstream would trust blindly.
 function resolveKeySourceFile(key: string, moduleRootPath: string): string {
-  const candidates = ['.ats', '.ets'].map((suffix) => path.resolve(moduleRootPath, `${key}${suffix}`));
-  return candidates.find((candidate) => fs.existsSync(candidate)) ?? candidates[1];
+  const direct = ['.ats', '.ets'].map((suffix) => path.resolve(moduleRootPath, `${key}${suffix}`));
+  const withSourceRoot = key.startsWith('src/main/')
+    ? []
+    : ['.ats', '.ets'].map((suffix) => path.resolve(moduleRootPath, 'src/main', `${key}${suffix}`));
+  return [...direct, ...withSourceRoot].find((candidate) => fs.existsSync(candidate)) ?? direct[1];
 }
 
 // Synthesizes the repaired manifest from a declaration directory scan: a scanned file that

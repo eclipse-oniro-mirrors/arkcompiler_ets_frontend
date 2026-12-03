@@ -22,12 +22,16 @@
 #include <utility>
 #include <vector>
 #include "api.h"
+#include "checker/types/ets/etsFunctionType.h"
+#include "checker/types/signature.h"
 #include "classifier.h"
 #include "internal_api.h"
 #include "checker/types/type.h"
 #include "code_fixes/code_fix_types.h"
 #include "compiler/lowering/util.h"
 #include "ir/astNode.h"
+#include "ir/expressions/callExpression.h"
+#include "ir/expressions/memberExpression.h"
 #include "ir/ts/tsArrayType.h"
 #include "lexer/token/sourceLocation.h"
 #include "libarkbase/macros.h"
@@ -42,6 +46,7 @@
 #include "util/arktsconfig.h"
 #include "util/eheap.h"
 #include "util/helpers.h"
+#include "services/import_utils.h"
 
 #if __has_include(<filesystem>)
 #include <filesystem>
@@ -57,27 +62,6 @@ namespace ark::es2panda::lsp {
 
 namespace {
 
-std::string StripExtension(const std::string &path)
-{
-    std::string result = path;
-    if (util::Helpers::EndsWith(result, ".d.ets")) {
-        result.resize(result.size() - std::string(".d.ets").size());
-    } else if (util::Helpers::EndsWith(result, ".ets")) {
-        result.resize(result.size() - std::string(".ets").size());
-    } else if (util::Helpers::EndsWith(result, ".ts")) {
-        result.resize(result.size() - std::string(".ts").size());
-    }
-    return result;
-}
-
-std::string TrimTrailingSeparators(std::string path)
-{
-    while (!path.empty() && path.back() == '/') {
-        path.pop_back();
-    }
-    return path;
-}
-
 // The entry segment of an ArkTS module, without file extension.
 constexpr std::string_view MODULE_ENTRY_SEGMENT = "Index";
 
@@ -91,33 +75,11 @@ constexpr std::string_view MODULE_SOURCE_ROOT_PREFIX = "src/main/";
 // full form, transformed form and the bare package name of the module entry) share them.
 bool IsSameDependencyFile(const ArkTsConfig::ExternalModuleData &left, const ArkTsConfig::ExternalModuleData &right)
 {
-    const auto sameDeclaration =
-        StripExtension(NormalizeLspFilePath(left.Path())) == StripExtension(NormalizeLspFilePath(right.Path()));
-    const auto sameSource = StripExtension(NormalizeLspFilePath(std::string(left.SourceFilePath()))) ==
-                            StripExtension(NormalizeLspFilePath(std::string(right.SourceFilePath())));
+    const auto sameDeclaration = StripModuleFileExtension(NormalizeLspFilePath(left.Path())) ==
+                                 StripModuleFileExtension(NormalizeLspFilePath(right.Path()));
+    const auto sameSource = StripModuleFileExtension(NormalizeLspFilePath(std::string(left.SourceFilePath()))) ==
+                            StripModuleFileExtension(NormalizeLspFilePath(std::string(right.SourceFilePath())));
     return sameDeclaration && sameSource;
-}
-
-// A module entry file is imported through the bare module alias: 'library/Index' and
-// 'library' resolve to the same file because directory imports fall back to 'Index.ets'.
-std::string TrimIndexSegment(std::string moduleSpecifier)
-{
-    if (moduleSpecifier.size() < MODULE_ENTRY_SEGMENT.size() + 2U) {
-        return moduleSpecifier;
-    }
-    const auto segmentPos = moduleSpecifier.size() - MODULE_ENTRY_SEGMENT.size();
-    if (moduleSpecifier[segmentPos - 1U] != '/' ||
-        moduleSpecifier.compare(segmentPos, MODULE_ENTRY_SEGMENT.size(), MODULE_ENTRY_SEGMENT) != 0) {
-        return moduleSpecifier;
-    }
-    moduleSpecifier.resize(segmentPos - 1U);
-    return moduleSpecifier;
-}
-
-std::string FirstModuleSegment(const std::string &moduleSpecifier)
-{
-    const auto separatorPos = moduleSpecifier.find('/');
-    return separatorPos == std::string::npos ? moduleSpecifier : moduleSpecifier.substr(0U, separatorPos);
 }
 
 // Finds the arktsconfig 'paths' entry covering the file: either a per-file alias whose target
@@ -129,21 +91,21 @@ std::optional<PathsMatch> FindPathsMatch(const std::string &file, const ArkTsCon
     if (normalizedFile.empty()) {
         return std::nullopt;
     }
-    const auto fileWithoutExtension = StripExtension(normalizedFile);
+    const auto fileWithoutExtension = StripModuleFileExtension(normalizedFile);
     for (const auto &[alias, targets] : config.Paths()) {
         for (const auto &target : targets) {
-            const auto normalizedTarget = TrimTrailingSeparators(NormalizeLspFilePath(target));
+            const auto normalizedTarget = TrimTrailingSlashes(NormalizeLspFilePath(target));
             if (normalizedTarget.empty()) {
                 continue;
             }
             // The file either is the target itself (a per-file alias), or lives inside a
             // directory target (a module root mapped to its package name).
-            const bool isTargetFile = fileWithoutExtension == StripExtension(normalizedTarget);
+            const bool isTargetFile = fileWithoutExtension == StripModuleFileExtension(normalizedTarget);
             const bool isUnderTargetDirectory = normalizedFile.size() > normalizedTarget.size() &&
                                                 normalizedFile[normalizedTarget.size()] == '/' &&
                                                 util::Helpers::StartsWith(normalizedFile, normalizedTarget);
             if (isTargetFile || isUnderTargetDirectory) {
-                return PathsMatch {StripExtension(alias), normalizedTarget};
+                return PathsMatch {StripModuleFileExtension(alias), normalizedTarget};
             }
         }
     }
@@ -160,8 +122,8 @@ std::optional<PathsMatch> FindPathsMatch(const std::string &file, const ArkTsCon
 // needs the sub-path form to stay importable.
 std::string ImportSpecifierForPathsMatch(const std::string &toFile, const PathsMatch &match)
 {
-    const auto normalizedFile = StripExtension(NormalizeLspFilePath(toFile));
-    if (normalizedFile == StripExtension(match.target)) {
+    const auto normalizedFile = StripModuleFileExtension(NormalizeLspFilePath(toFile));
+    if (normalizedFile == StripModuleFileExtension(match.target)) {
         return std::move(match.alias);
     }
     // A directory target: append the file's path relative to the module root.
@@ -184,16 +146,17 @@ std::pair<const std::string *, const ArkTsConfig::ExternalModuleData *> FindDepe
     if (normalizedFile.empty()) {
         return {nullptr, nullptr};
     }
-    const auto fileWithoutExtension = StripExtension(normalizedFile);
+    const auto fileWithoutExtension = StripModuleFileExtension(normalizedFile);
     for (const auto &[dependencyKey, moduleData] : config.Dependencies()) {
         if (!moduleData.SourceFilePath().empty()) {
-            const auto sourcePath = StripExtension(NormalizeLspFilePath(std::string(moduleData.SourceFilePath())));
+            const auto sourcePath =
+                StripModuleFileExtension(NormalizeLspFilePath(std::string(moduleData.SourceFilePath())));
             if (sourcePath == fileWithoutExtension) {
                 return {&dependencyKey, &moduleData};
             }
         }
         const auto declPath = NormalizeLspFilePath(moduleData.Path());
-        if (!declPath.empty() && StripExtension(declPath) == fileWithoutExtension) {
+        if (!declPath.empty() && StripModuleFileExtension(declPath) == fileWithoutExtension) {
             return {&dependencyKey, &moduleData};
         }
     }
@@ -361,7 +324,7 @@ std::string FindModuleEntryFile(const std::string &file, const ArkTsConfig &conf
 {
     if (auto dynamicKey = FindDynamicDeclModuleKey(file, config)) {
         if (dynamicKey->find('/') == std::string::npos) {
-            return StripExtension(NormalizeLspFilePath(file));
+            return StripModuleFileExtension(NormalizeLspFilePath(file));
         }
         const auto package = FirstModuleSegment(*dynamicKey);
         const auto &dependencies = config.Dependencies();
@@ -375,14 +338,14 @@ std::string FindModuleEntryFile(const std::string &file, const ArkTsConfig &conf
         if (entryFile.empty()) {
             return "";
         }
-        return StripExtension(NormalizeLspFilePath(entryFile));
+        return StripModuleFileExtension(NormalizeLspFilePath(entryFile));
     }
     auto match = FindPathsMatch(file, config);
     if (!match.has_value()) {
         return "";
     }
-    const auto normalizedFile = StripExtension(NormalizeLspFilePath(file));
-    const auto normalizedTarget = StripExtension(NormalizeLspFilePath(match->target));
+    const auto normalizedFile = StripModuleFileExtension(NormalizeLspFilePath(file));
+    const auto normalizedTarget = StripModuleFileExtension(NormalizeLspFilePath(match->target));
     if (normalizedFile == normalizedTarget) {
         return normalizedTarget;
     }
@@ -401,8 +364,8 @@ ArkTsConfigLookupCache::ArkTsConfigLookupCache(const ArkTsConfig *config) : conf
     for (const auto &[key, moduleData] : config_->Dependencies()) {
         const auto hasSourceFile = !moduleData.SourceFilePath().empty();
         if (hasSourceFile) {
-            auto &matches =
-                dependencyByFile_[StripExtension(NormalizeLspFilePath(std::string(moduleData.SourceFilePath())))];
+            auto &matches = dependencyByFile_[StripModuleFileExtension(
+                NormalizeLspFilePath(std::string(moduleData.SourceFilePath())))];
             if (matches.keyWithSource == nullptr) {
                 matches.keyWithSource = &key;
                 matches.dataWithSource = &moduleData;
@@ -413,7 +376,7 @@ ArkTsConfigLookupCache::ArkTsConfigLookupCache(const ArkTsConfig *config) : conf
             }
         }
         if (!moduleData.Path().empty()) {
-            auto &matches = dependencyByFile_[StripExtension(NormalizeLspFilePath(moduleData.Path()))];
+            auto &matches = dependencyByFile_[StripModuleFileExtension(NormalizeLspFilePath(moduleData.Path()))];
             if (matches.key == nullptr) {
                 matches.key = &key;
                 matches.data = &moduleData;
@@ -428,13 +391,13 @@ ArkTsConfigLookupCache::ArkTsConfigLookupCache(const ArkTsConfig *config) : conf
     // prefix matching relies on.
     for (const auto &[alias, targets] : config_->Paths()) {
         for (const auto &target : targets) {
-            auto normalizedTarget = TrimTrailingSeparators(NormalizeLspFilePath(target));
+            auto normalizedTarget = TrimTrailingSlashes(NormalizeLspFilePath(target));
             if (normalizedTarget.empty()) {
                 continue;
             }
-            auto targetWithoutExtension = StripExtension(normalizedTarget);
+            auto targetWithoutExtension = StripModuleFileExtension(normalizedTarget);
             normalizedPathsTargets_.emplace_back(NormalizedPathsTarget {
-                StripExtension(alias), std::move(normalizedTarget), std::move(targetWithoutExtension)});
+                StripModuleFileExtension(alias), std::move(normalizedTarget), std::move(targetWithoutExtension)});
         }
     }
 }
@@ -448,7 +411,7 @@ DependencyEntry ArkTsConfigLookupCache::FindDependencyEntryForFile(const std::st
     if (normalizedFile.empty()) {
         return {nullptr, nullptr};
     }
-    const auto entryIt = dependencyByFile_.find(StripExtension(normalizedFile));
+    const auto entryIt = dependencyByFile_.find(StripModuleFileExtension(normalizedFile));
     if (entryIt == dependencyByFile_.cend() || entryIt->second.key == nullptr) {
         return {nullptr, nullptr};
     }
@@ -464,7 +427,7 @@ std::optional<std::string> ArkTsConfigLookupCache::FindDynamicDependencyModuleNa
     if (normalizedFile.empty()) {
         return std::nullopt;
     }
-    const auto entryIt = dependencyByFile_.find(StripExtension(normalizedFile));
+    const auto entryIt = dependencyByFile_.find(StripModuleFileExtension(normalizedFile));
     if (entryIt == dependencyByFile_.cend() || entryIt->second.keyWithSource == nullptr) {
         return std::nullopt;
     }
@@ -495,7 +458,7 @@ std::optional<PathsMatch> ArkTsConfigLookupCache::FindPathsMatch(const std::stri
     if (normalizedFile.empty()) {
         return std::nullopt;
     }
-    const auto fileWithoutExtension = StripExtension(normalizedFile);
+    const auto fileWithoutExtension = StripModuleFileExtension(normalizedFile);
     for (const auto &candidate : normalizedPathsTargets_) {
         const bool isTargetFile = fileWithoutExtension == candidate.targetWithoutExtension;
         const bool isUnderTargetDirectory = normalizedFile.size() > candidate.target.size() &&
@@ -515,7 +478,7 @@ std::string ArkTsConfigLookupCache::FindModuleEntryFile(const std::string &file)
     }
     if (auto dynamicKey = FindDynamicDeclModuleKey(file)) {
         if (dynamicKey->find('/') == std::string::npos) {
-            return StripExtension(NormalizeLspFilePath(file));
+            return StripModuleFileExtension(NormalizeLspFilePath(file));
         }
         const auto package = FirstModuleSegment(*dynamicKey);
         const auto &dependencies = config_->Dependencies();
@@ -529,14 +492,14 @@ std::string ArkTsConfigLookupCache::FindModuleEntryFile(const std::string &file)
         if (entryFile.empty()) {
             return "";
         }
-        return StripExtension(NormalizeLspFilePath(entryFile));
+        return StripModuleFileExtension(NormalizeLspFilePath(entryFile));
     }
     auto match = FindPathsMatch(file);
     if (!match.has_value()) {
         return "";
     }
-    const auto normalizedFile = StripExtension(NormalizeLspFilePath(file));
-    const auto normalizedTarget = StripExtension(NormalizeLspFilePath(match->target));
+    const auto normalizedFile = StripModuleFileExtension(NormalizeLspFilePath(file));
+    const auto normalizedTarget = StripModuleFileExtension(NormalizeLspFilePath(match->target));
     if (normalizedFile == normalizedTarget) {
         return normalizedTarget;
     }
@@ -568,62 +531,39 @@ bool ArkTsConfigLookupCache::IsSameModule(const std::string &fromFile, const std
 std::string ArkTsConfigLookupCache::ComputeRelativeImportPath(const std::string &fromFile,
                                                               const std::string &toFile) const
 {
-    if (config_ != nullptr) {
-        auto dynamicDeclModule = FindDynamicDeclModuleKey(toFile);
-        if (dynamicDeclModule.has_value() && !IsSameModule(fromFile, toFile)) {
-            return std::move(*dynamicDeclModule);
-        }
-        auto match = FindPathsMatch(toFile);
-        if (match.has_value() && !IsSameModule(fromFile, toFile)) {
-            return ImportSpecifierForPathsMatch(toFile, *match);
-        }
-        auto dynamicModule = FindDynamicDependencyModuleName(toFile);
-        if (dynamicModule.has_value() && !IsSameModule(fromFile, toFile)) {
-            return std::move(*dynamicModule);
-        }
+    if (config_ == nullptr) {
+        return ComputeFileRelativeImportPath(fromFile, toFile);
     }
-    auto fromDirGen = fs::path(fromFile).parent_path().generic_string();
-    auto toParentGen = fs::path(toFile).parent_path().generic_string();
-    auto fileName = fs::path(toFile).filename().generic_string();
-
-    // Split both directory paths by '/'
-    std::vector<std::string> fromSegs;
-    std::vector<std::string> toSegs;
-    std::istringstream fromStream(fromDirGen);
-    std::istringstream toStream(toParentGen);
-    std::string seg;
-    while (std::getline(fromStream, seg, '/')) {
-        if (!seg.empty()) {
-            fromSegs.push_back(seg);
+    // A dynamic file of the importing file's own module is imported relative to its source
+    // file; the dependency key ('entry/ets/A') is an internal module key, not an import path.
+    const auto entry = FindDependencyEntryForFile(toFile);
+    const bool isDynamicDep = entry.second != nullptr && entry.second->GetLanguage().IsDynamic();
+    const std::string sourceFilePath = isDynamicDep ? std::string(entry.second->SourceFilePath()) : "";
+    if (isDynamicDep && !sourceFilePath.empty() &&
+        (IsSameModule(fromFile, toFile) ||
+         FindSameModuleDynamicSourceFile(fromFile, *entry.first, sourceFilePath).has_value())) {
+        return ComputeFileRelativeImportPath(fromFile, sourceFilePath);
+    }
+    if (isDynamicDep && sourceFilePath.empty()) {
+        auto fallback =
+            FindSameModuleDynamicSourceFromConfig(fromFile, *entry.first, config_->Package(), config_->BaseUrl());
+        if (fallback.has_value()) {
+            return ComputeFileRelativeImportPath(fromFile, *fallback);
         }
     }
-    while (std::getline(toStream, seg, '/')) {
-        if (!seg.empty()) {
-            toSegs.push_back(seg);
-        }
+    auto dynamicDeclModule = FindDynamicDeclModuleKey(toFile);
+    if (dynamicDeclModule.has_value() && !IsSameModule(fromFile, toFile)) {
+        return std::move(*dynamicDeclModule);
     }
-
-    // Find first diverging segment
-    auto mismatched = std::mismatch(fromSegs.begin(), fromSegs.end(), toSegs.begin(), toSegs.end());
-
-    std::string relative;
-    // Add "../" for each extra segment in fromDir (going up)
-    for (auto it = mismatched.first; it != fromSegs.end(); ++it) {
-        relative += "../";
+    auto match = FindPathsMatch(toFile);
+    if (match.has_value() && !IsSameModule(fromFile, toFile)) {
+        return ImportSpecifierForPathsMatch(toFile, *match);
     }
-    // Append remaining segments from toParent (going down)
-    for (auto it = mismatched.second; it != toSegs.end(); ++it) {
-        relative += *it + "/";
+    auto dynamicModule = FindDynamicDependencyModuleName(toFile);
+    if (dynamicModule.has_value() && !IsSameModule(fromFile, toFile)) {
+        return std::move(*dynamicModule);
     }
-    // Append filename
-    relative += fileName;
-
-    // Ensure "./" or "../" prefix
-    if (!relative.empty() && relative[0] != '.') {
-        relative = "./" + relative;
-    }
-
-    return StripExtension(relative);
+    return ComputeFileRelativeImportPath(fromFile, toFile);
 }
 
 std::string ArkTsConfigLookupCache::ComputeModuleImportPath(const std::string &toFile) const
@@ -1494,6 +1434,53 @@ std::string GetIdentifierName(ir::AstNode *node)
     return std::string {id->AsIdentifier()->Name()};
 }
 
+static ir::AstNode *ResolveOwnerFromSignature(checker::Signature *signature)
+{
+    if (signature == nullptr) {
+        return nullptr;
+    }
+    if (signature->HasFunction()) {
+        ir::AstNode *declNode = signature->Function();
+        while (declNode != nullptr && !declNode->IsMethodDefinition()) {
+            declNode = declNode->Parent();
+        }
+        return GetIdentifier(declNode != nullptr ? declNode : signature->Function());
+    }
+    if (auto *ownerVar = signature->OwnerVar(); ownerVar != nullptr && ownerVar->Declaration() != nullptr) {
+        return GetIdentifier(ownerVar->Declaration()->Node());
+    }
+    return nullptr;
+}
+
+static ir::AstNode *ResolveOwnerFromSyntheticMethodVar(const ir::Identifier *ident, varbinder::Variable *var)
+{
+    if (ident == nullptr || var == nullptr) {
+        return nullptr;
+    }
+    const ir::AstNode *parent = ident->Parent();
+    const ir::CallExpression *callExpr = nullptr;
+    if (parent != nullptr && parent->IsCallExpression() && parent->AsCallExpression()->Callee() == ident) {
+        callExpr = parent->AsCallExpression();
+    } else if (parent != nullptr && parent->IsMemberExpression() && parent->AsMemberExpression()->Property() == ident &&
+               parent->Parent() != nullptr && parent->Parent()->IsCallExpression() &&
+               parent->Parent()->AsCallExpression()->Callee() == parent) {
+        callExpr = parent->Parent()->AsCallExpression();
+    }
+    if (callExpr != nullptr) {
+        if (auto *owner = ResolveOwnerFromSignature(callExpr->Signature()); owner != nullptr) {
+            return owner;
+        }
+    }
+    if (auto *tsType = var->TsType(); tsType != nullptr && tsType->IsETSFunctionType()) {
+        for (auto *signature : tsType->AsETSFunctionType()->CallSignaturesOfMethodOrArrow()) {
+            if (auto *owner = ResolveOwnerFromSignature(signature); owner != nullptr) {
+                return owner;
+            }
+        }
+    }
+    return nullptr;
+}
+
 ir::AstNode *GetOwner(ir::AstNode *node)
 {
     auto id = GetIdentifier(node);
@@ -1501,11 +1488,13 @@ ir::AstNode *GetOwner(ir::AstNode *node)
         return nullptr;
     }
     auto var = ResolveIdentifier(id->AsIdentifier());
-    if (var == nullptr || var->Declaration() == nullptr) {
+    if (var == nullptr) {
         return nullptr;
     }
-
-    return GetIdentifier(var->Declaration()->Node());
+    if (var->Declaration() != nullptr) {
+        return GetIdentifier(var->Declaration()->Node());
+    }
+    return ResolveOwnerFromSyntheticMethodVar(id->AsIdentifier(), var);
 }
 
 std::string GetOwnerId(ir::AstNode *node)

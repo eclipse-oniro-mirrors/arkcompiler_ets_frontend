@@ -353,14 +353,16 @@ public:
     static void ExpectDeepDefinitionShape(es2panda_Context *deepCtx, const std::vector<std::string> &paths,
                                           const std::vector<std::string> &texts)
     {
-        // Deep definition queried from its own file: definition exact; with no other deep-file
-        // occurrence the definition itself is the single listed reference.
+        // Deep definition queried from its own file shares the module symbol key with all
+        // transitive mid-file usages (1 definition + 3 mid-file occurrences).
         const auto deepDefPos = texts[TRANSITIVE_DEEP_LIB_IDX].find("deepVal: number");
         ASSERT_NE(deepDefPos, std::string::npos);
         auto deepRefs = ark::es2panda::lsp::GetReferencesAtPositionFromIndex(deepCtx, deepDefPos);
-        ASSERT_EQ(deepRefs.referenceInfos.size(), 1U);
-        ASSERT_EQ(deepRefs.referenceInfos[0].start, deepDefPos);
-        ASSERT_EQ(deepRefs.referenceInfos[0].length, std::string("deepVal").size());
+        constexpr size_t totalRefCount = 4;
+        constexpr size_t midRefCount = 3;
+        ASSERT_EQ(deepRefs.referenceInfos.size(), totalRefCount);
+        ASSERT_EQ(CountReferencesInFile(deepRefs, paths[TRANSITIVE_DEEP_LIB_IDX]), 1U);
+        ASSERT_EQ(CountReferencesInFile(deepRefs, paths[TRANSITIVE_MID_LIB_IDX]), midRefCount);
         ASSERT_EQ(deepRefs.definitionInfo.fileName, paths[TRANSITIVE_DEEP_LIB_IDX]);
         ASSERT_EQ(deepRefs.definitionInfo.start, deepDefPos);
         ASSERT_EQ(deepRefs.definitionInfo.length, std::string("deepVal").size());
@@ -370,25 +372,36 @@ public:
                                             const std::vector<std::string> &texts)
     {
         // Queried from the mid file at its arithmetic usage: the three mid-file occurrences
-        // (import specifier, usage, console) are sorted by start and the deep definition
-        // resolves across the file boundary.
+        // (import specifier, usage, console) and the deep-file definition share the module key
+        // and resolve deepRefs.definitionInfo back to the defining file.
+        const auto deepDefPos = texts[TRANSITIVE_DEEP_LIB_IDX].find("deepVal: number");
+        ASSERT_NE(deepDefPos, std::string::npos);
         const auto deepUsePos = texts[TRANSITIVE_MID_LIB_IDX].find("deepVal + 1");
         ASSERT_NE(deepUsePos, std::string::npos);
         auto midRefs = ark::es2panda::lsp::GetReferencesAtPositionFromIndex(midCtx, deepUsePos);
+        constexpr size_t totalRefCount = 4;
         constexpr size_t midRefCount = 3;
-        ASSERT_EQ(midRefs.referenceInfos.size(), midRefCount);
+        ASSERT_EQ(midRefs.referenceInfos.size(), totalRefCount);
+        ASSERT_EQ(CountReferencesInFile(midRefs, paths[TRANSITIVE_DEEP_LIB_IDX]), 1U);
+        ASSERT_EQ(CountReferencesInFile(midRefs, paths[TRANSITIVE_MID_LIB_IDX]), midRefCount);
+        std::vector<ReferenceInfo> midFileRefs;
         for (const auto &ref : midRefs.referenceInfos) {
-            ASSERT_EQ(ref.fileName, paths[TRANSITIVE_MID_LIB_IDX]);
             ASSERT_EQ(ref.length, std::string("deepVal").size());
+            if (ref.fileName == paths[TRANSITIVE_MID_LIB_IDX]) {
+                midFileRefs.push_back(ref);
+            } else {
+                ASSERT_EQ(ref.fileName, paths[TRANSITIVE_DEEP_LIB_IDX]);
+                ASSERT_EQ(ref.start, deepDefPos);
+            }
         }
-        ASSERT_EQ(midRefs.referenceInfos[0].start, texts[TRANSITIVE_MID_LIB_IDX].find("deepVal }"));
-        ASSERT_EQ(midRefs.referenceInfos[1].start, deepUsePos);
-        ASSERT_EQ(midRefs.referenceInfos[MID_CONSOLE_USAGE_REF_IDX].start,
+        ASSERT_EQ(midFileRefs.size(), midRefCount);
+        ASSERT_EQ(midFileRefs[0].start, texts[TRANSITIVE_MID_LIB_IDX].find("deepVal }"));
+        ASSERT_EQ(midFileRefs[1].start, deepUsePos);
+        ASSERT_EQ(midFileRefs[MID_CONSOLE_USAGE_REF_IDX].start,
                   texts[TRANSITIVE_MID_LIB_IDX].find("console.log(deepVal)") + std::string("console.log(").size());
-        // Measured contract: the importing-side occurrences are grouped under their own symbol
-        // identity; the defining-side definition entry is only visible from the defining file
-        // (deepCtx query above).
-        ASSERT_TRUE(midRefs.definitionInfo.fileName.empty());
+        ASSERT_EQ(midRefs.definitionInfo.fileName, paths[TRANSITIVE_DEEP_LIB_IDX]);
+        ASSERT_EQ(midRefs.definitionInfo.start, deepDefPos);
+        ASSERT_EQ(midRefs.definitionInfo.length, std::string("deepVal").size());
     }
 
     static void ExpectMainMidValUsageShape(es2panda_Context *mainCtx, const std::vector<std::string> &paths,

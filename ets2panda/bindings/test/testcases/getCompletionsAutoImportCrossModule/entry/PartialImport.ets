@@ -15,6 +15,7 @@
 
 import { SomeEntry } from 'ha';
 import { SomeSdk } from '@ohos.hi';
+import { SomeDynSdk } from 'dynamic@ohos.hi';
 import { SomeDynAt } from 'dynamic@';
 import { SomeAt } from '@';
 import { SomeInternal } from 'arkui.SymbolGlyphModifier';

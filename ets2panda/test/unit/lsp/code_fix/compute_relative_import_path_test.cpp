@@ -29,6 +29,7 @@
 
 #include "lsp/include/cancellation_token.h"
 #include "lsp/include/internal_api.h"
+#include "lsp/include/services/import_utils.h"
 #include "lsp/include/symbol_reference_index.h"
 #include "util/arktsconfig.h"
 #include "util/diagnosticEngine.h"
@@ -88,6 +89,7 @@ private:
 
 constexpr std::string_view IMPORT_FIXES_ID = "ImportFixes";
 constexpr int UNRESOLVED_ERROR_CODE = 1005;
+constexpr int UNRESOLVED_REF_CODE = 2143;
 constexpr int DEFAULT_THROTTLE = 20;
 
 class ComputeRelativeImportPathTests : public LSPAPITests {
@@ -191,11 +193,12 @@ public:
     }
 
     static std::vector<CodeFixActionInfo> GetImportFixes(es2panda_Context *context, const std::string &source,
-                                                         std::string_view unresolvedName)
+                                                         std::string_view unresolvedName,
+                                                         int errorCode = UNRESOLVED_ERROR_CODE)
     {
         const auto position = source.find(unresolvedName);
         EXPECT_NE(position, std::string::npos);
-        std::vector<int> errorCodes {UNRESOLVED_ERROR_CODE};
+        std::vector<int> errorCodes {errorCode};
         CodeFixOptions options = {CreateToken(), ark::es2panda::lsp::FormatCodeSettings(), {}};
         return ark::es2panda::lsp::GetCodeFixesAtPositionImpl(context, position, position + unresolvedName.size(),
                                                               errorCodes, options);
@@ -828,6 +831,254 @@ TEST_F(ComputeRelativeImportPathTests, CompletionEntryCarriesModuleSpecifierForD
         EXPECT_EQ(data->GetImportDeclaration(), "dynlib/AimpDynUtil");
     }
     ASSERT_TRUE(foundAutoImportEntry) << "auto import completion entry for AimpDynFn missing";
+}
+
+// Writes a dynamic source file and its build-output declaration (the interop-declaration
+// layout) and returns the canonical absolute paths of both.
+std::pair<std::string, std::string> CreateDynamicSourceAndDecl(ComputeRelativeImportPathTests *test,
+                                                               const std::string &relativeSource,
+                                                               const std::string &relativeDecl)
+{
+    EXPECT_FALSE(test->CreateNestedTempFile(relativeSource, "export class DynItem {}\n").empty());
+    EXPECT_FALSE(test->CreateNestedTempFile(relativeDecl, "export declare class DynItem {}\n").empty());
+    const auto canonical = std::filesystem::weakly_canonical(test->TempBasePath()).string();
+    return {canonical + "/" + relativeSource, canonical + "/" + relativeDecl};
+}
+
+// A static file auto-imports a dynamic file of its own module: the dependency key
+// ('entry/ets/...', the hvigor source root stripped) is an internal module key, so the
+// import uses the file-level relative path to the dynamic source, both when the definition
+// is indexed from the source file and from its build-output declaration. Sibling files
+// with the same export name keep separate relative paths.
+TEST_F(ComputeRelativeImportPathTests, SameModuleDynamicFileUsesRelativeSourcePath)
+{
+    const std::string srcDir = "entry/src/main/ets/tests/InteropEdit/";
+    const std::string declDir = "entry/build/interop-declaration/default/from-dynamic/tests/InteropEdit/";
+    const auto [provider, providerDecl] = CreateDynamicSourceAndDecl(this, srcDir + "dynamic/DynamicProvider.ets",
+                                                                     declDir + "dynamic/DynamicProvider.d.ets");
+    const auto [siblingA, siblingADecl] =
+        CreateDynamicSourceAndDecl(this, srcDir + "dynamic/SiblingA.ets", declDir + "dynamic/SiblingA.d.ets");
+    const auto [siblingB, siblingBDecl] =
+        CreateDynamicSourceAndDecl(this, srcDir + "dynamic/SiblingB.ets", declDir + "dynamic/SiblingB.d.ets");
+    const auto canonical = std::filesystem::weakly_canonical(TempBasePath()).string();
+    const auto importer = canonical + "/" + srcDir + "02_completion.ets";
+    auto config = ParsePathsConfig(MakeDependenciesConfig(
+        canonical, {{"entry/ets/tests/InteropEdit/dynamic/DynamicProvider", providerDecl, provider},
+                    {"entry/src/main/ets/tests/InteropEdit/dynamic/SiblingA", siblingADecl, siblingA},
+                    {"entry/ets/tests/InteropEdit/dynamic/SiblingB", siblingBDecl, siblingB}}));
+
+    EXPECT_EQ(ark::es2panda::lsp::ComputeRelativeImportPath(importer, providerDecl, &config),
+              "./dynamic/DynamicProvider");
+    EXPECT_EQ(ark::es2panda::lsp::ComputeRelativeImportPath(importer, provider, &config), "./dynamic/DynamicProvider");
+    // The legacy key form (with 'src/main/') resolves the module root alike.
+    EXPECT_EQ(ark::es2panda::lsp::ComputeRelativeImportPath(importer, siblingADecl, &config), "./dynamic/SiblingA");
+    EXPECT_EQ(ark::es2panda::lsp::ComputeRelativeImportPath(importer, siblingBDecl, &config), "./dynamic/SiblingB");
+    // A file of another module keeps the module key form.
+    const auto otherModuleFile = canonical + "/hsp_dynamic/src/main/ets/pages/Use.ets";
+    EXPECT_EQ(ark::es2panda::lsp::ComputeRelativeImportPath(otherModuleFile, providerDecl, &config),
+              "entry/ets/tests/InteropEdit/dynamic/DynamicProvider");
+}
+
+// FindSameModuleDynamicSourceFile only matches importers under the module root derived from
+// the dependency key; SDK keys and keys without a file part never match.
+TEST_F(ComputeRelativeImportPathTests, SameModuleDynamicSourceFileRequiresModuleRoot)
+{
+    using ark::es2panda::lsp::ComputeFileRelativeImportPath;
+    using ark::es2panda::lsp::FindSameModuleDynamicSourceFile;
+    const std::string source = "D:/prj/entry/src/main/ets/dyn/Calc.ets";
+    EXPECT_EQ(ComputeFileRelativeImportPath("d:\\prj\\entry\\src\\main\\ets\\pages\\A.ets", source), "../dyn/Calc");
+    EXPECT_EQ(FindSameModuleDynamicSourceFile("D:\\prj\\entry\\src\\main\\ets\\pages\\A.ets", "entry/ets/dyn/Calc",
+                                              "D:\\prj\\entry\\src\\main\\ets\\dyn\\Calc.ets"),
+              source);
+    EXPECT_EQ(FindSameModuleDynamicSourceFile("D:/prj/entry/src/main/ets/A.ets", "entry/src/main/ets/dyn/Calc", source),
+              source);
+    const std::string userDynLibSource = "D:/prj/dynamic_lib/src/main/ets/Calc.ets";
+    EXPECT_EQ(FindSameModuleDynamicSourceFile("D:/prj/dynamic_lib/src/main/ets/A.ets", "dynamic_lib/ets/Calc",
+                                              userDynLibSource),
+              userDynLibSource);
+    const std::string importer = "D:/prj/entry/src/main/ets/A.ets";
+    EXPECT_FALSE(FindSameModuleDynamicSourceFile("D:/prj/entry2/ets/A.ets", "entry/ets/dyn/Calc", source).has_value());
+    EXPECT_FALSE(FindSameModuleDynamicSourceFile(importer, "entry", source).has_value());
+    EXPECT_FALSE(FindSameModuleDynamicSourceFile(importer, "entry/ets/dyn/Calc", "").has_value());
+    EXPECT_FALSE(FindSameModuleDynamicSourceFile(importer, "dynamic/ets/dyn/Calc", source).has_value());
+    EXPECT_FALSE(FindSameModuleDynamicSourceFile(importer, "dynamic@ohos.demo", source).has_value());
+    EXPECT_FALSE(FindSameModuleDynamicSourceFile(importer, "entry/ets/other/Calc", source).has_value());
+}
+
+TEST_F(ComputeRelativeImportPathTests, SameModuleDynamicSourceFromConfigFallback)
+{
+    using ark::es2panda::lsp::FindSameModuleDynamicSourceFromConfig;
+    const std::string base = "D:/prj/entry";
+    const std::string fromMain = "D:/prj/entry/src/main/ets/tests/02_completion.ets";
+    EXPECT_EQ(FindSameModuleDynamicSourceFromConfig(fromMain, "entry/ets/dyn/Calc", "entry", base),
+              "D:/prj/entry/src/main/ets/dyn/Calc");
+    EXPECT_EQ(FindSameModuleDynamicSourceFromConfig(fromMain, "entry/src/main/ets/dyn/Calc", "entry", base),
+              "D:/prj/entry/src/main/ets/dyn/Calc");
+    EXPECT_EQ(FindSameModuleDynamicSourceFromConfig("D:/prj/entry/ets/A.ets", "entry/ets/dyn/Calc", "entry", base),
+              "D:/prj/entry/ets/dyn/Calc");
+    EXPECT_FALSE(
+        FindSameModuleDynamicSourceFromConfig("D:/prj/other/src/main/ets/A.ets", "entry/ets/dyn/Calc", "entry", base)
+            .has_value());
+    EXPECT_FALSE(FindSameModuleDynamicSourceFromConfig(fromMain, "hsp/ets/dyn/Calc", "entry", base).has_value());
+    EXPECT_FALSE(FindSameModuleDynamicSourceFromConfig(fromMain, "entry/ets/dyn/Calc", "", base).has_value());
+    EXPECT_FALSE(FindSameModuleDynamicSourceFromConfig(fromMain, "entry/ets/dyn/Calc", "entry", "").has_value());
+}
+
+// A bare package dependency entry in the same module (e.g. Index.d.ets mapped via package
+// key) resolves through its 'sourceFilePath', and a dependency without 'sourceFilePath'
+// falls back to the arktsconfig 'package' and 'baseUrl'.
+TEST_F(ComputeRelativeImportPathTests, BarePackageAndMissingSourceFileFallback)
+{
+    const auto basePath = TempBasePath();
+    ASSERT_FALSE(CreateNestedTempFile("dynlib/Index.ets", "export const V: number = 1;\n").empty());
+    ASSERT_FALSE(CreateNestedTempFile("dynlib/Other.ets", "export const O: number = 2;\n").empty());
+    ASSERT_FALSE(CreateNestedTempFile("decls/dynlib/Index.d.ets", "export const V: number;\n").empty());
+    ASSERT_FALSE(CreateNestedTempFile("decls/dynlib/Other.d.ets", "export const O: number;\n").empty());
+    ASSERT_FALSE(CreateNestedTempFile("entry/src/main/ets/tests/02_completion.ets", "").empty());
+    ASSERT_FALSE(CreateNestedTempFile("entry/interop/DynamicProvider.d.ets", "export class D {}\n").empty());
+    const auto canonical = std::filesystem::weakly_canonical(basePath).string();
+    const auto dynIndex = canonical + "/dynlib/Index.ets";
+    const auto dynIndexDecl = canonical + "/decls/dynlib/Index.d.ets";
+    const auto dynOther = canonical + "/dynlib/Other.ets";
+    const auto dynOtherDecl = canonical + "/decls/dynlib/Other.d.ets";
+    const std::string bareCfgText = MakeDependenciesConfig(
+        canonical, {{"dynlib", dynIndexDecl, dynIndex}, {"dynlib/Other", dynOtherDecl, dynOther}});
+    auto bareConfig = ParsePathsConfig(bareCfgText);
+    EXPECT_EQ(ark::es2panda::lsp::ComputeRelativeImportPath(dynOther, dynIndexDecl, &bareConfig), "./Index");
+
+    const std::string noSrcCfg = R"({"compilerOptions": {"package": "entry", "baseUrl": ")" + canonical +
+                                 R"(/entry", "dependencies": {"entry/ets/tests/dynamic/DynamicProvider":)" +
+                                 R"( {"language": "js", "path": ")" + canonical +
+                                 R"(/entry/interop/DynamicProvider.d.ets", "ohmUrl": ""}}}})";
+    auto fallbackConfig = ParsePathsConfig(noSrcCfg);
+    const auto importer = canonical + "/entry/src/main/ets/tests/02_completion.ets";
+    const auto declTarget = canonical + "/entry/interop/DynamicProvider.d.ets";
+    EXPECT_EQ(ark::es2panda::lsp::ComputeRelativeImportPath(importer, declTarget, &fallbackConfig),
+              "./dynamic/DynamicProvider");
+}
+
+std::unordered_set<std::string> CollectCompletionImportDecls(std::vector<ark::es2panda::lsp::CompletionEntry> entries,
+                                                             const std::string &symbolName)
+{
+    std::unordered_set<std::string> importDecls;
+    for (auto &entry : entries) {
+        auto data = entry.GetCompletionEntryData();
+        if (data.has_value() && data->GetNamedExport() == symbolName) {
+            importDecls.insert(data->GetImportDeclaration());
+        }
+    }
+    return importDecls;
+}
+
+// End to end: the auto import completion entry of a same-module dynamic definition carries
+// the relative specifier in its 'importDeclaration' payload instead of the dependency key.
+TEST_F(ComputeRelativeImportPathTests, CompletionEntryUsesRelativePathForSameModuleDynamicFile)
+{
+    const auto basePath = TempBasePath();
+    const std::string dynText = "export class DynHelperAimp {}\n";
+    const std::string consumerText = "'use static'\nfunction use(): void {\n    DynHelperAimp\n}\n";
+    ASSERT_FALSE(CreateNestedTempFile("entry/src/main/ets/tests/dynamic/DynamicProvider.ets", dynText).empty());
+    const std::string declText = "export declare class DynHelperAimp {}\n";
+    ASSERT_FALSE(CreateNestedTempFile("entry/build/decl/DynamicProvider.d.ets", declText).empty());
+    ASSERT_FALSE(CreateNestedTempFile("entry/src/main/ets/tests/02_completion.ets", consumerText).empty());
+    const auto canonical = std::filesystem::weakly_canonical(basePath).string();
+    const auto dynPath = canonical + "/entry/src/main/ets/tests/dynamic/DynamicProvider.ets";
+    const auto consumerFile = canonical + "/entry/src/main/ets/tests/02_completion.ets";
+    const auto configText = MakeDependenciesConfig(
+        canonical,
+        {{"entry/ets/tests/dynamic/DynamicProvider", canonical + "/entry/build/decl/DynamicProvider.d.ets", dynPath}});
+    const auto configPath = CreateNestedTempFile("aimp_same_module_dyn_config.json", configText);
+    ASSERT_FALSE(configPath.empty());
+
+    Initializer indexInitializer;
+    BuildSymbolIndex(indexInitializer, dynPath);
+    ScopedTestContext context(consumerFile, consumerText, configPath);
+    ASSERT_NE(context.Get(), nullptr);
+
+    const auto identifier = consumerText.find("DynHelperAimp");
+    ASSERT_NE(identifier, std::string::npos);
+    auto entries =
+        GetImpl()->getCompletionsAtPosition(context.Get(), identifier + std::strlen("DynHelperAimp")).GetEntries();
+    auto importDeclarations = CollectCompletionImportDecls(entries, "DynHelperAimp");
+    EXPECT_EQ(importDeclarations.count("./dynamic/DynamicProvider"), 1U);
+    EXPECT_EQ(importDeclarations.count("entry/ets/tests/dynamic/DynamicProvider"), 0U);
+}
+
+std::string CreateIndexedDynamicDecl(ComputeRelativeImportPathTests *test, const std::string &relDecl,
+                                     const std::string &declText, Initializer &initializer)
+{
+    EXPECT_FALSE(test->CreateNestedTempFile(relDecl, declText).empty());
+    const auto declPath = std::filesystem::weakly_canonical(test->TempBasePath()).string() + "/" + relDecl;
+    auto *context = initializer.CreateContext(declPath.c_str(), ES2PANDA_STATE_CHECKED);
+    EXPECT_NE(context, nullptr);
+    if (context != nullptr) {
+        EXPECT_TRUE(ark::es2panda::lsp::BuildSymbolReferenceIndexForContext(context));
+        initializer.DestroyContext(context);
+    }
+    return declPath;
+}
+
+void ExpectIndexedDeclAutoImports(es2panda_Context *context, const std::string &consumerText)
+{
+    const auto dynPos = consumerText.find("DynHelperAimp") + std::strlen("DynHelperAimp");
+    auto dynDecls = CollectCompletionImportDecls(GetImpl()->getCompletionsAtPosition(context, dynPos).GetEntries(),
+                                                 "DynHelperAimp");
+    EXPECT_EQ(dynDecls.count("./dynamic/DynamicProvider"), 1U);
+    EXPECT_EQ(dynDecls.count("entry/ets/tests/InteropEdit/dynamic/DynamicProvider"), 0U);
+    const auto sibPos = consumerText.find("SiblingFooAimp") + std::strlen("SiblingFooAimp");
+    auto sibDecls = CollectCompletionImportDecls(GetImpl()->getCompletionsAtPosition(context, sibPos).GetEntries(),
+                                                 "SiblingFooAimp");
+    EXPECT_EQ(sibDecls.count("./dynamic/SiblingA"), 1U);
+    EXPECT_EQ(sibDecls.count("./dynamic/SiblingB"), 1U);
+
+    for (int code : {UNRESOLVED_ERROR_CODE, UNRESOLVED_REF_CODE}) {
+        auto dynFixes = ComputeRelativeImportPathTests::GetImportFixDescriptions(
+            ComputeRelativeImportPathTests::GetImportFixes(context, consumerText, "DynHelperAimp", code));
+        const std::string expectedDyn = "Add import {DynHelperAimp} from './dynamic/DynamicProvider'";
+        EXPECT_NE(std::find(dynFixes.begin(), dynFixes.end(), expectedDyn), dynFixes.end());
+        auto sibFixes = ComputeRelativeImportPathTests::GetImportFixDescriptions(
+            ComputeRelativeImportPathTests::GetImportFixes(context, consumerText, "SiblingFooAimp", code));
+        EXPECT_NE(std::find(sibFixes.begin(), sibFixes.end(), "Add import {SiblingFooAimp} from './dynamic/SiblingA'"),
+                  sibFixes.end());
+        EXPECT_NE(std::find(sibFixes.begin(), sibFixes.end(), "Add import {SiblingFooAimp} from './dynamic/SiblingB'"),
+                  sibFixes.end());
+    }
+}
+
+// End to end (C-02 & C-04): when the index holds dynamic '.d.ets' declarations from
+// interop-declaration, both auto-import completion and ImportFixes (1005 & 2143) produce
+// relative paths and keep same-named sibling exports separate.
+TEST_F(ComputeRelativeImportPathTests, CompletionAndCodeFixUseRelativePathsForIndexedDecls)
+{
+    const std::string srcDir = "entry/src/main/ets/tests/InteropEdit/";
+    const std::string declDir = "entry/interop-declaration/default/from-dynamic/ets/tests/InteropEdit/dynamic/";
+    const std::string consumerText =
+        "'use static';\nfunction use(): void {\n    DynHelperAimp;\n    SiblingFooAimp;\n}"
+        "\n";
+    ASSERT_FALSE(
+        CreateNestedTempFile(srcDir + "dynamic/DynamicProvider.ets", "export class DynHelperAimp {}\n").empty());
+    ASSERT_FALSE(CreateNestedTempFile(srcDir + "dynamic/SiblingA.ets", "export class SiblingFooAimp {}\n").empty());
+    ASSERT_FALSE(CreateNestedTempFile(srcDir + "dynamic/SiblingB.ets", "export class SiblingFooAimp {}\n").empty());
+    ASSERT_FALSE(CreateNestedTempFile(srcDir + "02_completion.ets", consumerText).empty());
+
+    Initializer initializer;
+    const auto canonical = std::filesystem::weakly_canonical(TempBasePath()).string();
+    const auto pDecl = CreateIndexedDynamicDecl(this, declDir + "DynamicProvider.d.ets",
+                                                "export declare class DynHelperAimp {}\n", initializer);
+    const std::string siblingDecl = "export declare class SiblingFooAimp {}\n";
+    const auto aDecl = CreateIndexedDynamicDecl(this, declDir + "SiblingA.d.ets", siblingDecl, initializer);
+    const auto bDecl = CreateIndexedDynamicDecl(this, declDir + "SiblingB.d.ets", siblingDecl, initializer);
+    const auto configPath = CreateNestedTempFile(
+        "aimp_e2e_decls_config.json",
+        MakeDependenciesConfig(canonical, {{"entry/ets/tests/InteropEdit/dynamic/DynamicProvider", pDecl,
+                                            canonical + "/" + srcDir + "dynamic/DynamicProvider.ets"},
+                                           {"entry/ets/tests/InteropEdit/dynamic/SiblingA", aDecl,
+                                            canonical + "/" + srcDir + "dynamic/SiblingA.ets"},
+                                           {"entry/ets/tests/InteropEdit/dynamic/SiblingB", bDecl,
+                                            canonical + "/" + srcDir + "dynamic/SiblingB.ets"}}));
+    ScopedTestContext context(canonical + "/" + srcDir + "02_completion.ets", consumerText, configPath);
+    ASSERT_NE(context.Get(), nullptr);
+    ExpectIndexedDeclAutoImports(context.Get(), consumerText);
 }
 
 }  // namespace

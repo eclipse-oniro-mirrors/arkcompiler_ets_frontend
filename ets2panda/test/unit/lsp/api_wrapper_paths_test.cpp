@@ -17,6 +17,9 @@
 
 #include <gtest/gtest.h>
 
+#include <array>
+#include <filesystem>
+#include <fstream>
 #include <string>
 #include <vector>
 
@@ -263,6 +266,226 @@ let t: Tau = new Tau();)"};
     EXPECT_TRUE(nullNameReferences.referenceInfos.empty());
     EXPECT_TRUE(indexReferencesNullContext.referenceInfos.empty());
     EXPECT_FALSE(removedNullFile);
+}
+
+TEST_F(LspApiWrapperPathsTests, GetNodeInfosByDefinitionDataNormalizesExternalDeclarationPath)
+{
+    std::vector<std::string> files = {"WrapperDeclWin.d.ets", "WrapperDeclWinImporter.ets"};
+    std::vector<std::string> texts = {"export declare function dynCompute(input: number): number;\n",
+                                      R"(import { dynCompute } from './WrapperDeclWin';
+
+let res = dynCompute(1);)"};
+    auto filePaths = CreateTempFile(files, texts);
+    ASSERT_EQ(filePaths.size(), files.size());
+
+    Initializer initializer;
+    auto *context = initializer.CreateContext(filePaths[1].c_str(), ES2PANDA_STATE_CHECKED);
+    ASSERT_NE(context, nullptr);
+
+    auto *parserProgram = reinterpret_cast<ark::es2panda::public_lib::Context *>(context)->parserProgram;
+    const auto &externalSources =
+        parserProgram->GetExternalPrograms()->Get<ark::es2panda::util::ModuleKind::SOURCE_DECL>();
+    ASSERT_EQ(externalSources.size(), 1U);
+    auto *extProgram = externalSources.front();
+    const std::string winStoredPath = R"(D:\lsp\entry\WrapperDeclWin.d.ets)";
+    const std::string queryForwardLower = "d:/lsp/entry/WrapperDeclWin.d.ets";
+    extProgram->SetSource(ark::es2panda::SourceFile(winStoredPath, texts[0], true));
+
+    LSPAPI const *lspApi = GetImpl();
+    const auto queryPos = texts[0].find("dynCompute");
+    ASSERT_NE(queryPos, std::string::npos);
+    auto infos = lspApi->getNodeInfosByDefinitionData(context, queryForwardLower.c_str(), queryPos);
+    initializer.DestroyContext(context);
+
+    ASSERT_FALSE(infos.empty());
+    EXPECT_EQ(infos.back().name, "dynCompute");
+}
+
+TEST_F(LspApiWrapperPathsTests, IncrementalPrepareProgramAfterSecondaryContextDestruction)
+{
+    std::vector<std::string> files = {"PrimaryPrepareTarget.ets", "SecondaryPrepareTarget.ets"};
+    std::vector<std::string> texts = {"export const primaryVal: number = 1;\n",
+                                      "export const secondaryVal: number = 2;\n"};
+    auto filePaths = CreateTempFile(files, texts);
+    ASSERT_EQ(filePaths.size(), files.size());
+
+    Initializer primaryInit;
+    auto *primaryContext = primaryInit.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
+    ASSERT_NE(primaryContext, nullptr);
+
+    {
+        Initializer secondaryInit;
+        auto *secondaryContext = secondaryInit.CreateContext(filePaths[1].c_str(), ES2PANDA_STATE_CHECKED);
+        ASSERT_NE(secondaryContext, nullptr);
+        secondaryInit.DestroyContext(secondaryContext);
+    }
+
+    auto const *impl = es2panda_GetImpl(ES2PANDA_LIB_VERSION);
+    ASSERT_NE(impl, nullptr);
+    EXPECT_EQ(impl->IncrementalPrepareProgram(primaryContext, filePaths[0].c_str(), texts[0].c_str(), false), 1);
+    primaryInit.DestroyContext(primaryContext);
+}
+
+TEST_F(LspApiWrapperPathsTests, ProceedToStateBinGeneratedAfterFreeCompilerPartMemory)
+{
+    std::vector<std::string> files = {"BinAfterFreeTarget.ets"};
+    std::vector<std::string> texts = {"export const x: number = 1;\n"};
+    auto filePaths = CreateTempFile(files, texts);
+    ASSERT_EQ(filePaths.size(), files.size());
+
+    const auto abcPath = (std::filesystem::path(testing::TempDir()) / "BinAfterFreeTarget.abc").string();
+    std::filesystem::remove(abcPath);
+    const std::string outputArg = "--output=" + abcPath;
+
+    std::string buildDir;
+#ifdef BUILD_FOLDER
+    buildDir =
+        std::string(BUILD_FOLDER) + ark::es2panda::util::PATH_DELIMITER + "bin" + ark::es2panda::util::PATH_DELIMITER;
+#endif
+    if (const char *envPath = std::getenv("BUILD_FOLDER"); envPath != nullptr) {
+        buildDir = std::string(envPath);
+    }
+
+    auto const *impl = es2panda_GetImpl(ES2PANDA_LIB_VERSION);
+    ASSERT_NE(impl, nullptr);
+    std::array<const char *, 3> argv = {buildDir.c_str(), outputArg.c_str(), filePaths[0].c_str()};
+    auto *config = impl->CreateConfig(argv.size(), argv.data());
+    ASSERT_NE(config, nullptr);
+
+    auto *context = impl->CreateContextFromFile(config, filePaths[0].c_str());
+    ASSERT_NE(context, nullptr);
+
+    impl->ProceedToState(context, ES2PANDA_STATE_ASM_GENERATED);
+    ASSERT_EQ(ContextState(context), ES2PANDA_STATE_ASM_GENERATED);
+
+    impl->FreeCompilerPartMemory(context);
+    auto *ctx = reinterpret_cast<ark::es2panda::public_lib::Context *>(context);
+    EXPECT_EQ(ctx->phaseManager, nullptr);
+    EXPECT_EQ(ctx->allocator, nullptr);
+
+    impl->ProceedToState(context, ES2PANDA_STATE_BIN_GENERATED);
+    EXPECT_EQ(ContextState(context), ES2PANDA_STATE_BIN_GENERATED);
+    EXPECT_TRUE(std::filesystem::exists(abcPath));
+
+    impl->DestroyContext(context);
+    impl->DestroyConfigWithoutLog(config);
+    std::filesystem::remove(abcPath);
+}
+
+static std::string ResolveWrapperBuildFolder()
+{
+#ifdef BUILD_FOLDER
+    std::string buildDir = BUILD_FOLDER;
+#else
+    std::string buildDir;
+#endif
+    if (const char *env = std::getenv("BUILD_FOLDER"); env != nullptr) {
+        buildDir = env;
+    }
+    return buildDir;
+}
+
+static std::string BuildWrapperStdlibDependencies(const std::string &buildDir)
+{
+    constexpr std::array stdlibNames = {"std/core",       "std/math",    "std/math/consts", "std/containers",
+                                        "std/interop/js", "std/time",    "std/debug",       "std/debug/concurrency",
+                                        "std/dfx",        "std/testing", "std/concurrency", "std/annotations",
+                                        "std/interop",    "escompat",    "arkruntime"};
+    const auto stdlibAbc = buildDir + "/plugins/ets/etsstdlib.abc";
+    std::string entries;
+    for (const auto *name : stdlibNames) {
+        if (!entries.empty()) {
+            entries += ", ";
+        }
+        entries += R"(")" + std::string(name) + R"(": {"path": ")" + stdlibAbc + R"("})";
+    }
+    return entries;
+}
+
+static void WriteWrapperTestFile(const std::filesystem::path &path, const std::string &content)
+{
+    std::filesystem::create_directories(path.parent_path());
+    std::ofstream out(path, std::ios::trunc);
+    ASSERT_TRUE(out.is_open());
+    out << content;
+}
+
+struct TransitiveKitFixture {
+    std::string wantDeclPath;
+    std::string consumerPath;
+    std::string configPath;
+    std::string consumerSrc;
+};
+
+static TransitiveKitFixture CreateTransitiveKitFixture(const std::filesystem::path &baseDir,
+                                                       const std::string &buildDir)
+{
+    const auto wantDecl = baseDir / "@ohos.app.ability.Want.d.ets";
+    const auto kitDecl = baseDir / "@kit.AbilityKit.d.ets";
+    const auto consumerFile = baseDir / "TestStaticDynamicSdk.ets";
+    const auto configFile = baseDir / "arktsconfig.json";
+
+    WriteWrapperTestFile(wantDecl, "export default class Want {\n    bundleName?: string;\n}\n");
+    WriteWrapperTestFile(kitDecl, "import Want from 'dynamic@ohos.app.ability.Want';\nexport { Want };\n");
+    const std::string consumerSrc = "'use static';\nimport { Want } from 'dynamic@kit.AbilityKit';\nlet w: Want;\n";
+    WriteWrapperTestFile(consumerFile, consumerSrc);
+
+    const std::string configText =
+        R"({"compilerOptions": {"baseUrl": ")" + baseDir.string() + R"(", "cacheDir": ")" + buildDir +
+        R"(/plugins/ets/stdlib/decls", "dependencies": {"dynamic@kit.AbilityKit": {"language": "js", "path": ")" +
+        kitDecl.string() + R"(", "ohmUrl": ""}, "dynamic@ohos.app.ability.Want": {"language": "js", "path": ")" +
+        wantDecl.string() + R"(", "ohmUrl": ""},)" + BuildWrapperStdlibDependencies(buildDir) + R"(}}})";
+    WriteWrapperTestFile(configFile, configText);
+    return {wantDecl.string(), consumerFile.string(), configFile.string(), consumerSrc};
+}
+
+TEST_F(LspApiWrapperPathsTests, GetNodeInfosByDefinitionDataResolvesTransitiveKitDefaultExport)
+{
+    const auto buildDir = ResolveWrapperBuildFolder();
+    ASSERT_FALSE(buildDir.empty());
+
+    const auto baseDir = std::filesystem::path(testing::TempDir()) / (GetExecutableName() + "_kit_reexport");
+    std::filesystem::remove_all(baseDir);
+    tempFiles_.push_back(baseDir.string());
+
+    const auto fixture = CreateTransitiveKitFixture(baseDir, buildDir);
+    ASSERT_FALSE(HasFatalFailure());
+
+    const auto buildBinDir = buildDir + "/bin/";
+    const auto configOption = "--arktsconfig=" + fixture.configPath;
+    std::array<const char *, 6U> argv = {buildBinDir.c_str(), "--extension=ets",        configOption.c_str(),
+                                         "--simultaneous",    "--unused-vars-analyzer", fixture.consumerPath.c_str()};
+    auto const *impl = es2panda_GetImpl(ES2PANDA_LIB_VERSION);
+    ASSERT_NE(impl, nullptr);
+    auto *config = impl->CreateConfig(argv.size(), argv.data());
+    ASSERT_NE(config, nullptr);
+    const char *inputFiles[] = {fixture.consumerPath.c_str()};
+    auto *context = impl->CreateContextSimultaneousModeForLsp(config, 1, inputFiles, true);
+    ASSERT_NE(context, nullptr);
+
+    impl->ProceedToState(context, ES2PANDA_STATE_CHECKED);
+    ASSERT_EQ(ContextState(context), ES2PANDA_STATE_CHECKED);
+    ASSERT_EQ(
+        impl->IncrementalPrepareProgram(context, fixture.consumerPath.c_str(), fixture.consumerSrc.c_str(), false), 1);
+
+    auto *pubCtx = reinterpret_cast<ark::es2panda::public_lib::Context *>(context);
+    const auto &directDecls =
+        pubCtx->parserProgram->GetExternalPrograms()->Get<ark::es2panda::util::ModuleKind::SOURCE_DECL>();
+    ASSERT_EQ(directDecls.size(), 1U);
+
+    LSPAPI const *lspApi = GetImpl();
+    const auto wantPos = fixture.consumerSrc.rfind("Want");
+    ASSERT_NE(wantPos, std::string::npos);
+    const auto def = lspApi->getDefinitionAtPosition(context, wantPos);
+    EXPECT_EQ(def.fileName, fixture.wantDeclPath);
+
+    auto infos = lspApi->getNodeInfosByDefinitionData(context, def.fileName.c_str(), def.start);
+    impl->DestroyContext(context);
+    impl->DestroyConfigWithoutLog(config);
+
+    ASSERT_FALSE(infos.empty());
+    EXPECT_EQ(infos.back().name, "Want");
+    EXPECT_EQ(infos.back().kind, ark::es2panda::ir::AstNodeType::CLASS_DECLARATION);
 }
 
 }  // namespace

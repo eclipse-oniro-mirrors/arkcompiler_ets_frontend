@@ -337,11 +337,29 @@ std::string NormalizeDynamicDeclModuleKey(std::string fileName, const ArkTsConfi
 // flags and whose name matches the statement's declaration name: the merged
 // default-export wrapper carries the exported declaration, and only the declaration's
 // own name identifies the exported symbol; sibling members stay excluded.
+bool IsGlobalClassMember(const ir::AstNode *node)
+{
+    auto *parent = node != nullptr ? node->Parent() : nullptr;
+    if (parent == nullptr || !parent->IsClassDefinition()) {
+        return false;
+    }
+    auto *classDef = parent->AsClassDefinition();
+    return classDef->IsGlobal() && !classDef->IsNamespaceTransformed();
+}
+
 std::string GetExportOwnerName(const ir::AstNode *node)
 {
     if (node->IsClassDefinition()) {
         auto *ident = node->AsClassDefinition()->Ident();
         return ident != nullptr ? std::string(ident->Name()) : "";
+    }
+    if (node->IsMethodDefinition() && IsGlobalClassMember(node)) {
+        auto *key = node->AsMethodDefinition()->Key();
+        return key != nullptr && key->IsIdentifier() ? std::string(key->AsIdentifier()->Name()) : "";
+    }
+    if (node->IsClassProperty() && IsGlobalClassMember(node)) {
+        auto *key = node->AsClassProperty()->Key();
+        return key != nullptr && key->IsIdentifier() ? std::string(key->AsIdentifier()->Name()) : "";
     }
     // The remaining declaration kinds share the node_matchers helper: the mapping must
     // stay in sync with the node info extractors.
@@ -504,14 +522,14 @@ SymbolId BuildSymbolId(const ir::AstNode *declNode, const ir::Identifier *identi
         return 0;
     }
 
+    if (auto aliasSymbol = FindNamedImportAliasSymbolId(declNode, identifier, ctx); aliasSymbol.has_value()) {
+        return *aliasSymbol;
+    }
     std::string key;
     if (declNode->IsIdentifier()) {
         key = BuildModuleSymbolKey(declNode->AsIdentifier(), ctx);
     }
     if (key.empty()) {
-        if (auto aliasSymbol = FindNamedImportAliasSymbolId(declNode, identifier, ctx); aliasSymbol.has_value()) {
-            return *aliasSymbol;
-        }
         const auto declFileName = NormalizeLspFilePath(GetNodeFileName(declNode, ctx));
         auto start = declNode->Start().index;
         auto end = declNode->End().index;
@@ -571,6 +589,11 @@ SymbolId BuildIntrinsicTypeReferenceSymbolId(util::StringView name)
 bool IsDefinitionNode(const ir::AstNode *node, const ir::AstNode *owner)
 {
     if (node == nullptr || owner == nullptr) {
+        return false;
+    }
+    const auto *nodeProg = node->Range().start.Program();
+    const auto *ownerProg = owner->Range().start.Program();
+    if (nodeProg != nullptr && ownerProg != nullptr && nodeProg != ownerProg) {
         return false;
     }
     return node->Start().index == owner->Start().index && node->End().index == owner->End().index;
@@ -859,8 +882,59 @@ bool RegisterReference(SymbolId symbolId, const ReferenceInfo &ref, size_t end,
     return true;
 }
 
-void GetReferenceIdentifierAndOwner(const ir::AstNode *targetNode, const ir::Identifier **identifier,
-                                    ir::AstNode **owner)
+bool IsDynamicStaticInteropImport(const ir::Identifier *ownerIdent, const ir::AstNode *resolvedOwner)
+{
+    if (resolvedOwner != nullptr && resolvedOwner->Range().start.Program() != nullptr &&
+        resolvedOwner->Range().start.Program()->IsDeclForDynamicStaticInterop()) {
+        return true;
+    }
+    if (ownerIdent != nullptr && ownerIdent->Parent() != nullptr && ownerIdent->Parent()->Parent() != nullptr &&
+        ownerIdent->Parent()->Parent()->IsETSImportDeclaration()) {
+        auto *importDecl = ownerIdent->Parent()->Parent()->AsETSImportDeclaration();
+        return importDecl->ImportInfo().Lang() != Language::Id::ETS;
+    }
+    return false;
+}
+
+ir::AstNode *ResolveImportBindingOwner(const public_lib::Context *ctx, ir::AstNode *owner)
+{
+    if (ctx == nullptr || ctx->GetChecker() == nullptr || owner == nullptr || !owner->IsIdentifier() ||
+        !IsImportOwnerIdentifier(owner->AsIdentifier())) {
+        return owner;
+    }
+
+    varbinder::Variable *importVar = nullptr;
+    auto *parent = owner->Parent();
+    if (parent->IsImportSpecifier()) {
+        auto *local = parent->AsImportSpecifier()->Local();
+        importVar = local != nullptr ? local->Variable() : nullptr;
+    } else {
+        importVar = owner->AsIdentifier()->Variable();
+    }
+    if (importVar == nullptr || !importVar->IsLocalVariable() ||
+        !importVar->HasFlag(varbinder::VariableFlags::IMPORT_BINDING)) {
+        return owner;
+    }
+
+    auto *resolver = ctx->GetChecker()->AsETSChecker()->GetNavigationExportClosureResolver();
+    if (resolver == nullptr) {
+        return owner;
+    }
+    auto *resolvedVar =
+        resolver->ResolveEffectiveImportVariable(importVar, checker::ImportBindingResolveOptions {false, false});
+    if (resolvedVar == nullptr || resolvedVar->Declaration() == nullptr) {
+        return owner;
+    }
+    auto *resolvedOwner = ark::es2panda::lsp::GetIdentifier(resolvedVar->Declaration()->Node());
+    if (resolvedOwner == nullptr || !resolvedOwner->IsIdentifier() ||
+        !IsDynamicStaticInteropImport(owner->AsIdentifier(), resolvedOwner)) {
+        return owner;
+    }
+    return resolvedOwner;
+}
+
+void GetReferenceIdentifierAndOwner(const public_lib::Context *ctx, const ir::AstNode *targetNode,
+                                    const ir::Identifier **identifier, ir::AstNode **owner)
 {
     if (targetNode->IsETSTypeReference()) {
         auto *typeReference = targetNode->AsETSTypeReference();
@@ -872,6 +946,7 @@ void GetReferenceIdentifierAndOwner(const ir::AstNode *targetNode, const ir::Ide
         *identifier = targetNode->AsIdentifier();
         *owner = ark::es2panda::lsp::GetOwner(const_cast<ir::AstNode *>(targetNode));
     }
+    *owner = ResolveImportBindingOwner(ctx, *owner);
 }
 
 void AddDefinitionAndExportInfo(SymbolId symbolId, const ReferenceInfo &ref, const ir::Identifier *identifier,
@@ -912,7 +987,7 @@ void AddReferenceFromNode(const public_lib::Context *ctx, const ir::AstNode *tar
 
     const ir::Identifier *identifier = nullptr;
     ir::AstNode *owner = nullptr;
-    GetReferenceIdentifierAndOwner(targetNode, &identifier, &owner);
+    GetReferenceIdentifierAndOwner(ctx, targetNode, &identifier, &owner);
 
     const SymbolId symbolId = ResolveSymbolId(ctx, targetNode, identifier, owner);
     if (symbolId == 0) {
@@ -976,6 +1051,42 @@ void CollectCompletionExportSymbols(const public_lib::Context *ctx, parser::Prog
     }
 }
 
+bool IsSyntheticInterfaceSetterParam(const ir::AstNode *node)
+{
+    if (node == nullptr || !node->IsIdentifier()) {
+        return false;
+    }
+    const auto *paramExpr = node->Parent();
+    if (paramExpr == nullptr || !paramExpr->IsETSParameterExpression()) {
+        return false;
+    }
+    const auto *func = paramExpr->Parent();
+    if (func == nullptr || !func->IsScriptFunction() || !func->AsScriptFunction()->IsSetter()) {
+        return false;
+    }
+    const auto *funcExpr = func->Parent();
+    if (funcExpr == nullptr || !funcExpr->IsFunctionExpression()) {
+        return false;
+    }
+    const auto *setter = funcExpr->Parent();
+    if (setter == nullptr || !setter->IsMethodDefinition()) {
+        return false;
+    }
+    const auto *setterMethod = setter->AsMethodDefinition();
+    const auto *setterParent = setterMethod->Parent();
+    // Prefer the explicit lowering link from the synthesized setter back to its class property.
+    if (setterParent != nullptr && setterParent->IsMethodDefinition() && setterParent->OriginalNode() != nullptr &&
+        setterParent->OriginalNode()->IsClassProperty()) {
+        return true;
+    }
+    // Fallback for lowered interface property setters lacking OriginalNode(): the synthesized
+    // parameter reuses the property identifier's source range, whereas a user-written
+    // `set x(x: T)` has the parameter after `(` so its start index never matches setterKey's.
+    const auto *setterKey = setterMethod->Key();
+    return setterKey != nullptr && setterKey->IsIdentifier() && setterKey->Start().index == node->Start().index &&
+           setterKey->AsIdentifier()->Name() == node->AsIdentifier()->Name();
+}
+
 void ProcessNodeForSymbolIndex(const public_lib::Context *ctx, ir::AstNode *node,
                                const std::unordered_set<const ir::AstNode *> &handledReExportIdentifiers,
                                std::unordered_set<std::string> &localDedup, FileIndexData &fileIndex)
@@ -994,7 +1105,7 @@ void ProcessNodeForSymbolIndex(const public_lib::Context *ctx, ir::AstNode *node
         return;
     }
 
-    if (!targetNode->IsIdentifier()) {
+    if (!targetNode->IsIdentifier() || IsSyntheticInterfaceSetterParam(targetNode)) {
         return;
     }
     AddReferenceFromNode(ctx, targetNode, localDedup, fileIndex);

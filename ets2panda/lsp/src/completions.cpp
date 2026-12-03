@@ -2476,6 +2476,11 @@ bool IsAnnotationBeginning(std::string sourceCode, size_t pos)
     return pos > 0 && pos <= sourceCode.size() && sourceCode.at(pos - 1) == '@';
 }
 
+static bool IsImportKeywordBoundaryChar(char ch)
+{
+    return std::isalnum(static_cast<unsigned char>(ch)) == 0 && ch != '_' && ch != '$';
+}
+
 // True when the position sits inside an import module specifier string, where a
 // trailing '@' belongs to the module name (e.g. typing 'dynamic@' or '@') instead of
 // starting an annotation.
@@ -2492,17 +2497,30 @@ bool IsInsideImportStringLiteral(std::string_view sourceCode, size_t pos)
     if (cursor == 0) {
         return false;
     }
-    // The quote opening the specifier must precede the cursor.
-    const auto quote = line.rfind('\'', cursor - 1);
-    if (quote == std::string_view::npos) {
-        return false;
+    constexpr size_t fromLen = 4U;
+    size_t searchEnd = cursor;
+    while (searchEnd > 0U) {
+        const auto fromPos = line.rfind("from", searchEnd - 1U);
+        if (fromPos == std::string_view::npos) {
+            return false;
+        }
+        const bool leftOk = fromPos == 0 || IsImportKeywordBoundaryChar(line[fromPos - 1U]);
+        const size_t afterFrom = fromPos + fromLen;
+        const bool rightOk = afterFrom < cursor && (line[afterFrom] == ' ' || line[afterFrom] == '\t' ||
+                                                    line[afterFrom] == '\'' || line[afterFrom] == '"');
+        if (leftOk && rightOk) {
+            size_t quote = afterFrom;
+            while (quote < cursor && (line[quote] == ' ' || line[quote] == '\t')) {
+                ++quote;
+            }
+            if (quote < cursor && (line[quote] == '\'' || line[quote] == '"')) {
+                const auto closingQuote = line.find(line[quote], quote + 1U);
+                return closingQuote == std::string_view::npos || cursor <= closingQuote;
+            }
+        }
+        searchEnd = fromPos;
     }
-    // The cursor must sit inside the string: before its closing quote, when there is one.
-    const auto closingQuote = line.find('\'', quote + 1);
-    if (closingQuote != std::string_view::npos && closingQuote <= cursor) {
-        return false;
-    }
-    return line.find("from '") != std::string_view::npos || line.find("from \"") != std::string_view::npos;
+    return false;
 }
 
 std::vector<CompletionEntry> GetCompletionFromPath(es2panda_Context *context, std::vector<CompletionEntry> &completions,
@@ -2615,6 +2633,45 @@ bool TryCompleteMissingFromKeyword(std::vector<CompletionEntry> &completions, ir
     return true;
 }
 
+// Matches a module specifier candidate against the typed import string and computes its
+// insertText. When the user has already typed a separator ('.' or '/'), the IDE replaces
+// only the segment after the last separator, so only specifiers sharing that prefix match
+// and insertText carries the remaining suffix (avoiding doubled prefixes like
+// '@ohos.@ohos.hilog' and invalid cross-prefix suggestions such as 'dynamic@ohos.hilog'
+// under '@ohos.hi').
+static std::optional<std::string> ResolveModuleSpecifierInsertText(std::string_view specifier,
+                                                                   const std::string &importText)
+{
+    auto text = std::string(specifier);
+    const auto sepPos = importText.find_last_of("./");
+    if (sepPos == std::string::npos) {
+        if (!ContainsIgnoreCase(text, importText)) {
+            return std::nullopt;
+        }
+        return text;
+    }
+    const auto typedPrefix = importText.substr(0U, sepPos + 1U);
+    if (!StartsWithIgnoreCase(text, typedPrefix)) {
+        return std::nullopt;
+    }
+    auto suffix = text.substr(typedPrefix.size());
+    const auto tailQuery = importText.substr(sepPos + 1U);
+    if (!tailQuery.empty() && !ContainsIgnoreCase(suffix, tailQuery)) {
+        return std::nullopt;
+    }
+    return suffix;
+}
+
+static std::string ExtractImportStringPrefix(const ir::StringLiteral *node, size_t pos)
+{
+    auto importText = node->ToString();
+    const size_t contentStart = node->Start().index + 1U;
+    if (pos >= contentStart && pos - contentStart < importText.size()) {
+        importText.resize(pos - contentStart);
+    }
+    return importText;
+}
+
 // Module specifier suggestions inside an import statement string literal: module aliases
 // registered by the arktsconfig 'paths' section and dependency specifiers from the
 // 'dependencies' section are offered (e.g. 'library', '@ohos.hilog', 'dynamic@ohos.hilog').
@@ -2627,14 +2684,18 @@ static std::vector<CompletionEntry> GetImportModuleSpecifierCompletions(const st
     if (arkTsConfig == nullptr) {
         return completions;
     }
-    auto lowerPrefix = ToLowerCase(importText);
     std::unordered_set<std::string> seenSpecifiers;
-    auto tryEmplace = [&completions, &seenSpecifiers, &lowerPrefix](std::string_view specifier) {
-        auto text = std::string(specifier);
-        if (ToLowerCase(text).find(lowerPrefix) == std::string::npos || !seenSpecifiers.insert(text).second) {
+    auto tryEmplace = [&completions, &seenSpecifiers, &importText](std::string_view specifier) {
+        auto insertText = ResolveModuleSpecifierInsertText(specifier, importText);
+        if (!insertText.has_value()) {
             return;
         }
-        completions.emplace_back(text, CompletionEntryKind::MODULE, std::string(sort_text::GLOBALS_OR_KEYWORDS), text);
+        auto text = std::string(specifier);
+        if (!seenSpecifiers.insert(text).second) {
+            return;
+        }
+        completions.emplace_back(text, CompletionEntryKind::MODULE, std::string(sort_text::GLOBALS_OR_KEYWORDS),
+                                 std::move(*insertText));
     };
     // SDK category modules (e.g. 'arkui.SymbolGlyphModifier') live under the SDK api
     // directory and are imported only by the SDK's own '@'-prefixed declarations; they
@@ -2699,7 +2760,7 @@ std::vector<CompletionEntry> GetImportStatementCompletions(es2panda_Context *con
             return completions;
         }
         auto ctx = reinterpret_cast<public_lib::Context *>(context);
-        auto importText = node->AsStringLiteral()->ToString();
+        auto importText = ExtractImportStringPrefix(node->AsStringLiteral(), pos);
         auto filePath = ctx->sourceFile->filePath;
         fs::path baseDir = fs::path(filePath).parent_path();
         fs::path importPath(importText);

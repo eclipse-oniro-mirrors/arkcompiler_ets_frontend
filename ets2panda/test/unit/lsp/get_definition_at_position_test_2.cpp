@@ -16,6 +16,7 @@
 #include <cstddef>
 #include <gtest/gtest.h>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "lsp_api_test.h"
@@ -216,15 +217,15 @@ let current = box.value;)"};
     initializer.DestroyContext(context);
 
     const auto expectedGetterStart = texts[0].find("value(): number");
+    const auto expectedSetterStart = texts[0].find("value(v: number)");
     ASSERT_NE(expectedGetterStart, std::string::npos);
+    ASSERT_NE(expectedSetterStart, std::string::npos);
     EXPECT_EQ(getterResult.fileName, filePaths[0]);
     EXPECT_EQ(getterResult.start, expectedGetterStart);
     EXPECT_EQ(getterResult.length, std::string("value").size());
 
-    // Both the getter and the setter declare a "value" identifier; the LSP resolves
-    // the write usage to the first accessor that declares the name, i.e. the getter
     EXPECT_EQ(setterResult.fileName, filePaths[0]);
-    EXPECT_EQ(setterResult.start, expectedGetterStart);
+    EXPECT_EQ(setterResult.start, expectedSetterStart);
     EXPECT_EQ(setterResult.length, std::string("value").size());
 }
 
@@ -821,4 +822,96 @@ let value = dbl;)"};
         0);
     EXPECT_EQ(result.start, 0U);
     EXPECT_EQ(result.length, 0U);
+}
+
+namespace {
+
+struct DefLocationSpec {
+    std::string_view querySrc;
+    std::string_view queryNeedle;
+    std::string_view expectedFile;
+    std::string_view declSrc;
+    std::string_view declNeedle;
+    size_t expectedLen;
+};
+
+void ExpectDefLocation(LSPAPI const *lspApi, es2panda_Context *context, const DefLocationSpec &spec)
+{
+    const auto queryPos = spec.querySrc.find(spec.queryNeedle);
+    const auto expectedStart = spec.declSrc.find(spec.declNeedle);
+    ASSERT_NE(queryPos, std::string_view::npos) << spec.queryNeedle;
+    ASSERT_NE(expectedStart, std::string_view::npos) << spec.declNeedle;
+    auto result = lspApi->getDefinitionAtPosition(context, queryPos);
+    EXPECT_EQ(result.fileName, spec.expectedFile) << spec.queryNeedle;
+    EXPECT_EQ(result.start, expectedStart) << spec.queryNeedle;
+    EXPECT_EQ(result.length, spec.expectedLen) << spec.queryNeedle;
+}
+
+}  // namespace
+
+TEST_F(LspGetDefTests2, SetterBeforeGetterAndCompoundWriteDefinition)
+{
+    std::vector<std::string> files = {"setter_before_getter_def.ets"};
+    const std::string src = R"(class ScaleBox {
+    private scale_: number = 1;
+    set scale(v: number) { this.scale_ = v; }
+    get scale(): number { return this.scale_; }
+}
+let extra = new ScaleBox();
+extra.scale = 2;
+extra.scale += 1;
+const currentScale: number = extra.scale;)";
+    auto filePaths = CreateTempFile(files, {src});
+    ASSERT_EQ(filePaths.size(), 1U);
+
+    LSPAPI const *lspApi = GetImpl();
+    Initializer initializer = Initializer();
+    auto *context = initializer.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
+    ASSERT_NE(context, nullptr);
+
+    const size_t nameLen = std::string("scale").size();
+    ExpectDefLocation(lspApi, context, {src, "scale = 2", filePaths[0], src, "scale(v: number)", nameLen});
+    ExpectDefLocation(lspApi, context, {src, "scale += 1", filePaths[0], src, "scale(v: number)", nameLen});
+    ExpectDefLocation(lspApi, context, {src, "scale;", filePaths[0], src, "scale(): number", nameLen});
+    initializer.DestroyContext(context);
+}
+
+TEST_F(LspGetDefTests2, DynamicInteropGetterSetterAndOverloadedComputeDefinition)
+{
+    const std::string declSrc = R"('use static';
+export declare class DynHelper {
+    compute(): number;
+}
+export declare class DynHelperExtra {
+    get scale(): number;
+    set scale(value: number);
+    compute(): number;
+    compute(scale: number): number;
+}
+)";
+    const std::string useSrc = R"('use static';
+import { DynHelper, DynHelperExtra } from './DynProviderAccessor';
+const helper = new DynHelper();
+const extra = new DynHelperExtra();
+const c1 = helper.compute();
+const c2 = extra.compute(3);
+extra.scale = 2;
+const currentScale: number = extra.scale;
+)";
+    auto filePaths = CreateTempFile({"DynProviderAccessor.d.ets", "01_accessor_def.ets"}, {declSrc, useSrc});
+    ASSERT_EQ(filePaths.size(), 2U);
+
+    LSPAPI const *lspApi = GetImpl();
+    Initializer initializer = Initializer();
+    auto *context = initializer.CreateContext(filePaths[1].c_str(), ES2PANDA_STATE_CHECKED);
+    ASSERT_NE(context, nullptr);
+
+    const size_t scaleLen = std::string("scale").size();
+    const size_t computeLen = std::string("compute").size();
+    ExpectDefLocation(lspApi, context, {useSrc, "scale = 2", filePaths[0], declSrc, "scale(value: number)", scaleLen});
+    ExpectDefLocation(lspApi, context, {useSrc, "scale;\n", filePaths[0], declSrc, "scale(): number", scaleLen});
+    ExpectDefLocation(lspApi, context,
+                      {useSrc, "compute(3)", filePaths[0], declSrc, "compute(scale: number)", computeLen});
+    ExpectDefLocation(lspApi, context, {useSrc, "compute()", filePaths[0], declSrc, "compute(): number;", computeLen});
+    initializer.DestroyContext(context);
 }

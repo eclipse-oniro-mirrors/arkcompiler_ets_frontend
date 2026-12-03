@@ -16,6 +16,7 @@
 #include "api.h"
 #include "util/eheap.h"
 #include <algorithm>
+#include <array>
 #include <cctype>
 #include <cstddef>
 #include <cstring>
@@ -37,6 +38,8 @@
 #include "cancellation_token.h"
 #include "generate_constructor.h"
 #include "public/public.h"
+#include "util/helpers.h"
+#include "util/importPathManager.h"
 #include "util/options.h"
 #include "quick_info.h"
 #include "suggestion_diagnostics.h"
@@ -872,31 +875,218 @@ es2panda_AstNode *GetProgramAst(es2panda_Context *context)
     return GetProgramAstImpl(context);
 }
 
-static bool IsProgramMatchedByFileName(const parser::Program *program, std::string_view fileName)
+static bool EqualsNormalizedLspPath(std::string_view candidate, std::string_view normalizedTarget)
 {
-    if (program == nullptr || fileName.empty()) {
+    if (candidate.size() != normalizedTarget.size() || candidate.empty()) {
         return false;
     }
-    return std::string_view(program->SourceFilePath().Utf8()) == fileName;
+    const bool hasDriveLetter =
+        candidate.size() >= 2U && candidate[1] == ':' && std::isalpha(static_cast<unsigned char>(candidate[0])) != 0;
+    if (hasDriveLetter) {
+        const char drive = static_cast<char>(std::toupper(static_cast<unsigned char>(candidate[0])));
+        if (drive != normalizedTarget[0] || normalizedTarget[1] != ':') {
+            return false;
+        }
+    }
+    const size_t start = hasDriveLetter ? 2U : 0U;
+    for (size_t i = start; i < candidate.size(); ++i) {
+        const char ch = candidate[i] == '\\' ? '/' : candidate[i];
+        if (ch != normalizedTarget[i]) {
+            return false;
+        }
+    }
+    return true;
+}
+
+static bool IsProgramMatchedByNormalizedFileName(const parser::Program *program, std::string_view normalizedTarget)
+{
+    if (program == nullptr || normalizedTarget.empty()) {
+        return false;
+    }
+    const std::array<util::StringView, 3U> candidates {
+        program->SourceFilePath(),
+        program->SourceFile().GetAbsolutePath(),
+        program->AbsoluteName(),
+    };
+    return std::any_of(candidates.begin(), candidates.end(), [normalizedTarget](util::StringView candidate) {
+        return !candidate.Empty() && EqualsNormalizedLspPath(candidate.Utf8(), normalizedTarget);
+    });
+}
+
+static bool IsDeclarationFilePath(std::string_view fileName)
+{
+    constexpr std::array<std::string_view, 4U> declSuffixes {
+        util::ImportPathManager::D_ETS_SUFFIX,
+        util::ImportPathManager::D_ATS_SUFFIX,
+        ".d.ts",
+        ".d.sts",
+    };
+    return std::any_of(declSuffixes.begin(), declSuffixes.end(),
+                       [fileName](std::string_view suffix) { return util::Helpers::EndsWith(fileName, suffix); });
+}
+
+static parser::Program *MatchProgramOrPackageFraction(parser::Program *program, std::string_view normalizedTarget)
+{
+    if (IsProgramMatchedByNormalizedFileName(program, normalizedTarget)) {
+        return program;
+    }
+    if (program == nullptr || !program->Is<util::ModuleKind::PACKAGE>()) {
+        return nullptr;
+    }
+    for (auto *fraction : program->As<util::ModuleKind::PACKAGE>()->GetUnmergedPackagePrograms()) {
+        if (IsProgramMatchedByNormalizedFileName(fraction, normalizedTarget)) {
+            return fraction;
+        }
+    }
+    return nullptr;
+}
+
+static parser::Program *SearchExternalProgramsForFileName(parser::Program *root, std::string_view normalizedTarget)
+{
+    if (auto *matched = MatchProgramOrPackageFraction(root, normalizedTarget); matched != nullptr) {
+        return matched;
+    }
+    if (root == nullptr || root->GetExternalPrograms() == nullptr) {
+        return nullptr;
+    }
+    auto *externals = root->GetExternalPrograms();
+    parser::Program *matched = nullptr;
+    externals->Visit<false, util::ModuleKind::SOURCE_DECL, util::ModuleKind::MODULE, util::ModuleKind::PACKAGE>(
+        [normalizedTarget, &matched](auto *extProgram) {
+            if (matched == nullptr) {
+                matched = MatchProgramOrPackageFraction(extProgram, normalizedTarget);
+            }
+        });
+    if (matched != nullptr) {
+        return matched;
+    }
+    for (const auto &[_, extProgram] : externals->Direct()) {
+        if (auto *directMatch = MatchProgramOrPackageFraction(extProgram, normalizedTarget); directMatch != nullptr) {
+            return directMatch;
+        }
+    }
+    return nullptr;
+}
+
+static parser::Program *ResolveProgramByDependencyKey(util::ImportPathManager *ipm, std::string_view key)
+{
+    if (ipm == nullptr || key.empty()) {
+        return nullptr;
+    }
+    const auto normalizedKey = util::ImportPathManager::NormalizeDriveLetter(key);
+    const util::ImportInfo importInfo {*ipm, normalizedKey, Language::Id::ETS};
+    if (auto *exact = ipm->SearchResolvedExact(importInfo); exact != nullptr) {
+        return exact;
+    }
+    if (auto *resolved = ipm->SearchResolved(importInfo); resolved != nullptr) {
+        return resolved;
+    }
+#ifdef PANDA_TARGET_WINDOWS
+    if (auto alt = util::ImportPathManager::AlternateWindowsDriveLetter(normalizedKey); !alt.empty()) {
+        const util::ImportInfo altInfo {*ipm, alt, Language::Id::ETS};
+        if (auto *exact = ipm->SearchResolvedExact(altInfo); exact != nullptr) {
+            return exact;
+        }
+        return ipm->SearchResolved(altInfo);
+    }
+#endif
+    return nullptr;
+}
+
+static void EnqueueDependencyKey(std::string_view key, std::vector<std::string> &worklist,
+                                 std::unordered_set<std::string> &visited)
+{
+    if (key.empty()) {
+        return;
+    }
+    auto normalized = util::ImportPathManager::NormalizeDriveLetter(key);
+    if (visited.insert(normalized).second) {
+        worklist.push_back(std::move(normalized));
+    }
+}
+
+static void EnqueueProgramDependencyKeys(const parser::Program *program, std::vector<std::string> &worklist,
+                                         std::unordered_set<std::string> &visited)
+{
+    if (program == nullptr) {
+        return;
+    }
+    EnqueueDependencyKey(program->AbsoluteName().Utf8(), worklist, visited);
+    EnqueueDependencyKey(program->SourceFilePath().Utf8(), worklist, visited);
+}
+
+static void SeedDependencyWorklist(parser::Program *root, std::vector<std::string> &worklist,
+                                   std::unordered_set<std::string> &visited)
+{
+    EnqueueProgramDependencyKeys(root, worklist, visited);
+    if (root == nullptr || root->GetExternalPrograms() == nullptr) {
+        return;
+    }
+    const auto *externals = root->GetExternalPrograms();
+    for (auto *extProgram : externals->Get<util::ModuleKind::SOURCE_DECL>()) {
+        EnqueueProgramDependencyKeys(extProgram, worklist, visited);
+    }
+    for (auto *extProgram : externals->Get<util::ModuleKind::MODULE>()) {
+        EnqueueProgramDependencyKeys(extProgram, worklist, visited);
+    }
+    for (const auto &[_, extProgram] : externals->Direct()) {
+        EnqueueProgramDependencyKeys(extProgram, worklist, visited);
+    }
+}
+
+static parser::Program *SearchFileDependenciesForFileName(util::ImportPathManager *ipm, parser::Program *root,
+                                                          std::string_view normalizedTarget)
+{
+    if (ipm == nullptr || root == nullptr) {
+        return nullptr;
+    }
+    std::vector<std::string> worklist;
+    std::unordered_set<std::string> visited;
+    SeedDependencyWorklist(root, worklist, visited);
+
+    const auto &depsMap = ipm->GetFileDependencies();
+    for (size_t idx = 0; idx < worklist.size(); ++idx) {
+        auto it = depsMap.find(ArenaString {worklist[idx]});
+        if (it == depsMap.end()) {
+            continue;
+        }
+        for (const auto &dep : it->second) {
+            auto *depProg = ResolveProgramByDependencyKey(ipm, std::string_view {dep.data(), dep.size()});
+            if (auto *matched = MatchProgramOrPackageFraction(depProg, normalizedTarget); matched != nullptr) {
+                return matched;
+            }
+            EnqueueProgramDependencyKeys(depProg, worklist, visited);
+        }
+    }
+    return nullptr;
 }
 
 static parser::Program *GetProgramByFileName(public_lib::Context *ctx, std::string_view fileName)
 {
-    if (ctx->parserProgram == nullptr) {
+    if (ctx->parserProgram == nullptr || fileName.empty()) {
         return nullptr;
     }
 
-    if (IsProgramMatchedByFileName(ctx->parserProgram, fileName)) {
-        return ctx->parserProgram;
+    const auto normalizedTarget = NormalizeLspFilePath(std::string(fileName));
+    if (auto *matched = SearchExternalProgramsForFileName(ctx->parserProgram, normalizedTarget); matched != nullptr) {
+        return matched;
     }
 
-    const auto &externalSources = ctx->parserProgram->GetExternalPrograms()->Get<util::ModuleKind::SOURCE_DECL>();
-    for (auto *extProgram : externalSources) {
-        if (IsProgramMatchedByFileName(extProgram, fileName)) {
-            return extProgram;
+    auto *ipm = ctx->parser != nullptr ? ctx->parser->GetImportPathManager() : nullptr;
+    if (ipm == nullptr) {
+        return nullptr;
+    }
+
+    if (auto *direct = MatchProgramOrPackageFraction(ResolveProgramByDependencyKey(ipm, fileName), normalizedTarget);
+        direct != nullptr) {
+        return direct;
+    }
+    if (auto *simultRoot = ResolveProgramByDependencyKey(ipm, "<simult>"); simultRoot != nullptr) {
+        if (auto *matched = SearchExternalProgramsForFileName(simultRoot, normalizedTarget); matched != nullptr) {
+            return matched;
         }
     }
-    return nullptr;
+    return SearchFileDependenciesForFileName(ipm, ctx->parserProgram, normalizedTarget);
 }
 
 static bool IsNodeInfoSymbolKind(ir::AstNodeType kind)
@@ -924,6 +1114,9 @@ static std::vector<NodeInfo> GetNodeInfosByDefinitionDataImpl(es2panda_Context *
 
     auto *ctx = reinterpret_cast<public_lib::Context *>(context);
     auto *targetProgram = GetProgramByFileName(ctx, fileName);
+    if (targetProgram == nullptr && IsDeclarationFilePath(fileName)) {
+        return {};
+    }
     auto *node = GetTouchingTokenRightMatch(context, position, targetProgram);
     if (node == nullptr) {
         return {};

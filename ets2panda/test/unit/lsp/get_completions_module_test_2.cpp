@@ -13,6 +13,10 @@
  * limitations under the License.
  */
 
+#include <array>
+#include <filesystem>
+#include <fstream>
+#include <optional>
 #include "lsp_api_test.h"
 #include "lsp/include/completions.h"
 #include "lsp/include/completions_details.h"
@@ -619,6 +623,167 @@ TEST_F(LSPCompletionsModuleTests2, DISABLED_UnicodeMemberCompletion)
     ASSERT_NE(entries.size(), 0U);
     ASSERT_TRUE(std::find(entries.begin(), entries.end(), expectedGlobal) != entries.end());
     initializer.DestroyContext(ctx);
+}
+
+class ScopedModuleSpecContext {
+public:
+    ScopedModuleSpecContext(const std::string &file, const std::string &source, const std::string &configPath)
+    {
+        impl_ = es2panda_GetImpl(ES2PANDA_LIB_VERSION);
+        if (impl_ == nullptr) {
+            return;
+        }
+        const auto configOption = "--arktsconfig=" + configPath;
+        std::array<const char *, 2U> args = {file.c_str(), configOption.c_str()};
+        config_ = impl_->CreateConfig(args.size(), args.data());
+        if (config_ == nullptr) {
+            return;
+        }
+        context_ = impl_->CreateContextFromString(config_, source.c_str(), file.c_str());
+        if (context_ != nullptr) {
+            impl_->ProceedToState(context_, ES2PANDA_STATE_BOUND);
+        }
+    }
+
+    ~ScopedModuleSpecContext()
+    {
+        if (impl_ == nullptr) {
+            return;
+        }
+        if (context_ != nullptr) {
+            impl_->DestroyContext(context_);
+        }
+        if (config_ != nullptr) {
+            impl_->DestroyConfigWithoutLog(config_);
+        }
+    }
+
+    ScopedModuleSpecContext(const ScopedModuleSpecContext &) = delete;
+    ScopedModuleSpecContext &operator=(const ScopedModuleSpecContext &) = delete;
+
+    es2panda_Context *Get() const
+    {
+        return context_;
+    }
+
+private:
+    const es2panda_Impl *impl_ {};
+    es2panda_Config *config_ {};
+    es2panda_Context *context_ {};
+};
+
+std::string WriteTempTextFile(const std::filesystem::path &filePath, const std::string &content)
+{
+    std::filesystem::create_directories(filePath.parent_path());
+    std::ofstream out(filePath);
+    EXPECT_FALSE(out.fail());
+    out << content;
+    return std::filesystem::weakly_canonical(filePath).string();
+}
+
+std::pair<std::string, std::string> WriteModuleSpecTestConfig(const std::filesystem::path &baseDir)
+{
+    const auto hilogDecl = WriteTempTextFile(baseDir / "sdk" / "@ohos.hilog.d.ets", "export default {};\n");
+    const auto fsDecl = WriteTempTextFile(baseDir / "sdk" / "@ohos.file.fs.d.ets", "export default {};\n");
+    const auto kitDecl = WriteTempTextFile(baseDir / "sdk" / "@kit.AbilityKit.d.ets", "export class UIAbility {}\n");
+    const auto harDecl = WriteTempTextFile(baseDir / "har" / "Index.ets", "export const a: number = 1;\n");
+    const auto dynHilog = WriteTempTextFile(baseDir / "dyn" / "@ohos.hilog.d.ets", "export default {};\n");
+    const auto dynKit = WriteTempTextFile(baseDir / "dyn" / "@kit.AbilityKit.d.ets", "export class UIAbility {}\n");
+    const auto hspUtils = WriteTempTextFile(baseDir / "hsp" / "Utils.d.ets", "export class Utils {}\n");
+    const auto consumer = WriteTempTextFile(baseDir / "entry" / "Page.ets", "'use static';\n");
+    const auto root = std::filesystem::weakly_canonical(baseDir).string();
+    const std::string cfg = R"({"compilerOptions": {"baseUrl": ")" + root + R"(", "paths": {"@ohos.hilog": [")" +
+                            hilogDecl + R"("], "@ohos.file.fs": [")" + fsDecl + R"("], "@kit.AbilityKit": [")" +
+                            kitDecl + R"("], "har_dynamic": [")" + harDecl + R"("]}, "dependencies": {)" +
+                            R"("dynamic@ohos.hilog": {"language": "js", "path": ")" + dynHilog +
+                            R"(", "ohmUrl": ""}, "dynamic@kit.AbilityKit": {"language": "js", "path": ")" + dynKit +
+                            R"(", "ohmUrl": ""}, "hsp_dynamic/ets/Utils": {"language": "js", "path": ")" + hspUtils +
+                            R"(", "ohmUrl": ""}}}})";
+    return {WriteTempTextFile(baseDir / "arktsconfig.json", cfg), consumer};
+}
+
+std::vector<CompletionEntry> QueryModuleSpecCompletions(const std::pair<std::string, std::string> &env,
+                                                        LSPAPI const *lspApi, const std::string &src,
+                                                        const std::string &marker)
+{
+    ScopedModuleSpecContext ctx(env.second, src, env.first);
+    EXPECT_NE(ctx.Get(), nullptr);
+    const auto pos = src.find(marker) + marker.size();
+    return lspApi->getCompletionsAtPosition(ctx.Get(), pos).GetEntries();
+}
+
+std::optional<std::string> FindModuleCompletionInsertText(std::vector<CompletionEntry> entries, const std::string &name)
+{
+    for (const auto &entry : entries) {
+        if (entry.GetCompletionKind() == CompletionEntryKind::MODULE && entry.GetName() == name) {
+            return entry.GetInsertText();
+        }
+    }
+    return std::nullopt;
+}
+
+TEST_F(LSPCompletionsModuleTests2, DottedImportSpecifierFiltersByPrefixAndReturnsSuffixInsertText)
+{
+    const auto baseDir = std::filesystem::path(testing::TempDir()) / "lsp_mod_spec_dotted";
+    const auto env = WriteModuleSpecTestConfig(baseDir);
+    tempFiles_.push_back(baseDir.string());
+    LSPAPI const *lspApi = GetImpl();
+
+    auto staticEntries = QueryModuleSpecCompletions(env, lspApi, "import hilog from '@ohos.hi';\n", "@ohos.hi");
+    EXPECT_EQ(FindModuleCompletionInsertText(staticEntries, "@ohos.hilog"), "hilog");
+    EXPECT_FALSE(FindModuleCompletionInsertText(staticEntries, "dynamic@ohos.hilog").has_value());
+
+    auto dynEntries =
+        QueryModuleSpecCompletions(env, lspApi, "import hilog from 'dynamic@ohos.hi';\n", "dynamic@ohos.hi");
+    EXPECT_EQ(FindModuleCompletionInsertText(dynEntries, "dynamic@ohos.hilog"), "hilog");
+    EXPECT_FALSE(FindModuleCompletionInsertText(dynEntries, "@ohos.hilog").has_value());
+
+    auto bareOhosEntries = QueryModuleSpecCompletions(env, lspApi, "import hilog from 'ohos.hi';\n", "ohos.hi");
+    EXPECT_FALSE(FindModuleCompletionInsertText(bareOhosEntries, "@ohos.hilog").has_value());
+    EXPECT_FALSE(FindModuleCompletionInsertText(bareOhosEntries, "dynamic@ohos.hilog").has_value());
+
+    auto multiDotEntries = QueryModuleSpecCompletions(env, lspApi, "import fs from '@ohos.file.f';\n", "@ohos.file.f");
+    EXPECT_EQ(FindModuleCompletionInsertText(multiDotEntries, "@ohos.file.fs"), "fs");
+}
+
+TEST_F(LSPCompletionsModuleTests2, KitDotSlashAndNoSeparatorImportSpecifierCompletions)
+{
+    const auto baseDir = std::filesystem::path(testing::TempDir()) / "lsp_mod_spec_kit";
+    const auto env = WriteModuleSpecTestConfig(baseDir);
+    tempFiles_.push_back(baseDir.string());
+    LSPAPI const *lspApi = GetImpl();
+
+    auto kitEntries = QueryModuleSpecCompletions(env, lspApi, "import { UIAbility } from '@kit.';\n", "@kit.");
+    EXPECT_EQ(FindModuleCompletionInsertText(kitEntries, "@kit.AbilityKit"), "AbilityKit");
+    EXPECT_FALSE(FindModuleCompletionInsertText(kitEntries, "dynamic@kit.AbilityKit").has_value());
+
+    auto dynKitEntries =
+        QueryModuleSpecCompletions(env, lspApi, "import { UIAbility } from 'dynamic@kit.';\n", "dynamic@kit.");
+    EXPECT_EQ(FindModuleCompletionInsertText(dynKitEntries, "dynamic@kit.AbilityKit"), "AbilityKit");
+    EXPECT_FALSE(FindModuleCompletionInsertText(dynKitEntries, "@kit.AbilityKit").has_value());
+
+    auto slashEntries =
+        QueryModuleSpecCompletions(env, lspApi, "import { Utils } from 'hsp_dynamic/ets/U';\n", "hsp_dynamic/ets/U");
+    EXPECT_EQ(FindModuleCompletionInsertText(slashEntries, "hsp_dynamic/ets/Utils"), "Utils");
+
+    auto atEntries = QueryModuleSpecCompletions(env, lspApi, "import hilog from '@';\n", "'@");
+    EXPECT_EQ(FindModuleCompletionInsertText(atEntries, "@ohos.hilog"), "@ohos.hilog");
+    EXPECT_EQ(FindModuleCompletionInsertText(atEntries, "dynamic@ohos.hilog"), "dynamic@ohos.hilog");
+
+    auto dynAtEntries = QueryModuleSpecCompletions(env, lspApi, "import hilog from 'dynamic@';\n", "dynamic@");
+    EXPECT_EQ(FindModuleCompletionInsertText(dynAtEntries, "dynamic@ohos.hilog"), "dynamic@ohos.hilog");
+    EXPECT_FALSE(FindModuleCompletionInsertText(dynAtEntries, "@ohos.hilog").has_value());
+
+    auto dblDynAtEntries = QueryModuleSpecCompletions(env, lspApi, "import hilog from \"dynamic@\";\n", "dynamic@");
+    EXPECT_EQ(FindModuleCompletionInsertText(dblDynAtEntries, "dynamic@ohos.hilog"), "dynamic@ohos.hilog");
+    EXPECT_FALSE(FindModuleCompletionInsertText(dblDynAtEntries, "@ohos.hilog").has_value());
+
+    auto harEntries = QueryModuleSpecCompletions(env, lspApi, "import { a } from 'har_d';\n", "har_d");
+    EXPECT_EQ(FindModuleCompletionInsertText(harEntries, "har_dynamic"), "har_dynamic");
+
+    // A 'from' substring inside an import specifier must not confuse the keyword boundary scan.
+    auto fromSubstrEntries = QueryModuleSpecCompletions(env, lspApi, "import x from 'fromage@';\n", "fromage@");
+    EXPECT_TRUE(fromSubstrEntries.empty());
 }
 
 }  // namespace

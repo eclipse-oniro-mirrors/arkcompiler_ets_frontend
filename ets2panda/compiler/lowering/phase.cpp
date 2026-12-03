@@ -279,6 +279,9 @@ bool Phase::Apply(public_lib::Context *ctx)
 
 PhaseManager::~PhaseManager()
 {
+    if (g_phaseManager == this) {
+        g_phaseManager = nullptr;
+    }
     if (ScriptExtension::ATS == ext_) {
         DestoryETSPhaseList(phases_);
     }

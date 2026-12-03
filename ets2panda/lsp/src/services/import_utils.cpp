@@ -16,6 +16,7 @@
 #include "lsp/include/services/import_utils.h"
 
 #include <algorithm>
+#include <sstream>
 #include <string>
 #include <string_view>
 #include <unordered_set>
@@ -27,11 +28,46 @@
 #include "ir/module/importDefaultSpecifier.h"
 #include "ir/module/importNamespaceSpecifier.h"
 #include "ir/module/importSpecifier.h"
+#include "lsp/include/internal_api.h"
 #include "parser/program/program.h"
 #include "util/helpers.h"
+#if __has_include(<filesystem>)
+#include <filesystem>
+namespace fs = std::filesystem;
+#elif __has_include(<experimental/filesystem>)
+#include <experimental/filesystem>
+namespace fs = std::experimental::filesystem;
+#endif
 
 namespace ark::es2panda::lsp {
 namespace {
+
+std::vector<std::string> SplitPathSegments(const std::string &dir)
+{
+    std::vector<std::string> segments;
+    std::istringstream stream(dir);
+    std::string segment;
+    while (std::getline(stream, segment, '/')) {
+        if (!segment.empty()) {
+            segments.push_back(segment);
+        }
+    }
+    return segments;
+}
+
+// The module root directory of a dynamic source file: the source path with the dependency
+// key's file part removed, the hvigor source root ('src/main/') included when the key is
+// the stripped form. Empty when the source path does not end with the file part.
+std::string FindModuleRootBeforeFilePart(const std::string &sourceWithoutExtension, const std::string &filePart)
+{
+    constexpr std::string_view SOURCE_ROOT = "src/main/";
+    for (const auto &suffix : {"/" + std::string(SOURCE_ROOT) + filePart, "/" + filePart}) {
+        if (util::Helpers::EndsWith(sourceWithoutExtension, suffix)) {
+            return sourceWithoutExtension.substr(0U, sourceWithoutExtension.size() - suffix.size());
+        }
+    }
+    return "";
+}
 
 bool IsUseStaticDirectiveAtFileTop(std::string_view source, size_t firstNonWhitespace)
 {
@@ -395,6 +431,112 @@ std::string BuildImportInsertText(std::string_view source, size_t insertPos, con
     }
 
     return text;
+}
+
+std::string ComputeFileRelativeImportPath(const std::string &fromFile, const std::string &toFile)
+{
+    const auto normalizedFrom = NormalizeLspFilePath(fromFile);
+    const auto normalizedTo = NormalizeLspFilePath(toFile);
+    const auto fromSegs = SplitPathSegments(fs::path(normalizedFrom).parent_path().generic_string());
+    const auto toSegs = SplitPathSegments(fs::path(normalizedTo).parent_path().generic_string());
+    const auto mismatched = std::mismatch(fromSegs.begin(), fromSegs.end(), toSegs.begin(), toSegs.end());
+    std::string relative;
+    for (auto it = mismatched.first; it != fromSegs.end(); ++it) {
+        relative += "../";
+    }
+    for (auto it = mismatched.second; it != toSegs.end(); ++it) {
+        relative += *it + "/";
+    }
+    relative += fs::path(normalizedTo).filename().generic_string();
+    if (!relative.empty() && relative[0] != '.') {
+        relative = "./" + relative;
+    }
+    return StripModuleFileExtension(relative);
+}
+
+std::optional<std::string> FindSameModuleDynamicSourceFile(const std::string &fromFile,
+                                                           const std::string &dependencyKey,
+                                                           const std::string &sourceFilePath)
+{
+    const auto separatorPos = dependencyKey.find('/');
+    const bool isDynamicSdkKey = dependencyKey.rfind("dynamic@", 0U) == 0U || dependencyKey.rfind("dynamic/", 0U) == 0U;
+    if (sourceFilePath.empty() || separatorPos == std::string::npos || isDynamicSdkKey) {
+        return std::nullopt;
+    }
+    const auto source = NormalizeLspFilePath(sourceFilePath);
+    const auto sourceWithoutExtension = StripModuleFileExtension(source);
+    const auto filePart = dependencyKey.substr(separatorPos + 1U);
+    const auto moduleRoot = FindModuleRootBeforeFilePart(sourceWithoutExtension, filePart);
+    const auto from = NormalizeLspFilePath(fromFile);
+    if (moduleRoot.empty() || from.size() <= moduleRoot.size() || from[moduleRoot.size()] != '/' ||
+        from.compare(0U, moduleRoot.size(), moduleRoot) != 0) {
+        return std::nullopt;
+    }
+    return source;
+}
+
+std::optional<std::string> FindSameModuleDynamicSourceFromConfig(const std::string &fromFile,
+                                                                 const std::string &dependencyKey,
+                                                                 const std::string &configPackage,
+                                                                 const std::string &configBaseUrl)
+{
+    if (configPackage.empty() || configBaseUrl.empty() || dependencyKey.size() <= configPackage.size() + 1U ||
+        dependencyKey[configPackage.size()] != '/' ||
+        dependencyKey.compare(0U, configPackage.size(), configPackage) != 0) {
+        return std::nullopt;
+    }
+    const auto baseRoot = TrimTrailingSlashes(NormalizeLspFilePath(configBaseUrl));
+    const auto from = NormalizeLspFilePath(fromFile);
+    if (baseRoot.empty() || from.size() <= baseRoot.size() || from[baseRoot.size()] != '/' ||
+        from.compare(0U, baseRoot.size(), baseRoot) != 0) {
+        return std::nullopt;
+    }
+    const auto filePart = dependencyKey.substr(configPackage.size() + 1U);
+    constexpr std::string_view SOURCE_ROOT = "src/main/";
+    if (filePart.rfind(SOURCE_ROOT, 0U) != 0U && from.rfind(baseRoot + "/" + std::string(SOURCE_ROOT), 0U) == 0U) {
+        return baseRoot + "/" + std::string(SOURCE_ROOT) + filePart;
+    }
+    return baseRoot + "/" + filePart;
+}
+
+std::string StripModuleFileExtension(std::string path)
+{
+    for (const std::string_view extension : {".d.ets", ".ets", ".ts"}) {
+        if (util::Helpers::EndsWith(path, extension)) {
+            path.resize(path.size() - extension.size());
+            break;
+        }
+    }
+    return path;
+}
+
+std::string TrimTrailingSlashes(std::string path)
+{
+    while (!path.empty() && path.back() == '/') {
+        path.pop_back();
+    }
+    return path;
+}
+
+std::string TrimIndexSegment(std::string moduleSpecifier)
+{
+    constexpr std::string_view moduleEntrySegment = "Index";
+    if (moduleSpecifier.size() < moduleEntrySegment.size() + 2U) {
+        return moduleSpecifier;
+    }
+    const auto segmentPos = moduleSpecifier.size() - moduleEntrySegment.size();
+    if (moduleSpecifier[segmentPos - 1U] != '/' ||
+        moduleSpecifier.compare(segmentPos, moduleEntrySegment.size(), moduleEntrySegment) != 0) {
+        return moduleSpecifier;
+    }
+    moduleSpecifier.resize(segmentPos - 1U);
+    return moduleSpecifier;
+}
+
+std::string FirstModuleSegment(const std::string &moduleSpecifier)
+{
+    const auto separatorPos = moduleSpecifier.find('/');
+    return separatorPos == std::string::npos ? moduleSpecifier : moduleSpecifier.substr(0U, separatorPos);
 }
 
 }  // namespace ark::es2panda::lsp

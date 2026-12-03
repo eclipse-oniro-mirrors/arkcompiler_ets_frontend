@@ -21,11 +21,14 @@
 
 #include "generated/code_fix_register.h"
 #include "lsp/include/cancellation_token.h"
+#include "lsp/include/symbol_reference_index.h"
 
 namespace {
 using ark::es2panda::lsp::Initializer;
 
 constexpr auto ERROR_CODES = {1005};
+constexpr int TYPE_NOT_FOUND_CODE = 2371;
+constexpr int UNRESOLVED_REF_CODE = 2143;
 constexpr int DEFAULT_THROTTLE = 20;
 
 class ImportFixesTest : public LSPAPITests {
@@ -169,5 +172,64 @@ function useIt(): void {
     ASSERT_EQ(updated, expected);
 
     initializer.DestroyContext(context);
+}
+
+std::vector<std::string> ExtractImportFixDescriptions(const std::vector<CodeFixActionInfo> &fixes)
+{
+    std::vector<std::string> descriptions;
+    for (const auto &fix : fixes) {
+        if (fix.fixName_ == "ImportFixes") {
+            descriptions.push_back(fix.description_);
+        }
+    }
+    std::sort(descriptions.begin(), descriptions.end());
+    return descriptions;
+}
+
+TEST_F(ImportFixesTest, TypePositionError2371OffersExternalApiAddImportAfterUseStatic)
+{
+    std::vector<std::string> fileNames = {"@ohos.app.ability.UIAbility.d.ets", "@kit.AbilityKit.ets",
+                                          "AbilityKitCollector.ets", "ValidationAnchor.ets"};
+    const std::string anchorSrc = R"('use static';
+export function validationInsertAnchor(ability: UIAbility): void {}
+function useInStatement(): void { UIAbility; }
+)";
+    std::vector<std::string> fileContents = {
+        "export default declare class UIAbility {}\n",
+        "import UIAbility from './@ohos.app.ability.UIAbility';\nexport { UIAbility };\n",
+        "import { UIAbility } from './@kit.AbilityKit';\nconst keep = UIAbility;\n", anchorSrc};
+    auto filePaths = CreateTempFile(fileNames, fileContents);
+    ASSERT_EQ(filePaths.size(), fileNames.size());
+
+    Initializer initializer;
+    auto *collectorCtx = initializer.CreateContext(filePaths[2].c_str(), ES2PANDA_STATE_CHECKED);
+    ASSERT_TRUE(ark::es2panda::lsp::CollectApiCompletionInfo(collectorCtx));
+    initializer.DestroyContext(collectorCtx);
+
+    auto *anchorCtx = initializer.CreateContext(filePaths[3].c_str(), ES2PANDA_STATE_CHECKED);
+    ark::es2panda::lsp::BuildSymbolReferenceIndexForContext(anchorCtx);
+    const size_t typePos = anchorSrc.find("UIAbility):");
+    const size_t stmtPos = anchorSrc.find("UIAbility;");
+    ASSERT_NE(typePos, std::string::npos);
+    ASSERT_NE(stmtPos, std::string::npos);
+
+    std::vector<int> typeErrorCodes {TYPE_NOT_FOUND_CODE};
+    std::vector<int> stmtErrorCodes {UNRESOLVED_REF_CODE};
+    CodeFixOptions options = {CreateToken(), ark::es2panda::lsp::FormatCodeSettings(), {}};
+    auto typeFixes = ark::es2panda::lsp::GetCodeFixesAtPositionImpl(
+        anchorCtx, typePos, typePos + std::string("UIAbility").size(), typeErrorCodes, options);
+    auto stmtFixes = ark::es2panda::lsp::GetCodeFixesAtPositionImpl(
+        anchorCtx, stmtPos, stmtPos + std::string("UIAbility").size(), stmtErrorCodes, options);
+    initializer.DestroyContext(anchorCtx);
+
+    auto typeDescs = ExtractImportFixDescriptions(typeFixes);
+    auto stmtDescs = ExtractImportFixDescriptions(stmtFixes);
+    ASSERT_GE(typeDescs.size(), 2U);
+    EXPECT_EQ(typeDescs, stmtDescs);
+    EXPECT_TRUE(std::none_of(typeFixes.begin(), typeFixes.end(), [](const CodeFixActionInfo &fix) {
+        return fix.description_.find("Did you mean 'ability'") != std::string::npos;
+    }));
+    const std::string updated = ApplyFirstChange(anchorSrc, *FindImportFix(typeFixes));
+    EXPECT_EQ(updated.rfind("'use static';\nimport ", 0), 0U);
 }
 }  // namespace

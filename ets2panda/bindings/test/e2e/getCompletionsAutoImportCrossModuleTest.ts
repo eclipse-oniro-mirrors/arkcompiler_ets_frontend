@@ -154,14 +154,18 @@ describe('getCompletionsAutoImportCrossModuleTest', () => {
     expect(harEntry?.insertText).toBe('har');
   });
 
-  (process.env.SKIP_UI_PLUGINS ? test.skip : test)('import string literal suggests both sdk import forms', () => {
-    // Typing '@ohos.hi' inside the import string suggests both '@ohos.hilog' and
-    // 'dynamic@ohos.hilog'.
-    const res = queryCompletionsInFile('entry/PartialImport.ets', "'@ohos.hi'");
-    const names = (res?.entries ?? []).map((entry) => entry.name.valueOf());
+  (process.env.SKIP_UI_PLUGINS ? test.skip : test)('import string literal filters dotted sdk forms by typed prefix', () => {
+    // Typing '@ohos.hi' inside the import string suggests only '@ohos.hilog' with suffix
+    // insertText 'hilog', while 'dynamic@ohos.hi' suggests only 'dynamic@ohos.hilog'.
+    const staticRes = queryCompletionsInFile('entry/PartialImport.ets', "'@ohos.hi'");
+    const staticEntries = staticRes?.entries ?? [];
+    expect(staticEntries.find((entry) => entry.name === '@ohos.hilog')?.insertText).toBe('hilog');
+    expect(staticEntries.some((entry) => entry.name === 'dynamic@ohos.hilog')).toBe(false);
 
-    expect(names).toContain('@ohos.hilog');
-    expect(names).toContain('dynamic@ohos.hilog');
+    const dynRes = queryCompletionsInFile('entry/PartialImport.ets', "'dynamic@ohos.hi'");
+    const dynEntries = dynRes?.entries ?? [];
+    expect(dynEntries.find((entry) => entry.name === 'dynamic@ohos.hilog')?.insertText).toBe('hilog');
+    expect(dynEntries.some((entry) => entry.name === '@ohos.hilog')).toBe(false);
   });
 
   (process.env.SKIP_UI_PLUGINS ? test.skip : test)('import string literal hides sdk internal category modules', () => {
