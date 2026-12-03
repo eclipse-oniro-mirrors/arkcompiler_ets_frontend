@@ -95,6 +95,7 @@ hvigor / CLI
 - `ES2PANDA_MODE` choice directly impacts compilation performance: `RUN_PARALLEL` (multi-process, suitable for full builds of large projects), `RUN_CONCURRENT` (multi-thread + AST cache, suitable for HAR incremental compilation), `RUN_SIMULTANEOUS` (special simultaneous mode, used for BuildFrameworkMode), `RUN` (sequential, suitable for debugging)
 - During local development, environment variables `USE_KOALA_LIBARKTS`, `USE_KOALA_UI_PLUGIN`, `USE_KOALA_MEMO_PLUGIN` control the source of koala plugins; before testing, correctly configure `koalaWrapperPath` in `initKoalaWrapper`
 - declgen v1 is triggered via `enableDeclgenEts2Ts: true` + `buildMode.generateDeclarationV1Parallel()`; v2 is triggered via the `declgenV2OutPath` config
+- Files under `cachePath` never receive 1.2 declarations during v2 declgen (log marker: `Skip declgen for build cache intermediate`); stray directories left in the cache tree during incremental builds usually indicate a missing/removed cache check
 
 ## Anti-Patterns
 

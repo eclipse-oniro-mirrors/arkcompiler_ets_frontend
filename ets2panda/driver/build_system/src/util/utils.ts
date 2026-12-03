@@ -139,6 +139,12 @@ export function toUnixPath(path: string): string {
     return path.replace(/\\/g, '/');
 }
 
+export function isPathUnderDir(filePath: string, dirPath: string): boolean {
+    const resolvedFile: string = path.resolve(filePath).toLowerCase();
+    const resolvedDir: string = path.resolve(dirPath).toLowerCase();
+    return resolvedFile.startsWith(resolvedDir + path.sep);
+}
+
 export function readFirstLineSync(filePath: string): string | null {
 
     const fd = fs.openSync(filePath, 'r');

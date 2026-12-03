@@ -40,6 +40,7 @@ import {
     changeFileExtension,
     createFileIfNotExists,
     ensurePathExists,
+    isPathUnderDir,
     nextBatch,
     unlinkSync,
 } from './utils';
@@ -331,6 +332,35 @@ export class Ets2panda {
         return ets2pandaCmd
     }
 
+    private emitStaticDeclarations(job: CompileJobInfo): void {
+        const contents = job.contentType === JobContentType.CLUSTER
+            ? job.content as FileInfo[]
+            : [job.content as FileInfo];
+        for (const fi of contents) {
+            // Cache intermediates (e.g. *_dependency_ohmurl_map.ets) are not module
+            // sources: skip them to avoid "blank dirs" from the escaping relative path.
+            if (isPathUnderDir(fi.input, this.cacheDir)) {
+                this.logger.printInfo(`[Ets2panda] Skip declgen for build cache intermediate: ${fi.input}`);
+                continue;
+            }
+            // emit declarations based on relative location of the file in a project,
+            // since es2panda doesn't know about ohos modules right now
+            const relative: string = changeFileExtension(
+                path.relative(job.moduleRoot, fi.input),
+                DECL_ETS_SUFFIX
+            );
+            const declEtsOutputPath: string = path.resolve(
+                this.declgenV2OutDir,
+                relative
+            );
+            ensurePathExists(declEtsOutputPath);
+            // .etscache files are generated separately from .abc file right now
+            unlinkSync(declEtsOutputPath);
+            this.koalaModule.arkts.generateStaticDeclarationsFromContext(declEtsOutputPath);
+            this.logger.printInfo(`[Ets2panda] Generated 1.2 decl file for ${fi.input}`);
+        }
+    }
+
     public compile(
         jobId: string,
         job: CompileJobInfo,
@@ -395,26 +425,7 @@ export class Ets2panda {
 
             if (job.jobType & CompileJobType.DECL) {
                 statsRecorder.record(formEvent(Ets2pandaEvent.DECLGEN));
-                const contents = job.contentType === JobContentType.CLUSTER
-                    ? job.content as FileInfo[]
-                    : [job.content as FileInfo];
-                for (const fi of contents) {
-                    // emit declarations based on relative location of the file in a project,
-                    // since es2panda doesn't know about ohos modules right now
-                    const relative: string = changeFileExtension(
-                        path.relative(job.moduleRoot, fi.input),
-                        DECL_ETS_SUFFIX
-                    )
-                    const declEtsOutputPath: string = path.resolve(
-                        this.declgenV2OutDir,
-                        relative
-                    )
-                    ensurePathExists(declEtsOutputPath);
-                    // .etscache files are generated separately from .abc file right now
-                    unlinkSync(declEtsOutputPath);
-                    arkts.generateStaticDeclarationsFromContext(declEtsOutputPath);
-                    this.logger.printInfo(`[Ets2panda] Generated 1.2 decl file for ${fi.input}`)
-                }
+                this.emitStaticDeclarations(job);
                 if (ENABLE_DECLARATION_BARRIER) {
                     declGenCb?.();
                 }

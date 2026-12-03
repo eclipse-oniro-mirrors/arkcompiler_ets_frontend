@@ -30,7 +30,7 @@ E2E always requires `npm run build` first (demo scripts invoke `node ./dist/entr
 
 ## 2. Jest traps
 
-- `jest.config.js` `testMatch` is a **whitelist** of 11 directories under `test/ut`. `ut_test` runs only those 19 suites; anything else under `test/ut` is **silently skipped** — `npx jest test/ut/initTest` fails with `No tests found` for non-whitelisted paths.
+- `jest.config.js` `testMatch` is a **whitelist** of 11 directories under `test/ut`. `ut_test` runs only those 21 suites; anything else under `test/ut` is **silently skipped** — `npx jest test/ut/initTest` fails with `No tests found` for non-whitelisted paths.
 - Currently outside the whitelist (8 files): `build_framework_modeTest`, `compile_WorkerTest`, `declgen_workerTest`, `initTest`, `plugins_driverTest`, `process_build_configTest`, `utilsTest`, `safeRealpath.test.ts`. `npm run build_system_Utest` overrides `testMatch` to run all 27; 7 of these currently fail (stale tests — e.g. `init_koala_modules.test.ts` no longer compiles against the current `BuildConfig`).
 - A new test directory under `test/ut` must be added to `jest.config.js` `testMatch`, otherwise it never runs.
 - Coverage is always on (`collectCoverage: true`); reports are written to `dist/coverage`.
