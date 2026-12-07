@@ -7,7 +7,7 @@ Path setup and validation: `docs/knowledge/Build_Environment.md` (repository-rel
 
 
 > Document version: v1.0
-> Last updated: 2026-06-01
+> Last updated: 2026-12-07
 > Scope: **Default document for all ets2panda parser, checker, varbinder, lowering, and compiler core tasks.** Covers IR (AST nodes), Lexer, Parser, VarBinder, Checker, Lowering, Compiler Core — per-stage hard boundaries, key constraints, anti-patterns, and code/test anchors.
 > NOT covered: `es2panda` dynamic path (see `docs/knowledge/ES2Panda_Knowledge_Base.md`); `runtime_core/`; AST Verifier (see `docs/knowledge/ets2panda/AST_Verifier_Knowledge_Base.md`); Public API (see `docs/knowledge/ets2panda/Public_Knowledge_Base.md`); LSP; DeclGen; Driver; Linter.
 > Read before modifying: `AGENTS.md`, `ets2panda/AGENTS.md`, and the per-stage `AGENTS.md` under each modified directory.
@@ -141,6 +141,7 @@ Role: The ONLY stage permitted to mutate AST structure. Desugars language featur
 | New `.cpp` MUST register in both CMakeLists.txt and BUILD.gn | Missing one = build break on the other system |
 | Do NOT reorder phases without explicit task requirement | Requires full upstream/downstream dependency understanding |
 | `CreateFormatted*` placeholders (`@@I`/`@@T`/`@@E`) must match variadic arg types and counts | Mismatch = nullptr or crash |
+| Constant folding versus runtime access in lowering MUST account for current-output ownership and incremental reload | For enum member reads, use the emission-aware `ShouldInlineEnumValue` / `EnumIsCompiledInCurrentBuild` decision rather than declaration-kind or `ModuleKind` heuristics |
 
 ### 6. Compiler Core
 
