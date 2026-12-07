@@ -7,7 +7,7 @@ Path setup and validation: `docs/knowledge/Build_Environment.md` (repository-rel
 
 
 > [!NOTE]
-> Version: v2.1 | Updated: 2026-06-03
+> Version: v2.2 | Updated: 2026-12-07
 > Scope: all project-specific knowledge for the `es2panda` dynamic compilation route
 > Repo index: `arkcompiler/ets_frontend/es2panda/AGENTS.md` and per-subdirectory `AGENTS.md`
 
@@ -62,7 +62,8 @@ Optional paths:
 - `--compile-context-info` accepts a JSON file with: compile entries, HSP package names, version info, replace records
 - Hot-reload/patch modes: `--generate-patch` / `--hot-reload` / `--cold-reload` / `--cold-fix` + `--input-symbol-table`
 - `CheckMergeModeConsistency()` validates merge/non-merge consistency
-- `RemoveRedundantRecord()` optional optimization step
+- `RemoveRedundantRecord()` optional optimization step (`--remove-redundant-file` on ABC input with compile entries, `Options::NeedRemoveRedundantRecord()`): `Helpers::RemoveProgramsRedundantData()` (`es2panda/util/helpers.cpp`) erases programs whose records are absent from `resolvedDepsRelation`
+- `RemoveProgramsRedundantData()` must preserve built-in annotation records (`_ESSlotNumberAnnotation` / `_ESExpectedPropertyCountAnnotation` / `_ESConcurrentModuleRequestsAnnotation`, constants in the companion `runtime_core` repo `abc2program/common/abc_file_utils.h`): they have empty `field_list`, never enter `resolvedDepsRelation`, yet runtime relies on them — detect by combining `RecordNotGeneratedFromBytecode()` (map key contains the `abcName|recordName` separator) with `IsInnerAnnotationRecordName()` on `record_table.begin()->first`; record name or `ACC_ANNOTATION` alone cannot discriminate user-defined annotation records
 - Control flow: `main()` → `Options::Parse()` → `Compiler::CompileFiles()` → parallel compile → `DepsRelationResolver::Resolve()` → `EmitFileQueue` → `.abc`
 
 ---
