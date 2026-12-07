@@ -21,6 +21,8 @@ import type { ArkTSConfigRule, GenerationContext } from './arktsconfigRule';
 import { createRuleOutput, type RuleOutput } from './ruleOutput';
 
 const ETS_DECLARATION_SUFFIX = '.d.ets';
+const ATS_DECLARATION_SUFFIX = '.d.ats';
+const DECLARATION_SUFFIX: readonly string[] = [ ETS_DECLARATION_SUFFIX, ATS_DECLARATION_SUFFIX];
 const INTEROP_API_PREFIXES = 'ohos|system|kit|arkts';
 const NATIVE_MODULES = new Set([
   'system.app',
@@ -41,7 +43,7 @@ export class InteropSdkRule implements ArkTSConfigRule {
         continue;
       }
       const prefix = path.basename(sdkPath) === 'component' ? 'component/' : 'dynamic/';
-      for (const filePath of await collectFiles(sdkPath, (candidate) => candidate.endsWith(ETS_DECLARATION_SUFFIX))) {
+      for (const filePath of await collectFiles(sdkPath, (candidate) => DECLARATION_SUFFIX.some((suffix) => candidate.endsWith(suffix)))) {
         const [key, item] = this.createDependency(sdkPath, filePath, prefix);
         output.dependencies.set(key, item);
       }
@@ -73,7 +75,7 @@ export class InteropSdkRule implements ArkTSConfigRule {
     const relativePath = path.relative(sdkPath, filePath);
     const parts = relativePath.split(path.sep);
     const fileName = parts.at(-1) ?? '';
-    const basename = fileName.slice(0, -ETS_DECLARATION_SUFFIX.length);
+    const basename = fileName.endsWith(ATS_DECLARATION_SUFFIX) ? fileName.slice(0, -ATS_DECLARATION_SUFFIX.length) : fileName.slice(0, -ETS_DECLARATION_SUFFIX.length);
     const runtimeApiIndex = parts.findIndex((part, index) => part === 'arkui' && parts[index + 1] === 'runtime-api');
     const separator = this.isInteropApiFile(fileName) ? '.' : '/';
     const relativeDirectory = runtimeApiIndex === -1 ? parts.slice(0, -1).join(separator) : '';
@@ -90,7 +92,7 @@ export class InteropSdkRule implements ArkTSConfigRule {
   }
 
   private isInteropApiFile(fileName: string): boolean {
-    return new RegExp(`^@(${INTEROP_API_PREFIXES})\\..+\\.d\\.ets$`, 'i').test(fileName);
+    return new RegExp(`^@(${INTEROP_API_PREFIXES})\\..+\\.d\\.(ets|ats)$`, 'i').test(fileName);
   }
 
   private getOhmUrlByApi(api: string): string {

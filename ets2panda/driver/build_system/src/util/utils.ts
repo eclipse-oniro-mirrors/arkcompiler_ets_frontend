@@ -22,6 +22,7 @@ import {
     ARKTS_MODULE_NAME,
     ATS_SUFFIX,
     DECL_ETS_SUFFIX,
+    DECL_ATS_SUFFIX,
     ETSCACHE_SUFFIX,
     LANGUAGE_VERSION,
     NATIVE_MODULE,
@@ -185,9 +186,11 @@ export function safeRealpath(path: string): string {
 
 export function getInteropFilePathByApi(apiName: string, interopSDKPath: Set<string>): string {
     for (const sdkPath of interopSDKPath) {
-        const modulePath = path.resolve(sdkPath, apiName + DECL_ETS_SUFFIX);
-        if (fs.existsSync(modulePath)) {
-            return modulePath;
+        for (const suffix of [DECL_ETS_SUFFIX, DECL_ATS_SUFFIX]) {
+            const modulePath = path.resolve(sdkPath, apiName + suffix);
+            if (fs.existsSync(modulePath)) {
+                return modulePath;
+            }
         }
     }
     return '';
