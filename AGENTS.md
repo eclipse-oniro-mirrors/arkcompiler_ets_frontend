@@ -36,7 +36,7 @@ Before editing, state the compiler route (`es2panda`, `ets2panda`, or repo-level
 | Task | Read first | Source starting point |
 |---|---|---|
 | Dynamic parsing/binding/TS transformation | `docs/knowledge/ES2Panda_Knowledge_Base.md` | `es2panda/es2panda.cpp`, `es2panda/parser/` |
-| Dynamic bytecode, patch, reload | `docs/knowledge/ES2Panda_Knowledge_Base.md` | `es2panda/compiler/`, `es2panda/util/patchFix.cpp` |
+| Dynamic bytecode, patch, reload, ABC redundant-data pruning / annotation record retention | `docs/knowledge/ES2Panda_Knowledge_Base.md` | `es2panda/compiler/`, `es2panda/util/patchFix.cpp`, `es2panda/util/helpers.cpp` |
 | Static parsing and scopes | `docs/knowledge/ets2panda/Static_Frontend_Knowledge_Base.md` | `ets2panda/parser/`, `ets2panda/varbinder/` |
 | Static checker and type relations | `docs/knowledge/ets2panda/Static_Frontend_Knowledge_Base.md` | `ets2panda/checker/` |
 | AST and static lowering/codegen | `docs/knowledge/ets2panda/Static_Frontend_Knowledge_Base.md` | `ets2panda/ir/`, `ets2panda/compiler/` |
