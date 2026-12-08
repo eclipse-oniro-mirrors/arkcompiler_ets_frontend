@@ -370,9 +370,16 @@ ir::Statement *ETSParser::ParseInitModuleStatement()
         LogError(diagnostic::ONLY_STRING_LITERAL_IN_INIT_MODULE, {}, expr->Start());
         return AllocBrokenStatement(startLoc);
     }
+    auto *modulePath = expr->Arguments().front()->AsStringLiteral();
+    if (GetImportPathManager()->ShouldRejectInternalImport(GetProgram(), modulePath->Str())) {
+        LogError(diagnostic::IMPORT_CANT_FIND_PREFIX,
+                 util::DiagnosticMessageParams {modulePath->Str(),
+                                                util::StringView(GetImportPathManager()->ArkTSConfig().ConfigPath())},
+                 modulePath->Start());
+        return AllocBrokenStatement(startLoc);
+    }
     // In order to build relationship between the current program and initModule program.
-    GetImportPathManager()->GatherImportInfo(const_cast<parser::Program *>(GetContext().GetProgram()),
-                                             expr->Arguments().front()->AsStringLiteral());
+    GetImportPathManager()->GatherImportInfo(const_cast<parser::Program *>(GetContext().GetProgram()), modulePath);
     auto initModuleStatement = AllocNode<ir::ExpressionStatement>(expr);
     ConsumeSemicolon(initModuleStatement);
     return initModuleStatement;
