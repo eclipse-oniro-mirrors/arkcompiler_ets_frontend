@@ -27,8 +27,6 @@ import { BytecodeObfuscationConfig } from './obfuscation_bytecode_config';
 
 const ALL_NAME_CACHE_FILE_NAME = '_$AllNameCache.json';
 const NAME_CACHE_FILE_EXT = '.json';
-const ETS_SUFFIX = '.ets';
-const D_ETS_SUFFIX = '.d.ets';
 
 function getNameCachePath(obfPath: string, dirName: string): string {
     const grandParentDir = path.dirname(path.dirname(obfPath));
@@ -40,18 +38,11 @@ function getNameCachePath(obfPath: string, dirName: string): string {
 }
 
 /**
- * Extract the source-file stem (basename without .ets / .d.ets) used to match
+ * Extract the source-file stem (basename without .ats / .ets / .d.ats / .d.ets) used to match
  * the per-file name-cache JSON files produced by declgen.
  */
 function getSourceFileStem(sourceFile: string): string {
-    const base = path.basename(sourceFile);
-    if (base.endsWith(D_ETS_SUFFIX)) {
-        return base.slice(0, -D_ETS_SUFFIX.length);
-    }
-    if (base.endsWith(ETS_SUFFIX)) {
-        return base.slice(0, -ETS_SUFFIX.length);
-    }
-    return base;
+    return path.basename(sourceFile).replace(/(\.d)?\.(ats|ets)$/, '');
 }
 
 /**

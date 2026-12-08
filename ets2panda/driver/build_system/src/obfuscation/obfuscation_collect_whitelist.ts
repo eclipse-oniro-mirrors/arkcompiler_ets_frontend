@@ -29,7 +29,7 @@ export class SdkApiCollect {
             const fullPath = path.join(dirPath, entry.name);
             if (entry.isDirectory()) {
                 files = [...files, ...this.readAllFiles(fullPath)];
-            } else if (entry.isFile() && (entry.name.endsWith('.d.ets') || entry.name.endsWith('.d.ts'))) {
+            } else if (entry.isFile() && /\.d\.(ats|ets|ts)$/.test(entry.name)) {
                 files.push(fullPath);
             }
         }
@@ -40,11 +40,11 @@ export class SdkApiCollect {
         let namespacePath = '';
         if (filePath.startsWith(apiPath)) {
             let relativePath = path.relative(apiPath, filePath);
-            relativePath = relativePath.replace(/\.(d\.ets|d\.ts)$/, '');
+            relativePath = relativePath.replace(/\.d\.(ats|ets|ts)$/, '');
             namespacePath = relativePath.replace(/[\/\\]/g, '.');
         } else {
             namespacePath = path.relative(apiPath, filePath);
-            namespacePath = namespacePath.replace(/\.(d\.ets|d\.ts)$/, '');
+            namespacePath = namespacePath.replace(/\.d\.(ats|ets|ts)$/, '');
             namespacePath = namespacePath.replace(/[\/\\]/g, '.');
         }
         if (namespacePath.startsWith('@')) {
@@ -298,19 +298,20 @@ function readAbilityComplexParts(buildConfig: BuildConfig, moduleJson: ModuleJso
 
 function setAbilityFile(moduleJson: ModuleJsonConfig, entryPageKey: string, projectAbilityPath: string): string[] {
     let result: string[] = [];
-    entryPageKey = toUnixPath(entryPageKey.replace(/^\.\/ets\//, './').replace(/\.ts$/, '').replace(/\.ets$/, ''));
+    entryPageKey = toUnixPath(entryPageKey.replace(/^\.\/ets\//, './').replace(/\.(ats|ets|ts)$/, ''));
     if (fs.existsSync(projectAbilityPath)) {
         result.push(entryPageKey);
     } else {
         const etsPath = projectAbilityPath + '.ets';
         const tsPath = projectAbilityPath + '.ts';
-        if (fs.existsSync(etsPath) || fs.existsSync(tsPath)) {
+        const atsPath = projectAbilityPath + '.ats';
+        if (fs.existsSync(etsPath) || fs.existsSync(tsPath) || fs.existsSync(atsPath)) {
             if (moduleJson.module?.packageName && moduleJson.module.name && entryPageKey.startsWith(moduleJson.module.name)){
                 entryPageKey = entryPageKey.replace(moduleJson.module.name, moduleJson.module.packageName);
             }
             result.push(entryPageKey);
         } else {
-            const projectAbilityDeclFilePath = projectAbilityPath.replace(/\.ts$/, '.d.ts').replace(/\.ets$/, '.d.ets');
+            const projectAbilityDeclFilePath = projectAbilityPath.replace(/\.(ats|ets|ts)$/, '.d.$1');
             Logger.getInstance().printWarn(`srcEntry file '${projectAbilityDeclFilePath.replace(/\\/g, '/')}' does not exist`);
         }
     }
