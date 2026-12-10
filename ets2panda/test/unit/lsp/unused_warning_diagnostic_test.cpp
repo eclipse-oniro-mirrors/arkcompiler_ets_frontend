@@ -368,6 +368,33 @@ TEST_F(LSPUnusedWarningDiagnosticTests, ReportsUnusedTopLevelAndTypeDeclarations
                                      });
 }
 
+TEST_F(LSPUnusedWarningDiagnosticTests, MarksTopLevelFunctionCalledFromClass)
+{
+    constexpr char source[] = R"(
+function usedFunction(value: string): string {
+    return value
+}
+
+function unusedFunction(): void {}
+
+export class Caller {
+    private unusedFunction(): void {}
+
+    call(): string {
+        this.unusedFunction()
+        return usedFunction("hello")
+    }
+}
+)";
+    const auto diagnostics = GetSemanticDiagnostics("unused_top_level_function_call.ets", source);
+
+    ExpectDiagnostics(diagnostics, {"'unusedFunction' is never used"});
+    ExpectNoDiagnostics(diagnostics, {"'usedFunction' is never used"});
+    ASSERT_EQ(diagnostics.diagnostic.size(), 1U);
+    constexpr unsigned unusedFunctionLine = 6;
+    EXPECT_EQ(diagnostics.diagnostic.front().range_.start.line_, unusedFunctionLine);
+}
+
 TEST_F(LSPUnusedWarningDiagnosticTests, ReportsUnusedPrivateMembersWithScopedNames)
 {
     const auto diagnostics = GetSemanticDiagnostics("unused_private_members.ets", PRIVATE_MEMBERS_SOURCE);

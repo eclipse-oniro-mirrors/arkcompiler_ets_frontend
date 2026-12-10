@@ -98,6 +98,8 @@ import { ArkTSConfigGenerator } from '../common/arkTSConfigGenerator'
 
 const ets2pandaCmdPrefix = ['-', '--extension', 'ets', '--arktsconfig'];
 const LSP_OPTIONS = ['--unused-vars-analyzer'];
+// The native node-info lookup treats -1 as a request for the target module's anchor.
+const MODULE_DEFINITION_POSITION = -1;
 
 // Keep in sync with the C++ side: GetNodeInfoHandlers (node_matchers.cpp) decides which
 // node kinds the extractor emits, and IsNodeInfoSymbolKind (api.cpp) gates them; a kind
@@ -1455,7 +1457,8 @@ export class Lsp {
       }
       const ptr = global.es2panda._getDefinitionAtPosition(fileCache.fileContext, codePointOffset);
       const result = new LspDefinitionData(ptr);
-      const nodeInfo = this.getNodeInfos(filename, result.fileName, result.start);
+      const nodeInfoPosition = result.start === 0 && result.length === 0 ? MODULE_DEFINITION_POSITION : result.start;
+      const nodeInfo = this.getNodeInfos(filename, result.fileName, nodeInfoPosition, fileCache.fileContext);
       if (nodeInfo !== undefined && nodeInfo.length > 0) {
         result.nodeInfos = nodeInfo;
       }
@@ -2311,8 +2314,29 @@ export class Lsp {
     }
   }
 
+  private isDeclNodeInfoPathUnderDirectory(directory: string | undefined, fileName: string): boolean {
+    if (!directory) {
+      return false;
+    }
+    if (this.isPathUnderDirectory(directory, fileName)) {
+      return true;
+    }
+    if (!fileName.endsWith(DECL_ETS_SUFFIX)) {
+      return false;
+    }
+    try {
+      return this.isPathUnderDirectory(fs.realpathSync(directory), fs.realpathSync(fileName));
+    } catch {
+      return false;
+    }
+  }
+
   private isDeclNodeInfoTarget(paramFileName: String, fileName: String): boolean {
-    if (this.isDynamicDeclFile(fileName.valueOf())) {
+    const targetPath = fileName.valueOf();
+    if (!targetPath) {
+      return false;
+    }
+    if (this.isDynamicDeclFile(targetPath)) {
       return true;
     }
     const moduleInfo = this.getModuleInfo(paramFileName.valueOf());
@@ -2323,32 +2347,36 @@ export class Lsp {
       : Object.values(this.buildConfigs ?? {});
     return buildConfigs.some((buildConfig) => {
       const matchesDeclgenOutDir =
-        Boolean(buildConfig?.declgenOutDir) &&
-        fileName.endsWith(DECL_ETS_SUFFIX) &&
-        this.isPathUnderDirectory(buildConfig.declgenOutDir, fileName.valueOf());
-      const matchesInteropApiPath =
-        Boolean(buildConfig?.interopApiPath) &&
-        this.isPathUnderDirectory(buildConfig.interopApiPath!, fileName.valueOf());
-      return matchesDeclgenOutDir || matchesInteropApiPath;
+        targetPath.endsWith(DECL_ETS_SUFFIX) &&
+        this.isDeclNodeInfoPathUnderDirectory(buildConfig?.declgenOutDir, targetPath);
+      return matchesDeclgenOutDir || this.isDeclNodeInfoPathUnderDirectory(buildConfig?.interopApiPath, targetPath);
     });
   }
 
-  private decodeNodeInfosFromContext(ctx: KPointer, fileName: String, start: number): LspNodeInfo[] {
-    const ptr = global.es2panda._getNodeInfosByDefinitionData(ctx, fileName, start);
+  private decodeNodeInfosFromContext(ctx: KPointer, fileName: String, position: number): LspNodeInfo[] {
+    const ptr = global.es2panda._getNodeInfosByDefinitionData(ctx, fileName, position);
     return new NativePtrDecoder().decode(ptr).map((elPeer: KNativePointer) => {
       return new LspNodeInfo(elPeer);
     });
   }
 
-  private getNodeInfos(paramFileName: String, fileName: String, start: number): LspNodeInfo[] | undefined {
+  private getNodeInfos(
+    paramFileName: String,
+    fileName: String,
+    position: number,
+    definitionContext?: KNativePointer
+  ): LspNodeInfo[] | undefined {
     const perfScope = this.enablePerfMetric ? new PerfMetricScope('getNodeInfos', this.perfMetricLogFilePath) : undefined;
     let nodeInfos: LspNodeInfo[] = [];
     if (this.isDeclNodeInfoTarget(paramFileName, fileName)) {
       const resolvedParamFileName = this.normalizeDriveLetter(path.resolve(paramFileName.valueOf()));
-      const fileCache = this.filesMap?.get(resolvedParamFileName) ?? this.filesMap?.get(this.normalizeDriveLetter(paramFileName.valueOf()));
-      if (fileCache) {
+      const context =
+        definitionContext ??
+        this.filesMap?.get(resolvedParamFileName)?.fileContext ??
+        this.filesMap?.get(this.normalizeDriveLetter(paramFileName.valueOf()))?.fileContext;
+      if (context) {
         try {
-          nodeInfos = this.decodeNodeInfosFromContext(fileCache.fileContext, fileName, start);
+          nodeInfos = this.decodeNodeInfosFromContext(context, fileName, position);
         } catch (error) {
           logger.error('failed to getNodeInfos by fileCache', error);
           return;
@@ -2358,7 +2386,7 @@ export class Lsp {
           this.createContextByArkTsConfigPriority(fileName, true, undefined, true) ?? [];
         if (!declFileCfg || !declFileCtx) { return; }
         try {
-          nodeInfos = this.decodeNodeInfosFromContext(declFileCtx, fileName, start);
+          nodeInfos = this.decodeNodeInfosFromContext(declFileCtx, fileName, position);
         } catch (error) {
           logger.error('failed to getNodeInfos', error);
           return;

@@ -119,10 +119,8 @@ export class ArkTSConfigGenerator {
       if (stat.isFile() && !isAllowedFile) {
         continue;
       }
-      // The SDK api directory mixes legacy category subdirectories (ability/,
-      // application/, ...) with the importable '@' prefixed declarations; only the
-      // latter are addressable through the module syntax ('@ohos.xxx' /
-      // 'dynamic@ohos.xxx'), the rest must not be collected.
+      // Skip legacy categories alongside '@'-prefixed SDK modules. The @internal
+      // namespace has importable descendants such as @internal/full/global.
       if (onlyApiFiles && !item.startsWith('@')) {
         continue;
       }
@@ -159,7 +157,7 @@ export class ArkTSConfigGenerator {
           isCurrentDirExcluded || isExcludedDir,
           allowedExtensions,
           collectKitsFile,
-          onlyApiFiles
+          onlyApiFiles && newRelativePath !== '@internal'
         );
       }
     }

@@ -45,9 +45,14 @@ describe('getReferencesAtPositionTest', () => {
     const fullFileName = String(references.fileName.valueOf());
     if (expected.identifier !== undefined) {
       const source = fs.readFileSync(fullFileName, 'utf8');
+      const lfSource = source.replace(/\r\n/g, '\n');
+      const { start, length } = references;
       expect(path.basename(fullFileName)).toBe(expected.fileName);
-      expect(source.substring(references.start, references.start + references.length)).toBe(expected.identifier);
-      expect(source.charAt(references.start + references.length)).toBe('(');
+      // The SDK declaration index may preserve CRLF or use LF, depending on how the file was loaded.
+      expect([
+        source.substring(start, start + length + 1),
+        lfSource.substring(start, start + length + 1)
+      ]).toContain(`${expected.identifier}(`);
       return;
     }
     references.fileName = path.basename(references.fileName);

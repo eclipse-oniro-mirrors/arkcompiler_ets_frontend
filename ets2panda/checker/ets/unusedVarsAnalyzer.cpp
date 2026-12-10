@@ -463,6 +463,21 @@ static bool IsGlobalMethodDefinition(const ir::AstNode *const node)
            node->Parent()->IsClassDefinition() && node->Parent()->AsClassDefinition()->IsGlobal();
 }
 
+static const varbinder::Variable *GetGlobalMethodDeclarationVariable(const varbinder::Variable *variable)
+{
+    if (variable == nullptr || variable->Declaration() == nullptr) {
+        return nullptr;
+    }
+
+    const auto *const node = variable->Declaration()->Node();
+    if (!IsGlobalMethodDefinition(node)) {
+        return nullptr;
+    }
+
+    const auto *const ident = node->AsClassElement()->Id();
+    return ident != nullptr ? ident->Variable() : nullptr;
+}
+
 void UnusedVarsAnalyzer::CollectBindingIdentifiers(const ir::AstNode *const node, const DeclarationKind kind,
                                                    const ir::AstNode *const declNode)
 {
@@ -765,6 +780,13 @@ void UnusedVarsAnalyzer::TryMarkReference(const ir::Identifier *const ident)
     const auto *const variable = ResolveReferenceVariable(ident);
     if (variable != nullptr && declarations_.find(variable) != declarations_.end()) {
         references_.insert(variable);
+        return;
+    }
+
+    // ArkUI builder calls can have a distinct binding to the same global method declaration.
+    const auto *const globalMethodVariable = GetGlobalMethodDeclarationVariable(variable);
+    if (globalMethodVariable != nullptr && declarations_.find(globalMethodVariable) != declarations_.end()) {
+        references_.insert(globalMethodVariable);
         return;
     }
 

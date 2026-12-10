@@ -14,9 +14,10 @@
  */
 
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import { AstNodeType, LspCompletionInfo, LspDiagsNode } from '../../src';
-import { getLsp, getLspWithUi, getRealPath } from '../utils';
+import { getLsp, getLspWithUi, getMultiModuleLsp, getRealPath } from '../utils';
 
 describe('importDynamicSdkTest', () => {
   const moduleName: string = 'importDynamicSdk';
@@ -260,6 +261,83 @@ describe('importDynamicSdkTest', () => {
       expect(closest).toMatchObject({ message: item.message, range: item.range });
     });
   }
+
+  const dynamicSdkRegression = process.env.SKIP_UI_PLUGINS ? test.skip : test;
+  dynamicSdkRegression('Dynamic SDK file and symbol jumps return the correct node infos across modules', () => {
+    const projectName = 'importDynamicSdkCanIUse';
+    const fileName = getRealPath(projectName, 'Index.ets');
+    const source = fs.readFileSync(fileName, 'utf-8');
+    const interopApiPath = path.resolve(process.env.DYNAMIC_SDK_INTEROP_PATH ?? 'test/fixtures/dynamic-sdk/interop');
+    const declarationFile = path.join(interopApiPath, 'api', '@internal', 'full', 'global.d.ets');
+    const routerDeclarationFile = path.join(interopApiPath, 'api', '@ohos.router.d.ets');
+    const cacheDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lsp-can-i-use-'));
+    const otherModule = path.join(cacheDir, 'other');
+    const otherFile = path.join(otherModule, 'Index.ets');
+    const otherSource = "'use static';\nexport const value = 1;\n";
+    const originalArkTsConfig = process.env.ARKTSCONFIG;
+    let lsp: ReturnType<typeof getLsp> | undefined;
+    try {
+      // This test needs the generated module config with the fixture's Dynamic SDK dependency.
+      delete process.env.ARKTSCONFIG;
+      fs.mkdirSync(otherModule);
+      fs.writeFileSync(otherFile, otherSource);
+      lsp = getMultiModuleLsp(
+        projectName,
+        [
+          { name: 'entry', moduleType: 'har', srcPath: '.' },
+          { name: 'other', moduleType: 'har', srcPath: otherModule }
+        ],
+        [],
+        { interopApiPath, cacheDir, declgenOutDir: path.join(cacheDir, 'declgen') }
+      );
+      expect(lsp.getSemanticDiagnostics(fileName)?.diagnostics.map(({ message }) => message)).toEqual([]);
+      expect(lsp.getSyntacticDiagnostics(fileName)?.diagnostics.map(({ message }) => message)).toEqual([]);
+
+      const moduleTargets = [
+        [source.indexOf('dynamic@ohos.router'), routerDeclarationFile],
+        [source.indexOf('dynamic@internal/full/global'), declarationFile],
+        [source.indexOf('globalSdk'), declarationFile],
+        [source.indexOf('globalSdk.'), declarationFile],
+        [source.indexOf('globalExports'), declarationFile],
+        [source.indexOf('dynamic@internal/full/global', source.indexOf('globalExports')), declarationFile],
+        [source.lastIndexOf('dynamic@internal/full/global'), declarationFile],
+        [source.lastIndexOf('dynamic@ohos.router'), routerDeclarationFile]
+      ] as const;
+      const expectModuleDefinition = (offset: number, targetPath: string): void => {
+        const moduleDefinition = lsp?.getDefinitionAtPosition(fileName, offset);
+        const modulePath = moduleDefinition?.fileName.valueOf();
+        expect(modulePath && fs.realpathSync(modulePath)).toBe(fs.realpathSync(targetPath));
+        expect(moduleDefinition).toMatchObject({ start: 0, length: 0 });
+        expect(moduleDefinition?.nodeInfos?.map(({ name, kind }) => ({ name, kind }))).toEqual([
+          { name: 'ETSGLOBAL', kind: AstNodeType.CLASS_DECLARATION }
+        ]);
+      };
+      for (const [offset, targetPath] of moduleTargets) {
+        expectModuleDefinition(offset, targetPath);
+      }
+
+      const definition = lsp.getDefinitionAtPosition(fileName, source.lastIndexOf('canIUse('));
+      const definitionPath = definition?.fileName.valueOf();
+      expect(definitionPath && fs.realpathSync(definitionPath)).toBe(fs.realpathSync(declarationFile));
+      expect(definition?.length).toBe('canIUse'.length);
+      expect(definition?.nodeInfos?.map(({ name, kind, paramNumber }) => ({ name, kind, paramNumber }))).toEqual([
+        { name: 'ETSGLOBAL', kind: AstNodeType.CLASS_DECLARATION },
+        { name: 'canIUse', kind: AstNodeType.METHOD_DEFINITION, paramNumber: 1 }
+      ]);
+
+      // One cross-module query exercises the temporary context path.
+      lsp.modifyFilesMap(otherFile, { newDoc: otherSource });
+      expectModuleDefinition(source.indexOf('globalExports'), declarationFile);
+    } finally {
+      if (originalArkTsConfig === undefined) {
+        delete process.env.ARKTSCONFIG;
+      } else {
+        process.env.ARKTSCONFIG = originalArkTsConfig;
+      }
+      lsp?.dispose();
+      fs.rmSync(cacheDir, { recursive: true, force: true });
+    }
+  });
 
   describe('No UI Plugins', () => {
     // These cases build the AST cache (initAstCache), which resolves the fixture's
