@@ -1204,10 +1204,17 @@ describe('ArkTSConfigGenerator - System SDK Processing', () => {
     });
 
     describe('Dynamic SDK Path Processing', () => {
-        test('should process files from interopSDKPaths', () => {
+        test('should process nested .d.ats API files from interopSDKPaths', () => {
             (fs.existsSync as jest.Mock).mockReturnValue(true);
-            (fs.readdirSync as jest.Mock).mockReturnValue(['@ohos.test.d.ets']);
-            (fs.statSync as jest.Mock).mockReturnValue({ isFile: () => true, isDirectory: () => false });
+            (fs.readdirSync as jest.Mock).mockImplementation((dir: string) => {
+                if (dir === '/interop/sdk') return ['subdir'];
+                if (dir === path.join('/interop/sdk', 'subdir')) return ['@ohos.test.d.ats'];
+                return [];
+            });
+            (fs.statSync as jest.Mock).mockImplementation((p: string) => ({
+                isFile: () => p.endsWith('.d.ats'),
+                isDirectory: () => p === path.join('/interop/sdk', 'subdir')
+            }));
 
             const config = createMockBuildConfig({
                 interopSDKPaths: new Set(['/interop/sdk'])
@@ -1217,7 +1224,12 @@ describe('ArkTSConfigGenerator - System SDK Processing', () => {
 
             const result = generator.generateArkTSConfigFile(moduleInfo, false);
 
-            expect(result.dependencies['dynamic/@ohos.test']).toBeDefined();
+            expect(result.dependencies['dynamic/subdir.@ohos.test']).toEqual({
+                language: 'js',
+                path: path.join('/interop/sdk', 'subdir', '@ohos.test.d.ats'),
+                ohmUrl: 'ohos.test',
+                alias: ['subdir.@ohos.test', 'dynamicsubdir.@ohos.test']
+            });
         });
 
         test('should skip kits folder', () => {

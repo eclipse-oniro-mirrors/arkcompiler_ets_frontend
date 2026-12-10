@@ -106,6 +106,10 @@ describe('arktsconfig stage', () => {
       ),
       fs.writeFile(path.join(externalApiPath, 'ignored.ets'), 'export const ignored = true;\n'),
       fs.writeFile(path.join(interopSdkPath, 'api', '@ohos.storage.d.ets'), 'export declare const storage: string;\n'),
+      fs.writeFile(
+        path.join(interopSdkPath, 'api', 'subdir', '@ohos.test.d.ats'),
+        'export declare const test: string;\n',
+      ),
       fs.writeFile(path.join(interopSdkPath, 'api', '@system.router.d.ets'), 'export declare const router: string;\n'),
       fs.writeFile(
         path.join(interopSdkPath, 'api', 'subdir', 'normal.d.ets'),
@@ -277,6 +281,12 @@ describe('arktsconfig stage', () => {
       path: path.join(interopSdkPath, 'api', '@ohos.storage.d.ets'),
       ohmUrl: '@ohos:storage',
       alias: ['@ohos.storage', 'dynamic@ohos.storage'],
+    });
+    expect(config.compilerOptions.dependencies['dynamic/subdir.@ohos.test']).toEqual({
+      language: 'js',
+      path: path.join(interopSdkPath, 'api', 'subdir', '@ohos.test.d.ats'),
+      ohmUrl: '@ohos:test',
+      alias: ['subdir.@ohos.test', 'dynamicsubdir.@ohos.test'],
     });
     expect(config.compilerOptions.dependencies['dynamic/@system.router']).toEqual({
       language: 'js',

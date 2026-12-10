@@ -53,6 +53,8 @@ import {
     LANGUAGE_VERSION,
     SYSTEM_SDK_PATH_FROM_SDK,
     sdkConfigPrefix,
+    DECL_ETS_SUFFIX,
+    DECL_ATS_SUFFIX
 } from '../pre_define';
 
 export class ArkTSConfig {
@@ -751,7 +753,7 @@ export class ArkTSConfigGenerator {
         dependencySection: Record<string, DependencyItem>,
         prefix: string = ''
     ): void {
-        const allowedExtensions = ['.d.ets'];
+        const allowedExtensions = [DECL_ATS_SUFFIX, DECL_ETS_SUFFIX];
         const items = fs.readdirSync(currentDir);
 
         for (const item of items) {
@@ -794,7 +796,7 @@ export class ArkTSConfigGenerator {
     }
 
     private isValidAPIFile(fileName: string): boolean {
-        const pattern = new RegExp(`^@(${sdkConfigPrefix})\\..+\\.d\\.ets$`, 'i');
+        const pattern = new RegExp(`^@(${sdkConfigPrefix})\\..+\\.d\\.(ets|ats)$`, 'i');
         return pattern.test(fileName);
     }
 
@@ -824,7 +826,8 @@ export class ArkTSConfigGenerator {
             separator = '/'
         }
 
-        const baseName = path.basename(fileName, '.d.ets');
+        const declSuffix = fileName.endsWith(DECL_ATS_SUFFIX) ? DECL_ATS_SUFFIX : DECL_ETS_SUFFIX;
+        const baseName = path.basename(fileName, declSuffix);
         const normalizedRelativePath = relativePath.replace(/\//g, separator);
         const key = this.buildDynamicKey(baseName, normalizedRelativePath, isExcludedDir, separator);
 

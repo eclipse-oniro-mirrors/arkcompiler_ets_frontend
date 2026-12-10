@@ -95,6 +95,10 @@ describe('ArkTS config builder', () => {
       'export declare const storage: string;\n',
     );
     fs.writeFileSync(
+      path.join(interopApiPath, 'api', 'subdir', '@ohos.test.d.ats'),
+      'export declare const test: string;\n',
+    );
+    fs.writeFileSync(
       path.join(interopApiPath, 'api', '@system.router.d.ets'),
       'export declare const router: string;\n',
     );
@@ -267,6 +271,12 @@ describe('ArkTS config builder', () => {
       path: path.join(interopApiPath, 'api', '@ohos.storage.d.ets'),
       ohmUrl: '@ohos:storage',
       alias: ['@ohos.storage', 'dynamic@ohos.storage'],
+    });
+    expect(config.compilerOptions.dependencies['dynamic/subdir.@ohos.test']).toEqual({
+      language: 'js',
+      path: path.join(interopApiPath, 'api', 'subdir', '@ohos.test.d.ats'),
+      ohmUrl: '@ohos:test',
+      alias: ['subdir.@ohos.test', 'dynamicsubdir.@ohos.test'],
     });
     expect(config.compilerOptions.dependencies['dynamic/@system.router']).toEqual({
       language: 'js',

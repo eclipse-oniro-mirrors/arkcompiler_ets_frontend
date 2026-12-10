@@ -1024,45 +1024,53 @@ bool ETSChecker::CheckInit(ir::Identifier *ident, ir::TypeNode *typeAnnotation, 
     if (init->IsETSTypeReference()) {
         LogError(diagnostic::INVALID_TYPE_AS_VALUE, {init->DumpEtsSrc()}, init->Start());
     }
-    if (typeAnnotation == nullptr) {
-        if (init->IsArrayExpression()) {
+    if (typeAnnotation != nullptr) {
+        return SetPreferredTypeForExpression(ident, typeAnnotation, init, annotationType);
+    }
+
+    if (init->IsArrayExpression()) {
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        annotationType = CheckArrayElements(init->AsArrayExpression());
+    } else if (init->IsETSNewArrayInstanceExpression()) {
+        annotationType = init->AsETSNewArrayInstanceExpression()->TypeReference()->GetType(this);
+        annotationType = CreateETSResizableArrayType(annotationType);
+    } else if (init->IsETSNewMultiDimArrayInstanceExpression()) {
+        auto multiArray = init->AsETSNewMultiDimArrayInstanceExpression();
+        annotationType = multiArray->TypeReference()->GetType(this);
+        annotationType = CreateETSMultiDimResizableArrayType(annotationType, multiArray->Dimensions().size());
+    } else if (init->IsObjectExpression()) {
+        LogError(diagnostic::CANNOT_INFER_OBJ_LIT, {ident->Name()}, ident->Start());
+        return false;
+    } else if (init->IsArrowFunctionExpression()) {
+        // NOTE: when there is lambda expression which is not fully annotated, there should be no CTE
+        // Please refer the issue: 30772
+        auto *lambda = init->AsArrowFunctionExpression()->Function();
+        const bool allParamsAnnotated =
+            std::all_of(lambda->Params().begin(), lambda->Params().end(), [](ir::Expression *p) {
+                return p->IsETSParameterExpression() && p->AsETSParameterExpression()->TypeAnnotation() != nullptr;
+            });
+        const bool hasAnnotatedReturn = (lambda->ReturnTypeAnnotation() != nullptr);
+        if (allParamsAnnotated && hasAnnotatedReturn) {
             // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-            annotationType = CheckArrayElements(init->AsArrayExpression());
-        } else if (init->IsETSNewArrayInstanceExpression()) {
-            annotationType = init->AsETSNewArrayInstanceExpression()->TypeReference()->GetType(this);
-            annotationType = CreateETSResizableArrayType(annotationType);
-        } else if (init->IsETSNewMultiDimArrayInstanceExpression()) {
-            auto multiArray = init->AsETSNewMultiDimArrayInstanceExpression();
-            annotationType = multiArray->TypeReference()->GetType(this);
-            annotationType = CreateETSMultiDimResizableArrayType(annotationType, multiArray->Dimensions().size());
-        } else if (init->IsObjectExpression()) {
-            LogError(diagnostic::CANNOT_INFER_OBJ_LIT, {ident->Name()}, ident->Start());
-            return false;
-        } else if (init->IsArrowFunctionExpression()) {
-            // NOTE: when there is lambda expression which is not fully annotated, there should be no CTE
-            // Please refer the issue: 30772
-            auto *lambda = init->AsArrowFunctionExpression()->Function();
-            const bool allParamsAnnotated =
-                std::all_of(lambda->Params().begin(), lambda->Params().end(), [](ir::Expression *p) {
-                    return p->IsETSParameterExpression() && p->AsETSParameterExpression()->TypeAnnotation() != nullptr;
-                });
-            const bool hasAnnotatedReturn = (lambda->ReturnTypeAnnotation() != nullptr);
-            if (allParamsAnnotated && hasAnnotatedReturn) {
-                // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-                auto *sigInfo = ComposeSignatureInfo(lambda->TypeParams(), lambda->Params());
-                ES2PANDA_ASSERT(sigInfo != nullptr);
-
-                // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-                checker::Type *returnType = ComposeReturnType(lambda->ReturnTypeAnnotation(), lambda->IsAsync());
-                checker::Signature *sig = ComposeSignature(lambda, sigInfo, returnType, bindingVar);
-                ES2PANDA_ASSERT(sig != nullptr);
-
-                annotationType = CreateETSArrowType(sig);
+            auto *sigInfo = ComposeSignatureInfo(lambda->TypeParams(), lambda->Params());
+            if (sigInfo == nullptr) {
+                ES2PANDA_ASSERT(IsAnyError());
+                return false;
             }
+
+            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+            checker::Type *returnType = ComposeReturnType(lambda->ReturnTypeAnnotation(), lambda->IsAsync());
+            checker::Signature *sig = ComposeSignature(lambda, sigInfo, returnType, bindingVar);
+            if (sig == nullptr) {
+                ES2PANDA_ASSERT(IsAnyError());
+                return false;
+            }
+
+            annotationType = CreateETSArrowType(sig);
         }
-        if (bindingVar != nullptr) {
-            bindingVar->SetTsType(annotationType);
-        }
+    }
+    if (bindingVar != nullptr) {
+        bindingVar->SetTsType(annotationType);
     }
     return SetPreferredTypeForExpression(ident, typeAnnotation, init, annotationType);
 }
