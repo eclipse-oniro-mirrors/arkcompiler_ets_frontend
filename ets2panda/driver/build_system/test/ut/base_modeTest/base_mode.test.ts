@@ -591,10 +591,17 @@ describe('BaseMode', () => {
             getDepAnalyzer: jest.fn(() => mockDepAnalyzerInstance)
         };
         ctx.mergeAbcFiles = jest.fn();
+        ctx.clearDeclOutputDir = jest.fn();
 
         await runParallelFn.call(ctx);
 
         expect(ctx.mergeAbcFiles).toHaveBeenCalledWith(['/mock/out.abc']);
+        expect(ctx.clearDeclOutputDir).toHaveBeenCalled();
+        // The wipe must happen before the build graph is constructed: DECL job
+        // bits are computed in getGraph -> filterGraph -> checkClusterFilesChanged,
+        // which must see the wiped (missing) decls to schedule full regeneration.
+        expect(ctx.clearDeclOutputDir.mock.invocationCallOrder[0])
+            .toBeLessThan(mockDepAnalyzerInstance.getGraph.mock.invocationCallOrder[0]);
     });
 
     test('runParallel throws when TaskManager.finish returns false', async () => {
@@ -645,8 +652,66 @@ describe('BaseMode', () => {
             moduleType: 'hap',
             getDepAnalyzer: jest.fn(() => mockDepAnalyzerInstance)
         };
+        ctx2.clearDeclOutputDir = jest.fn();
 
         await expect(runParallelFn2.call(ctx2)).rejects.toThrow('Parallel run failed.');
+    });
+
+    test('runParallel does not clear decl output when there are no entry files', async () => {
+        jest.resetModules();
+
+        jest.doMock('../../../src/util/TaskManager', () => {
+            return {
+                TaskManager: jest.fn().mockImplementation(() => ({
+                    startWorkers: jest.fn(),
+                    initTaskQueue: jest.fn(),
+                    finish: jest.fn().mockResolvedValue(true)
+                })),
+                DriverProcessFactory: jest.fn().mockImplementation(() => ({}))
+            };
+        });
+
+        jest.doMock('../../../src/build/generate_arktsconfig', () => ({
+            ArkTSConfigGenerator: {
+                getInstance: jest.fn(() => ({
+                    generateArkTSConfigFile: jest.fn(),
+                    getArktsConfigByPackageName: jest.fn(() => ({
+                        mergeArktsConfig: jest.fn(),
+                        mergeArktsConfigByDependencies: jest.fn(),
+                        object: {}
+                    }))
+                }))
+            }
+        }));
+
+        const BaseModeModule3 = require('../../../src/build/base_mode');
+        const BaseModeClass3 = BaseModeModule3.BaseMode;
+        const runParallelFn3 = (BaseModeClass3 as any).prototype.runParallel;
+
+        const cfg3 = createMockBuildConfig();
+        const ctx3: any = {
+            buildConfig: cfg3,
+            entryFiles: new Set<string>(),
+            fileToModule: new Map(),
+            moduleInfos: new Map(),
+            abcFiles: new Set(),
+            mergedAbcFile: '/tmp/merged.abc',
+            logger: require('../../../src/logger').Logger.getInstance(),
+            statsRecorder: { record: jest.fn() },
+            moduleType: 'har',
+            getDepAnalyzer: jest.fn()
+        };
+        // the empty-entryFiles path falls back to runSimultaneous (ABC-only,
+        // no decl regeneration), so the wipe must not run there: it would
+        // delete decls that nothing regenerates. The wipe call sits after
+        // this early return on purpose.
+        ctx3.runSimultaneous = jest.fn();
+        ctx3.clearDeclOutputDir = jest.fn();
+
+        await runParallelFn3.call(ctx3);
+
+        expect(ctx3.runSimultaneous).toHaveBeenCalled();
+        expect(ctx3.clearDeclOutputDir).not.toHaveBeenCalled();
     });
 
     test('collectModuleInfos populates moduleInfos and normalizes entryFile', () => {
@@ -1393,10 +1458,15 @@ describe('BaseMode', () => {
         // provide compile implementation used by run
         ctx.compile = jest.fn(() => true);
         ctx.mergeAbcFiles = jest.fn();
+        ctx.clearDeclOutputDir = jest.fn();
 
         await expect(fn.call(ctx)).resolves.toBeUndefined();
         expect(destroySpy).toHaveBeenCalled();
         expect(ctx.mergeAbcFiles).toHaveBeenCalledWith(['/mock/out.abc']);
+        expect(ctx.clearDeclOutputDir).toHaveBeenCalled();
+        // wipe before graph construction (see runParallel order assertion)
+        expect(ctx.clearDeclOutputDir.mock.invocationCallOrder[0])
+            .toBeLessThan(mockDepAnalyzerInstance.getGraph.mock.invocationCallOrder[0]);
     });
 
     test('run throws when compile returns false', async () => {
@@ -1470,6 +1540,7 @@ describe('BaseMode', () => {
             compile: jest.fn(() => false),
             getDepAnalyzer: jest.fn(() => mockDepAnalyzerInstance)
         };
+        ctx.clearDeclOutputDir = jest.fn();
 
 
         const err: DriverError = new DriverError(LogDataFactory.newInstance(ErrorCode.BUILDSYSTEM_ERRORS_OCCURRED,
@@ -1526,6 +1597,7 @@ describe('BaseMode', () => {
             moduleType: 'hap',
             getDepAnalyzer: jest.fn(() => mockDepAnalyzerInstance)
         };
+        ctx.clearDeclOutputDir = jest.fn();
 
         await expect(fn.call(ctx)).resolves.toBeUndefined();
         expect(loggerInstance.printWarn).toHaveBeenCalledWith('Nothing to compile. Exiting...');
@@ -1609,11 +1681,16 @@ describe('BaseMode', () => {
         // delegate compile to prototype implementation which uses mocked Ets2panda
         ctx.compile = (id: string, job: any) => BaseModeClass.prototype.compile.call(ctx, id, job);
         ctx.mergeAbcFiles = jest.fn();
+        ctx.clearDeclOutputDir = jest.fn();
 
         await expect(fn.call(ctx)).resolves.toBeUndefined();
         expect(require('../../../src/util/ets2panda').Ets2panda.getInstance).toHaveBeenCalledWith(cfg);
         expect(destroySpy).toHaveBeenCalled();
         expect(ctx.mergeAbcFiles).toHaveBeenCalledWith(['/mock/out.abc']);
+        expect(ctx.clearDeclOutputDir).toHaveBeenCalled();
+        // wipe before graph construction (see runParallel order assertion)
+        expect(ctx.clearDeclOutputDir.mock.invocationCallOrder[0])
+            .toBeLessThan(mockDepAnalyzerInstance.getGraph.mock.invocationCallOrder[0]);
     });
 
     test('runSimultaneous succeeds and calls mergeAbcFiles', async () => {
@@ -1761,6 +1838,46 @@ describe('BaseMode', () => {
         const a = (testMode as any).moduleInfos.get('A');
         expect(a.dynamicDependencyModules.has('B')).toBe(true);
         expect(a.staticDependencyModules.has('B')).toBe(true);
+    });
+
+    describe('clearDeclOutputDir', () => {
+        test('wipes the decl output directory recursively for HAR builds', () => {
+            const ctx: any = {
+                buildConfig: { declgenV2OutPath: '/mock/etsFortgz', moduleType: OHOS_MODULE_TYPE.HAR }
+            };
+
+            (BaseMode.prototype as any).clearDeclOutputDir.call(ctx);
+
+            expect(fs.rmSync).toHaveBeenCalledWith('/mock/etsFortgz', { recursive: true, force: true });
+        });
+
+        test('wipes the decl output directory recursively for HSP builds', () => {
+            const ctx: any = {
+                buildConfig: { declgenV2OutPath: '/mock/etsFortgz', moduleType: OHOS_MODULE_TYPE.SHARED }
+            };
+
+            (BaseMode.prototype as any).clearDeclOutputDir.call(ctx);
+
+            expect(fs.rmSync).toHaveBeenCalledWith('/mock/etsFortgz', { recursive: true, force: true });
+        });
+
+        test('does nothing for non-HAR/HSP main modules', () => {
+            const ctx: any = {
+                buildConfig: { declgenV2OutPath: '/mock/etsFortgz', moduleType: OHOS_MODULE_TYPE.HAP }
+            };
+
+            (BaseMode.prototype as any).clearDeclOutputDir.call(ctx);
+
+            expect(fs.rmSync).not.toHaveBeenCalled();
+        });
+
+        test('does nothing when declgenV2OutPath is not set', () => {
+            const ctx: any = { buildConfig: { moduleType: OHOS_MODULE_TYPE.HAR } };
+
+            (BaseMode.prototype as any).clearDeclOutputDir.call(ctx);
+
+            expect(fs.rmSync).not.toHaveBeenCalled();
+        });
     });
 
     describe('resolvePackageName', () => {
