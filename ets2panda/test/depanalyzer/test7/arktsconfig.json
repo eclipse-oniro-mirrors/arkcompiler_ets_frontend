@@ -4,6 +4,7 @@
         "dependencies": {
             "dyn1": {
                 "language": "js",
+                "path": "./file2.d.ats",
                 "sourceFilePath": "./file2.ats",
                 "ohmUrl": "dyn1"
             },

@@ -223,7 +223,7 @@ parser::Program *ImportPathManager::GatherImportInfo(parser::Program *importer, 
         return nullptr;
     }
 
-    const auto importerName = IsDepAnalyzerMode() && importer->Is<ModuleKind::DECLLESS_DYNAMIC>()
+    const auto importerName = IsDepAnalyzerMode() && importer->IsDeclForDynamicStaticInterop()
                                   ? importer->GetImportInfo().ResolvedSource()
                                   : importer->AbsoluteName().Utf8();
     AddFileDependencies(importerName, importInfo.ResolvedSource());
@@ -412,8 +412,7 @@ ImportPathManager::ResolvedPathRes ImportPathManager::ResolveEtscacheRelativePat
 ImportPathManager::ResolvedPathRes ImportPathManager::ResolveDynamicRelativePath(parser::Program *importer,
                                                                                  std::string_view importPath) const
 {
-    const bool isAnalyzerDynamicSource = IsDepAnalyzerMode() && importer->Is<ModuleKind::DECLLESS_DYNAMIC>();
-    if (!isDynamic_ || (!importer->Is<ModuleKind::SOURCE_DECL>() && !isAnalyzerDynamicSource)) {
+    if (!isDynamic_ || !importer->Is<ModuleKind::SOURCE_DECL>()) {
         return {};
     }
 
@@ -1611,13 +1610,8 @@ void ImportPathManager::RegisterProgram(parser::Program *program)
         case ModuleKind::PACKAGE:
         case ModuleKind::SIMULT_MAIN:
         case ModuleKind::METADATA_DECL:
-            return;
         case ModuleKind::DECLLESS_DYNAMIC:
-            // The analyzer parses non-empty dynamic sources for transitive imports only.
-            if (!IsDepAnalyzerMode() || program->SourceCode().empty()) {
-                return;
-            }
-            [[fallthrough]];
+            return;
         default: {
             bool isParsed = program->Ast() != nullptr;
             parseQueue_.emplace_back(ParseInfo {isParsed, program});
@@ -1847,22 +1841,18 @@ void ImportPathManager::SetEtsTextFileByExtension(ImportInfo *importInfo, const 
 
 void ImportPathManager::LookupSourceFile(ImportInfo *importInfo)
 {
-    if (IsDepAnalyzerMode() && Language(importInfo->Lang()).IsDynamic()) {
-        std::string sourceFilePath = importInfo->extModuleData_ == nullptr
-                                         ? std::string(importInfo->ResolvedSource())
-                                         : std::string(importInfo->extModuleData_->SourceFilePath());
-        if (!sourceFilePath.empty() && ImportFileExists(*fsQueryCache_, sourceFilePath)) {
-            // Declarations hide nested dynamic imports. Read the physical source, but retain the logical dependency
-            // key as TextSource so that all graph edges use the same node identity.
-            importInfo->SetTextFile<ModuleKind::DECLLESS_DYNAMIC>(sourceFilePath, DE(),
-                                                                  std::string(importInfo->ResolvedSource()));
-        } else {
-            importInfo->SetData<ModuleKind::DECLLESS_DYNAMIC>(std::string(importInfo->ResolvedSource()), "");
-        }
-        return;
-    }
     if (importInfo->HasSpecifiedDeclPath() && !importInfo->ReferencesABC()) {
-        importInfo->SetTextFile<ModuleKind::SOURCE_DECL>(std::string(importInfo->DeclPath()), DE());
+        if (IsDepAnalyzerMode() && importInfo->Lang() != Language::Id::ETS &&
+            !ImportFileExists(*fsQueryCache_, std::string(importInfo->DeclPath()))) {
+            // The static importer diagnoses a deleted declaration. Keep its logical dependency as a leaf without
+            // reading the dynamic source or emitting an unrelated file-open error from dependency analysis.
+            importInfo->SetData<ModuleKind::DECLLESS_DYNAMIC, false>(std::string(importInfo->ResolvedSource()), "");
+            return;
+        }
+        // Dependency analysis must follow the static interop declaration, while retaining the dynamic dependency's
+        // logical key as the graph node identity.
+        const auto textSource = IsDepAnalyzerMode() ? std::string(importInfo->ResolvedSource()) : std::string {};
+        importInfo->SetTextFile<ModuleKind::SOURCE_DECL>(std::string(importInfo->DeclPath()), DE(), textSource);
     } else if (importInfo->Lang() != Language::Id::ETS) {
         importInfo->SetData<ModuleKind::DECLLESS_DYNAMIC, false>(std::string(importInfo->ResolvedSource()), "");
     } else {

@@ -142,7 +142,7 @@ TEST_F(DepAnalyzerTest, HandlesIllegalExport)
     EXPECT_EQ(GetTestFileDirectDependants(), dependentsExpected);
 }
 
-TEST_F(DepAnalyzerTest, ParsesTransitiveDynamicDependencies)
+TEST_F(DepAnalyzerTest, IgnoresTransitiveImportsFromDynamicSources)
 {
     constexpr size_t TEST_FOLDER_NUM = 7;
     const std::string file1 = test::utils::DepAnalyzerTestsPathGet(TEST_FOLDER_NUM, 1);
@@ -152,9 +152,7 @@ TEST_F(DepAnalyzerTest, ParsesTransitiveDynamicDependencies)
     DirectDepsMap dependenciesExpected;
     DirectDepsMap dependentsExpected;
     dependenciesExpected[file1] = {"dyn1"};
-    dependenciesExpected["dyn1"] = {"dyn2"};
     dependentsExpected["dyn1"] = {file1};
-    dependentsExpected["dyn2"] = {"dyn1"};
     EXPECT_EQ(GetTestFileDirectDependencies(), dependenciesExpected);
     EXPECT_EQ(GetTestFileDirectDependants(), dependentsExpected);
 }

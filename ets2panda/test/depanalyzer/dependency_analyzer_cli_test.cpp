@@ -155,18 +155,20 @@ TEST_F(DepAnalyzerCliTest, MissingInputListPreservesPreviouslyGeneratedOutput)
     EXPECT_EQ(fs::file_size(Path("stdout.json")), 0U);
 }
 
-TEST_F(DepAnalyzerCliTest, ExplicitConfigMapsDynamicImportsToLogicalNamesAcrossAStaticBoundary)
+TEST_F(DepAnalyzerCliTest, ExplicitConfigMapsDynamicDeclarationsToLogicalNamesAcrossAStaticBoundary)
 {
     ASSERT_NO_FATAL_FAILURE(Write("app.ats", "import { go } from './wrapper';"));
     ASSERT_NO_FATAL_FAILURE(Write("wrapper.ats", "export { go } from 'bridge';"));
     ASSERT_NO_FATAL_FAILURE(
         Write("impl.ats", "import { value } from './leaf'; export function go(): int {return value;}"));
     ASSERT_NO_FATAL_FAILURE(Write("leaf.ats"));
+    ASSERT_NO_FATAL_FAILURE(Write("generated/bridge.d.ats", "export declare function go(): int;"));
     ASSERT_NO_FATAL_FAILURE(Write("project config.json", R"({
         "compilerOptions": {
             "baseUrl": ".",
             "dependencies": {
-                "bridge": {"language":"js", "sourceFilePath":"./impl.ats", "ohmUrl":"bridge"},
+                "bridge": {"language":"js", "sourceFilePath":"./impl.ats", "path":"./generated/bridge.d.ats",
+                           "ohmUrl":"bridge"},
                 "leaf-js": {"language":"js", "sourceFilePath":"./leaf.ats", "ohmUrl":"leaf"}
             }
         }
@@ -175,9 +177,8 @@ TEST_F(DepAnalyzerCliTest, ExplicitConfigMapsDynamicImportsToLogicalNamesAcrossA
     const auto wrapper = Path("wrapper.ats").string();
     ASSERT_NO_FATAL_FAILURE(Write("roots.txt", app));
     ASSERT_NO_FATAL_FAILURE(Run({List("roots.txt"), "--arktsconfig=" + Path("project config.json").string()}));
-    ASSERT_NO_FATAL_FAILURE(CheckReport("stdout.json",
-                                        {{app, {wrapper}}, {wrapper, {"bridge"}}, {"bridge", {"leaf-js"}}},
-                                        {{wrapper, {app}}, {"bridge", {wrapper}}, {"leaf-js", {"bridge"}}}));
+    ASSERT_NO_FATAL_FAILURE(CheckReport("stdout.json", {{app, {wrapper}}, {wrapper, {"bridge"}}},
+                                        {{wrapper, {app}}, {"bridge", {wrapper}}}));
 }
 
 TEST_F(DepAnalyzerCliTest, RemovingTheLastImportLeavesTheChangedRootInOutputMatching)
@@ -303,61 +304,89 @@ TEST_F(DepAnalyzerCliTest, CircularReexportsAreReportedOnceAcrossRedundantRoots)
                                         {{api, {bridge, entry}}, {bridge, {api, entry}}}));
 }
 
-TEST_F(DepAnalyzerCliTest, DynamicSourceDependenciesSurviveDeclarationGeneration)
+TEST_F(DepAnalyzerCliTest, DynamicDeclarationDependenciesReplaceDynamicSourceDependencies)
 {
     ASSERT_NO_FATAL_FAILURE(Write("entry.ats", "import { version } from 'external';"));
-    ASSERT_NO_FATAL_FAILURE(Write("original/external.ats", "export { value as version } from './leaf';"));
-    ASSERT_NO_FATAL_FAILURE(Write("original/leaf.ats"));
+    ASSERT_NO_FATAL_FAILURE(Write("original/external.ats", "export { value as version } from './source-only';"));
+    ASSERT_NO_FATAL_FAILURE(Write("original/source-only.ats"));
+    ASSERT_NO_FATAL_FAILURE(Write("original/declared.ats"));
+    ASSERT_NO_FATAL_FAILURE(Write("generated/external.d.ats", "export { value as version } from './declared';"));
+    ASSERT_NO_FATAL_FAILURE(Write("generated/declared.d.ats", "export declare const value: int;"));
     ASSERT_NO_FATAL_FAILURE(Write("project.json", R"({
         "compilerOptions": {"baseUrl": ".", "dependencies":{
             "external": {"language": "js", "ohmUrl": "external", "sourceFilePath": "./original/external.ats",
-                        "path":"./generated/external.d.ats"},
-            "leaf": {"language": "js", "ohmUrl": "leaf", "sourceFilePath": "./original/leaf.ats"}
+                         "path":"./generated/external.d.ats"},
+            "source-only": {"language": "js", "ohmUrl": "source-only",
+                            "sourceFilePath": "./original/source-only.ats"},
+            "declared": {"language": "js", "ohmUrl": "declared", "sourceFilePath": "./original/declared.ats",
+                         "path":"./generated/declared.d.ats"}
         }}
     })"));
     const auto entry = Path("entry.ats").string();
     ASSERT_NO_FATAL_FAILURE(Write("inputs", entry));
-    const std::vector<std::string> args {List("inputs"), "--arktsconfig=" + Path("project.json").string()};
-    const Graph imports {{entry, {"external"}}, {"external", {"leaf"}}};
-    const Graph importers {{"external", {entry}}, {"leaf", {"external"}}};
-    ASSERT_NO_FATAL_FAILURE(Run(args));
-    ASSERT_NO_FATAL_FAILURE(CheckReport("stdout.json", imports, importers));
-
-    // Generated declarations carry the public signature but omit the implementation dependency.
-    ASSERT_NO_FATAL_FAILURE(Write("generated/external.d.ats", "export declare const version: int;"));
-    ASSERT_NO_FATAL_FAILURE(Run(args));
-    ASSERT_NO_FATAL_FAILURE(CheckReport("stdout.json", imports, importers));
+    ASSERT_NO_FATAL_FAILURE(Run({List("inputs"), "--arktsconfig=" + Path("project.json").string()}));
+    ASSERT_NO_FATAL_FAILURE(CheckReport("stdout.json", {{entry, {"external"}}, {"external", {"declared"}}},
+                                        {{"external", {entry}}, {"declared", {"external"}}}));
 }
 
-TEST_F(DepAnalyzerCliTest, DynamicEntryWithoutPhysicalSourceIsALeafEvenWithADeclaration)
+TEST_F(DepAnalyzerCliTest, MissingDynamicDeclarationKeepsLogicalEdgeWithoutReadingDynamicSource)
+{
+    ASSERT_NO_FATAL_FAILURE(Write("entry.ats", "import { value } from 'external';"));
+    ASSERT_NO_FATAL_FAILURE(Write("original/external.ats", "export { value } from './source-only';"));
+    ASSERT_NO_FATAL_FAILURE(Write("original/source-only.ats"));
+    ASSERT_NO_FATAL_FAILURE(Write("project.json", R"({
+        "compilerOptions": {"baseUrl": ".", "dependencies":{
+            "external": {"language": "js", "ohmUrl": "external", "sourceFilePath": "./original/external.ats",
+                         "path":"./generated/external.d.ats"},
+            "source-only": {"language": "js", "ohmUrl": "source-only",
+                            "sourceFilePath": "./original/source-only.ats"}
+        }}
+    })"));
+    const auto entry = Path("entry.ats").string();
+    ASSERT_NO_FATAL_FAILURE(Write("inputs", entry));
+    ASSERT_NO_FATAL_FAILURE(Run({List("inputs"), "--arktsconfig=" + Path("project.json").string()}));
+    ASSERT_NO_FATAL_FAILURE(CheckReport("stdout.json", {{entry, {"external"}}}, {{"external", {entry}}}));
+}
+
+TEST_F(DepAnalyzerCliTest, DynamicEntryWithoutPhysicalSourceUsesItsDeclaration)
 {
     ASSERT_NO_FATAL_FAILURE(Write("entry.ats", "import { value } from 'sdk';"));
-    ASSERT_NO_FATAL_FAILURE(Write("generated/sdk.d.ats", "export { value } from './local';"));
-    ASSERT_NO_FATAL_FAILURE(Write("generated/local.ats"));
+    ASSERT_NO_FATAL_FAILURE(Write("generated/sdk.d.ats", "export { value } from 'local-sdk';"));
+    ASSERT_NO_FATAL_FAILURE(Write("generated/local.d.ats", "export declare const value: int;"));
     ASSERT_NO_FATAL_FAILURE(Write("config.json", R"({
         "compilerOptions": {"baseUrl": ".", "dependencies":{
-            "sdk": {"language": "js", "ohmUrl": "sdk", "path": "./generated/sdk.d.ats"}
+            "sdk": {"language": "js", "ohmUrl": "sdk", "path": "./generated/sdk.d.ats"},
+            "local-sdk": {"language": "js", "ohmUrl": "local", "path": "./generated/local.d.ats"}
         }}
     })"));
     const auto entry = Path("entry.ats").string();
     ASSERT_NO_FATAL_FAILURE(Write("all.txt", entry));
     ASSERT_NO_FATAL_FAILURE(Run({List("all.txt"), "--arktsconfig=" + Path("config.json").string()}));
-    ASSERT_NO_FATAL_FAILURE(CheckReport("stdout.json", {{entry, {"sdk"}}}, {{"sdk", {entry}}}));
+    ASSERT_NO_FATAL_FAILURE(CheckReport("stdout.json", {{entry, {"sdk"}}, {"sdk", {"local-sdk"}}},
+                                        {{"sdk", {entry}}, {"local-sdk", {"sdk"}}}));
 }
 
-TEST_F(DepAnalyzerCliTest, DynamicSourcesInDifferentPackagesKeepSeparateRelativeImportIdentities)
+TEST_F(DepAnalyzerCliTest, DynamicDeclarationsInDifferentPackagesKeepSeparateRelativeImportIdentities)
 {
     ASSERT_NO_FATAL_FAILURE(Write("app.ats", "import { a } from 'alpha'; import { b } from 'beta';"));
-    ASSERT_NO_FATAL_FAILURE(Write("a/main.ats", "export { value as a } from './peer';"));
-    ASSERT_NO_FATAL_FAILURE(Write("b/main.ats", "export { value as b } from './peer';"));
+    ASSERT_NO_FATAL_FAILURE(Write("a/main.ats", "export function a(): int { return 1; }"));
+    ASSERT_NO_FATAL_FAILURE(Write("b/main.ats", "export function b(): int { return 2; }"));
     ASSERT_NO_FATAL_FAILURE(Write("a/peer.ats"));
     ASSERT_NO_FATAL_FAILURE(Write("b/peer.ats"));
+    ASSERT_NO_FATAL_FAILURE(Write("generated/a/main.d.ats", "export { value as a } from './peer';"));
+    ASSERT_NO_FATAL_FAILURE(Write("generated/b/main.d.ats", "export { value as b } from './peer';"));
+    ASSERT_NO_FATAL_FAILURE(Write("generated/a/peer.d.ats", "export declare const value: int;"));
+    ASSERT_NO_FATAL_FAILURE(Write("generated/b/peer.d.ats", "export declare const value: int;"));
     ASSERT_NO_FATAL_FAILURE(Write("config.json", R"({
         "compilerOptions": {"baseUrl": ".", "dependencies":{
-            "alpha": {"language": "js", "ohmUrl": "alpha", "sourceFilePath": "./a/main.ats"},
-            "alpha-peer": {"language": "js", "ohmUrl": "alpha-peer", "sourceFilePath": "./a/peer.ats"},
-            "beta": {"language": "js", "ohmUrl": "beta", "sourceFilePath": "./b/main.ats"},
-            "beta-peer": {"language": "js", "ohmUrl": "beta-peer", "sourceFilePath": "./b/peer.ats"}
+            "alpha": {"language": "js", "ohmUrl": "alpha", "sourceFilePath": "./a/main.ats",
+                      "path": "./generated/a/main.d.ats"},
+            "alpha-peer": {"language": "js", "ohmUrl": "alpha-peer", "sourceFilePath": "./a/peer.ats",
+                           "path": "./generated/a/peer.d.ats"},
+            "beta": {"language": "js", "ohmUrl": "beta", "sourceFilePath": "./b/main.ats",
+                     "path": "./generated/b/main.d.ats"},
+            "beta-peer": {"language": "js", "ohmUrl": "beta-peer", "sourceFilePath": "./b/peer.ats",
+                          "path": "./generated/b/peer.d.ats"}
         }}
     })"));
     const auto app = Path("app.ats").string();

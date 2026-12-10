@@ -131,6 +131,7 @@ Run npm commands from `ets2panda/driver/build_system/` (repository-relative). De
 - `BUILDSYSTEM_DEPENDENCY_ANALYZE_FAIL`: circular dependency detected or imported file not found during dependency analysis
 - `BUILDSYSTEM_DECLGEN_FAIL` / `BUILDSYSTEM_DECLGEN_FAILED_IN_WORKER`: declgen phase failed; check whether the input AST has reached the CHECKED state
 - Incremental cache not invalidated after config change: check `isBuildConfigModified` and the contents of `project_build_config.json`
+- Dynamic interop incremental analysis watches declaration paths even when deleted. The analyzer keeps a missing declaration as a logical leaf, and recompiles affected static importers so the static compiler emits the missing-dependency diagnostic.
 
 ## Related Documents
 

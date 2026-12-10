@@ -221,7 +221,7 @@ TEST_F(ImportArchiveReaderTest, DynamicBytecodeWithoutADeclarationCanReferenceAn
     EXPECT_EQ(Manager()->GetParseQueue().size(), 1U);
 }
 
-TEST_F(ImportArchiveReaderTest, AnalyzerResolvesRelativeImportsOfAnArchiveSubmoduleByItsLogicalParent)
+TEST_F(ImportArchiveReaderTest, AnalyzerDoesNotReadSourcesOfAnArchiveSubmodule)
 {
     ASSERT_NO_FATAL_FAILURE(BuildArchive({{"Lbundle/Implementation;", std::nullopt}}));
     Write("Main.ats", R"(import { run } from "bundle/feature";)");
@@ -241,12 +241,9 @@ TEST_F(ImportArchiveReaderTest, AnalyzerResolvesRelativeImportsOfAnArchiveSubmod
     ASSERT_EQ(impl_->ContextState(handle_), ES2PANDA_STATE_PARSED) << impl_->ContextErrorMessage(handle_);
     ASSERT_FALSE(Context()->diagnosticEngine->IsAnyError());
     const auto &graph = Manager()->GetFileDependencies();
-    const auto submodule = graph.find(ArenaString("bundle/feature"));
-    ASSERT_NE(submodule, graph.end());
-    EXPECT_EQ(submodule->second.size(), 1U);
-    EXPECT_EQ(submodule->second.count(ArenaString("bundle/Peer")), 1U);
+    EXPECT_EQ(graph.find(ArenaString("bundle/feature")), graph.end());
     EXPECT_TRUE(Manager()->CollectReverseDependencies("entry-peer").empty());
-    EXPECT_EQ(Manager()->CollectReverseDependencies("bundle/Peer").count(Path("Main.ats").string()), 1U);
+    EXPECT_TRUE(Manager()->CollectReverseDependencies("bundle/Peer").empty());
 }
 
 TEST_F(ImportArchiveReaderTest, QuotedCommentBeforeAnExportStaysOnItsOwnSourceLine)

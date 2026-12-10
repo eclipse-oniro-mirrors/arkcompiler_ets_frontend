@@ -104,6 +104,7 @@ Build config is passed as JSON from hvigor. Key fields include:
 ### 5.2 Incremental Builds
 
 File hash caching (hash_cache.json) enables incremental compilation. Unchanged files are filtered from the dependency graph.
+Dynamic interop builds also watch declaration paths after deletion: a missing declaration invalidates its static importers so the static compiler reports the missing dependency. Dependency analysis retains the logical dynamic node without reading the dynamic source.
 
 ### 5.3 Graph Clustering
 

@@ -183,12 +183,12 @@ describe('collectDynamicDependencyInputs', () => {
         expect(keyToInputs.has('std/core')).toBe(false);
     });
 
-    test('skips inputs missing on disk', () => {
+    test('keeps a missing declaration path so its deletion is observable', () => {
         (fs.existsSync as jest.Mock).mockImplementation((p: string) => p === DYNAMIC_SOURCE);
         const modules = [createMockModuleInfo('testModule', true)];
         // @ts-ignore protected access
         const keyToInputs: Map<string, string[]> = analyzer['collectDynamicDependencyInputs'](modules);
-        expect(keyToInputs.get('lib')).toEqual([DYNAMIC_SOURCE]);
+        expect(keyToInputs.get('lib')).toEqual([DYNAMIC_SOURCE, DYNAMIC_DECL]);
     });
 
     test('deduplicates inputs shared by several module configs', () => {
@@ -328,6 +328,23 @@ describe('generateDependencyMap', () => {
         expect(depMap.outputMatching[ENTRY_A]).toBe(IMPORTER_ABC);
     });
 
+    test('writes incre inputs when only a dynamic declaration is missing', () => {
+        (fs.existsSync as jest.Mock).mockImplementation((p: string) => p === DYNAMIC_SOURCE);
+        mockShouldBeUpdated.mockReturnValue(false);
+        // @ts-ignore protected access
+        analyzer['generateDependencyMap'](entryFiles, modules, fileToModule);
+
+        const writes = (fs.writeFileSync as jest.Mock).mock.calls;
+        const increWrite = writes.find(([file]: [string]) => file === INCRE_INPUT_FILE);
+        expect(increWrite).toBeDefined();
+        expect(increWrite![1]).toBe(ENTRY_A);
+        expect(mockShouldBeUpdated).not.toHaveBeenCalledWith(DYNAMIC_DECL, IMPORTER_ABC);
+        // @ts-ignore private access
+        expect(analyzer['filesChangeStatusCache'][ENTRY_A].abcOutdated).toEqual({ isSet: true, value: true });
+        // @ts-ignore private access
+        expect(analyzer['hasModified']).toBe(true);
+    });
+
     test('does not write incre inputs when nothing changed', () => {
         // @ts-ignore protected access
         analyzer['generateDependencyMap'](entryFiles, modules, fileToModule);
@@ -352,5 +369,38 @@ describe('generateDependencyMap', () => {
         const increWrite = writes.find(([file]: [string]) => file === INCRE_INPUT_FILE);
         expect(increWrite).toBeDefined();
         expect((increWrite![1] as string).split('\n')).toEqual([ENTRY_A]);
+    });
+
+    test('clears stale declaration edges when the incremental result has no imports', () => {
+        (fs.readFileSync as jest.Mock).mockImplementation((p: string) => {
+            if (p === DEP_FILE) {
+                return JSON.stringify({
+                    dependencies: { [ENTRY_A]: ['lib'], lib: [NESTED_DYNAMIC_KEY] },
+                    dependants: { lib: [ENTRY_A], [NESTED_DYNAMIC_KEY]: ['lib'] },
+                    outputMatching: { [ENTRY_A]: IMPORTER_ABC }
+                });
+            }
+            if (p === path.join(DEP_DIR, 'incre_dependency.json')) {
+                return JSON.stringify({
+                    dependencies: { [ENTRY_A]: ['lib'] },
+                    dependants: { lib: [ENTRY_A] },
+                    outputMatching: { [ENTRY_A]: IMPORTER_ABC, lib: '/out/lib.abc' }
+                });
+            }
+            return '{}';
+        });
+        mockShouldBeUpdated.mockImplementation(
+            (input: string, output: string) => input === DYNAMIC_SOURCE && output === IMPORTER_ABC
+        );
+
+        // @ts-ignore protected access
+        analyzer['generateDependencyMap'](entryFiles, modules, fileToModule);
+
+        const writes = (fs.writeFileSync as jest.Mock).mock.calls;
+        const depWrite = writes.find(([file]: [string]) => file === DEP_FILE);
+        expect(depWrite).toBeDefined();
+        const persistedMap = JSON.parse(depWrite![1] as string);
+        expect(persistedMap.dependencies.lib).toEqual([]);
+        expect(persistedMap.dependants[NESTED_DYNAMIC_KEY] ?? []).not.toContain('lib');
     });
 });
