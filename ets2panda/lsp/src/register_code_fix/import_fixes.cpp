@@ -31,6 +31,7 @@
 namespace ark::es2panda::lsp {
 using codefixes::ADD_LOCAL_VARIABLE;
 using codefixes::ADD_LOCAL_VARIABLE_FOR_CLASS;
+using codefixes::FIX_SPELLING_FOR_TYPE;
 
 namespace {
 constexpr int G_IMPORT_FIXES_CODE = 1005;
@@ -141,10 +142,12 @@ ImportFixes::ImportFixes()
 {
     auto unresolvedCodes = ADD_LOCAL_VARIABLE.GetSupportedCodeNumbers();
     auto unresolvedClassCodes = ADD_LOCAL_VARIABLE_FOR_CLASS.GetSupportedCodeNumbers();
+    auto unresolvedTypeCodes = FIX_SPELLING_FOR_TYPE.GetSupportedCodeNumbers();
 
     std::vector<int> errorCodes {G_IMPORT_FIXES_CODE};
     errorCodes.insert(errorCodes.end(), unresolvedCodes.begin(), unresolvedCodes.end());
     errorCodes.insert(errorCodes.end(), unresolvedClassCodes.begin(), unresolvedClassCodes.end());
+    errorCodes.insert(errorCodes.end(), unresolvedTypeCodes.begin(), unresolvedTypeCodes.end());
     std::sort(errorCodes.begin(), errorCodes.end());
     errorCodes.erase(std::unique(errorCodes.begin(), errorCodes.end()), errorCodes.end());
 

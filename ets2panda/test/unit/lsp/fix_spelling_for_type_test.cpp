@@ -209,4 +209,72 @@ let x: xyzabc = 1;
     initializer.DestroyContext(context);
 }
 
+TEST_F(FixSpellingForTypeTests, TestFixSpellingForTypeIgnoresParameterAndVariableNames)
+{
+    const std::string source = R"('use static';
+export function validationInsertAnchor(ability: UIAbility): void {
+    const abilityName = ability;
+}
+)";
+    auto filePaths = CreateTempFile({"IgnoreParamSpellingForType.ets"}, {source});
+    ASSERT_EQ(filePaths.size(), 1U);
+
+    Initializer initializer = Initializer();
+    auto *context = initializer.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
+    ASSERT_NE(context, nullptr);
+    ark::es2panda::lsp::BuildSymbolReferenceIndexForContext(context);
+
+    const size_t start = source.find("UIAbility");
+    ASSERT_NE(start, std::string::npos);
+    auto fixResult = GetCodeFixes(context, start, std::string("UIAbility").size());
+    initializer.DestroyContext(context);
+
+    ASSERT_TRUE(fixResult.empty());
+}
+
+TEST_F(FixSpellingForTypeTests, TestFixSpellingForTypeFiltersImportedValuesAndNewInterfaces)
+{
+    const std::string providerSrc = R"('use static';
+export function myHelperFunc(): number {
+    return 1;
+}
+export const myConstVal: number = 2;
+export interface ImportedInterface {}
+export class ImportedClass {}
+)";
+    const std::string consumerSrc = R"('use static';
+import { myHelperFunc, myConstVal, ImportedInterface, ImportedClass } from './TypeSpellProvider';
+let fnBad: myHelperFun;
+let valBad: myConstVa;
+let ifaceAndNew: ImportedInterfac = new ImportedInterfac();
+let clsAndNew: ImportedClas = new ImportedClas();
+)";
+    auto filePaths = CreateTempFile({"TypeSpellProvider.ets", "TypeSpellConsumer.ets"}, {providerSrc, consumerSrc});
+    ASSERT_EQ(filePaths.size(), 2U);
+
+    Initializer initializer = Initializer();
+    auto *context = initializer.CreateContext(filePaths[1].c_str(), ES2PANDA_STATE_CHECKED);
+    ASSERT_NE(context, nullptr);
+
+    const auto findPos = [&consumerSrc](const std::string &needle) { return consumerSrc.find(needle); };
+    EXPECT_TRUE(GetCodeFixes(context, findPos("myHelperFun"), std::string("myHelperFun").size()).empty());
+    EXPECT_TRUE(GetCodeFixes(context, findPos("myConstVa"), std::string("myConstVa").size()).empty());
+
+    const auto ifaceTypePos = findPos("ImportedInterfac =");
+    auto ifaceTypeFixes = GetCodeFixes(context, ifaceTypePos, std::string("ImportedInterfac").size());
+    EXPECT_TRUE(ContainsSuggestion(ifaceTypeFixes, "ImportedInterface", filePaths[1]));
+
+    const auto ifaceNewPos = findPos("ImportedInterfac()");
+    EXPECT_TRUE(GetCodeFixes(context, ifaceNewPos, std::string("ImportedInterfac").size()).empty());
+
+    const auto clsTypePos = findPos("ImportedClas =");
+    EXPECT_TRUE(ContainsSuggestion(GetCodeFixes(context, clsTypePos, std::string("ImportedClas").size()),
+                                   "ImportedClass", filePaths[1]));
+    const auto clsNewPos = findPos("ImportedClas()");
+    EXPECT_TRUE(ContainsSuggestion(GetCodeFixes(context, clsNewPos, std::string("ImportedClas").size()),
+                                   "ImportedClass", filePaths[1]));
+
+    initializer.DestroyContext(context);
+}
+
 }  // namespace

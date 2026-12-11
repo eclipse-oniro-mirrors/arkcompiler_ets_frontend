@@ -630,4 +630,370 @@ describe('Lsp dynamic decl refresh on sync', () => {
       [projectRoot, declgenOutDir, cacheDir].forEach((dir) => fs.rmSync(dir, { recursive: true, force: true }));
     }
   });
+
+  test('getNodeInfos resolves nodeInfos when queried directly from a dynamic declaration file', () => {
+    const { lsp } = createLspForTest();
+    const otherConfig = path.resolve('/mock/other/arktsconfig.json');
+    const otherFile = path.resolve('/mock/other/Other.ets');
+    const declDir = path.resolve('/mock/entry/interop-declaration/default/from-dynamic/DynamicProvider.d.ets');
+    const entryRoot = path.resolve('/mock/entry');
+    const otherRoot = path.resolve('/mock/other');
+
+    lsp.moduleInfos = {
+      [importerFile]: { packageName: 'entry', arktsConfigFile, moduleRootPath: entryRoot },
+      [otherFile]: { packageName: 'other', arktsConfigFile: otherConfig, moduleRootPath: otherRoot }
+    };
+    lsp.buildConfigs = {
+      entry: { declgenOutDir: '', interopApiPath: '' },
+      other: { declgenOutDir: '', interopApiPath: '' }
+    };
+    lsp.dynamicDeclDependenciesCache = new Map([
+      [arktsConfigFile, { 'entry/DynamicProvider': { path: declDir } }],
+      [otherConfig, { 'entry/DynamicProvider': { path: declDir } }]
+    ]);
+
+    const prevImpl = (Es2pandaGlobal as any)._es2panda;
+    const nodeInfoCalls: Array<[any, string, number]> = [];
+    const contextConfigs: string[] = [];
+    (Es2pandaGlobal as any)._es2panda = {
+      _getNodeInfosByDefinitionData: (ctx: any, file: string, start: number): number => {
+        nodeInfoCalls.push([ctx, file, start]);
+        return 0;
+      }
+    };
+    lsp.createContextByArkTsConfigPriority = (file: string, _check: boolean, _src: any, prefer: boolean): [number, number] => {
+      contextConfigs.push(lsp.getArkTsConfigPath(file, prefer));
+      return [2, 200];
+    };
+    lsp.destroyContext = (): void => {};
+
+    const origDecoder = require('../../src/common/Platform').NativePtrDecoder;
+    const origDecode = origDecoder.prototype.decode;
+    origDecoder.prototype.decode = (): any[] => [];
+
+    try {
+      expect(lsp.getArkTsConfigPath(declDir, true)).toBe(arktsConfigFile);
+      const infos = lsp.getNodeInfos(declDir, declDir, 144);
+      expect(infos).toBeDefined();
+      expect(contextConfigs).toEqual([arktsConfigFile]);
+      expect(nodeInfoCalls).toEqual([[200, declDir, 144]]);
+    } finally {
+      origDecoder.prototype.decode = origDecode;
+      (Es2pandaGlobal as any)._es2panda = prevImpl;
+    }
+  });
+
+  test('initAstCache compiles and indexes secondary module arktsconfig groups', () => {
+    const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'lsp-init-multi-mod-'));
+    const primaryFile = path.join(tempRoot, 'modA/A.ets');
+    const secondaryFile = path.join(tempRoot, 'modB/B.ets');
+    const configA = path.join(tempRoot, 'modA/arktsconfig.json');
+    const configB = path.join(tempRoot, 'modB/arktsconfig.json');
+    fs.mkdirSync(path.dirname(primaryFile), { recursive: true });
+    fs.mkdirSync(path.dirname(secondaryFile), { recursive: true });
+    fs.writeFileSync(primaryFile, "'use static';\nexport class A {}\n");
+    fs.writeFileSync(secondaryFile, "'use static';\nexport class B {}\n");
+
+    const { lsp } = createLspForTest();
+    lsp.kitFiles = [];
+    lsp.compileKits = (): void => {};
+    lsp.defaultArkTsConfig = configA;
+    lsp.defaultBuildConfig = { declgenOutDir: '' };
+    lsp.buildConfigs = { modA: { declgenOutDir: '' }, modB: { declgenOutDir: '' } };
+    lsp.moduleInfos = {
+      [primaryFile]: { packageName: 'modA', arktsConfigFile: configA, moduleRootPath: path.dirname(primaryFile) },
+      [secondaryFile]: { packageName: 'modB', arktsConfigFile: configB, moduleRootPath: path.dirname(secondaryFile) }
+    };
+    lsp.compiledFileHashes = new Map();
+    lsp.diagnosticFiles = new Set();
+    lsp.pendingInitialDiagnosticFiles = new Set();
+    lsp.filesMap = new Map();
+    lsp.indexProjectDynamicDecls = (): void => {};
+    lsp.refreshBaselineRss = (): void => {};
+    lsp.proceedPreparedContext = (): void => {};
+    lsp.tryBuildSymbolReferenceIndex = (): void => {};
+
+    const createdCmds: Array<[string[], string[]]> = [];
+    const destroyedCtxs: number[] = [];
+    const indexedCtxs: number[] = [];
+    const lifecycleEvents: string[] = [];
+    let nextPeer = 1;
+    const driverHelper = require('../../src/common/driver_helper').LspDriverHelper;
+    const origCreateCfg = driverHelper.prototype.createCfg;
+    const origCreateSimult = driverHelper.prototype.createContextSimultaneousModeForLsp;
+    const origDestroyCfg = driverHelper.prototype.destroyConfig;
+    const origDestroyCtx = driverHelper.prototype.destroyContext;
+    driverHelper.prototype.createCfg = (cmd: string[]): any => ({ peer: nextPeer++, cmd });
+    driverHelper.prototype.createContextSimultaneousModeForLsp = (cfgPeer: any, _cnt: number, groupFiles: string[]): number => {
+      createdCmds.push([[String(cfgPeer)], [...groupFiles]]);
+      lifecycleEvents.push(`create:${cfgPeer * 10}:${path.basename(groupFiles[0])}`);
+      return cfgPeer * 10;
+    };
+    driverHelper.prototype.destroyConfig = (): void => {};
+    driverHelper.prototype.destroyContext = (ctxPtr: number): void => {
+      destroyedCtxs.push(ctxPtr);
+      lifecycleEvents.push(`destroy:${ctxPtr}`);
+    };
+
+    const pluginDriverMod = require('../../src/common/ui_plugins_driver').PluginDriver;
+    const origGetInstance = pluginDriverMod.getInstance;
+    pluginDriverMod.getInstance = (): any => ({
+      initPlugins: (): void => {},
+      runPluginHook: (): void => {},
+      getPluginContext: (): any => ({
+        setCodingFilePath: (): void => {},
+        setProjectConfig: (): void => {},
+        setContextPtr: (): void => {}
+      })
+    });
+
+    const prevEs2panda = (Es2pandaGlobal as any)._es2panda;
+    const prevEs2pandaPublic = (Es2pandaGlobal as any)._es2pandaPublic;
+    lsp.lspDriverHelper = new driverHelper();
+    lsp.lspDriverHelper.proceedToState = (): void => {};
+    (Es2pandaGlobal as any)._es2panda = {
+      _buildSymbolReferenceIndexForContextWithExternal: (ctxPtr: number): boolean => {
+        indexedCtxs.push(ctxPtr);
+        lifecycleEvents.push(`index:${ctxPtr}`);
+        return true;
+      }
+    };
+    (Es2pandaGlobal as any)._es2pandaPublic = {
+      _IncrementalPrepareProgram: (): number => 1
+    };
+
+    try {
+      lsp.initAstCache();
+      expect(createdCmds).toEqual([
+        [['1'], [secondaryFile]],
+        [['2'], [primaryFile]]
+      ]);
+      expect(indexedCtxs).toEqual([10, 20]);
+      expect(destroyedCtxs).toEqual([10]);
+      expect(lifecycleEvents).toEqual([
+        'create:10:B.ets',
+        'index:10',
+        'destroy:10',
+        'create:20:A.ets',
+        'index:20'
+      ]);
+      expect(lsp.filesMap.has(primaryFile)).toBe(true);
+    } finally {
+      (Es2pandaGlobal as any)._es2panda = prevEs2panda;
+      (Es2pandaGlobal as any)._es2pandaPublic = prevEs2pandaPublic;
+      pluginDriverMod.getInstance = origGetInstance;
+      driverHelper.prototype.createCfg = origCreateCfg;
+      driverHelper.prototype.createContextSimultaneousModeForLsp = origCreateSimult;
+      driverHelper.prototype.destroyConfig = origDestroyCfg;
+      driverHelper.prototype.destroyContext = origDestroyCtx;
+      fs.rmSync(tempRoot, { recursive: true, force: true });
+    }
+  });
+
+  test('initAstCache isolates secondary module failure without double-destroying context', () => {
+    const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'lsp-init-ast-cache-fail-'));
+    const configA = path.join(tempRoot, 'modA/arktsconfig.json');
+    const configB = path.join(tempRoot, 'modB/arktsconfig.json');
+    const primaryFile = path.join(tempRoot, 'modA/A.ets');
+    const secondaryFile = path.join(tempRoot, 'modB/B.ets');
+    fs.mkdirSync(path.dirname(configA), { recursive: true });
+    fs.mkdirSync(path.dirname(configB), { recursive: true });
+    fs.writeFileSync(configA, '{}');
+    fs.writeFileSync(configB, '{}');
+    fs.writeFileSync(primaryFile, "'use static';\nexport let a = 1;\n");
+    fs.writeFileSync(secondaryFile, "'use static';\nexport let b = 2;\n");
+
+    const { lsp } = createLspForTest();
+    lsp.kitFiles = [];
+    lsp.compileKits = (): void => {};
+    lsp.defaultArkTsConfig = configA;
+    lsp.defaultBuildConfig = { declgenOutDir: '' };
+    lsp.buildConfigs = { modA: { declgenOutDir: '' }, modB: { declgenOutDir: '' } };
+    lsp.moduleInfos = {
+      [primaryFile]: { packageName: 'modA', arktsConfigFile: configA, moduleRootPath: path.dirname(primaryFile) },
+      [secondaryFile]: { packageName: 'modB', arktsConfigFile: configB, moduleRootPath: path.dirname(secondaryFile) }
+    };
+    lsp.compiledFileHashes = new Map();
+    lsp.diagnosticFiles = new Set();
+    lsp.pendingInitialDiagnosticFiles = new Set();
+    lsp.filesMap = new Map();
+    lsp.indexProjectDynamicDecls = (): void => {};
+    lsp.refreshBaselineRss = (): void => {};
+    lsp.proceedPreparedContext = (): void => {};
+    lsp.tryBuildSymbolReferenceIndex = (): void => {};
+
+    const destroyedCtxs: number[] = [];
+    const destroyedCfgs: number[] = [];
+    let secondaryFailed = false;
+    let nextPeer = 1;
+    const driverHelper = require('../../src/common/driver_helper').LspDriverHelper;
+    const origCreateCfg = driverHelper.prototype.createCfg;
+    const origCreateSimult = driverHelper.prototype.createContextSimultaneousModeForLsp;
+    const origDestroyCfg = driverHelper.prototype.destroyConfig;
+    const origDestroyCtx = driverHelper.prototype.destroyContext;
+    driverHelper.prototype.createCfg = (): any => ({ peer: nextPeer++ });
+    driverHelper.prototype.createContextSimultaneousModeForLsp = (cfgPeer: number): number => cfgPeer * 10;
+    driverHelper.prototype.destroyConfig = (cfg: { peer: number }): void => {
+      destroyedCfgs.push(cfg.peer);
+    };
+    driverHelper.prototype.destroyContext = (ctxPtr: number): void => {
+      destroyedCtxs.push(ctxPtr);
+    };
+
+    const pluginDriverMod = require('../../src/common/ui_plugins_driver').PluginDriver;
+    const origGetInstance = pluginDriverMod.getInstance;
+    pluginDriverMod.getInstance = (): any => ({
+      initPlugins: (): void => {},
+      runPluginHook: (): void => {},
+      getPluginContext: (): any => ({
+        setCodingFilePath: (): void => {},
+        setProjectConfig: (): void => {},
+        setContextPtr: (): void => {}
+      })
+    });
+
+    const prevEs2panda = (Es2pandaGlobal as any)._es2panda;
+    const prevEs2pandaPublic = (Es2pandaGlobal as any)._es2pandaPublic;
+    lsp.lspDriverHelper = new driverHelper();
+    lsp.lspDriverHelper.proceedToState = (_state: number, ctxPtr: number): void => {
+      if (ctxPtr === 10) {
+        secondaryFailed = true;
+        throw new Error('simulated secondary failure');
+      }
+    };
+    (Es2pandaGlobal as any)._es2panda = {
+      _buildSymbolReferenceIndexForContextWithExternal: (): boolean => true
+    };
+    (Es2pandaGlobal as any)._es2pandaPublic = {
+      _IncrementalPrepareProgram: (): number => 1
+    };
+
+    try {
+      lsp.initAstCache();
+      expect(secondaryFailed).toBe(true);
+      expect(destroyedCtxs).toEqual([]);
+      expect(destroyedCfgs).toEqual([1]);
+      expect(lsp.filesMap.has(primaryFile)).toBe(true);
+      expect(lsp.compiledFileHashes.has(primaryFile)).toBe(true);
+      expect(lsp.compiledFileHashes.has(secondaryFile)).toBe(false);
+    } finally {
+      (Es2pandaGlobal as any)._es2panda = prevEs2panda;
+      (Es2pandaGlobal as any)._es2pandaPublic = prevEs2pandaPublic;
+      pluginDriverMod.getInstance = origGetInstance;
+      driverHelper.prototype.createCfg = origCreateCfg;
+      driverHelper.prototype.createContextSimultaneousModeForLsp = origCreateSimult;
+      driverHelper.prototype.destroyConfig = origDestroyCfg;
+      driverHelper.prototype.destroyContext = origDestroyCtx;
+      fs.rmSync(tempRoot, { recursive: true, force: true });
+    }
+  });
+
+  test('initAstCache restores primary module plugins with real PluginDriver on secondary success and failure', () => {
+    const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'lsp-real-plugin-driver-'));
+    const configA = path.join(tempRoot, 'modA/arktsconfig.json');
+    const configB = path.join(tempRoot, 'modB/arktsconfig.json');
+    const primaryFile = path.join(tempRoot, 'modA/A.ets');
+    const secondaryFile = path.join(tempRoot, 'modB/B.ets');
+    const pluginAPath = path.join(tempRoot, 'pluginA.js');
+    const pluginBPath = path.join(tempRoot, 'pluginB.js');
+    fs.mkdirSync(path.dirname(configA), { recursive: true });
+    fs.mkdirSync(path.dirname(configB), { recursive: true });
+    fs.writeFileSync(configA, '{}');
+    fs.writeFileSync(configB, '{}');
+    fs.writeFileSync(primaryFile, "'use static';\nexport let a = 1;\n");
+    fs.writeFileSync(secondaryFile, "'use static';\nexport let b = 2;\n");
+
+    const buildPluginSource = (label: string): string => `
+const path = require('path');
+module.exports.init = function () {
+  return {
+    name: 'plugin-${label}',
+    parsed() {
+      global.__lspPluginTrace.push('${label}:parsed:' + path.basename(this.getCodingFilePath() || ''));
+    },
+    checked() {
+      global.__lspPluginTrace.push('${label}:checked:' + path.basename(this.getCodingFilePath() || ''));
+    }
+  };
+};
+`;
+    fs.writeFileSync(pluginAPath, buildPluginSource('A'));
+    fs.writeFileSync(pluginBPath, buildPluginSource('B'));
+
+    const { PluginDriver, PluginHook } = require('../../src/common/ui_plugins_driver');
+    const driverHelper = require('../../src/common/driver_helper').LspDriverHelper;
+    const origCreateCfg = driverHelper.prototype.createCfg;
+    const origCreateSimult = driverHelper.prototype.createContextSimultaneousModeForLsp;
+    const origDestroyCfg = driverHelper.prototype.destroyConfig;
+    const origDestroyCtx = driverHelper.prototype.destroyContext;
+    const prevEs2panda = (Es2pandaGlobal as any)._es2panda;
+    const prevEs2pandaPublic = (Es2pandaGlobal as any)._es2pandaPublic;
+    const prevTrace = (global as any).__lspPluginTrace;
+
+    const runScenario = (failSecondary: boolean): string[] => {
+      PluginDriver.destroyInstance();
+      (global as any).__lspPluginTrace = [];
+      let nextPeer = 1;
+      driverHelper.prototype.createCfg = (): any => ({ peer: nextPeer++ });
+      driverHelper.prototype.createContextSimultaneousModeForLsp = (cfgPeer: number): number => cfgPeer * 10;
+      driverHelper.prototype.destroyConfig = (): void => {};
+      driverHelper.prototype.destroyContext = (): void => {};
+
+      const { lsp } = createLspForTest();
+      lsp.kitFiles = [];
+      lsp.compileKits = (): void => {};
+      lsp.defaultArkTsConfig = configA;
+      lsp.defaultBuildConfig = { declgenOutDir: '', plugins: { pluginA: pluginAPath } };
+      lsp.buildConfigs = {
+        modA: { declgenOutDir: '', plugins: { pluginA: pluginAPath } },
+        modB: { declgenOutDir: '', plugins: { pluginB: pluginBPath } }
+      };
+      lsp.moduleInfos = {
+        [primaryFile]: { packageName: 'modA', arktsConfigFile: configA, moduleRootPath: path.dirname(primaryFile) },
+        [secondaryFile]: { packageName: 'modB', arktsConfigFile: configB, moduleRootPath: path.dirname(secondaryFile) }
+      };
+      lsp.compiledFileHashes = new Map();
+      lsp.diagnosticFiles = new Set();
+      lsp.pendingInitialDiagnosticFiles = new Set();
+      lsp.filesMap = new Map();
+      lsp.indexProjectDynamicDecls = (): void => {};
+      lsp.refreshBaselineRss = (): void => {};
+      lsp.proceedPreparedContext = (): void => {};
+      lsp.tryBuildSymbolReferenceIndex = (): void => {};
+      lsp.lspDriverHelper = new driverHelper();
+      lsp.lspDriverHelper.proceedToState = (_state: number, ctxPtr: number): void => {
+        if (failSecondary && ctxPtr === 10) {
+          throw new Error('simulated secondary plugin failure');
+        }
+      };
+      (Es2pandaGlobal as any)._es2panda = {
+        _buildSymbolReferenceIndexForContextWithExternal: (): boolean => true
+      };
+      (Es2pandaGlobal as any)._es2pandaPublic = {
+        _IncrementalPrepareProgram: (): number => 1
+      };
+      // Pre-populate sortedPlugins cache like an earlier hook before secondary modules run.
+      PluginDriver.getInstance().initPlugins(lsp.buildConfigs.modA);
+      PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
+      PluginDriver.getInstance().runPluginHook(PluginHook.CHECKED);
+      (global as any).__lspPluginTrace = [];
+      lsp.initAstCache();
+      return [...(global as any).__lspPluginTrace];
+    };
+
+    try {
+      expect(runScenario(false)).toEqual(['B:parsed:B.ets', 'B:checked:B.ets', 'A:parsed:A.ets', 'A:checked:A.ets']);
+      expect(runScenario(true)).toEqual(['A:parsed:A.ets', 'A:checked:A.ets']);
+    } finally {
+      PluginDriver.destroyInstance();
+      (global as any).__lspPluginTrace = prevTrace;
+      (Es2pandaGlobal as any)._es2panda = prevEs2panda;
+      (Es2pandaGlobal as any)._es2pandaPublic = prevEs2pandaPublic;
+      driverHelper.prototype.createCfg = origCreateCfg;
+      driverHelper.prototype.createContextSimultaneousModeForLsp = origCreateSimult;
+      driverHelper.prototype.destroyConfig = origDestroyCfg;
+      driverHelper.prototype.destroyContext = origDestroyCtx;
+      fs.rmSync(tempRoot, { recursive: true, force: true });
+    }
+  });
 });

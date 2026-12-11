@@ -75,4 +75,28 @@ describe('generateBuildConfigs test', () => {
     const buildConfigs = generateBuildConfigs(pathConfig, modules);
     expect(buildConfigs['entry'].dependencies).toStrictEqual(['har']);
   });
+
+  test('test interop-declaration directory is excluded from compileFiles', () => {
+    const fs = require('fs');
+    const os = require('os');
+    const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'build-cfg-interop-decl-'));
+    try {
+      const entryRoot = path.join(tempRoot, 'entry');
+      const sourceFile = path.join(entryRoot, 'src/main/ets/pages/Index.ets');
+      const interopDeclFile = path.join(
+        entryRoot,
+        'interop-declaration/default/from-dynamic/src/main/ets/dynamic/DynamicProvider.d.ets'
+      );
+      fs.mkdirSync(path.dirname(sourceFile), { recursive: true });
+      fs.mkdirSync(path.dirname(interopDeclFile), { recursive: true });
+      fs.writeFileSync(sourceFile, "'use static';\nexport class Index {}\n");
+      fs.writeFileSync(interopDeclFile, "'use static';\nexport declare function dynCompute(x: number): number;\n");
+
+      const cfg: PathConfig = { buildSdkPath: '', projectPath: tempRoot, declgenOutDir: '' };
+      const buildConfigs = generateBuildConfigs(cfg, [{ name: 'entry', moduleType: 'har', srcPath: entryRoot }]);
+      expect(buildConfigs['entry'].compileFiles).toStrictEqual([sourceFile]);
+    } finally {
+      fs.rmSync(tempRoot, { recursive: true, force: true });
+    }
+  });
 });

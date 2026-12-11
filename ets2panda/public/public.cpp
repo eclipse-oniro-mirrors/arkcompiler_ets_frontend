@@ -159,12 +159,14 @@ Context::~Context() = default;
 
 checker::Checker *Context::GetChecker() const
 {
-    return checkers_[compiler::GetPhaseManager()->GetCurrentMajor()];
+    auto *pm = this->phaseManager != nullptr ? this->phaseManager : compiler::GetPhaseManager();
+    return checkers_[pm->GetCurrentMajor()];
 }
 
 checker::SemanticAnalyzer *Context::GetAnalyzer() const
 {
-    return analyzers_[compiler::GetPhaseManager()->GetCurrentMajor()];
+    auto *pm = this->phaseManager != nullptr ? this->phaseManager : compiler::GetPhaseManager();
+    return analyzers_[pm->GetCurrentMajor()];
 }
 
 }  // namespace ark::es2panda::public_lib

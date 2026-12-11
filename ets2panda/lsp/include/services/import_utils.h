@@ -93,6 +93,33 @@ size_t AdjustInsertPositionForUseStaticDirective(size_t insertPos, std::string_v
 std::string BuildImportInsertText(std::string_view source, size_t insertPos, const std::string &symbolName,
                                   const std::string &moduleName, bool isDefaultImport);
 
+// The relative import specifier ('./sub/B', '../B') from 'fromFile' to 'toFile', without the
+// file extension. Pure path arithmetic: no module mapping is consulted.
+std::string ComputeFileRelativeImportPath(const std::string &fromFile, const std::string &toFile);
+
+// The source file of a dynamic dependency when the importing file lives in the same module:
+// the module root is the part of 'sourceFilePath' before the dependency key's file part
+// ('entry/ets/A' or the legacy 'entry/src/main/ets/A'). Same-module dynamic files are
+// imported through a file-level relative path, never through the internal dependency key.
+std::optional<std::string> FindSameModuleDynamicSourceFile(const std::string &fromFile,
+                                                           const std::string &dependencyKey,
+                                                           const std::string &sourceFilePath);
+
+// Reconstructs the source file of a same-module dynamic dependency from the arktsconfig
+// 'package' and 'baseUrl' when 'sourceFilePath' is omitted on the dependency entry.
+std::optional<std::string> FindSameModuleDynamicSourceFromConfig(const std::string &fromFile,
+                                                                 const std::string &dependencyKey,
+                                                                 const std::string &configPackage,
+                                                                 const std::string &configBaseUrl);
+
+std::string StripModuleFileExtension(std::string path);
+
+std::string TrimTrailingSlashes(std::string path);
+
+std::string TrimIndexSegment(std::string moduleSpecifier);
+
+std::string FirstModuleSegment(const std::string &moduleSpecifier);
+
 }  // namespace ark::es2panda::lsp
 
 #endif  // ES2PANDA_LSP_INCLUDE_SERVICES_IMPORT_UTILS_H

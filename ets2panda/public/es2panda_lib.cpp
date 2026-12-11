@@ -496,6 +496,10 @@ extern "C" __attribute__((unused)) int IncrementalPrepareProgram(es2panda_Contex
 {
     ES2PANDA_ASSERT(context != nullptr);
     auto *ctx = reinterpret_cast<Context *>(context);
+    if (ctx->phaseManager == nullptr) {
+        return -1;
+    }
+    compiler::SetPhaseManager(ctx->phaseManager);
     parser::Program *targetProgram =
         ctx->parser->GetImportPathManager()->FindOrIntroduceProgramForIncremental(fileName);
     const std::string_view incomingSource =
@@ -848,6 +852,7 @@ __attribute__((unused)) static Context *Check(Context *ctx)
     }
 
     ES2PANDA_ASSERT(ctx->state >= ES2PANDA_STATE_PARSED && ctx->state < ES2PANDA_STATE_CHECKED);
+    compiler::SetPhaseManager(ctx->phaseManager);
     bool checkerRan = false;
     while (auto phase = ctx->phaseManager->NextPhase()) {
         if (phase->Name() == "plugins-after-check") {
@@ -882,6 +887,7 @@ extern "C" void FreeCompilerPartMemory(es2panda_Context *context)
     delete ctx->sourceFile;
     ctx->sourceFile = nullptr;
     delete ctx->phaseManager;
+    ctx->phaseManager = nullptr;
     if (!ctx->isExternal) {
         ctx->apiResults.Clear();
         delete ctx->allocator;

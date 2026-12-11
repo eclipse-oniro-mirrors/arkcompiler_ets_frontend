@@ -18,6 +18,7 @@
 #include <fstream>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 #include "lsp_api_test.h"
@@ -657,4 +658,432 @@ TEST_F(LSPSymbolReferenceIndexTests, MutualImportReferencesStayConsistentAcrossE
     ASSERT_TRUE(ark::es2panda::lsp::BuildSymbolReferenceIndexForContextWithExternal(decl2.ctx));
     EXPECT_EQ(ark::es2panda::lsp::GetReferencesAtPositionFromIndex(decl2.ctx, dogPos).referenceInfos.size(), 3U);
     ark::es2panda::lsp::ClearSymbolReferenceIndex();
+}
+
+namespace {
+
+void WriteTestFile(const std::filesystem::path &path, const std::string &content)
+{
+    std::filesystem::create_directories(path.parent_path());
+    std::ofstream out(path, std::ios::trunc);
+    ASSERT_TRUE(out.is_open());
+    out << content;
+}
+
+std::filesystem::path JoinPath(const std::filesystem::path &base, const std::string &segment)
+{
+    std::filesystem::path result(base);
+    result.append(segment);
+    return result;
+}
+
+struct DynamicReExportFixture {
+    std::string rootDir;
+    std::string indexDeclPath;
+    std::string calcDeclPath;
+    std::string configPath;
+    std::string consumerPath;
+};
+
+DynamicReExportFixture CreateDynamicReExportFixture(const std::filesystem::path &baseDir, const std::string &moduleName,
+                                                    const std::string &consumerName, const std::string &consumerSrc,
+                                                    std::vector<std::string> &tempFiles)
+{
+    const auto buildDir = ResolveBuildFolder();
+    const auto modRoot = JoinPath(baseDir, moduleName);
+    const auto indexDecl = modRoot / "Index.d.ets";
+    const auto calcDecl = modRoot / "src" / "main" / "ets" / "utils" / "Calc.d.ets";
+    const auto consumerFile = JoinPath(baseDir, consumerName);
+    const auto configFile = baseDir / "arktsconfig.json";
+    tempFiles.push_back(baseDir.string());
+
+    WriteTestFile(calcDecl, R"('use static';
+export declare function add(a: number, b: number): number;
+export declare const factor: number;
+export declare class CalcBox {
+    value: number;
+}
+)");
+    WriteTestFile(indexDecl, R"('use static';
+export { add, factor, CalcBox } from './src/main/ets/utils/Calc';
+)");
+    WriteTestFile(consumerFile, consumerSrc);
+
+    const std::string configText = R"({"compilerOptions": {"baseUrl": ")" + baseDir.string() + R"(", "cacheDir": ")" +
+                                   buildDir + R"(/plugins/ets/stdlib/decls", "dependencies": {")" + moduleName +
+                                   R"(": {"language": "js", "path": ")" + indexDecl.string() +
+                                   R"(", "ohmUrl": ""}, ")" + moduleName + R"(/Index": {"language": "js", "path": ")" +
+                                   indexDecl.string() + R"(", "ohmUrl": ""}, ")" + moduleName +
+                                   R"(/src/main/ets/utils/Calc": {"language": "js", "path": ")" + calcDecl.string() +
+                                   R"(", "ohmUrl": ""},)" + BuildStdlibDependencyEntries(buildDir) + R"(}}})";
+    WriteTestFile(configFile, configText);
+
+    return {baseDir.string(), indexDecl.string(), calcDecl.string(), configFile.string(), consumerFile.string()};
+}
+
+struct SameModuleDynamicDeclFixture {
+    std::string declPath;
+    std::string consumerPath;
+    std::string configPath;
+};
+
+struct SameModuleDynamicDeclSpec {
+    std::string moduleName;
+    std::string consumerName;
+    std::string declSrc;
+    std::string dynamicSrc;
+    std::string consumerSrc;
+};
+
+SameModuleDynamicDeclFixture CreateSameModuleDynamicDeclFixture(const std::filesystem::path &baseDir,
+                                                                const SameModuleDynamicDeclSpec &spec,
+                                                                std::vector<std::string> &tempFiles)
+{
+    const auto buildDir = ResolveBuildFolder();
+    const auto entryRoot = JoinPath(baseDir, spec.moduleName);
+    const auto declPath = entryRoot / "interop-declaration" / "default" / "from-dynamic" / "src" / "main" / "ets" /
+                          "dynamic" / "DynamicProvider.d.ets";
+    const auto sourcePath = entryRoot / "src" / "main" / "ets" / "dynamic" / "DynamicProvider.ets";
+    const auto consumerPath = JoinPath(entryRoot / "src" / "main" / "ets", spec.consumerName);
+    const auto configPath = baseDir / "arktsconfig.json";
+    tempFiles.push_back(baseDir.string());
+
+    WriteTestFile(declPath, spec.declSrc);
+    WriteTestFile(sourcePath, spec.dynamicSrc);
+    WriteTestFile(consumerPath, spec.consumerSrc);
+
+    const std::string depPrefix = "\"" + spec.moduleName + "/src/main/ets/dynamic/DynamicProvider\": ";
+    const std::string legacyDepPrefix = "\"" + spec.moduleName + "/ets/dynamic/DynamicProvider\": ";
+    const std::string depValue = R"({"language": "js", "path": ")" + declPath.string() + R"(", "sourceFilePath": ")" +
+                                 sourcePath.string() + R"(", "ohmUrl": ""},)";
+    const std::string configText = R"({"compilerOptions": {"baseUrl": ")" + entryRoot.string() + R"(", "cacheDir": ")" +
+                                   buildDir + R"(/plugins/ets/stdlib/decls", "dependencies": {)" + depPrefix +
+                                   depValue + legacyDepPrefix + depValue + BuildStdlibDependencyEntries(buildDir) +
+                                   R"(}}})";
+    WriteTestFile(configPath, configText);
+
+    return {declPath.string(), consumerPath.string(), configPath.string()};
+}
+
+struct ArktsConfigCheckedContext {
+    const es2panda_Impl *impl = nullptr;
+    es2panda_Config *cfg = nullptr;
+    es2panda_Context *ctx = nullptr;
+
+    ArktsConfigCheckedContext() = default;
+    NO_COPY_SEMANTIC(ArktsConfigCheckedContext);
+    NO_MOVE_SEMANTIC(ArktsConfigCheckedContext);
+
+    ~ArktsConfigCheckedContext()
+    {
+        if (impl == nullptr) {
+            return;
+        }
+        if (ctx != nullptr) {
+            impl->DestroyContext(ctx);
+        }
+        if (cfg != nullptr) {
+            impl->DestroyConfigWithoutLog(cfg);
+        }
+    }
+
+    bool Init(const std::string &filePath, const std::string &configPath)
+    {
+        impl = es2panda_GetImpl(ES2PANDA_LIB_VERSION);
+        if (impl == nullptr) {
+            return false;
+        }
+        const std::string configArg = "--arktsconfig=" + configPath;
+        std::array<const char *, 2U> args = {filePath.c_str(), configArg.c_str()};
+        cfg = impl->CreateConfig(args.size(), args.data());
+        if (cfg == nullptr) {
+            return false;
+        }
+        ctx = impl->CreateContextFromFile(cfg, filePath.c_str());
+        if (ctx == nullptr) {
+            return false;
+        }
+        impl->ProceedToState(ctx, ES2PANDA_STATE_CHECKED);
+        return impl->ContextState(ctx) == ES2PANDA_STATE_CHECKED;
+    }
+};
+
+bool HasReferenceAt(const References &refs, const std::string &fileName, size_t start)
+{
+    return std::any_of(
+        refs.referenceInfos.begin(), refs.referenceInfos.end(),
+        [&fileName, start](const ReferenceInfo &info) { return info.fileName == fileName && info.start == start; });
+}
+
+void ExpectReExportedSymbolRefs(es2panda_Context *ctx, const DynamicReExportFixture &fixture, size_t queryPos,
+                                size_t importPos, size_t expectedConsumerRefs)
+{
+    const auto refs = ark::es2panda::lsp::GetReferencesAtPositionFromIndex(ctx, queryPos);
+    EXPECT_EQ(refs.referenceInfos.size(), expectedConsumerRefs + 2U);
+    EXPECT_EQ(LSPSymbolReferenceIndexTests::CountReferencesInFile(refs, fixture.consumerPath), expectedConsumerRefs);
+    EXPECT_EQ(LSPSymbolReferenceIndexTests::CountReferencesInFile(refs, fixture.indexDeclPath), 1U);
+    EXPECT_EQ(LSPSymbolReferenceIndexTests::CountReferencesInFile(refs, fixture.calcDeclPath), 1U);
+    EXPECT_TRUE(HasReferenceAt(refs, fixture.consumerPath, importPos));
+    EXPECT_EQ(refs.definitionInfo.fileName, fixture.calcDeclPath);
+}
+
+void ExpectSameModuleDeclAndConsumerRefs(const References &refs, const SameModuleDynamicDeclFixture &fixture,
+                                         size_t declPos, size_t importPos, size_t usePos)
+{
+    EXPECT_EQ(refs.referenceInfos.size(), 3U);
+    EXPECT_EQ(LSPSymbolReferenceIndexTests::CountReferencesInFile(refs, fixture.declPath), 1U);
+    EXPECT_EQ(LSPSymbolReferenceIndexTests::CountReferencesInFile(refs, fixture.consumerPath), 2U);
+    EXPECT_TRUE(HasReferenceAt(refs, fixture.declPath, declPos));
+    EXPECT_TRUE(HasReferenceAt(refs, fixture.consumerPath, importPos));
+    EXPECT_TRUE(HasReferenceAt(refs, fixture.consumerPath, usePos));
+    EXPECT_EQ(refs.definitionInfo.fileName, fixture.declPath);
+}
+
+struct DeclSymbolExpectation {
+    const char *label;
+    const char *needle;
+    size_t minConsumerRefs;
+};
+
+struct ConsumerSymbolExpectation {
+    std::string_view declSrc;
+    std::string_view consumerSrc;
+    const char *label;
+    std::string_view consumerNeedle;
+    std::string_view declNeedle;
+    size_t minConsumerRefs;
+};
+
+void ExpectDeclSymbolRefs(es2panda_Context *declCtx, const SameModuleDynamicDeclFixture &fixture,
+                          std::string_view declSrc, const DeclSymbolExpectation &expected)
+{
+    const auto pos = declSrc.find(expected.needle);
+    ASSERT_NE(pos, std::string_view::npos) << expected.label;
+    const auto refs = ark::es2panda::lsp::GetReferencesAtPositionFromIndex(declCtx, pos);
+    const auto declCount = LSPSymbolReferenceIndexTests::CountReferencesInFile(refs, fixture.declPath);
+    const auto consumerCount = LSPSymbolReferenceIndexTests::CountReferencesInFile(refs, fixture.consumerPath);
+    EXPECT_GE(declCount, 1U) << expected.label << " declCount=" << declCount << " total=" << refs.referenceInfos.size();
+    EXPECT_GE(consumerCount, expected.minConsumerRefs)
+        << expected.label << " consumerCount=" << consumerCount << " declCount=" << declCount
+        << " total=" << refs.referenceInfos.size();
+}
+
+void ExpectConsumerSymbolRefs(es2panda_Context *consumerCtx, const SameModuleDynamicDeclFixture &fixture,
+                              const ConsumerSymbolExpectation &expected)
+{
+    const auto consumerPos = expected.consumerSrc.find(expected.consumerNeedle);
+    const auto declPos = expected.declSrc.find(expected.declNeedle);
+    ASSERT_NE(consumerPos, std::string_view::npos) << expected.label;
+    ASSERT_NE(declPos, std::string_view::npos) << expected.label;
+    const auto refs = ark::es2panda::lsp::GetReferencesAtPositionFromIndex(consumerCtx, consumerPos);
+    EXPECT_TRUE(HasReferenceAt(refs, fixture.declPath, declPos)) << expected.label;
+    EXPECT_TRUE(HasReferenceAt(refs, fixture.consumerPath, consumerPos)) << expected.label;
+    EXPECT_GE(LSPSymbolReferenceIndexTests::CountReferencesInFile(refs, fixture.consumerPath), expected.minConsumerRefs)
+        << expected.label;
+}
+
+constexpr const char *FULL_MATRIX_DECL_SRC = R"('use static';
+export declare function dynCompute(input: number): number;
+export declare function dynUseStaticObject(x: number): number;
+export declare class DynHelper {
+    value: number;
+    compute(): number;
+    static create(): DynHelper;
+}
+export declare class DynHelperExtra {
+    get scale(): number;
+    set scale(v: number);
+    compute(): number;
+}
+export default declare class DynDefault {
+    name: string;
+    describe(): string;
+}
+export declare interface DynPoint {
+    x: number;
+    y: number;
+}
+export declare namespace DynNS {
+    export function nsFunc(): number;
+}
+)";
+
+constexpr const char *FULL_MATRIX_CONSUMER_SRC = R"('use static';
+import DynDefault, {
+    dynCompute,
+    dynUseStaticObject,
+    DynHelper,
+    DynHelperExtra,
+    DynPoint,
+    DynNS
+} from './dynamic/DynamicProvider';
+const r1 = dynCompute(1);
+const r2 = dynUseStaticObject(2);
+const h: DynHelper = DynHelper.create();
+const hv = h.value + h.compute();
+const extra: DynHelperExtra = new DynHelperExtra();
+const s = extra.scale;
+extra.scale = s + extra.compute();
+const d: DynDefault = new DynDefault();
+const dn = d.name + d.describe();
+const pt: DynPoint = { x: 1, y: 2 };
+const sum = pt.x + pt.y;
+const nsRes = DynNS.nsFunc();
+)";
+
+constexpr std::array<DeclSymbolExpectation, 18U> FULL_MATRIX_EXPECTATIONS = {{
+    {"dynCompute", "dynCompute(", 2U},
+    {"dynUseStaticObject", "dynUseStaticObject(", 2U},
+    {"DynHelper", "DynHelper {", 3U},
+    {"DynHelper.value", "value: number", 1U},
+    {"DynHelper.compute", "compute(): number;\n    static", 1U},
+    {"DynHelper.create", "create(): DynHelper", 1U},
+    {"DynHelperExtra", "DynHelperExtra {", 3U},
+    {"DynHelperExtra.get scale", "scale(): number", 1U},
+    {"DynHelperExtra.set scale", "scale(v: number)", 1U},
+    {"DynHelperExtra.compute", "compute(): number;\n}", 1U},
+    {"DynDefault", "DynDefault {", 3U},
+    {"DynDefault.name", "name: string", 1U},
+    {"DynDefault.describe", "describe(): string", 1U},
+    {"DynPoint", "DynPoint {", 2U},
+    {"DynPoint.x", "x: number;\n    y: number", 2U},
+    {"DynPoint.y", "y: number", 2U},
+    {"DynNS", "DynNS {", 2U},
+    {"DynNS.nsFunc", "nsFunc(): number", 1U},
+}};
+
+}  // namespace
+
+TEST_F(LSPSymbolReferenceIndexTests, DynamicReExportedImportSpecifierMatchesCallAndDeclaration)
+{
+    ASSERT_FALSE(ResolveBuildFolder().empty());
+    const std::string consumerSrc = R"('use static';
+import { add, factor, CalcBox } from 'hsp_dynamic';
+const first = add(1, 2);
+const fnRef = add;
+const scaled = factor;
+let box: CalcBox | undefined = undefined;
+)";
+    const auto baseDir = JoinPath(std::filesystem::path(testing::TempDir()), GetExecutableName() + "_dyn_reexport");
+    const auto fixture = CreateDynamicReExportFixture(baseDir, "hsp_dynamic", "consumer.ets", consumerSrc, tempFiles_);
+
+    ArktsConfigCheckedContext checked;
+    ASSERT_TRUE(checked.Init(fixture.consumerPath, fixture.configPath));
+    ASSERT_TRUE(ark::es2panda::lsp::BuildSymbolReferenceIndexForContextWithExternal(checked.ctx));
+
+    const auto importAddPos = consumerSrc.find("add,");
+    const auto callAddPos = consumerSrc.find("add(1, 2)");
+    const auto valueAddPos = consumerSrc.find("add;");
+    const auto importFactorPos = consumerSrc.find("factor,");
+    const auto useFactorPos = consumerSrc.find("factor;");
+    const auto importBoxPos = consumerSrc.find("CalcBox }");
+    const auto typeBoxPos = consumerSrc.find("CalcBox | undefined");
+    ASSERT_NE(importAddPos, std::string::npos);
+    ASSERT_NE(callAddPos, std::string::npos);
+    ASSERT_NE(valueAddPos, std::string::npos);
+    ASSERT_NE(importFactorPos, std::string::npos);
+    ASSERT_NE(useFactorPos, std::string::npos);
+    ASSERT_NE(importBoxPos, std::string::npos);
+    ASSERT_NE(typeBoxPos, std::string::npos);
+
+    ExpectReExportedSymbolRefs(checked.ctx, fixture, callAddPos, importAddPos, 3U);
+    ExpectReExportedSymbolRefs(checked.ctx, fixture, importAddPos, valueAddPos, 3U);
+    ExpectReExportedSymbolRefs(checked.ctx, fixture, useFactorPos, importFactorPos, 2U);
+    ExpectReExportedSymbolRefs(checked.ctx, fixture, typeBoxPos, importBoxPos, 2U);
+}
+
+TEST_F(LSPSymbolReferenceIndexTests, DynamicReExportedAliasedImportMatchesDeclaration)
+{
+    ASSERT_FALSE(ResolveBuildFolder().empty());
+    const std::string consumerSrc = R"('use static';
+import { add as myAdd } from 'hsp_dynamic_alias';
+const res = myAdd(1, 2);
+)";
+    const auto baseDir =
+        JoinPath(std::filesystem::path(testing::TempDir()), GetExecutableName() + "_dyn_reexport_alias");
+    const auto fixture =
+        CreateDynamicReExportFixture(baseDir, "hsp_dynamic_alias", "consumer_alias.ets", consumerSrc, tempFiles_);
+
+    ArktsConfigCheckedContext checked;
+    ASSERT_TRUE(checked.Init(fixture.consumerPath, fixture.configPath));
+    ASSERT_TRUE(ark::es2panda::lsp::BuildSymbolReferenceIndexForContextWithExternal(checked.ctx));
+
+    const auto importedAddPos = consumerSrc.find("add as");
+    ASSERT_NE(importedAddPos, std::string::npos);
+    ExpectReExportedSymbolRefs(checked.ctx, fixture, importedAddPos, importedAddPos, 1U);
+}
+
+TEST_F(LSPSymbolReferenceIndexTests, DynamicDeclFunctionAndConstQueryFindsConsumerImportAndUsage)
+{
+    ASSERT_FALSE(ResolveBuildFolder().empty());
+    const std::string declSrc = R"('use static';
+export declare function dynCompute(input: number): number;
+export declare const dynFactor: number;
+)";
+    const std::string dynamicSrc =
+        "export function dynCompute(input: number): number { return input + 1; }\nexport const dynFactor = 2;\n";
+    const std::string consumerSrc = R"('use static';
+import { dynCompute, dynFactor } from './dynamic/DynamicProvider';
+const out = dynCompute(1) + dynFactor;
+)";
+    const auto baseDir =
+        JoinPath(std::filesystem::path(testing::TempDir()), GetExecutableName() + "_same_module_dyn_decl");
+    const auto fixture = CreateSameModuleDynamicDeclFixture(
+        baseDir, {"entry_dyn_decl", "01_definition.ets", declSrc, dynamicSrc, consumerSrc}, tempFiles_);
+
+    ArktsConfigCheckedContext checkedConsumer;
+    ASSERT_TRUE(checkedConsumer.Init(fixture.consumerPath, fixture.configPath));
+    ASSERT_TRUE(ark::es2panda::lsp::BuildSymbolReferenceIndexForContextWithExternal(checkedConsumer.ctx));
+    ArktsConfigCheckedContext checkedDecl;
+    ASSERT_TRUE(checkedDecl.Init(fixture.declPath, fixture.configPath));
+    ASSERT_TRUE(ark::es2panda::lsp::BuildSymbolReferenceIndexForContextWithExternal(checkedDecl.ctx));
+
+    const auto declFnPos = declSrc.find("dynCompute");
+    const auto declConstPos = declSrc.find("dynFactor");
+    const auto importFnPos = consumerSrc.find("dynCompute,");
+    const auto callFnPos = consumerSrc.find("dynCompute(1)");
+    const auto importConstPos = consumerSrc.find("dynFactor }");
+    const auto readConstPos = consumerSrc.find("dynFactor;");
+    ExpectSameModuleDeclAndConsumerRefs(
+        ark::es2panda::lsp::GetReferencesAtPositionFromIndex(checkedDecl.ctx, declFnPos), fixture, declFnPos,
+        importFnPos, callFnPos);
+    ExpectSameModuleDeclAndConsumerRefs(
+        ark::es2panda::lsp::GetReferencesAtPositionFromIndex(checkedConsumer.ctx, callFnPos), fixture, declFnPos,
+        importFnPos, callFnPos);
+    ExpectSameModuleDeclAndConsumerRefs(
+        ark::es2panda::lsp::GetReferencesAtPositionFromIndex(checkedDecl.ctx, declConstPos), fixture, declConstPos,
+        importConstPos, readConstPos);
+}
+
+TEST_F(LSPSymbolReferenceIndexTests, DynamicDeclAllSymbolKindsAndMembersQueryFindsConsumerUsages)
+{
+    ASSERT_FALSE(ResolveBuildFolder().empty());
+    const std::string dynamicSrc = "export function dynCompute(input: number): number { return input; }\n";
+    const auto baseDir =
+        JoinPath(std::filesystem::path(testing::TempDir()), GetExecutableName() + "_dyn_decl_full_matrix");
+    const auto fixture = CreateSameModuleDynamicDeclFixture(
+        baseDir, {"entry_full_matrix", "03_references.ets", FULL_MATRIX_DECL_SRC, dynamicSrc, FULL_MATRIX_CONSUMER_SRC},
+        tempFiles_);
+
+    ArktsConfigCheckedContext checkedConsumer;
+    ASSERT_TRUE(checkedConsumer.Init(fixture.consumerPath, fixture.configPath));
+    ASSERT_TRUE(ark::es2panda::lsp::BuildSymbolReferenceIndexForContextWithExternal(checkedConsumer.ctx));
+
+    ArktsConfigCheckedContext checkedDecl;
+    ASSERT_TRUE(checkedDecl.Init(fixture.declPath, fixture.configPath));
+    ASSERT_TRUE(ark::es2panda::lsp::BuildSymbolReferenceIndexForContextWithExternal(checkedDecl.ctx));
+
+    for (const auto &item : FULL_MATRIX_EXPECTATIONS) {
+        ExpectDeclSymbolRefs(checkedDecl.ctx, fixture, FULL_MATRIX_DECL_SRC, item);
+    }
+
+    ExpectConsumerSymbolRefs(checkedConsumer.ctx, fixture,
+                             {FULL_MATRIX_DECL_SRC, FULL_MATRIX_CONSUMER_SRC, "consumer->DynHelper.compute",
+                              "compute()", "compute(): number;\n    static", 1U});
+    ExpectConsumerSymbolRefs(
+        checkedConsumer.ctx, fixture,
+        {FULL_MATRIX_DECL_SRC, FULL_MATRIX_CONSUMER_SRC, "consumer->DynNS.nsFunc", "nsFunc()", "nsFunc(): number", 1U});
+    ExpectConsumerSymbolRefs(
+        checkedConsumer.ctx, fixture,
+        {FULL_MATRIX_DECL_SRC, FULL_MATRIX_CONSUMER_SRC, "consumer->DynPoint.y", "y;\n", "y: number", 2U});
 }

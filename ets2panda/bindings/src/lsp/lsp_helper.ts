@@ -183,6 +183,11 @@ export class Lsp {
   // the set of import keys that resolve to it ('dynlib/Utils' virtual keys and the entry
   // package name). Rebuilt on update() when the arktsconfig files are regenerated.
   private dynamicDeclImportKeys: Map<string, Set<string>> | undefined;
+  // Normalized path lookup cache derived from dynamicDeclImportKeys for O(1) isDynamicDeclFile().
+  private normalizedDynamicDeclPaths: Set<string> | undefined;
+  private normalizedDynamicDeclPathsSource: Map<string, Set<string>> | undefined;
+  // Reverse view from normalized dynamic declaration path -> owning arktsconfig path.
+  private dynamicDeclArkTsConfigs: Map<string, string> | undefined;
   // Content fingerprints of the generated arktsconfig files: the rewrite keeps the file paths,
   // so only the content tells update() that the active context (which parsed its config at
   // creation) must be recreated.
@@ -301,6 +306,9 @@ export class Lsp {
     // would stay invisible to the refresh routing and its edits would take the regular
     // project-file path instead.
     this.dynamicDeclImportKeys = undefined;
+    this.normalizedDynamicDeclPaths = undefined;
+    this.normalizedDynamicDeclPathsSource = undefined;
+    this.dynamicDeclArkTsConfigs = undefined;
     this.dynamicDeclDependenciesCache.clear();
     // The freshly rewritten configs and the declaration changes that triggered this sync are
     // invisible to the already active context (it parsed its config at creation and cached
@@ -325,6 +333,9 @@ export class Lsp {
   // static import cache.
   private getArkTsConfigFiles(): Set<string> {
     const configFiles = new Set<string>();
+    if (!this.moduleInfos) {
+      return configFiles;
+    }
     Object.values(this.moduleInfos).forEach((moduleInfo) => {
       configFiles.add(moduleInfo.arktsConfigFile);
     });
@@ -392,7 +403,7 @@ export class Lsp {
       }
       let content: string;
       try {
-        content = fs.readFileSync(declPath, 'utf-8');
+        content = fs.readFileSync(declPath, 'utf-8').replace(/\r\n/g, '\n');
       } catch (error) {
         // Vanished between the stat and the read: same treatment as a deleted declaration.
         return;
@@ -766,6 +777,9 @@ export class Lsp {
   }
 
   private getModuleInfo(fileName: string): ModuleInfo | undefined {
+    if (!this.moduleInfos) {
+      return undefined;
+    }
     const filePath = this.normalizeDriveLetter(path.resolve(fileName));
     const moduleInfo = this.moduleInfos[filePath];
     if (moduleInfo || process.platform !== 'win32') {
@@ -779,8 +793,78 @@ export class Lsp {
     return moduleFilePath === undefined ? undefined : this.moduleInfos[moduleFilePath];
   }
 
+  private isPathUnderDirectory(directory: string, targetPath: string): boolean {
+    const normalizedDir = this.normalizePathForComparison(directory);
+    const normalizedTarget = this.normalizePathForComparison(targetPath);
+    const dirPrefix = normalizedDir.endsWith(path.sep) ? normalizedDir : normalizedDir + path.sep;
+    return normalizedTarget === normalizedDir || normalizedTarget.startsWith(dirPrefix);
+  }
+
+  private getArkTsConfigModuleRoots(): Map<string, string[]> {
+    const moduleRoots = new Map<string, string[]>();
+    if (!this.moduleInfos) {
+      return moduleRoots;
+    }
+    Object.values(this.moduleInfos).forEach((moduleInfo) => {
+      if (!moduleInfo.arktsConfigFile || !moduleInfo.moduleRootPath) {
+        return;
+      }
+      const roots = moduleRoots.get(moduleInfo.arktsConfigFile) ?? [];
+      const normalizedRoot = this.normalizePathForComparison(moduleInfo.moduleRootPath);
+      if (!roots.includes(normalizedRoot)) {
+        roots.push(normalizedRoot);
+      }
+      moduleRoots.set(moduleInfo.arktsConfigFile, roots);
+    });
+    return moduleRoots;
+  }
+
+  private getDynamicDeclArkTsConfigs(): Map<string, string> {
+    if (this.dynamicDeclArkTsConfigs !== undefined) {
+      return this.dynamicDeclArkTsConfigs;
+    }
+    const declConfigs = new Map<string, string>();
+    const moduleRootsByConfig = this.getArkTsConfigModuleRoots();
+    const isOwnedByConfig = (declPath: string, arktsConfigFile: string): boolean => {
+      const roots = moduleRootsByConfig.get(arktsConfigFile) ?? [];
+      return roots.some((root) => this.isPathUnderDirectory(root, declPath));
+    };
+
+    const configFiles = Array.from(this.getArkTsConfigFiles());
+    if (configFiles.length === 0 && this.dynamicDeclDependenciesCache) {
+      this.dynamicDeclDependenciesCache.forEach((_, arktsConfigFile) => configFiles.push(arktsConfigFile));
+    }
+
+    configFiles.forEach((arktsConfigFile) => {
+      const dependencies = this.getDynamicDeclDependencies(arktsConfigFile);
+      if (dependencies === undefined) {
+        return;
+      }
+      Object.values(dependencies).forEach((entry) => {
+        if (!entry?.path) {
+          return;
+        }
+        const normalizedDeclPath = this.normalizePathForComparison(entry.path);
+        const existingConfig = declConfigs.get(normalizedDeclPath);
+        if (existingConfig === undefined || (!isOwnedByConfig(normalizedDeclPath, existingConfig) && isOwnedByConfig(normalizedDeclPath, arktsConfigFile))) {
+          declConfigs.set(normalizedDeclPath, arktsConfigFile);
+        }
+      });
+    });
+
+    this.dynamicDeclArkTsConfigs = declConfigs;
+    return this.dynamicDeclArkTsConfigs;
+  }
+
+  private getDeclArkTsConfigFile(fileName: string): string | undefined {
+    if (!this.moduleInfos && !this.dynamicDeclDependenciesCache) {
+      return undefined;
+    }
+    return this.getDynamicDeclArkTsConfigs().get(this.normalizePathForComparison(fileName));
+  }
+
   private getArkTsConfigPath(fileName: string, preferModuleArkTsConfig: boolean): string {
-    const moduleArkTsConfig = this.getModuleInfo(fileName)?.arktsConfigFile;
+    const moduleArkTsConfig = this.getModuleInfo(fileName)?.arktsConfigFile ?? this.getDeclArkTsConfigFile(fileName);
     const arkTsConfig = preferModuleArkTsConfig
       ? moduleArkTsConfig || process.env.ARKTSCONFIG || this.defaultArkTsConfig
       : process.env.ARKTSCONFIG || moduleArkTsConfig || this.defaultArkTsConfig;
@@ -887,7 +971,8 @@ export class Lsp {
     const activeFileEntry = Array.from(this.filesMap.entries())[0];
     const shouldRestoreActiveFile = activeFileEntry !== undefined && activeFileEntry[0] !== fileName;
 
-    const targetModuleArkTsConfig = this.getModuleInfo(fileName)?.arktsConfigFile;
+    const targetModuleArkTsConfig =
+      this.getModuleInfo(fileName)?.arktsConfigFile ?? this.getDeclArkTsConfigFile(fileName);
     if (
       activeFileEntry !== undefined &&
       targetModuleArkTsConfig !== undefined &&
@@ -924,7 +1009,8 @@ export class Lsp {
     const fileSource = fileContent.newDoc;
     const hash = this.computeContentHash(fileSource);
     const cachedFile = this.filesMap.get(fileName);
-    const targetModuleArkTsConfig = this.getModuleInfo(fileName)?.arktsConfigFile;
+    const targetModuleArkTsConfig =
+      this.getModuleInfo(fileName)?.arktsConfigFile ?? this.getDeclArkTsConfigFile(fileName);
     const targetArkTsConfig = this.getArkTsConfigPath(fileName, preferModuleArkTsConfig);
     if (
       cachedFile !== undefined &&
@@ -1207,9 +1293,10 @@ export class Lsp {
   private createContext(
     filename: String,
     processToCheck: boolean = true,
-    fileSource?: string
+    fileSource?: string,
+    preferModuleArkTsConfig: boolean = false
   ): [Config, KNativePointer] | undefined {
-    return this.createContextByArkTsConfigPriority(filename, processToCheck, fileSource, false);
+    return this.createContextByArkTsConfigPriority(filename, processToCheck, fileSource, preferModuleArkTsConfig);
   }
 
   private createContextForCrossModule(
@@ -1871,7 +1958,7 @@ export class Lsp {
     if (this.failedDeclIndexHashes.get(declPath) === contentHash) {
       return;
     }
-    const [declFileCfg, declFileCtx] = this.createContext(declPath, true, declContent) ?? [];
+    const [declFileCfg, declFileCtx] = this.createContext(declPath, true, declContent, true) ?? [];
     if (!declFileCfg || !declFileCtx) {
       this.failedDeclIndexHashes.set(declPath, contentHash);
       logger.warn(
@@ -1925,8 +2012,27 @@ export class Lsp {
     return this.dynamicDeclImportKeys;
   }
 
+  private getNormalizedDynamicDeclPaths(): Set<string> {
+    const importKeys = this.getDynamicDeclImportKeys();
+    // Recompute if invalidated or if tests/callers swapped dynamicDeclImportKeys directly.
+    if (this.normalizedDynamicDeclPaths === undefined || this.normalizedDynamicDeclPathsSource !== importKeys) {
+      const normalizedPaths = new Set<string>();
+      importKeys.forEach((_, key) => {
+        normalizedPaths.add(this.normalizePathForComparison(key));
+      });
+      this.normalizedDynamicDeclPaths = normalizedPaths;
+      this.normalizedDynamicDeclPathsSource = importKeys;
+    }
+    return this.normalizedDynamicDeclPaths;
+  }
+
   private isDynamicDeclFile(fileName: string): boolean {
-    return this.getDynamicDeclImportKeys().has(path.resolve(fileName));
+    const importKeys = this.getDynamicDeclImportKeys();
+    const resolved = path.resolve(fileName);
+    if (importKeys.has(resolved)) {
+      return true;
+    }
+    return this.getNormalizedDynamicDeclPaths().has(this.normalizePathForComparison(resolved));
   }
 
   // Whether the native side supports refreshing an external program's cached content
@@ -2165,7 +2271,7 @@ export class Lsp {
       }
       ptr = cachedPtr;
     } else {
-      const [cfg, ctx] = this.createContext(filename) ?? [];
+      const [cfg, ctx] = this.createContextForCrossModule(filename) ?? [];
       if (!cfg || !ctx) {
         return;
       }
@@ -2205,40 +2311,54 @@ export class Lsp {
     }
   }
 
+  private isDeclNodeInfoTarget(paramFileName: String, fileName: String): boolean {
+    if (this.isDynamicDeclFile(fileName.valueOf())) {
+      return true;
+    }
+    const moduleInfo = this.getModuleInfo(paramFileName.valueOf());
+    const buildConfigs = moduleInfo
+      ? this.buildConfigs?.[moduleInfo.packageName]
+        ? [this.buildConfigs[moduleInfo.packageName]]
+        : []
+      : Object.values(this.buildConfigs ?? {});
+    return buildConfigs.some((buildConfig) => {
+      const matchesDeclgenOutDir =
+        Boolean(buildConfig?.declgenOutDir) &&
+        fileName.endsWith(DECL_ETS_SUFFIX) &&
+        this.isPathUnderDirectory(buildConfig.declgenOutDir, fileName.valueOf());
+      const matchesInteropApiPath =
+        Boolean(buildConfig?.interopApiPath) &&
+        this.isPathUnderDirectory(buildConfig.interopApiPath!, fileName.valueOf());
+      return matchesDeclgenOutDir || matchesInteropApiPath;
+    });
+  }
+
+  private decodeNodeInfosFromContext(ctx: KPointer, fileName: String, start: number): LspNodeInfo[] {
+    const ptr = global.es2panda._getNodeInfosByDefinitionData(ctx, fileName, start);
+    return new NativePtrDecoder().decode(ptr).map((elPeer: KNativePointer) => {
+      return new LspNodeInfo(elPeer);
+    });
+  }
+
   private getNodeInfos(paramFileName: String, fileName: String, start: number): LspNodeInfo[] | undefined {
     const perfScope = this.enablePerfMetric ? new PerfMetricScope('getNodeInfos', this.perfMetricLogFilePath) : undefined;
     let nodeInfos: LspNodeInfo[] = [];
-    const moduleInfo = this.moduleInfos[path.resolve(paramFileName.valueOf())];
-    if (!moduleInfo) {
-      return;
-    }
-    const moduleName = moduleInfo.packageName;
-    const declgenOutDir = this.buildConfigs[moduleName].declgenOutDir;
-    if (
-      (fileName.endsWith(DECL_ETS_SUFFIX) && fileName.startsWith(declgenOutDir)) ||
-      (this.buildConfigs[moduleName].interopApiPath &&
-        fileName.startsWith(this.buildConfigs[moduleName].interopApiPath!))
-    ) {
-      let ptr: KPointer;
-      let fileCache = this.filesMap.get(this.normalizeDriveLetter(paramFileName.valueOf()));
+    if (this.isDeclNodeInfoTarget(paramFileName, fileName)) {
+      const resolvedParamFileName = this.normalizeDriveLetter(path.resolve(paramFileName.valueOf()));
+      const fileCache = this.filesMap?.get(resolvedParamFileName) ?? this.filesMap?.get(this.normalizeDriveLetter(paramFileName.valueOf()));
       if (fileCache) {
         try {
-          ptr = global.es2panda._getNodeInfosByDefinitionData(fileCache.fileContext, fileName, start);
-          nodeInfos = new NativePtrDecoder().decode(ptr).map((elPeer: KNativePointer) => {
-            return new LspNodeInfo(elPeer);
-          });
+          nodeInfos = this.decodeNodeInfosFromContext(fileCache.fileContext, fileName, start);
         } catch (error) {
           logger.error('failed to getNodeInfos by fileCache', error);
           return;
         }
       } else {
-        const [declFileCfg, declFileCtx] = this.createContext(fileName) ?? [];
+        const [declFileCfg, declFileCtx] =
+          this.createContextByArkTsConfigPriority(fileName, true, undefined, true) ?? [];
         if (!declFileCfg || !declFileCtx) { return; }
         try {
-          ptr = global.es2panda._getNodeInfosByDefinitionData(declFileCtx, fileName, start);
-          nodeInfos = new NativePtrDecoder().decode(ptr).map((elPeer: KNativePointer) => {
-            return new LspNodeInfo(elPeer);
-          });
+          nodeInfos = this.decodeNodeInfosFromContext(declFileCtx, fileName, start);
         } catch (error) {
           logger.error('failed to getNodeInfos', error);
           return;
@@ -2554,7 +2674,7 @@ export class Lsp {
         return;
       }
     } else {
-      const [cfg, ctx] = this.createContext(filename) ?? [];
+      const [cfg, ctx] = this.createContextForCrossModule(filename) ?? [];
       if (!cfg || !ctx) {
         return;
       }
@@ -2913,7 +3033,7 @@ export class Lsp {
       }
       ptr = global.es2panda._findRenameLocationsFromIndex(fileCache.fileContext, codePointOffset);
     } else {
-      const [cfg, ctx] = this.createContext(filename) ?? [];
+      const [cfg, ctx] = this.createContextForCrossModule(filename) ?? [];
       if (!cfg || !ctx) {
         return;
       }
@@ -3515,60 +3635,168 @@ export class Lsp {
     });
   }
 
+  private groupFilesByArkTsConfig(files: string[]): Map<string, string[]> {
+    const filesByConfig = new Map<string, string[]>();
+    files.forEach((file) => {
+      const arktsConfig = this.getModuleInfo(file)?.arktsConfigFile ?? this.defaultArkTsConfig;
+      const group = filesByConfig.get(arktsConfig) ?? [];
+      group.push(file);
+      filesByConfig.set(arktsConfig, group);
+    });
+    return filesByConfig;
+  }
+
+  private setPrimaryPluginContext(primaryFile: string, config: Config, ctx: KPointer, initPlugins: boolean): void {
+    if (initPlugins) {
+      const packageName = this.getModuleInfo(primaryFile)?.packageName;
+      const buildConfig = packageName ? this.buildConfigs[packageName] : this.defaultBuildConfig;
+      if (buildConfig !== undefined) {
+        PluginDriver.getInstance().initPlugins(buildConfig);
+      }
+    }
+    PluginDriver.getInstance().getPluginContext().setCodingFilePath(primaryFile);
+    PluginDriver.getInstance().getPluginContext().setProjectConfig(config);
+    PluginDriver.getInstance().getPluginContext().setContextPtr(ctx);
+  }
+
+  private indexSingleSecondaryModuleForAstCache(
+    lspDriverHelper: LspDriverHelper,
+    arktsConfigFile: string,
+    moduleFiles: string[]
+  ): boolean {
+    let moduleConfig: Config | undefined;
+    let moduleCtx: KPointer | undefined;
+    let ctxDestroyed = false;
+    try {
+      const moduleCmd = formEts2pandaCmd(arktsConfigFile, moduleFiles[0], true, LSP_OPTIONS);
+      moduleConfig = lspDriverHelper.createCfg(moduleCmd, moduleFiles[0]);
+      moduleCtx = lspDriverHelper.createContextSimultaneousModeForLsp(
+        moduleConfig.peer,
+        moduleFiles.length,
+        moduleFiles,
+        true
+      );
+      this.setPrimaryPluginContext(moduleFiles[0], moduleConfig, moduleCtx, true);
+      try {
+        this.lspDriverHelper.proceedToState(Es2pandaContextState.ES2PANDA_STATE_PARSED, moduleCtx);
+      } catch (error) {
+        // LspDriverHelper.proceedToState destroys the context before rethrowing.
+        ctxDestroyed = true;
+        throw error;
+      }
+      PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
+      try {
+        this.lspDriverHelper.proceedToState(Es2pandaContextState.ES2PANDA_STATE_CHECKED, moduleCtx);
+      } catch (error) {
+        ctxDestroyed = true;
+        throw error;
+      }
+      PluginDriver.getInstance().runPluginHook(PluginHook.CHECKED);
+      global.es2panda._buildSymbolReferenceIndexForContextWithExternal(moduleCtx);
+      return true;
+    } catch (error) {
+      logger.warn(`indexSecondaryModulesForAstCache failed for ${arktsConfigFile}: ${String(error)}`);
+      return false;
+    } finally {
+      if (moduleCtx !== undefined) {
+        PluginDriver.getInstance().runPluginHook(PluginHook.CLEAN);
+        if (!ctxDestroyed) {
+          lspDriverHelper.destroyContext(moduleCtx);
+        }
+      }
+      if (moduleConfig !== undefined) {
+        lspDriverHelper.destroyConfig(moduleConfig);
+      }
+    }
+  }
+
+  private indexSecondaryModulesForAstCache(lspDriverHelper: LspDriverHelper, filesByConfig: Map<string, string[]>): boolean {
+    let attemptedAny = false;
+    for (const [arktsConfigFile, moduleFiles] of filesByConfig.entries()) {
+      if (this.hasSameArkTsConfig(arktsConfigFile, this.defaultArkTsConfig) || moduleFiles.length === 0) {
+        continue;
+      }
+      // Secondary module setup initializes its plugins before compilation can fail, so any
+      // attempted secondary module requires restoring the primary module's plugins afterward.
+      attemptedAny = true;
+      this.indexSingleSecondaryModuleForAstCache(lspDriverHelper, arktsConfigFile, moduleFiles);
+    }
+    return attemptedAny;
+  }
+
+  private recordInitialFileStates(defaultFiles: string[], allFiles: string[]): void {
+    this.compiledFileHashes.clear();
+    this.diagnosticFiles.clear();
+    this.pendingInitialDiagnosticFiles.clear();
+    // Only defaultFiles reside in the primary simultaneous context; secondary modules are
+    // destroyed after indexing and intentionally remain uncached until their first query.
+    for (let i = 0; i < defaultFiles.length; ++i) {
+      if (!fs.existsSync(defaultFiles[i]) || fs.statSync(defaultFiles[i]).isDirectory()) {
+        continue;
+      }
+      // computeContentHash normalizes line endings internally.
+      const rawContent = fs.readFileSync(defaultFiles[i], 'utf8');
+      this.compiledFileHashes.set(defaultFiles[i], this.computeContentHash(rawContent));
+    }
+    for (let i = 0; i < allFiles.length; ++i) {
+      if (!fs.existsSync(allFiles[i]) || fs.statSync(allFiles[i]).isDirectory()) {
+        continue;
+      }
+      this.pendingInitialDiagnosticFiles.add(allFiles[i]);
+    }
+  }
+
   // AST caching is not enabled by default.
   // Call `initAstCache` before invoking the language service interface to enable AST cache
   public initAstCache(): void {
     // Collect all the exported API in the SDK.
     this.compileKits(this.kitFiles);
-    let files: string[] = Array.from(Object.keys(this.moduleInfos)).map((file) => this.normalizeDriveLetter(file));
-    const ets2pandaCmd: string[] = formEts2pandaCmd(this.defaultArkTsConfig, files[0], true, LSP_OPTIONS);
-    let lspDriverHelper = new LspDriverHelper();
-    let config = lspDriverHelper.createCfg(ets2pandaCmd, files[0]);
-    const ctx = lspDriverHelper.createContextSimultaneousModeForLsp(config.peer, files.length, files, true);
-    PluginDriver.getInstance().getPluginContext().setCodingFilePath(files[0]);
-    PluginDriver.getInstance().getPluginContext().setProjectConfig(config);
-    PluginDriver.getInstance().getPluginContext().setContextPtr(ctx);
-
+    const files: string[] = Array.from(Object.keys(this.moduleInfos)).map((file) => this.normalizeDriveLetter(file));
+    const filesByConfig = this.groupFilesByArkTsConfig(files);
+    const defaultFilesEntry = Array.from(filesByConfig.entries()).find(([cfgPath]) =>
+      this.hasSameArkTsConfig(cfgPath, this.defaultArkTsConfig)
+    );
+    const defaultFiles = defaultFilesEntry ? defaultFilesEntry[1] : files;
+    const primaryFile = defaultFiles[0] ?? files[0];
+    const ets2pandaCmd: string[] = formEts2pandaCmd(this.defaultArkTsConfig, primaryFile, true, LSP_OPTIONS);
+    const lspDriverHelper = new LspDriverHelper();
+    // Index dynamic decls and secondary modules before creating the primary simultaneous
+    // context so only one context/PhaseManager/EHeap::Scope is active at a time.
+    const prevIndexedDeclsCount = this.indexedDynamicDecls.size;
+    this.indexProjectDynamicDecls();
+    const indexedSecondaryModules = this.indexSecondaryModulesForAstCache(lspDriverHelper, filesByConfig);
+    const needsPluginReinit = indexedSecondaryModules || this.indexedDynamicDecls.size > prevIndexedDeclsCount;
+    const config = lspDriverHelper.createCfg(ets2pandaCmd, primaryFile);
+    const ctx = lspDriverHelper.createContextSimultaneousModeForLsp(config.peer, defaultFiles.length, defaultFiles, true);
+    this.setPrimaryPluginContext(primaryFile, config, ctx, needsPluginReinit);
     this.lspDriverHelper.proceedToState(Es2pandaContextState.ES2PANDA_STATE_PARSED, ctx);
     PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
     this.lspDriverHelper.proceedToState(Es2pandaContextState.ES2PANDA_STATE_CHECKED, ctx);
     PluginDriver.getInstance().runPluginHook(PluginHook.CHECKED);
-
-    this.indexProjectDynamicDecls();
     global.es2panda._buildSymbolReferenceIndexForContextWithExternal(ctx);
-    this.compiledFileHashes.clear();
-    this.diagnosticFiles.clear();
-    this.pendingInitialDiagnosticFiles.clear();
-    for (let i = 0; i < files.length; ++i) {
-      if (!fs.existsSync(files[i]) || fs.statSync(files[i]).isDirectory()) {
-        continue;
-      }
-      const normalizedContent = fs.readFileSync(files[i], 'utf8');
-      this.compiledFileHashes.set(files[i], this.computeContentHash(normalizedContent));
-      this.pendingInitialDiagnosticFiles.add(files[i]);
-    }
-    const content = fs.readFileSync(files[0], 'utf8').replace(/\r\n/g, '\n');
-    // The simultaneous context carries no single-file source; prepare it for files[0]
+    this.recordInitialFileStates(defaultFiles, files);
+    const content = fs.readFileSync(primaryFile, 'utf8').replace(/\r\n/g, '\n');
+    // The simultaneous context carries no single-file source; prepare it for primaryFile
     // (mirroring restoreFileCacheForQuery) so the first query hitting the cache reads a
     // valid program instead of an empty SourceCode.
-    const ret = global.es2pandaPublic._IncrementalPrepareProgram(ctx, files[0], content, 0);
+    const ret = global.es2pandaPublic._IncrementalPrepareProgram(ctx, primaryFile, content, 0);
     if (ret !== 0 && ret !== 1) {
-      logger.error('initAstCache prepare failed for ' + files[0] + ', ret: ' + ret);
+      logger.error('initAstCache prepare failed for ' + primaryFile + ', ret: ' + ret);
       this.refreshBaselineRss('initAstCache main file prepare failed');
       return;
     }
     if (ret === 0) {
-      this.proceedPreparedContext(files[0], ctx, true);
-      this.tryBuildSymbolReferenceIndex(files[0], ctx);
+      this.proceedPreparedContext(primaryFile, ctx, true);
+      this.tryBuildSymbolReferenceIndex(primaryFile, ctx);
     }
-    this.filesMap.set(files[0], {
+    this.filesMap.set(primaryFile, {
       fileContent: content,
       fileConfig: config,
       fileContext: ctx,
       fileHash: this.computeContentHash(content),
       arktsConfigPath: this.defaultArkTsConfig
     });
-    this.diagnosticsOwnerFile = files[0];
+    this.diagnosticsOwnerFile = primaryFile;
     // The AST cache and the main-file warm-up above are expected steady-state
     // residents: record them into the baseline so the memory guard only measures
     // growth beyond the warm state instead of re-counting the cache on every check.

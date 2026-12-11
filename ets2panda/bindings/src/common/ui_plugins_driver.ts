@@ -145,6 +145,11 @@ export class PluginDriver {
 
   public initPlugins(projectConfig: BuildConfig): void {
     this.allPlugins.clear();
+    this.sortedPlugins.clear();
+    if (!projectConfig?.plugins) {
+      this.context.setProjectConfig(projectConfig);
+      return;
+    }
     const pluginResults: RawPlugins[] = Object.entries(projectConfig.plugins).map(([key, value]) => {
       let pluginObject = require(value as string);
       let initFunction = Object.values(pluginObject)[0] as PluginInitFunction;
