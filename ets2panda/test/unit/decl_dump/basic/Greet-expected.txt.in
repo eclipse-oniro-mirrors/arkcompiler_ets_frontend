@@ -1,0 +1,3 @@
+@USE_STATIC_DIRECTIVE@
+export declare function greet(name: string): string;
+
