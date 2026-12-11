@@ -110,22 +110,22 @@ export class FileManager {
         for (const moduleInfo of FileManager.arkTSModuleMap.values()) {
             const modulePath = moduleInfo.modulePath;
             // Ensure proper path boundary matching to avoid prefix mismatch (e.g., library1 vs library)
+            const language = this.getHybridLanguageVersion(path, moduleInfo);
+            if (language !== undefined) {
+                return language;
+            }
             if (!path.startsWith(modulePath + '/')) {
                 continue;
             }
             if (moduleInfo.language !== LANGUAGE_VERSION.ARKTS_HYBRID) {
                 return moduleInfo.language;
             }
-            const language = this.getHybridLanguageVersion(filePath, path, moduleInfo);
-            if (language !== undefined) {
-                return language;
-            }
         }
         return isStaticSource(filePath) ? LANGUAGE_VERSION.ARKTS_1_2 : LANGUAGE_VERSION.ARKTS_1_1;
     }
 
     private getHybridLanguageVersion(
-        filePath: string, path: string, moduleInfo: DependencyModuleConfig
+        path: string, moduleInfo: DependencyModuleConfig
     ): string | undefined {
         const declgenV2OutPath = moduleInfo.declgenV2OutPath ? toUnixPath(moduleInfo.declgenV2OutPath) : undefined;
         if (declgenV2OutPath && isSubPathOf(path, declgenV2OutPath)) {
@@ -135,13 +135,6 @@ export class FileManager {
             return LANGUAGE_VERSION.ARKTS_1_2;
         }
         if (moduleInfo.declgenBridgeCodePath && isSubPathOf(path, moduleInfo.declgenBridgeCodePath)) {
-            return LANGUAGE_VERSION.ARKTS_1_2;
-        }
-        /**
-         * when process hybrid hsp or har we can't get info of 1.1,
-         * only by module decl-fileinfo.json or `'use static'`
-         */
-        if (isStaticSource(filePath)) {
             return LANGUAGE_VERSION.ARKTS_1_2;
         }
         return undefined;

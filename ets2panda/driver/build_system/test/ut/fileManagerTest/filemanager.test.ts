@@ -244,9 +244,7 @@ describe('class FileManager', () => {
         // Make tsc ignore the access of private member or type error
         // @ts-ignore
         FileManager.buildConfig = { compileFiles: [] };
-        // declgen output paths reside under modulePath, since the module
-        // boundary check (path.startsWith(modulePath + '/')) gates the
-        // declgen classification that follows it.
+        // Declgen products under modulePath retain their output-path classification.
         FileManager.init({
             dependencyModuleList: [
                 {
@@ -287,6 +285,35 @@ describe('class FileManager', () => {
         // @ts-ignore
         jest.spyOn(utils, 'isStaticSource').mockReturnValue(false);
         expect(fm.getLanguageVersionByFilePath('/mock/hybrid/src/file.ets')).toBe(LANGUAGE_VERSION.ARKTS_1_1);
+    });
+
+    test('hybrid declgen products outside modulePath classified by output path', () => {
+        FileManager.init({
+            dependencyModuleList: [
+                {
+                    packageName: 'modH',
+                    modulePath: '/mock/hybrid',
+                    language: LANGUAGE_VERSION.ARKTS_HYBRID,
+                    declgenV1OutPath: '/mock/build/declgen/v1',
+                    declgenV2OutPath: '/mock/build/declgen/v2',
+                    declgenBridgeCodePath: '/mock/build/declgen/bridge'
+                }
+            ],
+            externalApiPaths: [],
+            buildSdkPath: '/mock/sdk',
+            compileFiles: []
+        } as any);
+        const fm = FileManager.getInstance();
+
+        // Output paths determine the language independently of the source marker.
+        // Make tsc ignore the access of private member or type error
+        // @ts-ignore
+        const useStaticSpy = jest.spyOn(utils, 'isStaticSource').mockReturnValue(true);
+        expect(fm.getLanguageVersionByFilePath('/mock/build/declgen/v2/modH/file.d.ets')).toBe(LANGUAGE_VERSION.ARKTS_1_1);
+
+        useStaticSpy.mockReturnValue(false);
+        expect(fm.getLanguageVersionByFilePath('/mock/build/declgen/v1/modH/file.d.ets')).toBe(LANGUAGE_VERSION.ARKTS_1_2);
+        expect(fm.getLanguageVersionByFilePath('/mock/build/declgen/bridge/modH/file.ts')).toBe(LANGUAGE_VERSION.ARKTS_1_2);
     });
 
     test('hybrid declgen path prefix boundary - v2 vs v2X', () => {
