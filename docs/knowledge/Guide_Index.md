@@ -73,6 +73,9 @@ These files are companion notes for the same component scope. Read the correspon
 | `docs/knowledge/Build_Environment.md` | Shared path variables, working directories, and the static-toolchain CMake/Ninja recipe |
 | `docs/knowledge/ES2Panda_Testing.md` | Complete dynamic frontend test procedure |
 | `ets2panda/TESTING.md` | Static frontend (es2panda compiler) test execution: build, suites, case selection, pass criteria |
+| [LSP verification rules](../../ets2panda/lsp/AGENTS.md#8-test) | Required C++ LSP checks and regression triggers |
+| [Bindings verification rules](../../ets2panda/bindings/AGENTS.md#5-build-and-verification) | Bindings implementation, builds, test runners, and fixture ownership |
+| [LSP testing guide](../../ets2panda/lsp/TESTING.md) | Static frontend LSP test selection and execution |
 
 ## Maintenance
 

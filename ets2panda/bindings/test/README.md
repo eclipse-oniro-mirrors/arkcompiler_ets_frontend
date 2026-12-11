@@ -1,5 +1,9 @@
 ### How to run bindings test?
 
+Bindings E2E and the expected-results runner require a compatible OpenHarmony
+SDK. Check the required SDK paths before running. Record a missing SDK or
+required resource as blocked. [LSP testing guide](../../lsp/TESTING.md#bindings-e2e)
+
 first, you need download a SDK package, then unzip ets component into `bindings/test/` directory.
 Download SDK package from [here](http://ci.openharmony.cn/workbench/cicd/dailybuild/dailylist).
 
