@@ -208,6 +208,7 @@ ir::ETSModule *ETSParser::ParseImportsAndReExportOnly(lexer::SourcePosition star
 
     while (Lexer()->GetToken().Type() == lexer::TokenType::KEYW_EXPORT) {
         auto *statement = ParseTopLevelDeclStatement(StatementParsingFlags::ALLOW_LEXICAL);
+        GetContext().Status() &= ~ParserStatus::IN_AMBIENT_CONTEXT;
         if (statement != nullptr && statement->IsETSReExportDeclaration()) {
             statements.emplace_back(statement);
         }

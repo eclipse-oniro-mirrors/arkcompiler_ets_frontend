@@ -110,7 +110,9 @@ function getDynamicDependencyInputs(item: DependencyItem): string[] {
     if (item.sourceFilePath && fs.existsSync(item.sourceFilePath)) {
         inputs.push(item.sourceFilePath);
     }
-    if (item.path && !item.path.endsWith(ABC_SUFFIX) && fs.existsSync(item.path)) {
+    // Keep declaration paths even when absent: deleting a generated declaration
+    // must invalidate its static importers so the compiler reports the missing dependency.
+    if (item.path && !item.path.endsWith(ABC_SUFFIX)) {
         inputs.push(item.path);
     }
     return inputs;

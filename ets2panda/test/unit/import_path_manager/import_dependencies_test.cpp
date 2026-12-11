@@ -125,25 +125,41 @@ TEST_F(ImportPathManagerTest, RelativeDynamicSourceWithMissingMappedDeclarationS
     Context()->diagnosticEngine->ClearDiagnostics();
 }
 
-TEST_F(ImportPathManagerTest, DependencyAnalyzerQueuesOriginalDynamicSourceAndUsesLogicalGraphKeys)
+TEST_F(ImportPathManagerTest, DependencyAnalyzerUsesDynamicDeclarationsWithoutReadingOriginalSources)
 {
     DepAnalyzer analyzer;
-    Write("original/Entry.ts", "import { value } from './Leaf';");
+    const std::string declaration = "import { value } from './Leaf'; export declare const entry: int;";
+    Write("generated/Entry.d.ats", declaration);
+    Write("generated/Leaf.d.ats", "export declare const value: int;");
+    Write("original/Entry.ts", "import { sourceOnly } from './SourceOnly';");
     Write("original/Leaf.ts");
+    Write("original/SourceOnly.ts");
+    Write("original/Unavailable.ts", "import { sourceOnly } from './SourceOnly';");
     ASSERT_NO_FATAL_FAILURE(Start(R"("dependencies":{
-        "entry":{"language":"js", "ohmUrl":"entry", "path":"unbuilt.d.ats", "sourceFilePath":"original/Entry.ts"},
-        "leaf":{"language":"js", "ohmUrl":"leaf", "sourceFilePath":"original/Leaf.ts"},
-        "unavailable":{"language":"js", "ohmUrl":"unavailable", "sourceFilePath":"missing.ts"}})"));
+        "entry":{"language":"js", "ohmUrl":"entry", "path":"generated/Entry.d.ats",
+            "sourceFilePath":"original/Entry.ts"},
+        "leaf":{"language":"js", "ohmUrl":"leaf", "path":"generated/Leaf.d.ats",
+            "sourceFilePath":"original/Leaf.ts"},
+        "source-only":{"language":"js", "ohmUrl":"source-only", "sourceFilePath":"original/SourceOnly.ts"},
+        "unavailable":{"language":"js", "ohmUrl":"unavailable", "sourceFilePath":"original/Unavailable.ts"}})"));
     Context()->depAnalyzer = &analyzer;
     auto *entry = Import("entry");
     ASSERT_NE(entry, nullptr);
-    EXPECT_TRUE(entry->Is<ModuleKind::DECLLESS_DYNAMIC>());
-    EXPECT_EQ(entry->SourceCode(), "import { value } from './Leaf';");
+    EXPECT_TRUE(entry->Is<ModuleKind::SOURCE_DECL>());
+    EXPECT_EQ(entry->SourceCode(), declaration);
+    EXPECT_EQ(entry->GetImportInfo().TextSource(), "entry");
     EXPECT_EQ(Manager()->GetParseQueue().back().program, entry);
+
     auto *leaf = Import("./Leaf", entry);
     ASSERT_NE(leaf, nullptr);
+    EXPECT_TRUE(leaf->Is<ModuleKind::SOURCE_DECL>());
     EXPECT_EQ(leaf->GetImportInfo().ResolvedSource(), "leaf");
-    EXPECT_EQ(Manager()->GetFileDependencies().at(ArenaString("entry")).count(ArenaString("leaf")), 1U);
+    EXPECT_EQ(leaf->GetImportInfo().TextSource(), "leaf");
+    EXPECT_EQ(Manager()->GetParseQueue().back().program, leaf);
+    const auto &entryDeps = Manager()->GetFileDependencies().at(ArenaString("entry"));
+    EXPECT_EQ(entryDeps.count(ArenaString("leaf")), 1U);
+    EXPECT_EQ(entryDeps.count(ArenaString("source-only")), 0U);
+
     const auto queueSize = Manager()->GetParseQueue().size();
     auto *unavailable = Import("unavailable");
     Context()->depAnalyzer = nullptr;

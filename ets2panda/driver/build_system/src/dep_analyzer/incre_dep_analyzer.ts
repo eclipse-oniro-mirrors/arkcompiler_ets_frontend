@@ -267,7 +267,7 @@ export class IncreDepAnalyzer extends DepAnalyzer {
         }
         const output: string | undefined = prevDepMap.outputMatching[dependant];
         const inputChanged: boolean = output !== undefined &&
-            inputs.some((input: string) => shouldBeUpdated(input, output));
+            inputs.some((input: string) => !fs.existsSync(input) || shouldBeUpdated(input, output));
         if (!inputChanged) {
             return;
         }
@@ -343,6 +343,26 @@ export class IncreDepAnalyzer extends DepAnalyzer {
         }
     }
 
+    private clearStaleDependencies(
+        prevDepMap: DependencyFileMap,
+        increDepMap: DependencyFileMap,
+        modifiedSourceFiles: string[]
+    ): void {
+        // An analyzed file omitted from dependencies has no imports. Include
+        // dependency-only nodes (such as dynamic declarations) so stale cached
+        // edges are removed even when only their importer was modified.
+        const analyzedFiles = new Set<string>([
+            ...modifiedSourceFiles,
+            ...Object.keys(increDepMap.outputMatching)
+        ]);
+        for (const analyzedFile of analyzedFiles) {
+            if (!increDepMap.dependencies[analyzedFile]) {
+                const prevDepList = prevDepMap.dependencies[analyzedFile] || [];
+                this.updateDependencyItem([], prevDepMap, prevDepList, analyzedFile);
+            }
+        }
+    }
+
     private updateFullDependency(prevDepMap: DependencyFileMap, modules: ModuleInfo[], modifiedSourceFiles: string[]): void {
         if (!this.hasModified) {
             return;
@@ -391,13 +411,8 @@ export class IncreDepAnalyzer extends DepAnalyzer {
             this.updateDependencyItem(increDepFileList, prevDepMap, prevDepList, filePath);
         }
 
-        // 3. if file in outputMatching and not in dependencies, it means that there is no import in file
-        for (const modifiedFile of modifiedSourceFiles) {
-            if (!increDepMap.dependencies[modifiedFile]) {
-                const prevDepList = prevDepMap.dependencies[modifiedFile] || [];
-                this.updateDependencyItem([], prevDepMap, prevDepList, modifiedFile);
-            }
-        }
+        // 3. clear stale outgoing and reverse edges for analyzed nodes without imports
+        this.clearStaleDependencies(prevDepMap, increDepMap, modifiedSourceFiles);
 
         for (const [filePath, outputPath] of Object.entries(increDepMap.outputMatching)) {
             prevDepMap.outputMatching[filePath] = outputPath;

@@ -35,6 +35,7 @@ util/
 - **Options and config**: options.yaml and arktsconfig drive command-line and project config; read by driver and all stages.
 - **AST builders**: ast-builders/ provides typed, fluent AST construction to reduce manual node construction errors.
 - **Shared utilities**: Paths, strings, name mangling, error recovery, and plugin interface are used by lexer, parser, checker, compiler, etc.
+- **Dynamic interop analysis**: Dependency analysis reads configured static declarations. A missing dynamic declaration remains a non-parsed logical leaf, without reading the dynamic source; static importer compilation owns the missing-dependency diagnostic.
 
 ## 4. Dependencies
 

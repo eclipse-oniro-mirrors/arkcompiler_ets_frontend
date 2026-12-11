@@ -57,7 +57,7 @@ TEST_F(ImportResolutionEdgesTest, DynamicDeclarationWithNoOriginalSiblingUsesThe
     EXPECT_EQ(Manager()->GetParseQueue().back().program, child);
 }
 
-TEST_F(ImportResolutionEdgesTest, AnalyzerQueuesStaticImportsAndKeepsSourceLessJsDependenciesInTheGraph)
+TEST_F(ImportResolutionEdgesTest, AnalyzerQueuesStaticImportsAndKeepsSourceLessJsDependenciesAsLeaves)
 {
     DepAnalyzer analyzer;
     Write("Local.ats", "export const local: int = 1;");
@@ -67,22 +67,23 @@ TEST_F(ImportResolutionEdgesTest, AnalyzerQueuesStaticImportsAndKeepsSourceLessJ
     Context()->depAnalyzer = &analyzer;
     auto *local = Import("./Local");
     auto *entry = Import("entry");
-    auto *leaf = entry == nullptr ? nullptr : Import("./Leaf", entry);
+    auto *leaf = Import("entry/Leaf");
     Context()->depAnalyzer = nullptr;
     ASSERT_NE(local, nullptr);
     ASSERT_NE(entry, nullptr);
     ASSERT_NE(leaf, nullptr);
     EXPECT_TRUE(local->Is<ModuleKind::MODULE>());
     EXPECT_EQ(local->SourceCode(), "export const local: int = 1;");
+    EXPECT_TRUE(entry->Is<ModuleKind::DECLLESS_DYNAMIC>());
+    EXPECT_TRUE(leaf->Is<ModuleKind::DECLLESS_DYNAMIC>());
     EXPECT_TRUE(entry->SourceCode().empty());
     EXPECT_TRUE(leaf->SourceCode().empty());
     const auto &queue = Manager()->GetParseQueue();
     ASSERT_EQ(queue.size(), 2U);
     EXPECT_EQ(queue.back().program, local);
     const auto &deps = Manager()->GetFileDependencies();
-    const auto found = deps.find(ArenaString("entry"));
-    ASSERT_NE(found, deps.end());
-    EXPECT_EQ(found->second.count(ArenaString("entry/Leaf")), 1U);
+    EXPECT_EQ(deps.find(ArenaString("entry")), deps.end());
+    EXPECT_EQ(deps.find(ArenaString("entry/Leaf")), deps.end());
 }
 
 TEST_F(ImportResolutionEdgesTest, CacheRelativeMissingDeclarationReportsItsOwnErrorAndCanBeGeneratedLater)

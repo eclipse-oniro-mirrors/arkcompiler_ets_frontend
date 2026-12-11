@@ -114,8 +114,8 @@ function testHelper(testScriptName: string) {
       const dependencyFile = path.join(config.cachePath, 'dep_analyzer', 'dependency.json');
       const dependencyMap = JSON.parse(fs.readFileSync(dependencyFile, 'utf-8'));
       if ((config.dependencyModuleList || []).some(module => module.packageName === 'dynhar2')) {
-        expect(dependencyMap.dependencies?.dynhar || []).toContain('dynhar2');
-        expect(dependencyMap.dependants?.dynhar2 || []).toContain('dynhar');
+        expect(dependencyMap.dependencies?.dynhar || []).not.toContain('dynhar2');
+        expect(dependencyMap.dependants?.dynhar2 || []).not.toContain('dynhar');
       }
 
       const increCompileFile = path.join(config.cachePath, 'dep_analyzer', INCRE_COMPILE_FILE);
