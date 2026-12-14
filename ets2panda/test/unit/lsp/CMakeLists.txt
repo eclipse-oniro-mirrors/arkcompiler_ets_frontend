@@ -17,6 +17,18 @@ if (PANDA_ENABLE_ADDRESS_SANITIZER OR PANDA_ENABLE_THREAD_SANITIZER)
 endif()
 
 option(ENABLE_LSP_BENCHMARK "Enable LSP benchmark build" OFF)
+option(ENABLE_LSP_MARKER_TESTS "Build isolated native LSP marker tests" OFF)
+
+if(ENABLE_LSP_MARKER_TESTS)
+    ets2panda_add_gtest(lsp_marker_tests CPP_SOURCES
+        framework/marker_parser.cpp
+        framework/test_project.cpp
+        framework/lsp_assertions.cpp
+        framework/lsp_test_fixture.cpp
+        marker_parser_test.cpp
+        marker_definition_test.cpp
+    )
+endif()
 
 if(ENABLE_LSP_BENCHMARK)
     add_subdirectory(benchmark)
