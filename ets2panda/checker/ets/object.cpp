@@ -1384,8 +1384,9 @@ std::vector<Signature *> ETSChecker::CollectAbstractSignaturesFromObject(const E
         }
 
         for (auto *sig : prop->TsType()->AsETSFunctionType()->CallSignatures()) {
-            auto const isOptionalInterfaceProperty =
-                sig->Function()->IsOptionalDeclaration() && sig->Function()->IsInterfaceProperty();
+            auto const isOptionalInterfaceProperty = !objType->IsPartial() &&
+                                                     sig->Function()->IsOptionalDeclaration() &&
+                                                     sig->Function()->IsInterfaceProperty();
             if ((sig->HasSignatureFlag(SignatureFlags::ABSTRACT) || isOptionalInterfaceProperty) &&
                 !sig->HasSignatureFlag(SignatureFlags::PRIVATE)) {
                 abstracts.push_back(sig);
