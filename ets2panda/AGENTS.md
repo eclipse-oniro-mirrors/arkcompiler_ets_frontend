@@ -55,72 +55,62 @@ The patch is blocked if any of the following is true:
 
 ## 6. Build and Smoke Commands
 
-Run from the build directory that contains `./bin`:
+Build targets, the runner wrapper, and a compile, verify, and run check: [TESTING.md](TESTING.md#environment-and-build) and [Smoke Commands](TESTING.md#smoke-commands). Validate the path variables with `docs/knowledge/Build_Environment.md` first.
 
-```bash
-./bin/es2panda --extension=ats --opt-level=0 --output=out.abc fault.ets
-./bin/verifier --boot-panda-files=./plugins/ets/etsstdlib.abc --load-runtimes=ets out.abc
-./bin/ark --boot-panda-files=./plugins/ets/etsstdlib.abc --load-runtimes=ets --panda-files=out.abc out.abc fault.ETSGLOBAL::main
-```
+## 7. Test Selection Rules
 
-Runner suite (from the configured static frontend build directory; validate path variables using `docs/knowledge/Build_Environment.md`):
+Documentation-only changes: check paths, flags, symbols, command sources, links, and anchors. Case-only edits: run the changed case and a neighbouring case, and confirm that the target case was selected. Build, registration, filter, or runner changes: confirm that the target is found, built, and executed, and that hits, zero hits, and wrong input are handled. Cases or expected files changed together with compiler code: run the changed cases and the row of the changed directory, and confirm that each changed expected file belongs to a case that ran.
 
-```bash
-# Set this parameter to the absolute OpenHarmony checkout root.
-: "${OH_ROOT:?Set and validate OH_ROOT using Build_Environment.md}"
-python3 "$OH_ROOT/arkcompiler/runtime_core/static_core/tests/tests-u-runner/main.py" --force-generate --ets-cts --build-dir .
-```
+For compiler code, follow [Plan the Verification](TESTING.md#plan-the-verification). Run a suite item in full; meet an affected-cases item with a case for each affected behavior.
 
-Useful options: `--processes 6`, `--verbose short`.
+| Changed directory | Mandatory before submission | Additional when |
+|---|---|---|
+| `lexer/` | `parser` suite | |
+| `parser/` | `parser` + `astchecker` suites; affected `ets-runtime` cases | A parser bug let an invalid AST pass verification: update `ast_verifier/` in the same patch (`parser/AGENTS.md`) |
+| `varbinder/` | `parser` + `astchecker` + `ets-runtime` suites | |
+| `checker/` | `astchecker` + `ets-runtime` suites; relevant CTS cases | |
+| `ir/` (new or modified AST node) | `parser` + `astchecker` + `ets-runtime` + `ets-cts` suites; AST verifier cases and the invariants in `test/unit/public/` | Other consumers of the node: dump structure, source ranges, bindings, and runtime behavior are separate acceptance gates (`ir/AGENTS.md`). `ir/obfuscationNameCache.*`: the name cache gtest ([Utility Change Targets](TESTING.md#utility-change-targets)) |
+| `compiler/lowering/` | Lowering gtests in `test/unit/lowerings/`; the `astchecker` suite (diagnostic regression, `compiler/AGENTS.md` §5); affected `ets-runtime` cases | The change alters what a phase produces: a valid input that reaches the phase and an assertion on that output, with phase, input, and assertion recorded. Generated output changes: the risk below |
+| `compiler/core/` and other code generation under `compiler/` | `ets-runtime` suite | Register allocation: `reg_allocator` gtest. Codegen: matching runtime/verifier cases and bytecode or target-version comparisons (`compiler/AGENTS.md` §5) |
+| `ast_verifier/` | AST verifier gtests (`ast_verifier_test_*`, group `qemu_excluded_gtests`) | The verifier runs in every debug-build compile (`ast_verifier/AGENTS.md` §4): also run the suite of the stage whose output the changed invariant checks |
+| `public/` (C API or plugin interface) | Build `gen_api` and `es2panda-public`; public gtests in `es2panda_gtests`; `es2panda-plugin-test`. Neither test replaces the other (`public/AGENTS.md`) | `es2panda_lib.h` or `es2panda_lib.idl.erb` changes: `compare_manual_capi_and_idl` |
+| `util/` | The target that matches the changed code ([Utility Change Targets](TESTING.md#utility-change-targets)); any other change follows the row of the stage whose behavior changed | |
+| `aot/` | `es2panda_tests_options` + smoke commands | Compilation flow changes: the parser and runtime suites and the public and plugin tests (`aot/AGENTS.md`) |
 
-## 7. Test Placement
+`evaluate/` has no active automated test: `test/unit/plugin/test_evaluate_expression.cpp` is commented out of its registration. Follow `evaluate/AGENTS.md` §5 and report the gap together with the change.
+
+A change in any directory adds a check when it carries a listed risk:
+
+| Risk | Add | Why a compile and run cannot show it |
+|---|---|---|
+| An already checked AST reaches the checker again (a plugin, or a transformation followed by a re-check) | [`recheck`](TESTING.md#urunner-suites), or a plugin case that covers the original input; compare the error state or structure after the second check | The first check succeeds either way |
+| Source output, re-parsing, or the AST round trip changes | [`srcdumper`](TESTING.md#urunner-suites): the AST of the input against the AST of its re-compiled source dump | Both programs can compile while structure is lost |
+| Lowering, emission, register allocation, or target-version selection changes the generated output | Generated classes, instructions, target version, or verifier constraints; an executed runtime case when executable semantics are involved | The final value can stay the same |
+| A diagnostic changes, or a transform before `ResolveIdentifiers` changes `--dump-ast` | The affected `parser` cases, selected by diagnostic number, syntax, and input ([Selecting Cases](TESTING.md#selecting-cases)); the whole suite when the range cannot be bounded | The program still compiles and runs; only the stored output differs |
+
+An `ets-runtime` item requires the `panda-int` workflow, which executes the cases. A change to a contract shared by stages adds the `ets-cts` suite, even for a single directory. When no relevant CTS case exists or the suite cannot run, record that.
+
+Commands, pass criteria, and reporting: [TESTING.md](TESTING.md).
+
+## 8. Test Placement
 
 - Negative compile-time diagnostics: `test/ast/`.
 - Legacy parser tests (maintain only): `test/parser/ets/`.
 - Runnable positive tests with `arktest.*` assertions: `test/runtime/ets/`.
 - C++ import path manager and ArkTsConfig regressions: `test/unit/import_path_manager/`.
 
-## 8. Test Design Notes
+## 9. Test Design Notes
 
 - Keep tests minimal and focused on one root cause.
 - Add runnable positive tests for runtime/verifier regressions when the original bug manifested at runtime.
 - Prefer `instanceof` for runtime type checks; use `typeof` only when the feature under test is `typeof` itself.
 - Avoid test patterns that can be folded by compile-time smart-cast behavior; use helper functions/lambdas to isolate runtime behavior.
 
-## 9. Component Guides
+## 10. Component Guides
 
-Use the closest `AGENTS.md` first. Paths in the following table are repository-relative.
+Read the closest `AGENTS.md` for the rules of that scope. The inventory of component and companion guides is [docs/knowledge/Guide_Index.md](../docs/knowledge/Guide_Index.md); test execution: [TESTING.md](TESTING.md).
 
-| Area | Guide |
-|---|---|
-| `ets2panda/aot/` | `ets2panda/aot/AGENTS.md` |
-| `ets2panda/arkts_bindings/` | `ets2panda/arkts_bindings/AGENTS.md` |
-| `ets2panda/ast_verifier/` | `ets2panda/ast_verifier/AGENTS.md` |
-| `ets2panda/bindings/` | `ets2panda/bindings/AGENTS.md` |
-| `ets2panda/checker/` | `ets2panda/checker/AGENTS.md` |
-| `ets2panda/cmake/` | `ets2panda/cmake/AGENTS.md` |
-| `ets2panda/compiler/` | `ets2panda/compiler/AGENTS.md` |
-| `ets2panda/declgen_ets2ts/` | `ets2panda/declgen_ets2ts/AGENTS.md` |
-| `ets2panda/docs/` | `ets2panda/docs/AGENTS.md` |
-| `ets2panda/driver/` | `ets2panda/driver/AGENTS.md` |
-| `ets2panda/evaluate/` | `ets2panda/evaluate/AGENTS.md` |
-| `ets2panda/ir/` | `ets2panda/ir/AGENTS.md` |
-| `ets2panda/lexer/` | `ets2panda/lexer/AGENTS.md` |
-| `ets2panda/linter/` | `ets2panda/linter/AGENTS.md` |
-| `ets2panda/lsp/` | `ets2panda/lsp/AGENTS.md` |
-| `ets2panda/parser/` | `ets2panda/parser/AGENTS.md` |
-| `ets2panda/public/` | `ets2panda/public/AGENTS.md` |
-| `ets2panda/scripts/` | `ets2panda/scripts/AGENTS.md` |
-| `ets2panda/staexpr2abc/` | `ets2panda/staexpr2abc/AGENTS.md` |
-| `ets2panda/test/` | `ets2panda/test/AGENTS.md` |
-| `ets2panda/util/` | `ets2panda/util/AGENTS.md` |
-| `ets2panda/varbinder/` | `ets2panda/varbinder/AGENTS.md` |
-| Lowering | `ets2panda/compiler/lowering/AGENTS.md` |
-| Compiler core | `ets2panda/compiler/core/AGENTS.md` |
-
-Full nested/companion inventory: `docs/knowledge/Guide_Index.md`.
-
-## 10. Additional Docs
+## 11. Additional Docs
 
 - Onboarding guide: `docs/frontend-onboarding.md`
 - Documentation index: `docs/README.md`

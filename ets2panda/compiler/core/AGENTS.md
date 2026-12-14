@@ -11,6 +11,7 @@ Use this file for work under `compiler/core/` together with the repository-level
 | **Name** | Compiler Core |
 | **Purpose** | Compiles the post-lowering AST into Panda bytecode: control-flow graph, register allocation, instruction emission, and module/function compile scheduling. This is the core code-generation layer of ets2panda. |
 | **Primary Language** | C++ |
+| **Tests** | Selection: the `compiler/core/` row of [ets2panda/AGENTS.md §7](../../AGENTS.md#7-test-selection-rules). Commands: [URunner Suites](../../TESTING.md#urunner-suites), [C++ Unit Tests](../../TESTING.md#c-unit-tests-gtests) |
 
 ## 2. Change Frequency and Scope
 

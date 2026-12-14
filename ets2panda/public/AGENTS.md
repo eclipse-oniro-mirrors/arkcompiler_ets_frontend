@@ -49,6 +49,8 @@ Paths in this section are relative to the repository root. Run Ninja commands fr
 
 Select or extend actual cases registered in the corresponding `CMakeLists.txt`. Public gtests and plugin regressions are separate coverage; neither replaces the other. Check build guards before selecting tests: unit tests require `PANDA_REGRESSION_TESTS`, and public tests have sanitizer/platform-specific exclusions. Report unavailable tests explicitly.
 
+Mandatory checks for `public/` changes: the `public/` row in [ets2panda/AGENTS.md §7](../AGENTS.md#7-test-selection-rules). Commands, case selection, and pass criteria: [C++ Unit Tests](../TESTING.md#c-unit-tests-gtests) and [CMake-Registered Black-Box Targets](../TESTING.md#cmake-registered-black-box-targets) in `ets2panda/TESTING.md`.
+
 ## 6. Plugin API Guardrails
 
 - Keep Plugin API growth minimal; prefer existing API if it already expresses required behavior.

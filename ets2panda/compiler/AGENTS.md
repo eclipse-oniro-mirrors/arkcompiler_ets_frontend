@@ -46,4 +46,6 @@ Follow repository approval gates for public/binding interfaces, serialized forma
 
 From the configured static build directory, compile and link the affected frontend/library targets. Lowering changes need the nearby cases in `ets2panda/test/unit/lowerings/`, AST validity checks, and affected runtime cases. Codegen changes additionally need matching runtime/verifier and bytecode/target-version comparisons. Use the core/lowering guides for component-specific checks; a dump comparison does not replace execution.
 
+Mandatory suites for changes under `compiler/`: the `compiler/lowering/` and `compiler/core/` rows in [ets2panda/AGENTS.md §7](../AGENTS.md#7-test-selection-rules). Commands: [C++ Unit Tests](../TESTING.md#c-unit-tests-gtests), [URunner Suites](../TESTING.md#urunner-suites).
+
 A change is done only when intended behavior is implemented, the diff is scoped, relevant checks have run or their absence is explicit, and compatibility/consumer risks are reported. Never describe source inspection or a build-only check as passing runtime tests.

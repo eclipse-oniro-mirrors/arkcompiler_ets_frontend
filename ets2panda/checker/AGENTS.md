@@ -95,3 +95,8 @@ checker/
 - **New ETS check rule**: Add branches in ETSAnalyzer/ETSChecker or `ets/` visitors and report diagnostics. Checker-side updates must stay metadata-only (types/variables), with no AST shape changes.
 - **Stdlib symbol lookup**: use `TopScope()->FindLocal(name, ResolveBindingOptions::ALL)` — not `Bindings().find()` — stdlib symbols may live in shared foreign maps rather than the scope's own bindings.
 - **New AST node kind**: In **ETSAnalyzer.h** declare `Check(ir::NodeType *node)` via `AST_NODE_MAPPING`; implement the check in **ETSAnalyzer.cpp** and recurse via the node’s `Check(checker)`.
+
+## 10. Build and Test
+
+- Mandatory suites for `checker/` changes: the `checker/` row in [ets2panda/AGENTS.md §7](../AGENTS.md#7-test-selection-rules).
+- Commands, case selection, and pass criteria: [URunner Suites](../TESTING.md#urunner-suites) in `ets2panda/TESTING.md`. Negative compile-time diagnostics for a new check rule go to `test/ast/` (placement rules: `test/AGENTS.md`).

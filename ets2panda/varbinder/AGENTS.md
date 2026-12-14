@@ -57,3 +57,8 @@ Stdlib imports use **delegate mode**: `ETSBinder` builds a shared export map per
 
 - **New scope/decl/variable kind**: Extend SCOPE_TYPES, DECLARATION_KINDS, or VARIABLE_TYPES in **variableFlags.h**, implement the corresponding subclass in scope.h, declaration.h, or variable.h, and create/attach or register it in **ETSBinder**.
 - **New binding rule**: Implement binding for the new AST node in **ETSBinder.cpp** (ResolveReference or the appropriate visitor).
+
+## 9. Build and Test
+
+- Mandatory suites for `varbinder/` changes: the `varbinder/` row in [ets2panda/AGENTS.md §7](../AGENTS.md#7-test-selection-rules).
+- Commands, case selection, and pass criteria: [URunner Suites](../TESTING.md#urunner-suites) in `ets2panda/TESTING.md`.

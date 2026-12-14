@@ -47,4 +47,6 @@ Follow repository approval gates for public/binding interfaces, serialized forma
 
 Build the affected static frontend targets from the configured static build directory. Update both `ets2panda/CMakeLists.txt` and `ets2panda/BUILD.gn` source registration where applicable. Run relevant parser/AST verifier cases, `ets2panda/test/unit/public/` invariants, and runtime tests for altered output. Follow the static KB for runner working directories and expected comparisons. Dump structure, source ranges, bindings, and runtime behavior are separate acceptance gates.
 
+Mandatory suites for a new or modified AST node: the `ir/` row in [ets2panda/AGENTS.md §7](../AGENTS.md#7-test-selection-rules). Commands, case selection, and pass criteria: [URunner Suites](../TESTING.md#urunner-suites) and [C++ Unit Tests](../TESTING.md#c-unit-tests-gtests) in `ets2panda/TESTING.md`.
+
 A change is done only when intended behavior is implemented, the diff is scoped, relevant checks have run or their absence is explicit, and compatibility/consumer risks are reported. Never describe source inspection or a build-only check as passing runtime tests.

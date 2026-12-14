@@ -150,15 +150,13 @@ Common pitfalls:
 
 Set `OH_ROOT`, `FRONTEND_BUILD_DIR`, and/or `STATIC_BUILD_DIR` as applicable, using `docs/knowledge/Build_Environment.md`. Run OH builds from `OH_ROOT`, dynamic runners from the frontend repository, static targets from `STATIC_BUILD_DIR`, and npm commands from the named package. Paths must be checked before execution; this repository has no root `build.sh`.
 
-Build the affected area and run focused tests. For compatibility-sensitive changes, include the nearest consumer/regression. If a check cannot run, report the missing evidence and risk under §4.2.
+Build the affected area and run focused tests. For compatibility-sensitive changes, include the nearest consumer/regression. If a check cannot run, report the missing evidence and risk under §4.2. Static-route changes select their tests with the rules in [ets2panda/AGENTS.md §7](ets2panda/AGENTS.md#7-test-selection-rules).
 
 | Change | Minimum validation | Detailed procedure |
 |---|---|---|
 | C++ host/library/linker | Compile/link and downstream build | §5.2 and affected route KB |
 | Dynamic parser/binder/compiler | Build, focused suite, required route regression | `docs/knowledge/ES2Panda_Testing.md` |
-| Static parser | Parser and AST validity | `docs/knowledge/ets2panda/Static_Frontend_Knowledge_Base.md` |
-| Static checker | Astchecker, affected runtime, relevant CTS | `docs/knowledge/ets2panda/Static_Frontend_Knowledge_Base.md` |
-| Static lowering | Lowering unit tests and affected runtime | `docs/knowledge/ets2panda/Static_Frontend_Knowledge_Base.md` |
+| Static compiler (`ets2panda/`) | [Apply ets2panda/AGENTS.md §7](ets2panda/AGENTS.md#7-test-selection-rules), including the triggered checks and the changed cases | [ets2panda/TESTING.md](ets2panda/TESTING.md) |
 | Public C API | Generate, compile, public gtests and plugin regressions | `docs/knowledge/ets2panda/Public_Knowledge_Base.md` |
 | Native/TS bindings | Native build and relevant bindings tests | `docs/knowledge/ets2panda/Bindings_Knowledge_Base.md` |
 | C++/bindings LSP | Relevant native and bindings LSP tests | `docs/knowledge/ets2panda/LSP_Knowledge_Base.md` |

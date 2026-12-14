@@ -18,16 +18,7 @@ Run from a build directory that contains `./bin`:
 ./bin/ark --boot-panda-files=./plugins/ets/etsstdlib.abc --load-runtimes=ets --panda-files=out.abc out.abc fault.ETSGLOBAL::main
 ```
 
-Run tests-u-runner suites from `static_core`:
-
-```bash
-static_core/tests/tests-u-runner/main.py --force-generate --ets-cts --build-dir .
-```
-
-Useful options:
-
-- `--processes 6`
-- `--verbose short`
+Run the test suites with the runner wrapper generated in the build directory. Suites, commands, and pass criteria are maintained in [TESTING.md](../TESTING.md); start with [URunner Suites](../TESTING.md#urunner-suites).
 
 ## Debugging Aids
 
@@ -117,7 +108,7 @@ end
 - Add bug-report snippets with fixes.
 - Keep tests minimal and focused to one failure cause.
 - Split tests when multiple bugs are mixed.
-- Negative tests must include expected diagnostics (`expected.err`) and be compile-time focused.
+- Negative tests state their expected diagnostics in the format of their suite (inline annotations for `astchecker` cases; see [test/AGENTS.md](../test/AGENTS.md)) and are compile-time focused.
 - Positive tests must compile, verify, and execute.
 - Runtime behavior must be checked with `arktest.*` assertions.
 - Prefer `instanceof` for runtime type checks; use `typeof` only when testing `typeof` semantics itself.

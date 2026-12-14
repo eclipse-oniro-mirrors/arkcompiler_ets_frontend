@@ -49,3 +49,8 @@ lexer/
 
 - Token/keyword changes that affect language behavior must map to the latest technical-preview spec grammar.
 - If lexer changes imply parser grammar differences, keep parser/docs updates in the same patch.
+
+## 8. Build and Test
+
+- Mandatory suites for `lexer/` changes: the `lexer/` row in [ets2panda/AGENTS.md §7](../AGENTS.md#7-test-selection-rules).
+- Commands, case selection, and pass criteria: [URunner Suites](../TESTING.md#urunner-suites) in `ets2panda/TESTING.md`.

@@ -52,3 +52,8 @@ util/
 
 - If util changes affect frontend behavior or diagnostics, keep them spec-aligned and avoid introducing ad-hoc diagnostics outside spec-defined behavior.
 - Do not weaken review gates via util changes (tests required for behavior changes; no assertion-removal workarounds).
+
+## 7. Build and Test
+
+- Mandatory checks for `util/` changes, by the file that changed: the `util/` row in [ets2panda/AGENTS.md §7](../AGENTS.md#7-test-selection-rules).
+- Commands, case selection, and pass criteria: [CMake-Registered Black-Box Targets](../TESTING.md#cmake-registered-black-box-targets) for the option checks and [C++ Unit Tests](../TESTING.md#c-unit-tests-gtests) for the gtest suites, both in `ets2panda/TESTING.md`.

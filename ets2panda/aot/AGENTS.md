@@ -42,6 +42,8 @@ Follow repository approval gates for public/binding interfaces, serialized forma
 
 ## 5. Build and Verification
 
-Build the static `es2panda` executable in the configured build directory and run help/invalid-option checks plus a valid compile, verifier, and runtime smoke case using the recipe in `ets2panda/AGENTS.md`. For compilation flow changes, run relevant static parser/runtime and public/plugin tests; CLI success alone does not establish other API callers still work.
+Build the static `es2panda` executable in the configured build directory and run help/invalid-option checks plus a valid compile, verifier, and runtime smoke case using the [Smoke Commands](../TESTING.md#smoke-commands) recipe in `ets2panda/TESTING.md`. For compilation flow changes, run relevant static parser/runtime and public/plugin tests; CLI success alone does not establish other API callers still work.
+
+Mandatory checks for `aot/` changes: the `aot/` row in [ets2panda/AGENTS.md §7](../AGENTS.md#7-test-selection-rules). Commands, case selection, and pass criteria are in `ets2panda/TESTING.md`.
 
 A change is done only when intended behavior is implemented, the diff is scoped, relevant checks have run or their absence is explicit, and compatibility/consumer risks are reported. Never describe source inspection or a build-only check as passing runtime tests.
