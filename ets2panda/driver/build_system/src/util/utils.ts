@@ -147,16 +147,25 @@ export function isPathUnderDir(filePath: string, dirPath: string): boolean {
 }
 
 export function readFirstLineSync(filePath: string): string | null {
-
-    const fd = fs.openSync(filePath, 'r');
-    const buffer = Buffer.alloc(256);
-    const bytesRead = fs.readSync(fd, buffer, 0, buffer.length, 0);
-    fs.closeSync(fd);
-
-    const content = buffer.toString('utf-8', 0, bytesRead);
-    const firstLine = content.split(/\r?\n/, 1)[0].trim();
-
-    return firstLine;
+    // filePath may point to a directory (e.g. resolved from an import specifier
+    // like '\\' or '/'); reading it would throw EISDIR. Only a regular file has
+    // a meaningful first line, otherwise return null.
+    try {
+        if (!fs.statSync(filePath).isFile()) {
+            return null;
+        }
+        const fd = fs.openSync(filePath, 'r');
+        try {
+            const buffer = Buffer.alloc(256);
+            const bytesRead = fs.readSync(fd, buffer, 0, buffer.length, 0);
+            const content = buffer.toString('utf-8', 0, bytesRead);
+            return content.split(/\r?\n/, 1)[0].trim();
+        } finally {
+            fs.closeSync(fd);
+        }
+    } catch {
+        return null;
+    }
 }
 
 export function isStaticSource(filePath: string): boolean {
