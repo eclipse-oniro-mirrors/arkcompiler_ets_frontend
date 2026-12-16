@@ -898,6 +898,10 @@ static char const *GetDebugTypeName(const checker::Type *checkerType)
 
 void TSDeclGen::GenType(const checker::Type *checkerType)
 {
+    if (const auto *typeArgument = GetActiveTypeArgument(checkerType); typeArgument != nullptr) {
+        GenType(typeArgument);
+        return;
+    }
     DebugPrint("  GenType: ");
 #if DEBUG_PRINT
     const auto var_name = checkerType->Variable() == nullptr ? "" : checkerType->Variable()->Name().Mutf8();
@@ -2534,6 +2538,10 @@ void TSDeclGen::ProcessTypeAnnotationType(const ir::TypeNode *typeAnnotation, co
 
 void TSDeclGen::ProcessETSTypeReference(const ir::TypeNode *typeAnnotation, const checker::Type *checkerType)
 {
+    if (const auto *typeArgument = GetActiveTypeArgument(checkerType); typeArgument != nullptr) {
+        GenType(typeArgument);
+        return;
+    }
     if (ProcessTSQualifiedName(typeAnnotation->AsETSTypeReference())) {
         return;
     }
@@ -3066,6 +3074,302 @@ void TSDeclGen::ProcessClassBody(const ir::ClassDefinition *classDef)
             GenClassDeclaration(prop->AsClassDeclaration());
         }
     }
+    GenUnimplementedAbstractInterfaceMembers(classDef);
+}
+
+namespace {
+bool HasDefaultImplementation(const ir::ScriptFunction *func)
+{
+    return func != nullptr &&
+           (func->HasBody() ||
+            (func->Signature() != nullptr && func->Signature()->HasSignatureFlag(checker::SignatureFlags::DEFAULT)));
+}
+
+std::vector<std::string> BuildEmittedKeys(const ir::MethodDefinition *methodDef, const std::string &name,
+                                          bool isSynthProperty)
+{
+    std::vector<std::string> emittedKeys;
+    if (isSynthProperty) {
+        emittedKeys.emplace_back("get " + name);
+        if (!methodDef->OriginalNode()->AsClassProperty()->IsReadonly()) {
+            emittedKeys.emplace_back("set " + name);
+        }
+    } else if (methodDef->IsGetter()) {
+        emittedKeys.emplace_back("get " + name);
+    } else if (methodDef->IsSetter()) {
+        emittedKeys.emplace_back("set " + name);
+    } else {
+        emittedKeys.emplace_back(name);
+    }
+    return emittedKeys;
+}
+
+bool ContainsAnyEmittedKey(const std::unordered_set<std::string> &emitted, const std::vector<std::string> &keys)
+{
+    for (const auto &key : keys) {
+        if (emitted.count(key) != 0U) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool IsSatisfiedByClass(const checker::ETSObjectType *classType, const util::StringView &memberName)
+{
+    constexpr auto satisfiedFlags =
+        checker::PropertySearchFlags::SEARCH_INSTANCE | checker::PropertySearchFlags::SEARCH_IN_BASE;
+    return classType->GetProperty(memberName, satisfiedFlags) != nullptr;
+}
+
+bool IsExemptMember(const ir::AstNode *member, const ir::MethodDefinition *methodDef, const ir::ScriptFunction *func,
+                    const util::StringView &memberName, bool isSynthProperty)
+{
+    bool isOptional = member->IsOptionalDeclaration();
+    if (isSynthProperty) {
+        isOptional = isOptional || methodDef->OriginalNode()->AsClassProperty()->IsOptionalDeclaration();
+    }
+    return isOptional || HasDefaultImplementation(func) || member->IsStatic() ||
+           memberName.Utf8().find('#') != std::string_view::npos;
+}
+}  // namespace
+
+bool TSDeclGen::IsSynthesizedInterfaceProperty(const ir::MethodDefinition *methodDef)
+{
+    return (methodDef->IsGetter() || methodDef->IsSetter()) && methodDef->OriginalNode() != nullptr &&
+           methodDef->OriginalNode()->IsClassProperty();
+}
+
+void TSDeclGen::GenUnimplementedAbstractInterfaceMembers(const ir::ClassDefinition *classDef)
+{
+    if (classDef->TsType() == nullptr || !classDef->TsType()->IsETSObjectType()) {
+        return;
+    }
+    if (jsdoc::CollectInteropTagsFromNode(classDef->Parent()).breakImplements) {
+        return;
+    }
+    const auto *classType = classDef->TsType()->AsETSObjectType();
+    if (classType->Interfaces().empty()) {
+        return;
+    }
+    std::unordered_set<std::string> defaultProvided;
+    for (const auto *interface : classType->Interfaces()) {
+        CollectDefaultInterfaceMethodNames(interface, defaultProvided);
+    }
+    std::unordered_set<std::string> emitted;
+    for (const auto *interface : classType->Interfaces()) {
+        CollectMissingInterfaceMembers(classType, interface, emitted, defaultProvided, classDef->IsAbstract());
+    }
+}
+
+void TSDeclGen::CollectDefaultInterfaceMethodNames(const checker::ETSObjectType *interface,
+                                                   std::unordered_set<std::string> &names)
+{
+    for (const auto *parent : interface->Interfaces()) {
+        CollectDefaultInterfaceMethodNames(parent, names);
+    }
+    const auto *declNode = interface->GetDeclNode();
+    if (declNode == nullptr || !declNode->IsTSInterfaceDeclaration()) {
+        return;
+    }
+    for (const auto *member : declNode->AsTSInterfaceDeclaration()->Body()->Body()) {
+        if (!member->IsMethodDefinition()) {
+            continue;
+        }
+        const auto *methodDef = member->AsMethodDefinition();
+        if (IsSynthesizedInterfaceProperty(methodDef)) {
+            continue;
+        }
+        if (HasDefaultImplementation(methodDef->Function())) {
+            names.insert(std::string(GetKeyIdent(methodDef->Key())->Name().Mutf8()));
+        }
+    }
+}
+
+TSDeclGen::InterfaceTypeArgMap TSDeclGen::BuildTypeParamSubstitution(const checker::ETSObjectType *interface) const
+{
+    InterfaceTypeArgMap substitution;
+    const auto *declNode = interface->GetDeclNode();
+    if (declNode == nullptr || !declNode->IsTSInterfaceDeclaration()) {
+        return substitution;
+    }
+    const auto *typeParams = declNode->AsTSInterfaceDeclaration()->TypeParams();
+    if (typeParams == nullptr) {
+        return substitution;
+    }
+    const auto &typeArgs = interface->TypeArguments();
+    if (typeParams->Params().size() != typeArgs.size()) {
+        return substitution;
+    }
+    std::size_t index = 0;
+    for (const auto *param : typeParams->Params()) {
+        const auto *paramType = param->Name()->Variable() == nullptr ? nullptr : param->Name()->Variable()->TsType();
+        if (paramType != nullptr && paramType->IsETSTypeParameter() && typeArgs[index] != paramType) {
+            substitution.emplace(paramType->AsETSTypeParameter(), typeArgs[index]);
+        }
+        ++index;
+    }
+    return substitution;
+}
+
+const checker::Type *TSDeclGen::GetActiveTypeArgument(const checker::Type *checkerType) const
+{
+    if (activeInterfaceTypeArgs_ == nullptr || checkerType == nullptr || !checkerType->IsETSTypeParameter()) {
+        return nullptr;
+    }
+    const auto it = activeInterfaceTypeArgs_->find(checkerType->AsETSTypeParameter());
+    return it == activeInterfaceTypeArgs_->end() ? nullptr : it->second;
+}
+
+TSDeclGen::MissingMemberEmission TSDeclGen::ShouldEmitMissingInterfaceMember(
+    const checker::ETSObjectType *classType, const ir::AstNode *member, std::unordered_set<std::string> &emitted,
+    bool isAbstractClass, const std::unordered_set<std::string> &defaultProvided)
+{
+    if (!member->IsMethodDefinition()) {
+        return MissingMemberEmission::NONE;
+    }
+    const auto *methodDef = member->AsMethodDefinition();
+    const auto *func = methodDef->Function();
+    if (func == nullptr || func->Signature() == nullptr) {
+        return MissingMemberEmission::NONE;
+    }
+    const bool isSynthProperty = IsSynthesizedInterfaceProperty(methodDef);
+    if (isSynthProperty && func->Signature()->ReturnType() == nullptr) {
+        return MissingMemberEmission::NONE;
+    }
+    const auto memberName = GetKeyIdent(methodDef->Key())->Name();
+    const std::string name(memberName.Mutf8());
+    const auto emittedKeys = BuildEmittedKeys(methodDef, name, isSynthProperty);
+    if (ContainsAnyEmittedKey(emitted, emittedKeys)) {
+        return MissingMemberEmission::NONE;
+    }
+    if (IsSatisfiedByClass(classType, memberName)) {
+        return MissingMemberEmission::NONE;
+    }
+    if (IsExemptMember(member, methodDef, func, memberName, isSynthProperty)) {
+        return MissingMemberEmission::NONE;
+    }
+    if (defaultProvided.count(name) != 0U) {
+        emitted.insert(emittedKeys.begin(), emittedKeys.end());
+        return MissingMemberEmission::CONCRETE;
+    }
+    if (!isAbstractClass) {
+        return MissingMemberEmission::NONE;
+    }
+    emitted.insert(emittedKeys.begin(), emittedKeys.end());
+    return MissingMemberEmission::ABSTRACT;
+}
+
+void TSDeclGen::TryEmitMissingMember(const checker::ETSObjectType *classType, const ir::AstNode *member,
+                                     std::unordered_set<std::string> &emitted, bool isAbstractClass,
+                                     const std::unordered_set<std::string> &defaultProvided)
+{
+    const auto emission =
+        ShouldEmitMissingInterfaceMember(classType, member, emitted, isAbstractClass, defaultProvided);
+    if (emission != MissingMemberEmission::NONE) {
+        EmitMissingInterfaceMember(member, emission);
+    }
+}
+
+void TSDeclGen::CollectMissingInterfaceMembers(const checker::ETSObjectType *classType,
+                                               const checker::ETSObjectType *interface,
+                                               std::unordered_set<std::string> &emitted,
+                                               const std::unordered_set<std::string> &defaultProvided,
+                                               bool isAbstractClass)
+{
+    for (const auto *parent : interface->Interfaces()) {
+        CollectMissingInterfaceMembers(classType, parent, emitted, defaultProvided, isAbstractClass);
+    }
+    const auto *declNode = interface->GetDeclNode();
+    if (declNode == nullptr || !declNode->IsTSInterfaceDeclaration()) {
+        return;
+    }
+    const auto &body = declNode->AsTSInterfaceDeclaration()->Body()->Body();
+    const InterfaceTypeArgMap typeArgSubstitution = BuildTypeParamSubstitution(interface);
+    const auto *savedTypeArgs = activeInterfaceTypeArgs_;
+    activeInterfaceTypeArgs_ = &typeArgSubstitution;
+    for (const auto *member : body) {
+        if (!member->IsMethodDefinition()) {
+            continue;
+        }
+        const auto *methodDef = member->AsMethodDefinition();
+        if (IsSynthesizedInterfaceProperty(methodDef)) {
+            continue;
+        }
+        TryEmitMissingMember(classType, member, emitted, isAbstractClass, defaultProvided);
+        for (const auto *overload : methodDef->Overloads()) {
+            if ((overload->IsGetter() || overload->IsSetter()) && !IsSynthesizedInterfaceProperty(overload)) {
+                TryEmitMissingMember(classType, overload, emitted, isAbstractClass, defaultProvided);
+            }
+        }
+    }
+    for (const auto *member : body) {
+        if (member->IsMethodDefinition() && IsSynthesizedInterfaceProperty(member->AsMethodDefinition())) {
+            TryEmitMissingMember(classType, member, emitted, isAbstractClass, defaultProvided);
+        }
+    }
+    activeInterfaceTypeArgs_ = savedTypeArgs;
+}
+
+void TSDeclGen::EmitSynthesizedInterfaceProperty(const ir::MethodDefinition *methodDef, MissingMemberEmission emission)
+{
+    const auto *func = methodDef->Function();
+    const auto *propNode = methodDef->OriginalNode()->AsClassProperty();
+    const auto propName = GetKeyIdent(methodDef->Key())->Name();
+    const std::string_view prefix = emission == MissingMemberEmission::CONCRETE ? "public " : "public abstract ";
+    ProcessIndent();
+    OutDts(prefix, "get ", propName, "(): ");
+    ProcessFunctionReturnType(func->Signature());
+    OutDts(";");
+    OutEndlDts();
+    if (propNode->IsReadonly()) {
+        return;
+    }
+    ProcessIndent();
+    OutDts(prefix, "set ", propName, "(value: ");
+    ProcessFunctionReturnType(func->Signature());
+    OutDts(");");
+    OutEndlDts();
+}
+
+void TSDeclGen::EmitMissingInterfaceMember(const ir::AstNode *member, MissingMemberEmission emission)
+{
+    if (!member->IsMethodDefinition()) {
+        return;
+    }
+    const auto *methodDef = member->AsMethodDefinition();
+    if (IsSynthesizedInterfaceProperty(methodDef)) {
+        EmitSynthesizedInterfaceProperty(methodDef, emission);
+        return;
+    }
+    const auto *func = methodDef->Function();
+    const auto *sig = func->Signature();
+    const auto methodName = GetKeyIdent(methodDef->Key())->Name();
+    ProcessIndent();
+    OutDts(emission == MissingMemberEmission::CONCRETE ? "public " : "public abstract ");
+    if (methodDef->IsGetter()) {
+        OutDts("get ", methodName, "(): ");
+        ProcessFunctionReturnType(sig);
+    } else if (methodDef->IsSetter()) {
+        OutDts("set ", methodName, "(value: ");
+        ProcessFunctionReturnType(sig);
+        OutDts(")");
+    } else {
+        OutDts(methodName, "(");
+        paramDefaultMap_.clear();
+        ProcessFuncParameters(sig, false);
+        const auto *sigInfo = sig->GetSignatureInfo();
+        if (sigInfo->restVar != nullptr) {
+            if (!sig->Params().empty()) {
+                OutDts(", ");
+            }
+            OutDts("...");
+            ProcessFuncRestParameter(sigInfo->restVar);
+        }
+        OutDts("): ");
+        ProcessFunctionReturnType(sig);
+    }
+    OutDts(";");
+    OutEndlDts();
 }
 
 void TSDeclGen::CloseClassBlock(const bool isDts)
