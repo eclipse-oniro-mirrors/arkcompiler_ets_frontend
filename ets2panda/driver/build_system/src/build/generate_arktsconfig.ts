@@ -293,20 +293,21 @@ export class ArkTSConfigGenerator {
     }
 
     private generateSystemSdkPathSection(pathSection: Record<string, string[]>): void {
-        function traverse(currentDir: string, relativePath: string = '', isExcludedDir: boolean = false, allowedExtensions: string[] = ['.d.ets']): void {
+        function traverse(currentDir: string, relativePath: string = '', isExcludedDir: boolean = false,
+            allowedExtensions: string[] = [DECL_ETS_SUFFIX, DECL_ATS_SUFFIX]): void {
             const items = fs.readdirSync(currentDir);
             for (const item of items) {
                 const itemPath = path.join(currentDir, item);
                 const stat = fs.statSync(itemPath);
-                const isAllowedFile = allowedExtensions.some(ext => item.endsWith(ext));
-                if (stat.isFile() && !isAllowedFile) {
+                const declSuffix = allowedExtensions.find(ext => item.endsWith(ext));
+                if (stat.isFile() && !declSuffix) {
                     continue;
                 }
 
-                if (stat.isFile()) {
-                    const basename = path.basename(item, '.d.ets');
+                if (stat.isFile() && declSuffix) {
+                    const basename = path.basename(item, declSuffix);
                     const key = isExcludedDir ? basename : (relativePath ? `${relativePath}.${basename}` : basename);
-                    pathSection[key] = [changeFileExtension(itemPath, '', '.d.ets')];
+                    pathSection[key] = [changeFileExtension(itemPath, '', declSuffix)];
                 }
                 if (stat.isDirectory()) {
                     // For files under api dir excluding arkui/runtime-api dir,

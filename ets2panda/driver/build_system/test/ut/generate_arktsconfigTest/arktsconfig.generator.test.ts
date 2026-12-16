@@ -545,6 +545,23 @@ describe('ArkTSConfigGenerator - Path Mappings Management', () => {
             expect(result.pathSection['test']).toBeDefined();
         });
 
+        test('should collect .d.ats files and ignore non-declaration .ats files', () => {
+            (fs.existsSync as jest.Mock).mockReturnValue(true);
+            (fs.readdirSync as jest.Mock).mockReturnValue(['test.d.ats', 'source.ats']);
+            (fs.statSync as jest.Mock).mockReturnValue({ isFile: () => true, isDirectory: () => false });
+
+            const config = createMockBuildConfig({
+                externalApiPaths: ['/custom/api']
+            });
+            const generator = new ArkTSConfigGenerator(config);
+            const moduleInfo = createMockModuleInfo();
+
+            const result = generator.generateArkTSConfigFile(moduleInfo, false);
+
+            expect(result.pathSection['test']).toEqual([path.join('/custom/api', 'test')]);
+            expect(result.pathSection['source']).toBeUndefined();
+        });
+
         test('should warn when path does not exist', () => {
             (fs.existsSync as jest.Mock).mockReturnValue(false);
 

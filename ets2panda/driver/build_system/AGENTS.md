@@ -6,6 +6,7 @@ Before planning or editing, read `docs/knowledge/ets2panda/Driver_Knowledge_Base
 
 `ArkTS2.0_build_system` — TypeScript npm package that drives ArkTS 1.2 compilation. hvigor calls `build()` in `src/entry.ts`; the CLI form is `node ./dist/entry.js <build_config.json>` (each demo under `test/` has its own `build_config.json`).
 Dynamic interop incremental builds retain declaration paths even when deleted, invalidate affected static importers, and leave the missing-dependency diagnostic to static compilation.
+Static SDK path scanning collects both `.d.ets` and `.d.ats` declarations and strips the declaration suffix from `compilerOptions.paths` values; plain `.ats` files are not collected.
 
 Architecture, pipeline, worker communication, and plugin hooks are documented one level up: read `../AGENTS.md` (driver module) first. `BuildConfig` field reference: `../docs/build-config.en.md`; multi-sourceRoots builds: `../docs/target-build.en.md`. This file covers package-level commands and traps only.
 
