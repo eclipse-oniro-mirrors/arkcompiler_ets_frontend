@@ -19,6 +19,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <string>
+#include <string_view>
 #include <vector>
 #include "ir/astNodeMapping.h"
 #include "api.h"
@@ -31,10 +32,23 @@ using SymbolId = uint64_t;
 
 void InitSymbolReferenceIndex();
 void ClearSymbolReferenceIndex();
+// Preserve original SDK declaration spans before the bound Kit context is released.
+void SnapshotSdkDeclarations(es2panda_Context *context);
 bool BuildSymbolReferenceIndexForContext(es2panda_Context *context);
 bool BuildSymbolReferenceIndexForContextWithExternal(es2panda_Context *context);
 bool RemoveSymbolReferenceIndexForFile(const std::string &fileName);
 References GetReferencesAtPositionFromIndex(es2panda_Context *context, size_t position);
+// Resolves the index symbol id of the node covering 'position' in the program for 'fileName'
+// within 'context': the id is computed with the same key construction as the index
+// registration (declaration file/range/name/type), so it matches the indexed entry
+// regardless of the path form the caller carries. Returns 0 when no symbol resolves.
+SymbolId ResolveSymbolIdForNode(es2panda_Context *context, ir::AstNode *node);
+// Definition lookup by symbol id: returns the indexed definition with byte offsets.
+DefinitionInfo GetDefinitionDataBySymbolId(uint64_t symbolId);
+DefinitionInfo GetIndexedNodeDefinition(const std::string &fileName, const std::string &source,
+                                        const std::vector<NodeInfo *> &chain);
+DefinitionInfo GetBoundNodeDefinition(es2panda_Context *context, const std::string &fileName, const std::string &source,
+                                      const std::vector<NodeInfo *> &chain);
 References GetFileReferencesFromIndex(es2panda_Context *context, const std::string &searchFileName,
                                       bool isPackageModule);
 std::string GetIndexedFileSource(const std::string &fileName);

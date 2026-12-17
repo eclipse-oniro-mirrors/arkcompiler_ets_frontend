@@ -1203,6 +1203,22 @@ export class Es2pandaNativeModule {
     throw new Error('Not implemented');
   }
 
+  _getBoundNodeDefinition(context: KPtr, fileName: string, source: string, chain: Uint8Array): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getIndexedNodeDefinition(fileName: string, source: string, chain: Uint8Array): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getSymbolIdAtPosition(context: KPtr, fileName: String, position: KInt): KNativePointer {
+    throw new Error('Not implemented');
+  }
+
+  _getDefinitionDataBySymbolId(symbolId: KNativePointer): KPtr {
+    throw new Error('Not implemented');
+  }
+
   _findRenameLocationsFromNode(context: KPtr, nodeInfoPtrs: Uint8Array, arraySize: KInt): KPtr {
     throw new Error('Not implemented');
   }

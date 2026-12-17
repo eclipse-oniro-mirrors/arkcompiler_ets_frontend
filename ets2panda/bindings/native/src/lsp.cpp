@@ -15,6 +15,7 @@
 
 #include "convertors-napi.h"
 #include "ir/astNode.h"
+#include "lexer/lexer.h"
 #include "lsp/include/api.h"
 #include "lsp.h"
 #include "common.h"
@@ -2426,6 +2427,96 @@ KNativePointer impl_getDefinitionDataFromNode(KNativePointer context, KStringArr
     return new DefinitionInfo(impl->getDefinitionDataFromNode(ctx, nodeInfos));
 }
 TS_INTEROP_3(getDefinitionDataFromNode, KNativePointer, KNativePointer, KStringArray, KInt)
+
+// Decode value triples rather than allocating one persistent native pointer per chain element.
+// Reuses the lexer's StrToNumeric (strtol-based; the internal pipeline toolchains do not
+// provide <charconv> for this target) so no new standard headers are included here.
+static bool ParseNodeNumber(KStringPtr &field, int &value)
+{
+    ark::es2panda::lexer::Lexer::ConversionResult result;
+    const long parsed = ark::es2panda::lexer::Lexer::StrToNumeric(&std::strtol, field.CStr(), result, 10);
+    if (result != ark::es2panda::lexer::Lexer::ConversionResult::SUCCESS) {
+        return false;
+    }
+    value = static_cast<int>(parsed);
+    return true;
+}
+
+static KNativePointer QueryNodeDefinition(es2panda_Context *ctx, KStringPtr &fileName, KStringPtr &source,
+                                          KStringArray packed)
+{
+    auto fields = MakeStringVector(packed);
+    constexpr size_t KIND_OFFSET = 1;
+    constexpr size_t ARITY_OFFSET = 2;
+    constexpr size_t WIDTH = 3;
+    if (fields.empty() || fields.size() % WIDTH != 0) {
+        return nullptr;
+    }
+    std::vector<NodeInfo> values;
+    values.reserve(fields.size() / WIDTH);
+    std::vector<NodeInfo *> chain;
+    for (size_t i = 0; i < fields.size(); i += WIDTH) {
+        int kind = 0;
+        int arity = 0;
+        if (!ParseNodeNumber(fields[i + KIND_OFFSET], kind) || !ParseNodeNumber(fields[i + ARITY_OFFSET], arity)) {
+            return nullptr;
+        }
+        values.emplace_back(fields[i].CStr(), static_cast<ark::es2panda::ir::AstNodeType>(kind));
+        if (arity >= 0) {
+            values.back().paramNumber = static_cast<size_t>(arity);
+        }
+        chain.push_back(&values.back());
+    }
+    const auto *api = GetLspApiImpl();
+    auto result = ctx == nullptr ? api->getIndexedNodeDefinition(fileName.Data(), source.Data(), chain)
+                                 : api->getBoundNodeDefinition(ctx, fileName.Data(), source.Data(), chain);
+    return result.length == 0 ? nullptr : new DefinitionInfo(std::move(result));
+}
+
+KNativePointer impl_getIndexedNodeDefinition(KStringPtr &fileName, KStringPtr &source, KStringArray packed)
+{
+    static const bool supported = ProbeLspCapability("indexedNodeDefinition");
+    return supported ? QueryNodeDefinition(nullptr, fileName, source, packed) : nullptr;
+}
+TS_INTEROP_3(getIndexedNodeDefinition, KNativePointer, KStringPtr, KStringPtr, KStringArray)
+
+KNativePointer impl_getBoundNodeDefinition(KNativePointer context, KStringPtr &fileName, KStringPtr &source,
+                                           KStringArray packed)
+{
+    static const bool supported = ProbeLspCapability("boundNodeDefinition");
+    if (!supported || context == nullptr) {
+        return nullptr;
+    }
+    return QueryNodeDefinition(reinterpret_cast<es2panda_Context *>(context), fileName, source, packed);
+}
+TS_INTEROP_4(getBoundNodeDefinition, KNativePointer, KNativePointer, KStringPtr, KStringPtr, KStringArray)
+
+// Both symbolId entries live in slots appended at the LSPAPI tail and are gated behind the
+// "symbolIdDefinition" capability, so an older library without the slots is probed away
+// instead of being read past its actual member count.
+KNativePointer impl_getSymbolIdAtPosition(KNativePointer context, KStringPtr &fileName, KInt position)
+{
+    static const bool supported = ProbeLspCapability("symbolIdDefinition");
+    if (!supported) {
+        return nullptr;
+    }
+    LSPAPI const *impl = GetLspApiImpl();
+    auto symbolId = impl->getSymbolIdAtPosition(reinterpret_cast<es2panda_Context *>(context), fileName.Data(),
+                                                static_cast<std::size_t>(position));
+    return reinterpret_cast<KNativePointer>(symbolId);
+}
+TS_INTEROP_3(getSymbolIdAtPosition, KNativePointer, KNativePointer, KStringPtr, KInt)
+
+KNativePointer impl_getDefinitionDataBySymbolId(KNativePointer symbolId)
+{
+    static const bool supported = ProbeLspCapability("symbolIdDefinition");
+    if (!supported) {
+        return nullptr;
+    }
+    LSPAPI const *impl = GetLspApiImpl();
+    return new DefinitionInfo(impl->getDefinitionDataBySymbolId(reinterpret_cast<std::uint64_t>(symbolId)));
+}
+TS_INTEROP_1(getDefinitionDataBySymbolId, KNativePointer, KNativePointer)
 
 KNativePointer impl_findRenameLocationsFromNode(KNativePointer context, KStringArray pointerArrayPtr, KInt arraySize)
 {

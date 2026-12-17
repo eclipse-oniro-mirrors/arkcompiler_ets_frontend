@@ -148,6 +148,8 @@ ohos_source_set("libes2panda_lsp_static") {
     "src/string_completions.cpp",
     "src/suggestion_diagnostics.cpp",
     "src/symbol_reference_index.cpp",
+    "src/spelling_suggestion.cpp",
+    "src/export_statement_scan.cpp",
     "src/todo_comments.cpp",
     "src/types.cpp",
     "src/lsp_utils.cpp",

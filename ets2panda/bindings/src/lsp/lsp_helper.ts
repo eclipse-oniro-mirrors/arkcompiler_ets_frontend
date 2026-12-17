@@ -172,6 +172,8 @@ export class Lsp {
   private pathConfig: PathConfig;
   private lspDriverHelper = new LspDriverHelper();
   private declFileMap: Record<string, string> = {}; // Map<declFilePath, sourceFilePath>
+  // Only unmapped callbacks need the original symbol ID. SDK queries use the source file's bindings.
+  private nodeInfoOriginMemo: Map<string, KNativePointer> = new Map();
   private indexedDynamicDecls: Set<string> = new Set(); // dynamic SDK decl files already indexed
   // Caches for the dynamic SDK decl indexing: the reference queries run on every cursor
   // idle (reference highlight), so the file scan and the arktsconfig parse must not be
@@ -236,6 +238,7 @@ export class Lsp {
   public static maxIdleRecyclePostponeCount: number = 3;
   public static minRecycleIntervalMs: number = 90000;
   public static declIndexDebounceMs: number = 1000;
+  public static NODE_INFO_ORIGIN_MEMO_LIMIT: number = 2048;
 
   constructor(
     pathConfig: PathConfig,
@@ -293,6 +296,7 @@ export class Lsp {
     const prevDeclPaths = new Set(this.getDynamicDeclImportKeys().keys());
     const prevBuildConfigs = this.buildConfigs;
     const prevReverseModuleDeps = this.reverseModuleDeps;
+    this.nodeInfoOriginMemo.clear();
     const nextBuildConfigs = generateBuildConfigs(this.pathConfig, modules);
     const nextModuleInfos = this.normalizeModuleInfosKeys(generateArkTsConfigs(nextBuildConfigs));
     const invalidationRoots = this.collectInvalidationRoots(prevBuildConfigs, nextBuildConfigs);
@@ -472,6 +476,7 @@ export class Lsp {
   deleteFile(fileName: string): void {
     fileName = this.normalizeDriveLetter(fileName);
     this.inMemoryFileContents.delete(fileName);
+    this.nodeInfoOriginMemo.clear();
     if (this.isDynamicDeclFile(fileName) && this.hasExternalProgramRefreshSupport()) {
       // A removed declaration must invalidate its consumers the same way a change does; the
       // empty content keeps the import resolvable-but-empty instead of serving stale exports.
@@ -498,6 +503,12 @@ export class Lsp {
   modifyFilesMap(fileName: string, fileContent: TextDocumentChangeInfo): void {
     fileName = this.normalizeDriveLetter(fileName);
     this.inMemoryFileContents.set(fileName, fileContent.newDoc);
+    // The memo keys map to symbol IDs hashed from declaration offsets (BuildSymbolId):
+    // an edit shifts those offsets, so a surviving entry would resolve to the wrong span
+    // or a symbol that no longer exists. Clear it with the other caches until the index
+    // is rebuilt; a fresh reference query repopulates the correct entries. Optional
+    // chaining: this method is also driven on prototype-only instances in unit tests.
+    this.nodeInfoOriginMemo?.clear();
     if (this.isDynamicDeclFile(fileName) && this.hasExternalProgramRefreshSupport()) {
       // A declaration edit is not a project source edit: it must not become the active file
       // context. Route it through the external refresh so the consumers observe the change.
@@ -1333,12 +1344,24 @@ export class Lsp {
     const localCtx = this.lspDriverHelper.createCtx(source, filePath, localCfg, this.globalContextPtr, false, true);
     try {
       this.proceedPreparedContext(filePath, localCtx, processToCheck);
-      return [localCfg, localCtx];
+      // A failed config can leave a context without a program even after ProceedToState
+      // returns. Neither external indexing nor definition lookup can use that context.
+      // Keep contexts with diagnostic errors if they still have a recoverable AST.
+      const program = global.es2panda._ContextProgram(localCtx);
+      if (program !== nullptr && global.es2panda._getProgramAst(localCtx) !== nullptr) {
+        return [localCfg, localCtx];
+      }
+      const missing = program === nullptr ? 'program' : 'AST';
+      const state = global.es2pandaPublic._ContextState(localCtx);
+      logger.error(`Missing ${missing} for ${filePath} (state=${state}, config=${arktsconfig})`);
     } catch (error) {
       this.lspDriverHelper.destroyContext(localCtx);
       this.lspDriverHelper.destroyConfig(localCfg);
-      logger.error('create context error for ', filePath);
+      logger.error(`create context error for ${filePath}`, error);
+      return undefined;
     }
+    this.destroyContext(localCfg, localCtx);
+    return undefined;
   }
 
   private destroyContext(config: Config, context: KNativePointer): void {
@@ -1472,6 +1495,66 @@ export class Lsp {
       reference.nodeInfos = nodeInfo;
     }
     this.convertTextSpanToUtf16(this.getFileSource(reference.fileName.valueOf()), reference);
+  }
+
+  // The key must carry the defining file: a name:kind:arity chain alone is not unique
+  // across declaration files (two kits may each declare a same-named symbol), and a
+  // file-less key would let one file's entry serve a query about another file's symbol.
+  private buildNodeInfoChainKey(fileName: String, nodeInfos: NodeInfo[]): string {
+    return `${fileName.valueOf().replace(/\\/g, '/')}|` +
+      nodeInfos.map((info) => `${info.name}:${info.kind}:${info.paramNumber ?? -1}`).join('|');
+  }
+
+  private rememberNodeInfoSymbolId(
+    nodeInfos: NodeInfo[],
+    context: KNativePointer,
+    fileName: String,
+    start: number
+  ): void {
+    const native = global.es2panda;
+    if (nodeInfos.length === 0 || !native._getSymbolIdAtPosition || !native._getDefinitionDataBySymbolId ||
+      native._getSymbolIdAtPosition === Es2pandaNativeModule.prototype._getSymbolIdAtPosition ||
+      native._getDefinitionDataBySymbolId === Es2pandaNativeModule.prototype._getDefinitionDataBySymbolId) {
+      return;
+    }
+    try {
+      const symbolId = global.es2panda._getSymbolIdAtPosition(context, fileName, start);
+      if (!symbolId) {
+        return;
+      }
+      if (this.nodeInfoOriginMemo.size >= Lsp.NODE_INFO_ORIGIN_MEMO_LIMIT) {
+        this.nodeInfoOriginMemo.clear();
+      }
+      this.nodeInfoOriginMemo.set(this.buildNodeInfoChainKey(fileName, nodeInfos), symbolId);
+    } catch (error) {
+      logger.warn(`getSymbolIdAtPosition failed: ${String(error)}`);
+    }
+  }
+
+  private getAtPositionByNodeInfosFromIndex(
+    fileName: String,
+    nodeInfos: NodeInfo[],
+    type: 'definition' | 'reference' | 'renameLocation'
+  ): LspDefinitionData | LspReferenceData | undefined {
+    if (type === 'renameLocation') {
+      return undefined;
+    }
+    const symbolId = this.nodeInfoOriginMemo.get(this.buildNodeInfoChainKey(fileName, nodeInfos));
+    if (symbolId === undefined || !symbolId) {
+      return undefined;
+    }
+    try {
+      const ptr = global.es2panda._getDefinitionDataBySymbolId(symbolId);
+      if (type === 'reference') {
+        const reference = new LspReferenceData(ptr);
+        return reference.fileName.valueOf().length === 0 || reference.length <= 0 ? undefined : reference;
+      }
+      const definition = new LspDefinitionData(ptr);
+      return definition.fileName.valueOf().length === 0 || definition.length <= 0 ? undefined : definition;
+    } catch (error) {
+      logger.warn(`getDefinitionDataBySymbolId failed: ${String(error)}`);
+      return undefined;
+    }
   }
 
   private convertRenameLocationToUtf16(location: LspRenameLocation): void {
@@ -2339,6 +2422,12 @@ export class Lsp {
     if (this.isDynamicDeclFile(targetPath)) {
       return true;
     }
+    // The module's interopApiPath can point to the dynamic SDK even for static Kit imports.
+    const staticRoot = this.pathConfig.buildSdkPath;
+    if (staticRoot && fileName.endsWith(DECL_ETS_SUFFIX) &&
+        this.isPathUnderDirectory(path.join(staticRoot, 'build-tools', 'interop', 'declaration'), fileName.valueOf())) {
+      return true;
+    }
     const moduleInfo = this.getModuleInfo(paramFileName.valueOf());
     const buildConfigs = moduleInfo
       ? this.buildConfigs?.[moduleInfo.packageName]
@@ -2360,6 +2449,35 @@ export class Lsp {
     });
   }
 
+  // Extracts the node infos through an existing context (definitionContext or the
+  // cached one) and records the symbolId origin; returns undefined on failure.
+  private decodeNodeInfosWithMemo(
+    context: KNativePointer, fileName: String, position: number, errorLabel: string
+  ): LspNodeInfo[] | undefined {
+    try {
+      const nodeInfos = this.decodeNodeInfosFromContext(context, fileName, position);
+      if (nodeInfos.length && !this.getSdkNodeSource(fileName.valueOf(), true)) {
+        this.rememberNodeInfoSymbolId(nodeInfos, context, fileName, position);
+      }
+      return nodeInfos;
+    } catch (error) {
+      logger.error(errorLabel, error);
+      return undefined;
+    }
+  }
+
+  // Decodes the node infos through a temporary context when no reusable one exists.
+  private decodeNodeInfosFromTempContext(fileName: String, position: number): LspNodeInfo[] | undefined {
+    const [declFileCfg, declFileCtx] =
+      this.createContextByArkTsConfigPriority(fileName, true, undefined, true) ?? [];
+    if (!declFileCfg || !declFileCtx) { return undefined; }
+    try {
+      return this.decodeNodeInfosWithMemo(declFileCtx, fileName, position, 'failed to getNodeInfos');
+    } finally {
+      this.destroyContext(declFileCfg, declFileCtx);
+    }
+  }
+
   private getNodeInfos(
     paramFileName: String,
     fileName: String,
@@ -2367,49 +2485,144 @@ export class Lsp {
     definitionContext?: KNativePointer
   ): LspNodeInfo[] | undefined {
     const perfScope = this.enablePerfMetric ? new PerfMetricScope('getNodeInfos', this.perfMetricLogFilePath) : undefined;
-    let nodeInfos: LspNodeInfo[] = [];
+    let nodeInfos: LspNodeInfo[] | undefined = [];
     if (this.isDeclNodeInfoTarget(paramFileName, fileName)) {
       const resolvedParamFileName = this.normalizeDriveLetter(path.resolve(paramFileName.valueOf()));
       const context =
         definitionContext ??
         this.filesMap?.get(resolvedParamFileName)?.fileContext ??
         this.filesMap?.get(this.normalizeDriveLetter(paramFileName.valueOf()))?.fileContext;
-      if (context) {
-        try {
-          nodeInfos = this.decodeNodeInfosFromContext(context, fileName, position);
-        } catch (error) {
-          logger.error('failed to getNodeInfos by fileCache', error);
-          return;
-        }
-      } else {
-        const [declFileCfg, declFileCtx] =
-          this.createContextByArkTsConfigPriority(fileName, true, undefined, true) ?? [];
-        if (!declFileCfg || !declFileCtx) { return; }
-        try {
-          nodeInfos = this.decodeNodeInfosFromContext(declFileCtx, fileName, position);
-        } catch (error) {
-          logger.error('failed to getNodeInfos', error);
-          return;
-        } finally {
-          this.destroyContext(declFileCfg, declFileCtx);
-        }
-      }
+      nodeInfos = context
+        ? this.decodeNodeInfosWithMemo(context, fileName, position, 'failed to getNodeInfos by fileCache')
+        : this.decodeNodeInfosFromTempContext(fileName, position);
     }
     perfScope?.end();
     return nodeInfos;
   }
 
-  private createNodeInfoPtrs(nodeInfos: NodeInfo[]): KPointer[] {
-    const nodeInfoPtrs: KPointer[] = [];
+  private forEachMatchableNode(nodeInfos: NodeInfo[], visit: (info: NodeInfo, kind: AstNodeType) => void): void {
     nodeInfos.forEach((nodeInfo) => {
       const kind = NODE_INFO_KIND_CONVERSIONS.get(nodeInfo.kind) ?? nodeInfo.kind;
       if (UNMATCHABLE_NODE_KINDS.has(kind)) {
         logger.error(`unmatchable node info kind ${AstNodeType[kind]} for name ${nodeInfo.name}`);
         return;
       }
-      nodeInfoPtrs.push(global.es2panda._CreateNodeInfoPtr(nodeInfo.name, kind, nodeInfo.paramNumber ?? -1));
+      visit(nodeInfo, kind);
+    });
+  }
+
+  private createNodeInfoPtrs(nodeInfos: NodeInfo[]): KPointer[] {
+    const nodeInfoPtrs: KPointer[] = [];
+    this.forEachMatchableNode(nodeInfos, (info, kind) => {
+      nodeInfoPtrs.push(global.es2panda._CreateNodeInfoPtr(info.name, kind, info.paramNumber ?? -1));
     });
     return nodeInfoPtrs;
+  }
+
+  private getSdkNodeSource(declFilePath: string, allowOriginal: boolean): string | undefined {
+    const file = path.normalize(declFilePath.replace(/\\/g, '/'));
+    const staticRoot = this.pathConfig.buildSdkPath;
+    if (allowOriginal && staticRoot && file.endsWith('.d.ets') &&
+        /^api[\\/]/.test(path.relative(staticRoot, file))) {
+      return this.normalizeDriveLetter(path.resolve(file));
+    }
+    const interopRoot = this.defaultBuildConfig.interopApiPath;
+    if (interopRoot) {
+      const relative = path.relative(interopRoot, file);
+      if (!path.isAbsolute(relative) && /^(api|kits|arkts|component)[\\/]/.test(relative)) {
+        const source = path.resolve(staticRoot, relative);
+        if (fs.existsSync(source)) {
+          return this.normalizeDriveLetter(source);
+        }
+      }
+    }
+    const unified = file.replace(/\\/g, '/');
+    const segment = '/build-tools/interop/declaration/';
+    return unified.includes(segment)
+      ? this.normalizeDriveLetter(path.normalize(unified.replace(segment, '/')))
+      : undefined;
+  }
+
+  private resolveNativeSdkLookupFlags(sdkLookup: boolean): [boolean, boolean] {
+    const useIndex = sdkLookup && typeof global.es2panda._getIndexedNodeDefinition === 'function' &&
+      global.es2panda._getIndexedNodeDefinition !== Es2pandaNativeModule.prototype._getIndexedNodeDefinition;
+    const useBinder = sdkLookup && typeof global.es2panda._getBoundNodeDefinition === 'function' &&
+      global.es2panda._getBoundNodeDefinition !== Es2pandaNativeModule.prototype._getBoundNodeDefinition;
+    return [useIndex, useBinder];
+  }
+
+  private buildNodeInfoQuery(
+    nodeInfos: NodeInfo[], file: string, useNativeLookup: boolean
+  ): { source: string; chain: Uint8Array } | undefined {
+    if (!useNativeLookup) {
+      return undefined;
+    }
+    const fields: string[] = [];
+    this.forEachMatchableNode(nodeInfos, (info, kind) => {
+      fields.push(info.name.valueOf(), String(kind), String(info.paramNumber ?? -1));
+    });
+    return { source: this.getFileSource(file), chain: passStringArray(fields) };
+  }
+
+  private wrapNativeNodeDefinition(
+    ptr: KPointer, type: 'definition' | 'reference' | 'renameLocation', file: string
+  ): LspDefinitionData | LspReferenceData {
+    return type === 'definition' ? new LspDefinitionData(ptr, file) : new LspReferenceData(ptr, file);
+  }
+
+  private tryGetIndexedNodeDefinition(
+    query: { source: string; chain: Uint8Array }, file: string, fileCache: mainFileCache | undefined,
+    useIndex: boolean, useBinder: boolean, type: 'definition' | 'reference' | 'renameLocation'
+  ): LspDefinitionData | LspReferenceData | undefined {
+    if (!useIndex || (fileCache !== undefined && useBinder)) {
+      return undefined;
+    }
+    const indexed = global.es2panda._getIndexedNodeDefinition(file, query.source, query.chain);
+    return indexed !== nullptr ? this.wrapNativeNodeDefinition(indexed, type, file) : undefined;
+  }
+
+  private tryGetActiveProjectNodeDefinition(
+    query: { source: string; chain: Uint8Array }, file: string, fileCache: mainFileCache | undefined,
+    useBinder: boolean, type: 'definition' | 'reference' | 'renameLocation'
+  ): LspDefinitionData | LspReferenceData | undefined {
+    if (!useBinder || fileCache !== undefined || this.filesMap.size !== 1 ||
+        this.pendingDeclIndexByPath.size !== 0 || this.pendingInvalidationRoots.size !== 0) {
+      return undefined;
+    }
+    // Borrow the active project only while its external declaration table is stable.
+    const [active] = Array.from(this.filesMap.values());
+    const bound = global.es2panda._getBoundNodeDefinition(active.fileContext, file, query.source, query.chain);
+    return bound !== nullptr ? this.wrapNativeNodeDefinition(bound, type, file) : undefined;
+  }
+
+  private tryGetBoundNodeDefinition(
+    ctx: KPointer, query: { source: string; chain: Uint8Array } | undefined, file: string, useBinder: boolean,
+    type: 'definition' | 'reference' | 'renameLocation'
+  ): LspDefinitionData | LspReferenceData | undefined {
+    if (!useBinder || query === undefined) {
+      return undefined;
+    }
+    const bound = global.es2panda._getBoundNodeDefinition(ctx, file, query.source, query.chain);
+    return bound !== nullptr ? this.wrapNativeNodeDefinition(bound, type, file) : undefined;
+  }
+
+  private queryNodeInfoPosition(
+    ctx: KPointer, nodeInfos: NodeInfo[], type: 'definition' | 'reference' | 'renameLocation'
+  ): KPointer {
+    const nodes = this.createNodeInfoPtrs(nodeInfos);
+    return type === 'renameLocation'
+      ? global.es2panda._findRenameLocationsFromNode(ctx, passPointerArray(nodes), nodes.length)
+      : global.es2panda._getDefinitionDataFromNode(ctx, passPointerArray(nodes), nodes.length);
+  }
+
+  private wrapQueriedNodeInfo(
+    ptr: KPointer, type: 'definition' | 'reference' | 'renameLocation', sourceFilePath: string
+  ): LspNode {
+    if (type === 'renameLocation') {
+      return new LspRenameLocation(ptr, sourceFilePath);
+    }
+    return type === 'definition' ? new LspDefinitionData(ptr, sourceFilePath) :
+      new LspReferenceData(ptr, sourceFilePath);
   }
 
   private getAtPositionByNodeInfos(
@@ -2417,55 +2630,40 @@ export class Lsp {
     nodeInfos: NodeInfo[],
     type: 'definition' | 'reference' | 'renameLocation'
   ): LspNode | undefined {
-    let ptr: KPointer;
-    let nodeInfoPtrs: KPointer[] = this.createNodeInfoPtrs(nodeInfos);
-    let sourceFilePath = this.declFileMap[declFilePath.valueOf()];
+    const projectSource = this.declFileMap[declFilePath.valueOf()];
+    const sourceFilePath = projectSource ?? this.getSdkNodeSource(declFilePath.valueOf(), type !== 'renameLocation');
     if (sourceFilePath === undefined) {
-      let unifiedPath = declFilePath.replace(/\\/g, '/');
-      const targetSegment = 'build-tools/interop/declaration';
-      if (unifiedPath.includes(targetSegment)) {
-        unifiedPath = unifiedPath.replace(targetSegment, '');
-        sourceFilePath = path.normalize(unifiedPath);
+      return this.getAtPositionByNodeInfosFromIndex(declFilePath, nodeInfos, type);
+    }
+    const file = sourceFilePath.valueOf();
+    const fileCache = this.filesMap.get(this.normalizeDriveLetter(file));
+    const sdkLookup = projectSource === undefined && type !== 'renameLocation';
+    const [useIndex, useBinder] = this.resolveNativeSdkLookupFlags(sdkLookup);
+    const query = this.buildNodeInfoQuery(nodeInfos, file, useIndex || useBinder);
+    if (query !== undefined) {
+      const indexed = this.tryGetIndexedNodeDefinition(query, file, fileCache, useIndex, useBinder, type);
+      if (indexed !== undefined) {
+        return indexed;
+      }
+      const active = this.tryGetActiveProjectNodeDefinition(query, file, fileCache, useBinder, type);
+      if (active !== undefined) {
+        return active;
       }
     }
-    let fileCache = this.filesMap.get(this.normalizeDriveLetter(sourceFilePath.valueOf()));
-    if (fileCache) {
-      try {
-        if (type === 'renameLocation') {
-          ptr = global.es2panda._findRenameLocationsFromNode(fileCache.fileContext, passPointerArray(nodeInfoPtrs), nodeInfoPtrs.length);
-        } else {
-          ptr = global.es2panda._getDefinitionDataFromNode(fileCache.fileContext, passPointerArray(nodeInfoPtrs), nodeInfoPtrs.length);
-        }
-      } catch (error) {
-        logger.error('failed to getAtPositionByNodeInfos by fileCache', error);
-        return;
+    const temporary = fileCache ? undefined : this.createContext(file, true, query?.source);
+    const ctx = fileCache?.fileContext ?? temporary?.[1];
+    if (!ctx) { return; }
+    try {
+      const bound = this.tryGetBoundNodeDefinition(ctx, query, file, useBinder, type);
+      if (bound !== undefined) {
+        return bound;
       }
-    } else {
-      const [cfg, ctx] = this.createContext(sourceFilePath) ?? [];
-      if (!cfg || !ctx) { return };
-      try {
-        if (type === 'renameLocation') {
-          ptr = global.es2panda._findRenameLocationsFromNode(ctx, passPointerArray(nodeInfoPtrs), nodeInfoPtrs.length);
-        } else {
-          ptr = global.es2panda._getDefinitionDataFromNode(ctx, passPointerArray(nodeInfoPtrs), nodeInfoPtrs.length);
-        }
-      } catch (error) {
-        logger.error('failed to getAtPositionByNodeInfos', error);
-        return;
-      } finally {
-        this.destroyContext(cfg, ctx);
-      }
-    }
-
-    switch (type) {
-      case 'definition':
-        return new LspDefinitionData(ptr, sourceFilePath);
-      case 'reference':
-        return new LspReferenceData(ptr, sourceFilePath);
-      case 'renameLocation':
-        return new LspRenameLocation(ptr, sourceFilePath);
-      default:
-        return new LspNodeInfo(ptr);
+      return this.wrapQueriedNodeInfo(this.queryNodeInfoPosition(ctx, nodeInfos, type), type, sourceFilePath);
+    } catch (error) {
+      logger.error('failed to getAtPositionByNodeInfos', error);
+      return;
+    } finally {
+      if (temporary) { this.destroyContext(temporary[0], temporary[1]); }
     }
   }
 
@@ -4155,6 +4353,7 @@ export class Lsp {
       return;
     }
     this.disposed = true;
+    this.nodeInfoOriginMemo.clear();
     this.clearIdleRecycleTimer();
     this.cancelPendingDeclIndex();
     this.inMemoryFileContents.clear();

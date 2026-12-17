@@ -306,6 +306,24 @@ std::string GetIndexedFileSourceWrapper(const std::string &fileName)
     return GetIndexedFileSource(fileName);
 }
 
+DefinitionInfo GetDefinitionDataBySymbolIdWrapper(uint64_t symbolId)
+{
+    DefinitionInfo result = GetDefinitionDataBySymbolId(symbolId);
+    if (result.fileName.empty()) {
+        return result;
+    }
+    const std::string defSource = GetIndexedFileSource(result.fileName);
+    if (defSource.empty()) {
+        return result;
+    }
+    const size_t startCharOffset = ark::es2panda::lsp::ByteOffsetToCodePointOffset(defSource, result.start);
+    const size_t lengthChar =
+        ark::es2panda::lsp::ByteOffsetToCodePointOffset(defSource, result.start + result.length) - startCharOffset;
+    result.start = startCharOffset;
+    result.length = lengthChar;
+    return result;
+}
+
 es2panda_AstNode *GetPrecedingToken(es2panda_Context *context, const size_t pos)
 {
     auto ctx = reinterpret_cast<public_lib::Context *>(context);
@@ -1156,6 +1174,20 @@ std::vector<NodeInfo> GetNodeInfosByDefinitionData(es2panda_Context *context, co
     return GetNodeInfosByDefinitionDataImpl(context, fileNameView, position);
 }
 
+uint64_t GetSymbolIdAtPositionWrapper(es2panda_Context *context, const char *fileName, size_t position)
+{
+    if (context == nullptr || fileName == nullptr) {
+        return 0;
+    }
+    auto *ctx = reinterpret_cast<public_lib::Context *>(context);
+    auto *targetProgram = GetProgramByFileName(ctx, std::string_view(fileName));
+    auto *node = GetTouchingTokenRightMatch(context, position, targetProgram);
+    if (node == nullptr) {
+        return 0;
+    }
+    return ResolveSymbolIdForNode(context, node);
+}
+
 es2panda_AstNode *GetClassDefinition(es2panda_AstNode *astNode, const std::string &nodeName)
 {
     return GetClassDefinitionImpl(astNode, nodeName);
@@ -1362,7 +1394,7 @@ static std::optional<size_t> FindNameInExportBraces(const std::string &source, c
 // (see MatchesPlainExportStatement) - so when no node matches, the position is recovered
 // from the statement text alone. The scan is lexer-aware through the live-code mask: a
 // commented-out or textually embedded 'export { name }' is not mistaken for the statement.
-static size_t FindNameInPlainExportStatement(const std::string &source, const std::string &name)
+extern "C++" size_t FindNameInPlainExportStatement(const std::string &source, const std::string &name)
 {
     constexpr std::string_view EXPORT_KEYWORD = "export";
     const auto live = BuildLiveCodeMask(source);
@@ -1749,7 +1781,11 @@ LSPAPI g_lspImpl = {GetDefinitionAtPosition,
                     DeleteDependantProgramsForFiles,
                     CollectApiInfoWrapper,
                     ResetEHeapWrapper,
-                    RefreshExternalProgram};
+                    RefreshExternalProgram,
+                    GetIndexedNodeDefinition,
+                    GetBoundNodeDefinition,
+                    GetSymbolIdAtPositionWrapper,
+                    GetDefinitionDataBySymbolIdWrapper};
 }  // namespace ark::es2panda::lsp
 
 CAPI_EXPORT LSPAPI const *GetImpl()
@@ -1769,7 +1805,10 @@ CAPI_EXPORT bool HasLspCapability(const char *capabilityName)
     if (std::strcmp(capabilityName, "resetEHeap") == 0) {
         return true;
     }
-    if (std::strcmp(capabilityName, "refreshExternalProgram") == 0) {
+    if (std::strcmp(capabilityName, "refreshExternalProgram") == 0 ||
+        std::strcmp(capabilityName, "indexedNodeDefinition") == 0 ||
+        std::strcmp(capabilityName, "boundNodeDefinition") == 0 ||
+        std::strcmp(capabilityName, "symbolIdDefinition") == 0) {
         return true;
     }
     return false;
