@@ -25,6 +25,7 @@
 
 #include "lsp/include/api.h"
 #include "lsp/include/internal_api.h"
+#include "lsp/include/lsp_api_guard.h"
 #include "public/public.h"
 
 namespace {
@@ -486,6 +487,68 @@ TEST_F(LspApiWrapperPathsTests, GetNodeInfosByDefinitionDataResolvesTransitiveKi
     ASSERT_FALSE(infos.empty());
     EXPECT_EQ(infos.back().name, "Want");
     EXPECT_EQ(infos.back().kind, ark::es2panda::ir::AstNodeType::CLASS_DECLARATION);
+}
+
+int ForwardRefAndAdd(int &target, int delta)
+{
+    target += delta;
+    return target;
+}
+
+void MutateRef(int &target, int delta)
+{
+    target += delta;
+}
+
+// Note: x86_64 Clang gtest executables use -mcmodel=large with panda.ld, whose
+// PT_GNU_EH_FRAME does not index SHT_X86_64_UNWIND FDEs from test TUs (unlike
+// -fPIC libes2panda_lsp.so). Verify fallback sentinels and Invoke forwarding
+// directly here without throwing inside the test TU.
+TEST_F(LspApiWrapperPathsTests, LspExceptionFallbackReturnsExpectedSentinels)
+{
+    using ark::es2panda::lsp::LspExceptionFallback;
+    EXPECT_EQ(LspExceptionFallback<int>(), -1);
+    EXPECT_EQ(LspExceptionFallback<TextSpan>(), TextSpan(0, 0));
+
+    const auto tokenInfo = LspExceptionFallback<TokenTypeInfo>();
+    EXPECT_TRUE(tokenInfo.name.empty());
+    EXPECT_TRUE(tokenInfo.type.empty());
+
+    const auto lineCol = LspExceptionFallback<ark::es2panda::lsp::LineAndCharacter>();
+    EXPECT_EQ(lineCol.GetLine(), 0U);
+    EXPECT_EQ(lineCol.GetCharacter(), 0U);
+
+    const auto renameInfo = LspExceptionFallback<ark::es2panda::lsp::RenameInfoType>();
+    ASSERT_TRUE(std::holds_alternative<ark::es2panda::lsp::RenameInfoFailure>(renameInfo));
+    EXPECT_FALSE(std::get<ark::es2panda::lsp::RenameInfoFailure>(renameInfo).GetCanRenameFailure());
+
+    auto formatCtx = LspExceptionFallback<ark::es2panda::lsp::FormatContext>();
+    EXPECT_EQ(formatCtx.GetRulesMap(), nullptr);
+
+    EXPECT_FALSE(LspExceptionFallback<bool>());
+    EXPECT_EQ(LspExceptionFallback<es2panda_AstNode *>(), nullptr);
+    EXPECT_TRUE(LspExceptionFallback<std::vector<int>>().empty());
+    EXPECT_EQ(LspExceptionFallback<uint64_t>(), 0U);
+    EXPECT_EQ(LspExceptionFallback<size_t>(), 0U);
+    const auto pairFallback = LspExceptionFallback<std::pair<size_t, size_t>>();
+    EXPECT_EQ(pairFallback.first, 0U);
+    EXPECT_EQ(pairFallback.second, 0U);
+}
+
+TEST_F(LspApiWrapperPathsTests, LspApiGuardForwardsArgumentsAndReturnValue)
+{
+    using ark::es2panda::lsp::LspApiGuard;
+    constexpr int initialValue = 10;
+    constexpr int firstDelta = 5;
+    constexpr int expectedAfterFirst = initialValue + firstDelta;
+    constexpr int secondDelta = 3;
+    constexpr int expectedAfterSecond = expectedAfterFirst + secondDelta;
+
+    int value = initialValue;
+    EXPECT_EQ(LspApiGuard<&ForwardRefAndAdd>::Invoke(value, firstDelta), expectedAfterFirst);
+    EXPECT_EQ(value, expectedAfterFirst);
+    LspApiGuard<&MutateRef>::Invoke(value, secondDelta);
+    EXPECT_EQ(value, expectedAfterSecond);
 }
 
 }  // namespace

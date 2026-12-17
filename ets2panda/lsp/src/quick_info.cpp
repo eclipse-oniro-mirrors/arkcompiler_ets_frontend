@@ -1379,7 +1379,8 @@ std::vector<SymbolDisplayPart> CreateDisplayForMethodDefinitionOfInterfaceBody(i
 
 void AppendClassOrGlobalPrefix(std::vector<SymbolDisplayPart> &parts, ir::AstNode *parent)
 {
-    if (!parent->IsClassDefinition()) {
+    if (UNLIKELY(parent == nullptr) || !parent->IsClassDefinition() ||
+        UNLIKELY(parent->AsClassDefinition()->Ident() == nullptr)) {
         return;
     }
 
@@ -1395,7 +1396,7 @@ void AppendClassOrGlobalPrefix(std::vector<SymbolDisplayPart> &parts, ir::AstNod
 
 void AppendFunctionName(std::vector<SymbolDisplayPart> &parts, ir::MethodDefinition *method)
 {
-    if (!method->Key()->IsIdentifier()) {
+    if (UNLIKELY(method->Key() == nullptr) || !method->Key()->IsIdentifier()) {
         return;
     }
     auto name = method->Key()->AsIdentifier()->Name();
@@ -1424,7 +1425,14 @@ static void AppendSignature(std::vector<SymbolDisplayPart> &parts, ir::MethodDef
     // return type
     auto returnType = script->ReturnTypeAnnotation();
     if (returnType == nullptr) {
-        auto signature = GetFuncSignature(method->TsType()->AsETSFunctionType(), method);
+        auto *methodType = method->TsType();
+        if (UNLIKELY(methodType == nullptr || !methodType->IsETSFunctionType())) {
+            return;
+        }
+        auto *signature = GetFuncSignature(methodType->AsETSFunctionType(), method);
+        if (UNLIKELY(signature == nullptr)) {
+            return;
+        }
         auto typeStr = GetReturnTypeStr(signature->ReturnType(), checker);
         parts.emplace_back(CreatePunctuation(":"));
         parts.emplace_back(CreateSpace());
