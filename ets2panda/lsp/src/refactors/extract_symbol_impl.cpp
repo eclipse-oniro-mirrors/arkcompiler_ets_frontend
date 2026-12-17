@@ -4778,12 +4778,29 @@ static std::string FilterTypeParamsByUsage(const std::string &typeParams, std::s
     if (entries.empty()) {
         return "";
     }
+    std::string requiredText(usageText);
+    std::vector<bool> required(entries.size(), false);
+    bool added = false;
+    do {
+        added = false;
+        for (size_t i = 0; i < entries.size(); ++i) {
+            if (required[i]) {
+                continue;
+            }
+            const std::string name = ExtractTypeParamName(entries[i]);
+            if (name.empty() || ContainsIdentifierToken(requiredText, name)) {
+                required[i] = true;
+                requiredText.append("\n").append(entries[i]);
+                added = true;
+            }
+        }
+    } while (added);
+
     std::vector<std::string> usedEntries;
     usedEntries.reserve(entries.size());
-    for (const auto &entry : entries) {
-        const std::string paramName = ExtractTypeParamName(entry);
-        if (paramName.empty() || ContainsIdentifierToken(usageText, paramName)) {
-            usedEntries.push_back(entry);
+    for (size_t i = 0; i < entries.size(); ++i) {
+        if (required[i]) {
+            usedEntries.push_back(entries[i]);
         }
     }
     if (usedEntries.empty()) {

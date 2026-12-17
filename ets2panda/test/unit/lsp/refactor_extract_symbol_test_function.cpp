@@ -1030,16 +1030,16 @@ TEST_F(LspExtrSymblGetEditsTestsFunction, ExtractFunction13)
 {
     const std::string code = R"(
 function F<T, U extends T[], V extends U[]>(v: V) {
-  v.toString();
+  /*start*/v.toString()/*end*/;
 }
 )";
     const std::string expected = R"(
-function newFunction<V extends U[]>(v: V) {
+function newFunction<T, U extends T[], V extends U[]>(v: V) {
   v.toString();
 }
 
 function F<T, U extends T[], V extends U[]>(v: V) {
-  newFunction<V>(v);
+  /*start*/newFunction<T, U, V>(v)/*end*/;
 }
 )";
 
@@ -1072,12 +1072,12 @@ function F<T, U extends T[], V extends U[]>(v: V) {
 }
 )";
     const std::string expected = R"(
-function newFunction<V extends U[]>(v: V): V {
+function newFunction<T, U extends T[], V extends U[]>(v: V): V {
   return v.toString();
 }
 
 function F<T, U extends T[], V extends U[]>(v: V) {
-  return newFunction<V>(v);
+  return newFunction<T, U, V>(v);
 }
 )";
 
@@ -1205,17 +1205,17 @@ function test() {
 TEST_F(LspExtrSymblGetEditsTestsFunction, ExtractFunction17)
 {
     const std::string code = R"(
-function F<T, U extends T[], V extends U[]>(v: V) {
+function F<T, U extends T[], V extends U[], W extends V[]>(v: V) {
   return v.toString();
 }
 )";
     const std::string expected = R"(
-function newFunction<V extends U[]>(v: V): V {
+function newFunction<T, U extends T[], V extends U[]>(v: V): V {
   return v.toString();
 }
 
-function F<T, U extends T[], V extends U[]>(v: V) {
-  return newFunction<V>(v);
+function F<T, U extends T[], V extends U[], W extends V[]>(v: V) {
+  return newFunction<T, U, V>(v);
 }
 )";
 

@@ -20,6 +20,7 @@
 #include <cctype>
 #include <cstddef>
 #include <cstring>
+#include <limits>
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -1117,6 +1118,21 @@ static std::vector<NodeInfo> GetNodeInfosByDefinitionDataImpl(es2panda_Context *
     if (targetProgram == nullptr && IsDeclarationFilePath(fileName)) {
         return {};
     }
+
+    // The bindings pass -1 for a file-level definition. The anchor is the
+    // target program's global class; offset zero can select a different node.
+    constexpr auto moduleDefinitionPosition = std::numeric_limits<size_t>::max();
+    if (position == moduleDefinitionPosition) {
+        if (targetProgram == nullptr || targetProgram->Ast() == nullptr || !targetProgram->Ast()->IsETSModule()) {
+            return {};
+        }
+        const auto *globalClass = targetProgram->GlobalClass();
+        if (globalClass == nullptr) {
+            return {};
+        }
+        return {{std::string(globalClass->Ident()->Name().Utf8()), ir::AstNodeType::CLASS_DECLARATION}};
+    }
+
     auto *node = GetTouchingTokenRightMatch(context, position, targetProgram);
     if (node == nullptr) {
         return {};

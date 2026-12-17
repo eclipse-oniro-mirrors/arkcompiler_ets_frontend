@@ -1053,6 +1053,47 @@ describe('generateArkTsConfigs interop sdk dependency alias test', () => {
       fs.rmSync(cacheDir, { recursive: true, force: true });
     }
   });
+
+  const dynamicSdkRegression = process.env.SKIP_UI_PLUGINS ? test.skip : test;
+  dynamicSdkRegression('generates the dynamic SDK global dependency from the nested internal declaration', () => {
+    const spec = createTempProject([
+      {
+        name: 'entry',
+        files: {
+          'src/main/ets/App.ets': "'use static';\nimport { canIUse } from 'dynamic@internal/full/global';\n"
+        }
+      }
+    ]);
+    projectRoot = spec.projectRoot;
+    const interopApiPath = path.join(projectRoot, 'interop');
+    const apiDir = path.join(interopApiPath, 'api');
+    const globalDecl = path.join(apiDir, '@internal', 'full', 'global.d.ets');
+    const legacyDecl = path.join(apiDir, 'application', '@ohos.legacy.d.ets');
+    fs.mkdirSync(path.dirname(globalDecl), { recursive: true });
+    fs.writeFileSync(globalDecl, 'export declare function canIUse(syscap: string): boolean;\n');
+    fs.mkdirSync(path.dirname(legacyDecl), { recursive: true });
+    fs.writeFileSync(legacyDecl, 'export declare class Legacy {}\n');
+
+    const cacheDir = path.join(projectRoot, 'cache');
+    const pathConfig: PathConfig = {
+      buildSdkPath: '',
+      projectPath: projectRoot,
+      declgenOutDir: '',
+      cacheDir,
+      interopApiPath
+    };
+    generateArkTsConfigs(generateBuildConfigs(pathConfig, spec.descriptors));
+    const config: GeneratedArkTSConfig = JSON.parse(
+      fs.readFileSync(path.join(cacheDir, 'entry', 'arktsconfig.json'), 'utf-8')
+    );
+
+    expect(config.compilerOptions.dependencies['dynamic@internal/full/global']).toMatchObject({
+      language: 'js',
+      path: globalDecl,
+      alias: ['@internal/full/global', 'dynamic@internal/full/global']
+    });
+    expect(config.compilerOptions.dependencies['dynamicapplication/@ohos.legacy']).toBeUndefined();
+  });
 });
 
 describe('generateBuildConfigs interop sdk path', () => {

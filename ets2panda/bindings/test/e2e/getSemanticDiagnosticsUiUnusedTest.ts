@@ -82,5 +82,12 @@ describe('getSemanticDiagnosticsUiUnusedTest', () => {
         `'formatTitle' is never used`
       ]);
     });
+
+    (process.env.SKIP_UI_PLUGINS ? test.skip : test)('getSemanticDiagnostics_global_builder_unused_warning', () => {
+      const fileName = getRealPath(moduleName, 'getSemanticDiagnosticsGlobalBuilderUnused.ets');
+      const diagnostics = getUiLspInstance().getSemanticDiagnostics(fileName)?.diagnostics ?? [];
+      expectUnusedWarnings(diagnostics, [`'unusedBuilder' is never used`]);
+      expectNoWarnings(diagnostics, [`'overBuilder' is never used`]);
+    });
   });
 });

@@ -30,6 +30,7 @@
 #include "code_fixes/code_fix_types.h"
 #include "compiler/lowering/util.h"
 #include "ir/astNode.h"
+#include "ir/ets/etsReExportDeclaration.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/memberExpression.h"
 #include "ir/ts/tsArrayType.h"
@@ -2035,16 +2036,22 @@ std::pair<ir::AstNode *, util::StringView> GetDefinitionAtPositionImpl(es2panda_
 
 std::string GetImportFilePath(es2panda_Context *context, size_t pos)
 {
-    std::string res;
-    auto node = GetTouchingTokenRightMatch(context, pos);
-    if (node == nullptr) {
-        return res;
+    const auto *node = GetTouchingTokenRightMatch(context, pos);
+    const auto *parent = node == nullptr ? nullptr : node->Parent();
+    if (parent == nullptr) {
+        return {};
     }
-    auto parent = node->Parent();
-    if (parent != nullptr && parent->IsETSImportDeclaration() && parent->AsETSImportDeclaration()->Source() == node) {
-        res = GetImportFilePath(parent->AsETSImportDeclaration()->ImportInfo());
+
+    const ir::ETSImportDeclaration *importDecl = nullptr;
+    if (parent->IsETSImportDeclaration()) {
+        importDecl = parent->AsETSImportDeclaration();
+    } else if (parent->IsETSReExportDeclaration()) {
+        importDecl = parent->AsETSReExportDeclaration()->GetETSImportDeclarations();
     }
-    return res;
+    if (importDecl == nullptr || importDecl->Source() != node) {
+        return {};
+    }
+    return GetImportFilePath(importDecl->ImportInfo());
 }
 
 std::string GetImportFilePath(const util::ImportInfo &importInfo)
