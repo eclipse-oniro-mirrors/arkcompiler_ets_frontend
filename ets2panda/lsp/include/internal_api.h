@@ -278,6 +278,20 @@ const ArkTsConfig *GetArkTsConfigOrNull(const public_lib::Context *ctx);
 // Regex literals are not distinguished from division: '/'-delimited patterns are
 // indistinguishable without parsing context (an accepted limitation of a text scan).
 std::vector<bool> BuildLiveCodeMask(const std::string &source);
+// Byte offset of a local export specifier removed by lowering, or std::string::npos.
+size_t FindNameInPlainExportStatement(const std::string &source, const std::string &name);
+
+// True when one 'export { ... }' clause of the live code in 'source' contains a specifier
+// exporting 'name': the bare specifier itself or the exported alias after a trailing
+// ' as '. Used to keep re-exported symbols of a module entry resolvable.
+bool HasReExportOfName(const std::string &source, const std::string &name);
+
+// True when the source contains the reference form of a default export ('export default
+// <name>'; the name must be a whole word): the referenced declaration node carries no
+// default-export flag, so the definition text is the authoritative signal. The scan skips
+// comments and strings (see BuildLiveCodeMask), so a commented-out default export does not
+// turn a named-only export into a default one.
+bool HasDefaultExportReference(const std::string &source, const std::string &name);
 
 // The dynamic import form ('dynamic@xxx') of a dependency key: build-system-format keys
 // are 'dynamic/'-prefixed and carry the 'dynamic@xxx' import form in the item alias; the

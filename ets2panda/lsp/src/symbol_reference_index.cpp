@@ -24,11 +24,13 @@
 #include "ir/module/importNamespaceSpecifier.h"
 #include "ir/module/importSpecifier.h"
 #include "lsp/include/internal_api.h"
+#include "lsp/include/lsp_utils.h"
 #include "node_matchers.h"
 #include "parser/program/program.h"
 #include "public/public.h"
 #include "checker/types/ets/etsObjectType.h"
 #include "varbinder/ETSBinder.h"
+#include "varbinder/scope.h"
 #include "varbinder/variable.h"
 
 #include <algorithm>
@@ -63,8 +65,20 @@ struct ExportSymbolInfo {
     std::string sourceFile;
 };
 
+// A temporary program owns its binder. Retain only declaration values keyed by lexical scope.
+struct IndexedDeclaration {
+    ir::AstNodeType kind;
+    std::optional<size_t> arity;
+    size_t parent;
+    size_t symbol;
+    size_t start;
+    size_t end;
+};
+
 struct FileIndexData {
     std::string source;
+    bool referencesBuilt = false;
+    std::unordered_map<std::string, std::vector<IndexedDeclaration>> declarations;
     std::vector<SymbolOccurrence> symbolOccurrences;
     std::vector<std::pair<SymbolId, ReferenceInfo>> references;
     std::vector<ExportSymbolInfo> completionExportSymbols;
@@ -711,86 +725,6 @@ std::string StripModuleFileExtension(std::string path)
     return path;
 }
 
-// True when one specifier of an 'export { ... }' clause exports 'name': the bare
-// specifier itself or the exported alias after a trailing ' as '.
-static bool ExportSpecifierMatchesName(const std::string &part, const std::string &name)
-{
-    auto trim = [](std::string &value) {
-        value.erase(value.begin(),
-                    std::find_if(value.begin(), value.end(), [](unsigned char c) { return std::isspace(c) == 0; }));
-        value.erase(
-            std::find_if(value.rbegin(), value.rend(), [](unsigned char c) { return std::isspace(c) == 0; }).base(),
-            value.end());
-    };
-    auto trimmedPart = part;
-    trim(trimmedPart);
-    if (trimmedPart == name) {
-        return true;
-    }
-    const auto asPos = trimmedPart.rfind(" as ");
-    if (asPos == std::string::npos) {
-        return false;
-    }
-    auto exportedName = trimmedPart.substr(asPos + 4U);
-    trim(exportedName);
-    return exportedName == name;
-}
-
-// True when the '{ a, b as c }' body of one 'export' clause contains a specifier
-// exporting 'name'.
-static bool ExportClauseBodyHasName(const std::string &body, const std::string &name)
-{
-    size_t partStart = 0;
-    while (partStart < body.size()) {
-        const auto comma = body.find(',', partStart);
-        const auto partEnd = comma == std::string::npos ? body.size() : comma;
-        if (ExportSpecifierMatchesName(body.substr(partStart, partEnd - partStart), name)) {
-            return true;
-        }
-        if (comma == std::string::npos) {
-            break;
-        }
-        partStart = comma + 1U;
-    }
-    return false;
-}
-
-bool HasReExportOfName(const std::string &source, const std::string &name)
-{
-    const auto live = ark::es2panda::lsp::BuildLiveCodeMask(source);
-    constexpr std::string_view EXPORT_KEYWORD = "export";
-    auto exportPos = source.find(EXPORT_KEYWORD);
-    while (exportPos != std::string::npos) {
-        if (exportPos >= live.size() || !live[exportPos]) {
-            exportPos = source.find(EXPORT_KEYWORD, exportPos + 1U);
-            continue;
-        }
-        auto openBrace = exportPos + EXPORT_KEYWORD.size();
-        while (openBrace < source.size() && (std::isspace(static_cast<unsigned char>(source[openBrace])) != 0 ||
-                                             (openBrace < live.size() && !live[openBrace]))) {
-            ++openBrace;
-        }
-        if (openBrace >= source.size() || source[openBrace] != '{' || openBrace >= live.size() || !live[openBrace]) {
-            exportPos = source.find(EXPORT_KEYWORD, exportPos + 1U);
-            continue;
-        }
-        size_t closeBrace = openBrace + 1U;
-        while (closeBrace < source.size() &&
-               (closeBrace >= live.size() || !live[closeBrace] || source[closeBrace] != '}')) {
-            ++closeBrace;
-        }
-        if (closeBrace >= source.size()) {
-            return false;
-        }
-        const auto body = source.substr(openBrace + 1U, closeBrace - openBrace - 1U);
-        if (ExportClauseBodyHasName(body, name)) {
-            return true;
-        }
-        exportPos = source.find(EXPORT_KEYWORD, closeBrace + 1U);
-    }
-    return false;
-}
-
 bool IsExportedDefinition(const ir::Identifier *identifier, const ir::AstNode *owner)
 {
     if (identifier == nullptr || owner == nullptr || IsNestedExportMember(owner)) {
@@ -1333,33 +1267,186 @@ bool IsImmutableSdkDeclFile(const std::string &fileName)
     const std::string normalized = NormalizeLspFilePath(fileName);
     // Only the declaration files are immutable; the sibling bridge/*.ts sources under the
     // same interop directories are not part of the indexed content.
-    if (normalized.find(INTEROP_DECL_SEGMENT) != std::string::npos && normalized.size() >= DECL_SUFFIX.size() &&
-        normalized.compare(normalized.size() - DECL_SUFFIX.size(), DECL_SUFFIX.size(), DECL_SUFFIX) == 0) {
-        return true;
-    }
-    static constexpr std::string_view STATIC_API_SEGMENT = "/api/";
-    // Only the '@'-prefixed SDK declarations under the api directory are immutable; the
-    // legacy category subdirectories (api/arkui/...) belong to the same immutable SDK
-    // content, but a project may legitimately own an 'api' directory, so the '@' file
-    // name prefix keeps the check conservative.
-    if (normalized.find(STATIC_API_SEGMENT) == std::string::npos || normalized.size() < DECL_SUFFIX.size() ||
+    if (normalized.size() < DECL_SUFFIX.size() ||
         normalized.compare(normalized.size() - DECL_SUFFIX.size(), DECL_SUFFIX.size(), DECL_SUFFIX) != 0) {
         return false;
     }
-    const auto fileNameStart = normalized.find_last_of('/') + 1;
-    return fileNameStart < normalized.size() && normalized[fileNameStart] == '@';
+    if (normalized.find(INTEROP_DECL_SEGMENT) != std::string::npos ||
+        normalized.find("/static/kits/@kit.") != std::string::npos) {
+        return true;
+    }
+    static constexpr std::string_view STATIC_API_SEGMENT = "/api/";
+    // Every SDK declaration under the api directory is immutable, including the legacy
+    // category subdirectories (api/arkui/..., api/application/...) whose files do not
+    // carry the '@' prefix: the whole SDK api tree is read-only content. A project may
+    // legitimately own an 'api' directory as well, so the check anchors on the SDK
+    // install path segment (the same layout anchor ShouldCollectExportInfo uses)
+    // instead of the '@' file-name prefix.
+    if (normalized.find(STATIC_API_SEGMENT) == std::string::npos) {
+        return false;
+    }
+    static constexpr std::string_view SDK_INSTALL_ANCHOR = "/sdk/default/openharmony/ets/";
+    return normalized.find(SDK_INSTALL_ANCHOR) != std::string::npos;
+}
+
+static bool IsIndexedDeclaration(ir::AstNodeType kind)
+{
+    using Kind = ir::AstNodeType;
+    return kind == Kind::CLASS_DECLARATION || kind == Kind::METHOD_DEFINITION || kind == Kind::CLASS_PROPERTY ||
+           kind == Kind::TS_INTERFACE_DECLARATION || kind == Kind::TS_TYPE_ALIAS_DECLARATION;
+}
+
+static ir::AstNode *BoundDeclaration(varbinder::Variable *variable)
+{
+    if (variable == nullptr || variable->Declaration() == nullptr) {
+        return nullptr;
+    }
+    auto *node = variable->Declaration()->Node();
+    if (node != nullptr && (node->IsClassDefinition() || node->IsScriptFunction())) {
+        node = node->Parent();
+    }
+    return node;
+}
+
+static varbinder::Scope *MemberScope(ir::AstNode *node)
+{
+    if (node->IsClassDeclaration()) {
+        return node->AsClassDeclaration()->Definition()->Scope();
+    }
+    return node->IsTSInterfaceDeclaration() ? node->AsTSInterfaceDeclaration()->Scope() : nullptr;
+}
+
+// An import binding may resolve to a declaration in another program. Keep the local
+// specifier's span instead, including for `import type X from ...`.
+static void SnapshotDefaultImports(parser::Program *program, FileIndexData &file)
+{
+    for (auto *statement : program->Ast()->Statements()) {
+        if (statement == nullptr || !statement->IsETSImportDeclaration()) {
+            continue;
+        }
+        for (auto *spec : statement->AsETSImportDeclaration()->Specifiers()) {
+            if (spec == nullptr || !spec->IsImportDefaultSpecifier()) {
+                continue;
+            }
+            const auto *id = spec->AsImportDefaultSpecifier()->Local();
+            if (id != nullptr && id->Start().Program() == program) {
+                file.declarations[std::string(id->Name())].push_back(
+                    {spec->Type(), std::nullopt, 0, 0, id->Start().index, id->End().index});
+            }
+        }
+    }
+}
+
+// The shared traversal state of the value-only binding snapshot: the owning program, the
+// visited-declaration dedup set and the destination snapshot.
+struct BoundDeclarationRecorder {
+    parser::Program *program;
+    std::unordered_set<ir::AstNode *> &seen;
+    FileIndexData &file;
+};
+
+static void CollectScopeBindings(const BoundDeclarationRecorder &recorder, varbinder::Scope *scope, size_t parent);
+
+// Records one bound declaration (plus its default-export marker) in the value-only snapshot
+// and descends into its member scope.
+static void RecordBoundDeclaration(const BoundDeclarationRecorder &recorder, ir::AstNode *node, size_t parent)
+{
+    if (node == nullptr || !IsIndexedDeclaration(node->Type()) || !recorder.seen.insert(node).second) {
+        return;
+    }
+    std::vector<NodeInfo> infos;
+    GetNodeInfoHandlers().at(node->Type())(node, infos);
+    if (infos.empty()) {
+        return;
+    }
+    const auto &info = infos.front();
+    auto *id = ExtractIdentifierFromNode(node, &info);
+    if (id == nullptr || id->Start().Program() != recorder.program) {
+        return;
+    }
+    const size_t symbol = recorder.seen.size();
+    recorder.file.declarations[info.name].push_back(
+        {info.kind, info.paramNumber, parent, symbol, id->Start().index, id->End().index});
+    // MatchExportDefaultDeclaration reports the flagged declaration, not the export line.
+    if (parent == 0 && info.name != "default" && node->IsDefaultExported() && GetDeclarationIdent(node) == id) {
+        recorder.file.declarations[info.name].push_back(
+            {ir::AstNodeType::EXPORT_DEFAULT_DECLARATION, std::nullopt, 0, symbol, id->Start().index, id->End().index});
+    }
+    CollectScopeBindings(recorder, MemberScope(node), symbol);
+}
+
+// A method binding also contributes its overloads as declarations of the same parent scope.
+static void RecordBoundDeclarationWithOverloads(const BoundDeclarationRecorder &recorder, ir::AstNode *node,
+                                                size_t parent)
+{
+    RecordBoundDeclaration(recorder, node, parent);
+    if (node == nullptr || !node->IsMethodDefinition()) {
+        return;
+    }
+    for (auto *overload : node->AsMethodDefinition()->Overloads()) {
+        RecordBoundDeclaration(recorder, overload, parent);
+    }
+}
+
+// A class scope aggregates the declarations and members of its static and instance parts.
+static void CollectClassScopeParts(const BoundDeclarationRecorder &recorder, varbinder::ClassScope *cls, size_t parent)
+{
+    const auto parts = {
+        cls->StaticDeclScope(),    cls->StaticFieldScope(),    cls->StaticMethodScope(), cls->InstanceDeclScope(),
+        cls->InstanceFieldScope(), cls->InstanceMethodScope(), cls->TypeAliasScope(),
+    };
+    for (auto *part : parts) {
+        CollectScopeBindings(recorder, part, parent);
+    }
+}
+
+static void CollectScopeBindings(const BoundDeclarationRecorder &recorder, varbinder::Scope *scope, size_t parent)
+{
+    if (scope == nullptr) {
+        return;
+    }
+    if (scope->IsClassScope()) {
+        CollectClassScopeParts(recorder, scope->AsClassScope(), parent);
+    }
+    for (const auto &binding : scope->Bindings()) {
+        RecordBoundDeclarationWithOverloads(recorder, BoundDeclaration(binding.second), parent);
+    }
+}
+
+static void SnapshotBindings(parser::Program *program, FileIndexData &file)
+{
+    SnapshotDefaultImports(program, file);
+    std::unordered_set<ir::AstNode *> seen;
+    BoundDeclarationRecorder recorder {program, seen, file};
+    if (program->GlobalClass() != nullptr) {
+        CollectScopeBindings(recorder, program->GlobalClass()->Scope(), 0);
+    }
+    CollectScopeBindings(recorder, program->Ast()->Scope(), 0);
+}
+
+static void CacheBoundDeclarations(parser::Program *program, const std::string &path)
+{
+    auto &file = g_fileIndices[path];
+    if (file.declarations.empty()) {
+        file.source = program->SourceCode();
+        SnapshotBindings(program, file);
+    }
 }
 
 bool BuildSymbolReferenceIndexForProgram(const public_lib::Context *ctx, parser::Program *program)
 {
     const std::string fileName = NormalizeLspFilePath(std::string(program->SourceFilePath()));
-    if (IsImmutableSdkDeclFile(fileName) && g_fileIndices.find(fileName) != g_fileIndices.end()) {
+    const bool sdk = IsImmutableSdkDeclFile(fileName);
+    const auto previous = g_fileIndices.find(fileName);
+    if (sdk && previous != g_fileIndices.end() && previous->second.referencesBuilt &&
+        previous->second.source == program->SourceCode()) {
         return true;
     }
     g_registrationTouchedSymbols.clear();
     RemoveFileContributions(fileName);
 
     FileIndexData fileIndex {};
+    fileIndex.referencesBuilt = true;
     fileIndex.source = std::string(program->SourceCode());
 
     std::unordered_set<std::string> localDedup {};
@@ -1371,6 +1458,9 @@ bool BuildSymbolReferenceIndexForProgram(const public_lib::Context *ctx, parser:
     astRoot->IterateRecursively([ctx, &handledReExportIdentifiers, &localDedup, &fileIndex](ir::AstNode *node) {
         ProcessNodeForSymbolIndex(ctx, node, handledReExportIdentifiers, localDedup, fileIndex);
     });
+    if (sdk && fileName.find("build-tools/interop/") == std::string::npos) {
+        SnapshotBindings(program, fileIndex);
+    }
 
     CollectCompletionExportSymbols(ctx, program, fileIndex);
 
@@ -1396,6 +1486,260 @@ bool BuildSymbolReferenceIndexForProgram(const public_lib::Context *ctx, parser:
 }
 
 }  // namespace
+
+// Resolve each name only in the preceding symbol's scope, never in an unrelated descendant.
+static const IndexedDeclaration *FindIndexedDeclaration(const FileIndexData &file, const NodeInfo &info,
+                                                        const IndexedDeclaration *scope)
+{
+    auto it = file.declarations.find(info.name);
+    if (it == file.declarations.end()) {
+        return nullptr;
+    }
+    const IndexedDeclaration *first = nullptr;
+    for (const auto &entry : it->second) {
+        if (entry.kind != info.kind || entry.parent != (scope == nullptr ? 0 : scope->symbol)) {
+            continue;
+        }
+        if (!info.paramNumber.has_value() || entry.arity == info.paramNumber) {
+            return &entry;
+        }
+        if (first == nullptr) {
+            first = &entry;
+        }
+    }
+    return first;
+}
+
+// External programs retain disk CRLFs. The binding layer supplies LF text and expects
+// positions in that text. Keep the compiler's byte offsets intact in the shared index.
+static DefinitionInfo NodeDefinitionSpan(const std::string &fileName, const std::string &source,
+                                         std::string_view original, size_t begin, size_t end)
+{
+    if (begin >= end || end > original.size() || original.size() < source.size()) {
+        return {"", 0, 0};
+    }
+    size_t removed = 0;
+    size_t beforeBegin = 0;
+    size_t beforeEnd = 0;
+    size_t cursor = 0;
+    const std::string_view text(source);
+    while (removed < original.size() - text.size()) {
+        const auto cr = original.find("\r\n", cursor);
+        if (cr == std::string_view::npos ||
+            original.substr(cursor, cr - cursor) != text.substr(cursor - removed, cr - cursor)) {
+            return {"", 0, 0};
+        }
+        beforeBegin += cr < begin ? 1U : 0U;
+        beforeEnd += cr < end ? 1U : 0U;
+        ++removed;
+        cursor = cr + 1;
+    }
+    if (original.substr(cursor) != text.substr(cursor - removed)) {
+        return {"", 0, 0};
+    }
+    const auto start = ByteOffsetToCodePointOffset(source, begin - beforeBegin);
+    return {fileName, start, ByteOffsetToCodePointOffset(source, end - beforeEnd) - start};
+}
+
+static bool IsModuleAnchor(const std::vector<NodeInfo *> &chain)
+{
+    if (chain.size() != 1 || chain.front() == nullptr || chain.front()->name.empty()) {
+        return false;
+    }
+    using Kind = ir::AstNodeType;
+    const auto kind = chain.front()->kind;
+    return kind == Kind::IMPORT_DEFAULT_SPECIFIER || kind == Kind::EXPORT_DEFAULT_DECLARATION ||
+           kind == Kind::EXPORT_SPECIFIER;
+}
+
+DefinitionInfo GetIndexedNodeDefinition(const std::string &fileName, const std::string &source,
+                                        const std::vector<NodeInfo *> &chain)
+{
+    const bool anchor = IsModuleAnchor(chain);
+    // Lowering drops `export { x }`. Use the same live-code matcher as the AST fallback
+    // on the caller's normalized text, even if this Kit was not compiled.
+    if (anchor && chain.front()->kind == ir::AstNodeType::EXPORT_SPECIFIER) {
+        const auto &name = chain.front()->name;
+        const auto pos = FindNameInPlainExportStatement(source, name);
+        if (pos == std::string::npos) {
+            return {"", 0, 0};
+        }
+        return NodeDefinitionSpan(fileName, source, source, pos, pos + name.size());
+    }
+    const auto file = g_fileIndices.find(NormalizeLspFilePath(fileName));
+    if (file == g_fileIndices.end()) {
+        return {"", 0, 0};
+    }
+    const IndexedDeclaration *scope = nullptr;
+    for (const auto *info : chain) {
+        if (!anchor && (info == nullptr || !IsIndexedDeclaration(info->kind))) {
+            return {"", 0, 0};
+        }
+        scope = FindIndexedDeclaration(file->second, *info, scope);
+        if (scope == nullptr) {
+            return {"", 0, 0};
+        }
+    }
+    if (scope == nullptr) {
+        return {"", 0, 0};
+    }
+    return NodeDefinitionSpan(fileName, source, file->second.source, scope->start, scope->end);
+}
+
+// The binding may name an overload set: the queried arity selects the matching overload node.
+static ir::AstNode *FindMatchingOverload(ir::MethodDefinition *method, size_t paramNumber)
+{
+    for (auto *overload : method->Overloads()) {
+        if (overload->Function()->Params().size() == paramNumber) {
+            return overload;
+        }
+    }
+    return nullptr;
+}
+
+static ir::AstNode *LookupBinding(varbinder::Scope *scope, const NodeInfo &info)
+{
+    if (scope == nullptr) {
+        return nullptr;
+    }
+    const auto name = util::StringView(std::string_view(info.name));
+    auto *node = BoundDeclaration(scope->FindLocal(name, varbinder::ResolveBindingOptions::ALL));
+    if (node == nullptr || node->Type() != info.kind) {
+        return nullptr;
+    }
+    if (node->IsMethodDefinition() && info.paramNumber.has_value() &&
+        node->AsMethodDefinition()->Function()->Params().size() != *info.paramNumber) {
+        auto *overload = FindMatchingOverload(node->AsMethodDefinition(), *info.paramNumber);
+        if (overload != nullptr) {
+            return overload;
+        }
+    }
+    return node;
+}
+
+// The original program when it already carries 'path', otherwise the matching external program.
+// A module alias or an interop declaration is not the original source file.
+static parser::Program *ResolveDefinitionProgram(parser::Program *program, const std::string &path)
+{
+    if (NormalizeLspFilePath(std::string(program->SourceFilePath())) == path) {
+        return program;
+    }
+    program = FindExternalProgram(program, path);
+    if (program == nullptr || NormalizeLspFilePath(std::string(program->SourceFilePath())) != path) {
+        return nullptr;
+    }
+    return program;
+}
+
+// Module anchors resolve through the indexed declarations of the bound program's snapshot.
+static DefinitionInfo GetModuleAnchorDefinition(parser::Program *program, const std::string &path,
+                                                const std::string &fileName, const std::string &source,
+                                                const std::vector<NodeInfo *> &chain)
+{
+    const auto existing = g_fileIndices.find(path);
+    if (existing != g_fileIndices.end() && existing->second.source != program->SourceCode()) {
+        return {"", 0, 0};
+    }
+    CacheBoundDeclarations(program, path);
+    return GetIndexedNodeDefinition(fileName, source, chain);
+}
+
+// Walks the node-info chain through the live program's scopes, resolving each name in the
+// preceding symbol's scope.
+static ir::AstNode *ResolveBoundChainNode(parser::Program *program, const std::vector<NodeInfo *> &chain)
+{
+    auto *global = program->GlobalClass();
+    ir::AstNode *node = nullptr;
+    for (const auto *info : chain) {
+        if (info == nullptr || !IsIndexedDeclaration(info->kind)) {
+            return nullptr;
+        }
+        if (node == nullptr) {
+            node = global != nullptr ? LookupBinding(global->Scope(), *info) : nullptr;
+            if (node == nullptr) {
+                node = LookupBinding(program->Ast()->Scope(), *info);
+            }
+        } else {
+            node = LookupBinding(MemberScope(node), *info);
+        }
+        if (node == nullptr) {
+            return nullptr;
+        }
+    }
+    return node;
+}
+
+DefinitionInfo GetBoundNodeDefinition(es2panda_Context *context, const std::string &fileName, const std::string &source,
+                                      const std::vector<NodeInfo *> &chain)
+{
+    auto *ctx = reinterpret_cast<public_lib::Context *>(context);
+    auto *program = ctx == nullptr ? nullptr : ctx->parserProgram;
+    const auto path = NormalizeLspFilePath(fileName);
+    if (program == nullptr || chain.empty()) {
+        return {"", 0, 0};
+    }
+    program = ResolveDefinitionProgram(program, path);
+    if (program == nullptr || program->Ast() == nullptr) {
+        return {"", 0, 0};
+    }
+    if (IsModuleAnchor(chain)) {
+        return GetModuleAnchorDefinition(program, path, fileName, source, chain);
+    }
+    auto *node = ResolveBoundChainNode(program, chain);
+    if (node == nullptr) {
+        return {"", 0, 0};
+    }
+    auto *id = ExtractIdentifierFromNode(node, chain.back());
+    if (id == nullptr || id->Start().Program() != program) {
+        return {"", 0, 0};
+    }
+    const auto original = program->SourceCode();
+    auto result = NodeDefinitionSpan(fileName, source, original, id->Start().index, id->End().index);
+    if (result.length == 0) {
+        return result;
+    }
+    // The caller may release this program immediately. Do not build references or retain binder pointers.
+    auto it = g_fileIndices.find(path);
+    if (it != g_fileIndices.end() && it->second.source != original) {
+        RemoveFileContributions(path);
+    }
+    CacheBoundDeclarations(program, path);
+    return result;
+}
+
+void SnapshotSdkDeclarations(es2panda_Context *context)
+{
+    auto *ctx = reinterpret_cast<public_lib::Context *>(context);
+    auto *root = ctx == nullptr ? nullptr : ctx->parserProgram;
+    auto *external = root == nullptr ? nullptr : root->GetExternalPrograms();
+    if (external == nullptr) {
+        return;
+    }
+    // Direct inputs and transitive imports may overlap. Never replace an active project's
+    // reference index with Kit bindings, or mark a declaration-only entry as referencesBuilt.
+    auto snapshot = [](parser::Program *program) {
+        if (program == nullptr || program->Ast() == nullptr) {
+            return;
+        }
+        const auto path = NormalizeLspFilePath(std::string(program->SourceFilePath()));
+        if (path.find("build-tools/interop/") != std::string::npos || !IsImmutableSdkDeclFile(path)) {
+            return;
+        }
+        auto it = g_fileIndices.find(path);
+        if (it != g_fileIndices.end()) {
+            if (it->second.referencesBuilt || it->second.source == program->SourceCode()) {
+                return;
+            }
+            g_fileIndices.erase(it);
+        }
+        CacheBoundDeclarations(program, path);
+    };
+    for (const auto &[_, program] : external->Direct()) {
+        snapshot(program);
+    }
+    external->template Visit<false>([&snapshot](auto *program) { snapshot(program); });
+    snapshot(root);
+}
 
 void InitSymbolReferenceIndex()
 {
@@ -1535,6 +1879,36 @@ References GetReferencesAtPositionFromIndex(es2panda_Context *context, size_t po
     return result;
 }
 
+SymbolId ResolveSymbolIdForNode(es2panda_Context *context, ir::AstNode *node)
+{
+    if (node == nullptr) {
+        return 0;
+    }
+    auto *ctx = reinterpret_cast<public_lib::Context *>(context);
+    auto *targetNode = node->OriginalNode() != nullptr ? node->OriginalNode() : node;
+    if (targetNode == nullptr) {
+        return 0;
+    }
+    const ir::Identifier *identifier = nullptr;
+    ir::AstNode *owner = nullptr;
+    GetReferenceIdentifierAndOwner(ctx, targetNode, &identifier, &owner);
+    return ResolveSymbolId(ctx, targetNode, identifier, owner);
+}
+
+DefinitionInfo GetDefinitionDataBySymbolId(uint64_t symbolId)
+{
+    DefinitionInfo result {"", 0, 0};
+    if (symbolId == 0) {
+        return result;
+    }
+    auto defIt = g_symbolDefinitions.find(symbolId);
+    if (defIt == g_symbolDefinitions.end()) {
+        return result;
+    }
+    const auto &defRef = defIt->second;
+    return DefinitionInfo(defRef.fileName, defRef.start, defRef.length);
+}
+
 References GetFileReferencesFromIndex(es2panda_Context *context, const std::string &searchFileName,
                                       bool isPackageModule)
 {
@@ -1571,161 +1945,6 @@ std::string GetIndexedFileSource(const std::string &fileName)
         return "";
     }
     return it->second.source;
-}
-
-double JaccardSimilarity(const std::string &a, const std::string &b)
-{
-    std::unordered_set<char> setA;
-    std::unordered_set<char> setB;
-
-    for (char ch : a) {
-        if (isalpha(ch) != 0) {
-            setA.insert(tolower(ch));
-        }
-    }
-
-    for (char ch : b) {
-        if (isalpha(ch) != 0) {
-            setB.insert(tolower(ch));
-        }
-    }
-
-    size_t intersectionSize = 0;
-    for (char ch : setA) {
-        if (setB.find(ch) != setB.end()) {
-            intersectionSize++;
-        }
-    }
-
-    size_t unionSize = setA.size() + setB.size() - intersectionSize;
-    if (unionSize == 0) {
-        return 0.0;
-    }
-
-    return static_cast<double>(intersectionSize) / unionSize;
-}
-
-int GetSubstitutionCost(char c1, char c2)
-{
-    constexpr int SUBSTITUTE_COST = 20;
-    constexpr int CASE_COST = 1;
-
-    if (c1 == c2) {
-        return 0;
-    }
-    if (tolower(static_cast<unsigned char>(c1)) == tolower(static_cast<unsigned char>(c2))) {
-        return CASE_COST;
-    }
-    return SUBSTITUTE_COST;
-}
-
-int LevenshteinDistance(const std::string &s1, const std::string &s2, int maxDistance)
-{
-    // Use scaled costs: insert/delete = COST_SCALE, substitute = 2*COST_SCALE, case-only change = 1
-    constexpr int COST_SCALE = 10;
-    constexpr int INSERT_COST = COST_SCALE;
-    constexpr int DELETE_COST = COST_SCALE;
-
-    auto len1 = static_cast<int>(s1.size());
-    auto len2 = static_cast<int>(s2.size());
-
-    if (len1 == 0) {
-        return len2 <= maxDistance ? len2 * COST_SCALE : -1;
-    }
-    if (len2 == 0) {
-        return len1 <= maxDistance ? len1 * COST_SCALE : -1;
-    }
-
-    std::vector<int> prevRow(len2 + 1);
-    std::vector<int> currRow(len2 + 1);
-
-    // Initialize first row
-    for (int j = 0; j <= len2; j++) {
-        prevRow[j] = j * INSERT_COST;
-    }
-
-    int maxDistanceScaled = maxDistance * COST_SCALE;
-
-    for (int i = 1; i <= len1; i++) {
-        currRow[0] = i * DELETE_COST;
-        int rowMin = currRow[0];
-
-        for (int j = 1; j <= len2; j++) {
-            int cost = GetSubstitutionCost(s1[i - 1], s2[j - 1]);
-
-            currRow[j] = std::min({prevRow[j] + DELETE_COST, currRow[j - 1] + INSERT_COST, prevRow[j - 1] + cost});
-            rowMin = std::min(rowMin, currRow[j]);
-        }
-
-        // Early termination: if the minimum value in current row exceeds threshold, give up
-        if (rowMin > maxDistanceScaled) {
-            return -1;
-        }
-
-        std::swap(prevRow, currRow);
-    }
-
-    int result = prevRow[len2];
-    return result <= maxDistanceScaled ? result : -1;
-}
-
-bool IsCaseOnlyDifference(const std::string &a, const std::string &b)
-{
-    if (a.length() != b.length()) {
-        return false;
-    }
-    for (size_t i = 0; i < a.length(); i++) {
-        if (tolower(static_cast<unsigned char>(a[i])) != tolower(static_cast<unsigned char>(b[i]))) {
-            return false;
-        }
-    }
-    return true;
-}
-
-std::string GetSpellingSuggestion(const std::string &name, const std::vector<std::string> &candidates)
-{
-    // NOLINTNEXTLINE(readability-magic-numbers)
-    constexpr double MAX_LENGTH_DIFF_RATIO = 0.34;
-    // NOLINTNEXTLINE(readability-magic-numbers)
-    constexpr double BEST_DISTANCE_RATIO = 0.4;
-    // NOLINTNEXTLINE(readability-magic-numbers)
-    constexpr int COST_SCALE = 10;
-
-    if (candidates.empty()) {
-        return "";
-    }
-
-    int maximumLengthDifference = std::max(2, static_cast<int>(name.length() * MAX_LENGTH_DIFF_RATIO));
-    int bestDistance = static_cast<int>(name.length() * BEST_DISTANCE_RATIO * COST_SCALE) + 1;
-    std::string bestCandidate;
-
-    for (const auto &candidate : candidates) {
-        if (candidate == name) {
-            continue;
-        }
-
-        // Skip if length difference is too large
-        int lengthDiff = static_cast<int>(candidate.length()) - static_cast<int>(name.length());
-        if (lengthDiff < 0) {
-            lengthDiff = -lengthDiff;
-        }
-        if (lengthDiff > maximumLengthDifference) {
-            continue;
-        }
-
-        // Skip short names (< 3) unless it's a case-only difference
-        if (candidate.length() < 3 && name.length() < 3 && !IsCaseOnlyDifference(candidate, name)) {
-            continue;
-        }
-
-        int distance = LevenshteinDistance(name, candidate, bestDistance / COST_SCALE + 1);
-        if (distance >= 0 && distance < bestDistance) {
-            bestDistance = distance;
-            bestCandidate = candidate;
-        }
-    }
-
-    return bestCandidate;
 }
 
 std::vector<std::string> FindSimilarSymbolNames(const std::string &query, const std::string &fileName)
@@ -1768,31 +1987,6 @@ std::vector<std::string> FindSimilarSymbolNames(const std::string &query, const 
         result.push_back(best);
     }
     return result;
-}
-
-// True when the source contains the reference form of a default export ('export default
-// <name>'; the name must be a whole word): the referenced declaration node carries no
-// default-export flag, so the definition text is the authoritative signal. The scan skips
-// comments and strings (see BuildLiveCodeMask), so a commented-out default export does not
-// turn a named-only export into a default one.
-bool HasDefaultExportReference(const std::string &source, const std::string &name)
-{
-    constexpr std::string_view KEYWORD = "export default ";
-    const auto live = ark::es2panda::lsp::BuildLiveCodeMask(source);
-    auto pos = source.find(KEYWORD);
-    while (pos != std::string::npos) {
-        const auto namePos = pos + KEYWORD.size();
-        const bool startsInCode = pos < live.size() && live[pos] && namePos < live.size() && live[namePos];
-        if (startsInCode && source.compare(namePos, name.size(), name) == 0) {
-            const auto after = namePos + name.size();
-            if (after >= source.size() ||
-                (std::isalnum(static_cast<unsigned char>(source[after])) == 0 && source[after] != '_')) {
-                return true;
-            }
-        }
-        pos = source.find(KEYWORD, pos + 1U);
-    }
-    return false;
 }
 
 // The declaration side of the module entry owning 'file': the package entry dependency's

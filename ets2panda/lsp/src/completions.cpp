@@ -482,6 +482,7 @@ bool CollectApiCompletionInfo(es2panda_Context *context)
     }
 
     g_externalApiCollects.clear();
+    SnapshotSdkDeclarations(context);
 
     const auto dynamicImportDeclarations = BuildDynamicImportDeclarations(ctx);
     const auto &externalSourceDecls = ctx->parserProgram->GetExternalPrograms()->Get<util::ModuleKind::SOURCE_DECL>();
@@ -2698,11 +2699,15 @@ static std::vector<CompletionEntry> GetImportModuleSpecifierCompletions(const st
                                  std::move(*insertText));
     };
     // SDK category modules (e.g. 'arkui.SymbolGlyphModifier') live under the SDK api
-    // directory and are imported only by the SDK's own '@'-prefixed declarations; they
-    // are not part of the user-facing module syntax and stay out of the suggestions.
-    // The standard library aliases and project modules resolve outside the api
-    // directory and remain visible. The '/api/' + '@'-file heuristic is shared with
-    // IsImmutableSdkDeclFile in symbol_reference_index.cpp - update both together.
+    // directory and are imported only by the SDK's own declarations; they are not part of
+    // the user-facing module syntax and stay out of the suggestions. The standard library
+    // aliases and project modules resolve outside the SDK api tree and remain visible.
+    // An entry is internal when its resolved target sits under an api/ directory that
+    // belongs to the SDK: a real install path, or - for the bindings test fixture layout
+    // which mirrors the SDK tree without the install prefix - a category-qualified alias
+    // (dotted name such as 'arkui.X'); project api/ modules keep single-segment names
+    // and stay visible. Shared with IsImmutableSdkDeclFile in symbol_reference_index.cpp
+    // - update both together.
     auto isSdkInternalModule = [](std::string_view alias, const std::vector<std::string> &targets) {
         if (alias.empty() || alias.front() == '@' || targets.empty()) {
             return false;
@@ -2712,8 +2717,11 @@ static std::vector<CompletionEntry> GetImportModuleSpecifierCompletions(const st
         if (target.find("/api/") == std::string::npos) {
             return false;
         }
-        auto fileName = target.substr(target.find_last_of('/') + 1);
-        return !fileName.empty() && fileName.front() != '@';
+        static constexpr std::string_view SDK_INSTALL_ANCHOR = "/sdk/default/openharmony/ets/";
+        if (target.find(SDK_INSTALL_ANCHOR) != std::string::npos) {
+            return true;
+        }
+        return alias.find('.') != std::string_view::npos;
     };
     for (const auto &[alias, targets] : arkTsConfig->Paths()) {
         if (isSdkInternalModule(alias, targets)) {

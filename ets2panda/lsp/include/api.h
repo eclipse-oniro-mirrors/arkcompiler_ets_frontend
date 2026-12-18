@@ -447,6 +447,16 @@ typedef struct LSPAPI {
     void (*resetEHeap)();
     int (*RefreshExternalProgram)(es2panda_Context *context, const char *importKey, const char *declPath,
                                   const char *sourceText);
+    DefinitionInfo (*getIndexedNodeDefinition)(const std::string &fileName, const std::string &source,
+                                               const std::vector<NodeInfo *> &chain);
+    DefinitionInfo (*getBoundNodeDefinition)(es2panda_Context *context, const std::string &fileName,
+                                             const std::string &source, const std::vector<NodeInfo *> &chain);
+    // New slots must be appended at the struct tail: an insertion in the middle shifts the
+    // offsets of every later member and turns mixed addon/library versions into calls through
+    // wrong-signature function pointers. A matching HasLspCapability entry must ship in the
+    // same version so bindings can probe before using the slots.
+    uint64_t (*getSymbolIdAtPosition)(es2panda_Context *context, const char *fileName, size_t position);
+    DefinitionInfo (*getDefinitionDataBySymbolId)(uint64_t symbolId);
 } LSPAPI;
 CAPI_EXPORT LSPAPI const *GetImpl();
 CAPI_EXPORT bool HasLspCapability(const char *capabilityName);

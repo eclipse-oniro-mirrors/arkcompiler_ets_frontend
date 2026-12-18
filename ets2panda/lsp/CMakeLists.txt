@@ -124,6 +124,8 @@ set(ES2PANDA_LSP_SRC
   ./src/get_definition_at_position.cpp
   ./src/get_definition_and_bound_span.cpp
   ./src/symbol_reference_index.cpp
+  ./src/spelling_suggestion.cpp
+  ./src/export_statement_scan.cpp
   ./src/types.cpp
   ./src/navigate_to.cpp
   ./src/code_fix_provider.cpp
