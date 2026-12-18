@@ -40,6 +40,10 @@ if (NOT PANDA_ENABLE_ADDRESS_SANITIZER)
     ets2panda_add_gtest(enum_decl_module_inlining_test
         CPP_SOURCES enum_decl_module_inlining.cpp
     )
+
+    ets2panda_add_gtest(replace_scope_test
+        CPP_SOURCES replace_scope.cpp
+    )
 endif()
 
 ets2panda_add_gtest(node_history_test
