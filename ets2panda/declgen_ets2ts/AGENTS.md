@@ -95,17 +95,12 @@ executable as a product component).
 
 - Sibling checkout `arkcompiler/runtime_core` with the symlink
   `runtime_core/static_core/tools/es2panda -> ../../../ets_frontend/ets2panda` in place.
-- A configured build directory. Create once if missing:
-
-```bash
-cd <workspace>/arkcompiler/runtime_core/static_core
-mkdir -p build && cd build
-cmake .. -GNinja -DCMAKE_BUILD_TYPE=Debug \
-      -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain/host_clang_14.cmake \
-      -DPANDA_ETS_INTEROP_JS=OFF   # frontend tests do not need interop; OFF also works around
-                                   # a known workspace mismatch where foundation/arkui/napi headers
-                                   # are older than runtime_core (missing napi_ref_get_heap_object_address)
-```
+- A configured build directory: use the shared recipe in `docs/knowledge/Build_Environment.md` §5
+  (CMake configure, target set, freshness rules — linked instead of duplicated here), adding this
+  module's flag:
+  `-DPANDA_ETS_INTEROP_JS=OFF` — frontend tests do not need interop, and OFF also works around
+  a known workspace mismatch where foundation/arkui/napi headers are older than runtime_core
+  (missing `napi_ref_get_heap_object_address`).
 
 First build is large (the `es2panda` target chains `etsstdlib` → `verifier` → runtime).
 Incremental runs after editing frontend code take minutes.
@@ -131,8 +126,10 @@ ninja -C $B -n declgen-ets2ts-plugin-test declgen-ets-test_namecache \
 
 Rules and traps:
 
-- `Re-checking globbed directories` / `Re-running CMake` in the dry-run output is routine
-  glob re-checking, NOT a staleness signal; only `Compiling`/`Linking` steps count.
+- Dry-run staleness semantics (shared): `Re-checking globbed directories` is routine and never a
+  signal; but if the dry-run schedules `Re-running CMake`, the plan is truncated at that step and
+  "no compile steps" is NOT freshness evidence — run the real ninja target. See
+  `docs/knowledge/Build_Environment.md` §5.
 - There is no "stale dist" state to forget here (compare `driver/build_system`'s
   `build-tools/` copy layer or the interop_toolkits sibling `dist/` chain): just run the
   real ninja target; ninja rebuilds automatically from any relevant source change.

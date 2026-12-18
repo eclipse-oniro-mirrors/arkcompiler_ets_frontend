@@ -46,6 +46,7 @@ Before editing, state the compiler route (`es2panda`, `ets2panda`, or repo-level
 | LSP and editor behavior | `docs/knowledge/ets2panda/LSP_Knowledge_Base.md` | `ets2panda/lsp/`, `ets2panda/bindings/src/lsp/` |
 | Driver/config/scheduling | `docs/knowledge/ets2panda/Driver_Knowledge_Base.md` | `ets2panda/driver/build_system/` |
 | Declaration/glue generation | `docs/knowledge/ets2panda/DeclGen_ETS2TS_Knowledge_Base.md` | `ets2panda/declgen_ets2ts/` |
+| Interop toolkits (TS interop `.d.ets`/glue generation) | Closest package `AGENTS.md` under `ets2panda/driver/interop_toolkits/` | `ets2panda/driver/interop_toolkits/` |
 | Linter and migration autofixes | `docs/knowledge/Linter_Knowledge_Base.md` | `ets2panda/linter/` |
 | Obfuscation and Release names | `docs/knowledge/ArkGuard_Knowledge_Base.md` | `arkguard/src/` |
 | ABC merge/protobuf/legacy packaging | Dynamic KB and closest guide | `merge_abc/AGENTS.md`, `legacy_bin/AGENTS.md` |
@@ -64,6 +65,7 @@ Before editing, state the compiler route (`es2panda`, `ets2panda`, or repo-level
 | `ets2panda/aot/`, `ets2panda/staexpr2abc/` | Corresponding directory `AGENTS.md` |
 | `ets2panda/scripts/`, `ets2panda/cmake/` | Corresponding directory `AGENTS.md` |
 | `ets2panda/driver/` | `ets2panda/driver/AGENTS.md` |
+| `ets2panda/driver/interop_toolkits/` | `ets2panda/driver/AGENTS.md`, then the closest package `AGENTS.md` (`common/`, `declgen/`, `dependency-resolver/`, `gluegen/`) |
 | `ets2panda/declgen_ets2ts/` | `ets2panda/declgen_ets2ts/AGENTS.md` |
 | `ets2panda/ast_verifier/` | `ets2panda/ast_verifier/AGENTS.md` |
 | `arkguard/`, `ets2panda/linter/` | Corresponding directory `AGENTS.md` and task KB |
