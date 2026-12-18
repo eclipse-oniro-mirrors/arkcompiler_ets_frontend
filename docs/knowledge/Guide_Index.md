@@ -68,6 +68,7 @@ These files are companion notes for the same component scope. Read the correspon
 |---|---|
 | `docs/knowledge/Build_Environment.md` | Shared path variables and working directories |
 | `docs/knowledge/ES2Panda_Testing.md` | Complete dynamic frontend test procedure |
+| `ets2panda/TESTING.md` | Static frontend (es2panda compiler) test execution: build, suites, case selection, pass criteria |
 
 ## Maintenance
 

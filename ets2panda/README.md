@@ -29,13 +29,7 @@ Run from a build directory that contains `./bin`:
 
 ## Running Frontend Test Suites
 
-Run from `static_core`:
-
-```sh
-static_core/tests/tests-u-runner/main.py --force-generate --ets-cts --build-dir .
-```
-
-Useful options: `--processes 6`, `--verbose short`.
+Suite selection, commands, and pass criteria are maintained in [TESTING.md](TESTING.md); start with [URunner Suites](TESTING.md#urunner-suites).
 
 ## Debugging Aids
 

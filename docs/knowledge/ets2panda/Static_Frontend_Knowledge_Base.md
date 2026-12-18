@@ -241,46 +241,17 @@ Forbidden without team confirmation:
 | AST diagnostics | `ast/` | Parser, Checker (negative compile-time errors) |
 | Runtime | `runtime/ets/` | Full pipeline end-to-end |
 | Lowering unit | `unit/lowerings/` | Lowering phase correctness |
-| CTS (spec compliance) | `cts/` | Broad regression across all stages |
+| CTS (spec compliance) | Not in this repository: `arkcompiler/runtime_core/static_core/plugins/ets/tests/ets-templates` (suite `ets-cts`) | Broad regression across all stages |
 
 ---
 
 ## Verification Commands
 
-Use absolute `OH_ROOT` and `STATIC_BUILD_DIR` values for the source checkout and configured static frontend build. Run the following parameterized recipe from the ets_frontend repository root; the runner resolves its companion resources relative to its own script location.
-
-```sh
-# Parameterized recipe: replace the absolute checkout path before running.
-: "${OH_ROOT:?Set and validate OH_ROOT using Build_Environment.md}"
-: "${STATIC_BUILD_DIR:?Set and validate the configured static output directory}"
-# Build the configured static frontend.
-cmake --build "$STATIC_BUILD_DIR" --target es2panda    # es2panda (covers all frontend stages)
-
-# Parser tests (syntax, AST construction)
-"$OH_ROOT/arkcompiler/runtime_core/static_core/tests/tests-u-runner-2/runner.sh" es2panda-verifier parser --extension=ats --load-runtimes=ets --force-generate --processes=all
-
-# Runtime tests (compile + verify + execute)
-"$OH_ROOT/arkcompiler/runtime_core/static_core/tests/tests-u-runner-2/runner.sh" es2panda-verifier ets-runtime --extension=ats --load-runtimes=ets --force-generate --processes=all --es2panda-args=--simultaneous=true
-
-# AST checker tests (diagnostics, semantic errors)
-"$OH_ROOT/arkcompiler/runtime_core/static_core/tests/tests-u-runner-2/runner.sh" es2panda-verifier astchecker --extension=ats --load-runtimes=ets --force-generate --processes=all
-
-# CTS tests (spec compliance, broad regression)
-"$OH_ROOT/arkcompiler/runtime_core/static_core/tests/tests-u-runner-2/runner.sh" es2panda-verifier ets-cts --extension=ats --load-runtimes=ets --force-generate --processes=all --es2panda-args=--simultaneous=true
-```
+Build commands, the runner wrapper, case selection, and pass criteria for the static frontend are maintained in [ets2panda/TESTING.md](../../../ets2panda/TESTING.md): see [Environment and Build](../../../ets2panda/TESTING.md#environment-and-build) for the build and [URunner Suites](../../../ets2panda/TESTING.md#urunner-suites) for the suites. Set and validate `OH_ROOT` and `STATIC_BUILD_DIR` with `Build_Environment.md` before running a command. A check of runtime behavior requires the `panda-int` workflow of the `ets-runtime` suite, which executes the cases; the `es2panda-verifier` workflow of the same suite stops after bytecode verification.
 
 ### Verification By Change Type
 
-| Change Type | Minimum Verification |
-|---|---|
-| IR change (new/modified AST node) | All affected suites — parser + astchecker + ets-runtime + ets-cts |
-| Lexer change | `parser` test suite |
-| Parser change | `parser` + `astchecker` test suites |
-| VarBinder change | `parser` + `ets-runtime` test suites |
-| Checker change | `astchecker` + `ets-runtime` test suites |
-| Lowering change | `unit/lowerings` + affected `ets-runtime` tests |
-| Compiler core change | `ets-runtime` test suite |
-| Cross-stage change | All affected suites + `ets-cts` |
+The mandatory checks for each static frontend directory, the conditions that add `recheck`, `srcdumper`, or generated-output checks, and the cross-stage `ets-cts` rule are defined by the [Test Selection Rules](../../../ets2panda/AGENTS.md#7-test-selection-rules) in `ets2panda/AGENTS.md`. The repository-level `AGENTS.md` §5.1 states the cross-module minimum.
 
 ---
 

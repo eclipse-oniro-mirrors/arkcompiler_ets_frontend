@@ -17,7 +17,7 @@ Use this file for work under `test/` together with the repository-level `AGENTS.
 - `test/ast/`: negative compile-time diagnostics and warning checks.
 - `test/parser/ets/`: legacy parser tests; maintain existing tests, avoid extending for new behavior.
 - `test/runtime/ets/`: runnable positive tests; must compile, verify, and execute.
-- C++ module resolution, project configuration, and program lifecycle regressions belong in `test/unit/import_path_manager/`. Run `cmake --build . --target es2panda_module_resolution_tests` from the configured host static build directory to run this suite and the existing `arktsconfig-parser` tests.
+- C++ module resolution, project configuration, and program lifecycle regressions belong in `test/unit/import_path_manager/`. Run `cmake --build . --target es2panda_module_resolution_tests` from the configured host static build directory to run this suite and the existing `arktsconfig-parser` tests (workflow and pass criteria: [ets2panda/TESTING.md](../TESTING.md#cmake-registered-black-box-targets)).
 
 ## 3. Mandatory Rules
 
@@ -26,7 +26,8 @@ Use this file for work under `test/` together with the repository-level `AGENTS.
 - Keep tests minimal and focused to one root cause.
 - Split tests when multiple error causes exist.
 - Minimize fuzz-derived repros before landing.
-- Negative tests must include expected diagnostics (`expected.err`).
+- State expected results in the format of the suite that runs the case; see [Test Fixtures and Expected Outputs](../TESTING.md#test-fixtures-and-expected-outputs). A diagnostic negative case goes to `test/ast/` and carries inline annotations such as `/* @@? 19:17 Error <message> */` (`test/ast/parser/ets/AllowSequence.ats`), which the `astchecker` validator compares with the diagnostics that es2panda prints.
+- For each behavior change, note the triggering input, the result to observe, the source of the expectation (specification, confirmed defect, or stable invariant), and the case location, and confirm that the assertion can tell the wrong behavior from the right one. A returned value cannot show a defect that leaves the value unchanged, such as a redundant generated class or a skipped second check: assert the artifact that changes, and add a runtime case when executable semantics are involved.
 - Runnable tests must use `arktest.*` assertions.
 - Positive tests must compile, verify, and execute (compile-only is for negative tests).
 - Prefer `instanceof` for runtime type checks; use `typeof` only when validating `typeof` feature semantics.
@@ -47,12 +48,4 @@ If the original bug caused a runtime exception and the exception is still reacha
 
 ## 7. Helpful Runner Command
 
-From the configured static frontend build directory, after validating variables with `docs/knowledge/Build_Environment.md`:
-
-```bash
-# Set this parameter to the absolute OpenHarmony checkout root.
-: "${OH_ROOT:?Set and validate OH_ROOT using Build_Environment.md}"
-python3 "$OH_ROOT/arkcompiler/runtime_core/static_core/tests/tests-u-runner/main.py" --force-generate --ets-cts --build-dir .
-```
-
-Common options: `--processes 6`, `--verbose short`.
+Runner suites, C++ unit tests, case selection, and pass criteria are maintained in [ets2panda/TESTING.md](../TESTING.md); start with [URunner Suites](../TESTING.md#urunner-suites). The placement and mandatory rules in this file still apply when adding cases.

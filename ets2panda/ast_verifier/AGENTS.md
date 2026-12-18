@@ -37,7 +37,12 @@ Use this file for work under `ast_verifier/` together with the repository-level 
   - `--ast-verifier:errors=...`
   - `--ast-verifier:warnings=...`
 
-## 5. References
+## 5. Build and Test
+
+- Mandatory checks for `ast_verifier/` changes: the `ast_verifier/` row in [ets2panda/AGENTS.md §7](../AGENTS.md#7-test-selection-rules).
+- Commands, case selection, and pass criteria: [C++ Unit Tests](../TESTING.md#c-unit-tests-gtests) in `ets2panda/TESTING.md`.
+
+## 6. References
 
 - Component README: `ets2panda/ast_verifier/README.md`
 - Repository policy: `AGENTS.md`

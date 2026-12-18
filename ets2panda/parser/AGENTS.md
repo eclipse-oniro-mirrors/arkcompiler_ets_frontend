@@ -75,3 +75,8 @@ parser/
 
 - **New ETS syntax**: Add parse branches in **ETSParser*.cpp**; add or reuse AST node types in `ir` if needed. Other language parse paths are out of scope.
 - **Parse context**: When extending `context/` or `program/`, keep behavior consistent with varbinder/checker; if changes are ETS-only, limit them to ETS parse entry points and context.
+
+## 10. Build and Test
+
+- Mandatory suites for `parser/` changes: the `parser/` row in [ets2panda/AGENTS.md §7](../AGENTS.md#7-test-selection-rules).
+- Commands, case selection, and pass criteria: [URunner Suites](../TESTING.md#urunner-suites) in `ets2panda/TESTING.md`.
