@@ -34,9 +34,9 @@ async () => {
 ArkTS-Sta
 
 ```typescript
-// file1.ets
+// file1.ats
 export const a = 'file1';
 
-// file2.ets
+// file2.ats
 import {a} from './file1'  // 支持静态import
 ```

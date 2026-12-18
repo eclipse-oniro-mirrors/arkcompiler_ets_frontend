@@ -42,7 +42,7 @@
 /ets2panda/driver/ ^trubachevilya ^Nojpg ^v-cherkashin ^shimenkovmikhail ^igelhaus ^Prof @luchenxu @Ascnbio @Wchlove_
 /ets2panda/driver/interop_toolkits @luchenxu @Wchlove_ @haorl @wangxinyu11
 /ets2panda/ir/ @xingshunxiang ^zhelyapovaleksey ^igelhaus ^Prof
-/ets2panda/linter/ @oatuwwutao @cy917474985 ^rosinskiyigor ^okolnovevgeny ^utkugursel
+/ets2panda/linter/ @tengtengh @anjiaqi257 @fanglou ^rosinskiyigor ^okolnovevgeny ^utkugursel
 /ets2panda/parser/ ^shimenkovmikhail ^igelhaus ^Prof ^zelentsovdmitry @xingshunxiang @anjiaqi257
 /ets2panda/scripts/*-build.sh @titova_tatiana ^igelhaus @Prof
 /ets2panda/scripts/arkui* @titova_tatiana ^igelhaus @Prof

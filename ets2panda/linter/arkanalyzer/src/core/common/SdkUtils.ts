@@ -105,7 +105,7 @@ export class SdkUtils {
     public static buildSdkImportMap(file: ArkFile): void {
         const fileName = path.basename(file.getName());
         if (fileName.startsWith('@')) {
-            this.sdkImportMap.set(fileName.replace(/\.d\.e?ts$/, ''), file);
+            this.sdkImportMap.set(fileName.replace(/\.d\.[ea]?ts$/, ''), file);
         }
     }
 

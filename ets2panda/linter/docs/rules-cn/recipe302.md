@@ -40,8 +40,7 @@ export class X {
   a = 1;
 }
 
-// file2.ets  ArkTS-Sta
-'use static'
+// file2.ats  ArkTS-Sta
 import { X } from 'file1';
 export function foo(prx: Object) {
   Object.entries(prx); // [a, 1]

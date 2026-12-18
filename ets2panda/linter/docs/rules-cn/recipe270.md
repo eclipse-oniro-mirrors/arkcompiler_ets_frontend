@@ -40,8 +40,7 @@ export function foo() {
   throw 123;
 }
 
-// file2.ets
-'use static'
+// file2.ats
 let mod = ESValue.load('./file1');
 let foo = mod.getProperty('foo');
 

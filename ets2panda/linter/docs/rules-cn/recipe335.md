@@ -34,8 +34,7 @@ import { foo } from './file1';
 // file1.js
 export let foo = { num: 0 };
 
-// file2.ets  // ArkTS-Sta
-'use static'
+// file2.ats  // ArkTS-Sta
 let mod = ESValue.load('./file1');
 let foo = mod.getProperty('foo');
 let num = foo.getProperty('num');

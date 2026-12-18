@@ -1,4 +1,4 @@
-# Copyright (c) 2025 Huawei Device Co., Ltd.
+# Copyright (c) 2025-2026 Huawei Device Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -15,11 +15,13 @@ import("//build/ohos.gni")
 
 linter_version = "1.0.0"
 npm_path = "//prebuilts/build-tools/common/nodejs/current/bin/npm"
-typescript_dir = get_label_info("//third_party/typescript:build_typescript",
-                                "target_out_dir")
+typescript_ats_dir = get_label_info("//third_party/typescript:build_typescript_ats",
+                                    "target_out_dir")
+typescript_ats_package = "${typescript_ats_dir}/ohos-typescript-ats.tgz"
 
 action("build_linter") {
   sources = [
+    rebase_path(typescript_ats_package),
     "./package.json",
     "./src/cli/CommandLineParser.ts",
     "./src/cli/ConsoleLogger.ts",
@@ -102,7 +104,10 @@ action("build_linter") {
     "./src/lib/utils/functions/isIntrinsicObjectType.ts",
   ]
   script = "build_linter.py"
-  deps = [ "../../arkguard:build_arkguard" ]
+  deps = [
+    "../../arkguard:build_arkguard",
+    "//third_party/typescript:build_typescript_ats",
+  ]
 
   args = [
     "--source-path",
@@ -112,7 +117,7 @@ action("build_linter") {
     "--npm",
     rebase_path(npm_path),
     "--typescript",
-    rebase_path("${typescript_dir}/ohos-typescript-4.9.5-r4.tgz"),
+    rebase_path(typescript_ats_package),
     "--version",
     linter_version,
   ]

@@ -1,9 +1,11 @@
 {
   "supportFileExts": [
     ".ets",
+    ".ats",
     ".ts",
     ".js",
     ".d.ets",
+    ".d.ats",
     ".d.ts"
   ],
   "enableLeadingComments": false,

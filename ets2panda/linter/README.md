@@ -22,11 +22,13 @@ Run the following command to install project dependencies:
 npm install
 ```
 
-Run the following command to install ohos-typescript:
+Run the following command to build and install the ATS variant from the `third_party_typescript` master source:
 
 ```bash
 npm run install-ohos-typescript
 ```
+
+The source path runs `npm run pack:ats` to produce `built/ohos-typescript-ats.tgz`.
 
 Run the following command to build project sources:
 

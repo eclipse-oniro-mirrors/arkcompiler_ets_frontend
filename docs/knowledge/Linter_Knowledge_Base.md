@@ -248,7 +248,7 @@ metaData.description → findRuleTagByDesc() extracts rule name from parentheses
 5. `Autofixer.ts` / `AutofixTitles.ts`: Autofix if needed
 6. `rule-config.json`: Classification for IDE filtering
 7. `docs/rules-cn` / `docs/rules-en`: Documentation
-8. `test/`: Test cases (`*.json`, `*.arkts2.json`, `*.autofix.json`, `*.migrate.json`, `*.migrate.ets`)
+8. `test/`: Test cases (`*.json`, `*.arkts2.json`, `*.autofix.json`, `*.migrate.json`, `*.migrate.ats` for ETS inputs)
 
 **HomeCheck rule (6 points)**:
 1. `homecheck/src/checker/migration/`: Implement `BaseChecker` methods
@@ -272,6 +272,7 @@ There are two different linter build modes. Do not mix their assumptions.
 - Known pipeline versions: Node.js `v14.21.1`, npm `6.14.17`
 - Before running `build_linter.py`, run `npm install` with the specified npm executable in each package layer: `arkanalyzer`, `homecheck`, then linter root
 - Pass absolute paths from the current build environment; do not copy a developer machine path into scripts or documentation
+- GN depends on `//third_party/typescript:build_typescript_ats` and passes its `ohos-typescript-ats.tgz` to `--typescript`; the Ninja linter action does not download a separate registry compiler package
 
 Example command shape:
 
@@ -296,7 +297,7 @@ python3 build_linter.py \
 **Local developer build**:
 - Follow `ets2panda/linter/README.md`
 - Does not require the pipeline Node.js/npm versions unless reproducing a pipeline-only issue
-- Run `npm install`, then `npm run install-ohos-typescript`
+- Run `npm install`, then `npm run install-ohos-typescript`; the default source path runs `npm run pack:ats` in the `third_party_typescript` master checkout
 - Run `npm run build` when build/package validation is needed
 
 ### Common Commands
@@ -315,7 +316,7 @@ python3 build_linter.py \
 
 ### Test File Conventions
 
-**Test files**: `case-name.ets` (input), `case-name.json` (default expectation), `case-name.arkts2.json` (--arkts-2), `case-name.autofix.json` (autofix), `case-name.migrate.json` (migration diagnostics), `case-name.migrate.ets` (migrated source). Results in `test/**/results/`, failures generate `.diff`.
+**Test files**: `case-name.ets` (dynamic input), `case-name.ats` (ArkTS-Sta input), `case-name.json` (default expectation), `case-name.arkts2.json` (--arkts-2), `case-name.autofix.json` (autofix), `case-name.migrate.json` (migration diagnostics), `case-name.ets.migrate.ats` (migrated ArkTS-Sta source from a dynamic ETS input). Results in `test/**/results/`, failures generate `.diff`.
 
 **Test directories**: `test/main`, `test/rules`, `test/regression` (main rules), `test/interop` (interop rules), `test/sdkwhite`, `test/sdkcommonapi` (SDK rules), `test/builtin`, `test/concurrent` (dedicated domains).
 

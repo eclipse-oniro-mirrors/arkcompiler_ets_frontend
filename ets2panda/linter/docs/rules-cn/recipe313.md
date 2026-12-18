@@ -32,7 +32,7 @@ const userQuery = new DatabaseQuery(User);
 
 ArkTS-Sta
 ```typescript
-// a.ets ArkTS-Sta API定义
+// a.ats ArkTS-Sta API定义
 export declare class User {}
 export declare function createInstence<T>(): T;
 export declare class DatabaseQuery<T> {
@@ -40,6 +40,6 @@ export declare class DatabaseQuery<T> {
 }
 
 // ArkTS-Sta应用代码
-import { createInstence, User, DatabaseQuery } from './a.ets';
+import { createInstence, User, DatabaseQuery } from './a.ats';
 const userQuery = new DatabaseQuery<User>(createInstence);
 ```

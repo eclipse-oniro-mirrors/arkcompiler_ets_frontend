@@ -25,12 +25,12 @@ const logger = Logger.getLogger(LOG_MODULE_TYPE.ARKANALYZER, 'FileUtils');
 export class FileUtils {
     public static readonly FILE_FILTER = {
         ignores: ['.git', '.preview', '.hvigor', '.idea', 'test', 'ohosTest'],
-        include: /(?<!\.d)\.(ets|ts|json5)$/,
+        include: /(?<!\.d)\.(ets|ats|ts|json5)$/,
     };
 
     public static getIndexFileName(srcPath: string): string {
         for (const fileInDir of fs.readdirSync(srcPath, { withFileTypes: true })) {
-            if (fileInDir.isFile() && /^index(\.d)?\.e?ts$/i.test(fileInDir.name)) {
+            if (fileInDir.isFile() && /^index(\.d)?\.[ea]?ts$/i.test(fileInDir.name)) {
                 return fileInDir.name;
             }
         }
@@ -86,6 +86,8 @@ export class FileUtils {
                 return Language.TYPESCRIPT;
             case '.ets':
                 return Language.ARKTS1_1;
+            case '.ats':
+                return Language.ARKTS1_2;
             case '.js':
                 return Language.JAVASCRIPT;
             default:

@@ -30,7 +30,7 @@ console.info("Main program running...");
 ArkTS-Sta
 
 ```typescript
-// main.ets
+// main.ats
 console.info("Logger initialized!");
 console.info("Main program running...");
 ```

@@ -52,7 +52,7 @@ struct CompV1 {
 ArkTS-Sta
 
 ```typescript
-// main.ets
+// main.ats
 import { Entry, Component, State, Column, ComponentV2, Param, Require, Text } from '@kit.ArkUI';
 
 class CommonClass {

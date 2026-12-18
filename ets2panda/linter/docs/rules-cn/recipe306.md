@@ -71,8 +71,7 @@ export let obj: Symbol;
 // 从ArkTS-Sta看来，这个声明为
 // export let obj: ESValue
 
-// file2.ets ArkTS-Sta
-'use static'
+// file2.ats ArkTS-Sta
 import { obj } from './file1';
 obj.setProperty('prop', ESValue.wrap(1));
 ```

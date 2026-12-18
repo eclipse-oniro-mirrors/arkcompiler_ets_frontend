@@ -41,8 +41,7 @@ export let foo2 = { bool: true };
 export let foo3 = { str: '123' };
 export let foo4 = { big: 123n };
 
-// file2.ets  // ArkTS-Sta
-'use static'
+// file2.ats  // ArkTS-Sta
 let mod = ESValue.load('./file1');
 let foo1 = mod.getProperty('foo1');
 let num = foo1.getProperty('num');

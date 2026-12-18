@@ -35,8 +35,7 @@ class foo {
   constructor(a) {}
 }
 
-// file2.ets  // ArkTS-Sta
-'use static'
+// file2.ats  // ArkTS-Sta
 let mod = ESValue.load('./file1');
 let foo = mod.getProperty('foo');
 foo.instantiate(ESValue.wrap(123));

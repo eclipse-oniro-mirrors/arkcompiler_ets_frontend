@@ -44,7 +44,6 @@ struct Index {
 ArkTS-Sta
 
 ```typescript
-'use static'
 import {
   CommonMethod,
   Color,
@@ -105,7 +104,6 @@ struct Index {
 ArkTS-Sta
 
 ```typescript
-'use static'
 import {
   Entry,
   Component, 

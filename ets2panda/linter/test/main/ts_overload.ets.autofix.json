@@ -22,8 +22,8 @@
             "problem": "TsOverload",
             "autofix": [
                 {
-                    "start": 620,
-                    "end": 663,
+                    "start": 605,
+                    "end": 648,
                     "replacementText": "",
                     "line": 16,
                     "column": 1,
@@ -43,8 +43,8 @@
             "problem": "TsOverload",
             "autofix": [
                 {
-                    "start": 674,
-                    "end": 731,
+                    "start": 658,
+                    "end": 715,
                     "replacementText": "",
                     "line": 17,
                     "column": 1,
@@ -84,8 +84,8 @@
             "problem": "TsOverload",
             "autofix": [
                 {
-                    "start": 1078,
-                    "end": 1098,
+                    "start": 1049,
+                    "end": 1069,
                     "replacementText": "",
                     "line": 30,
                     "column": 3,
@@ -105,8 +105,8 @@
             "problem": "TsOverload",
             "autofix": [
                 {
-                    "start": 1111,
-                    "end": 1140,
+                    "start": 1081,
+                    "end": 1110,
                     "replacementText": "",
                     "line": 31,
                     "column": 3,
@@ -136,8 +136,8 @@
             "problem": "RegularExpressionLiteral",
             "autofix": [
                 {
-                    "start": 1200,
-                    "end": 1206,
+                    "start": 1168,
+                    "end": 1174,
                     "replacementText": "new RegExp(\"body\")",
                     "line": 33,
                     "column": 5,
@@ -157,8 +157,8 @@
             "problem": "TsOverload",
             "autofix": [
                 {
-                    "start": 1217,
-                    "end": 1235,
+                    "start": 1182,
+                    "end": 1200,
                     "replacementText": "",
                     "line": 36,
                     "column": 3,
@@ -178,8 +178,8 @@
             "problem": "TsOverload",
             "autofix": [
                 {
-                    "start": 1248,
-                    "end": 1275,
+                    "start": 1212,
+                    "end": 1239,
                     "replacementText": "",
                     "line": 37,
                     "column": 3,
@@ -209,8 +209,8 @@
             "problem": "RegularExpressionLiteral",
             "autofix": [
                 {
-                    "start": 1333,
-                    "end": 1339,
+                    "start": 1295,
+                    "end": 1301,
                     "replacementText": "new RegExp(\"body\")",
                     "line": 39,
                     "column": 5,
@@ -224,19 +224,19 @@
         },
         {
             "line": 44,
-            "column": 3,
+            "column": 1,
             "endLine": 44,
-            "endColumn": 23,
+            "endColumn": 21,
             "problem": "TsOverload",
             "autofix": [
                 {
-                    "start": 1380,
-                    "end": 1400,
+                    "start": 1335,
+                    "end": 1355,
                     "replacementText": "",
                     "line": 44,
-                    "column": 3,
+                    "column": 1,
                     "endLine": 44,
-                    "endColumn": 23
+                    "endColumn": 21
                 }
             ],
             "suggest": "",
@@ -245,19 +245,19 @@
         },
         {
             "line": 45,
-            "column": 3,
+            "column": 1,
             "endLine": 45,
-            "endColumn": 32,
+            "endColumn": 30,
             "problem": "TsOverload",
             "autofix": [
                 {
-                    "start": 1404,
-                    "end": 1433,
+                    "start": 1356,
+                    "end": 1385,
                     "replacementText": "",
                     "line": 45,
-                    "column": 3,
+                    "column": 1,
                     "endLine": 45,
-                    "endColumn": 32
+                    "endColumn": 30
                 }
             ],
             "suggest": "",
@@ -282,8 +282,8 @@
             "problem": "RegularExpressionLiteral",
             "autofix": [
                 {
-                    "start": 1475,
-                    "end": 1481,
+                    "start": 1425,
+                    "end": 1431,
                     "replacementText": "new RegExp(\"body\")",
                     "line": 47,
                     "column": 5,
@@ -303,8 +303,8 @@
             "problem": "TsOverload",
             "autofix": [
                 {
-                    "start": 1492,
-                    "end": 1526,
+                    "start": 1439,
+                    "end": 1473,
                     "replacementText": "",
                     "line": 50,
                     "column": 3,
@@ -324,8 +324,8 @@
             "problem": "TsOverload",
             "autofix": [
                 {
-                    "start": 1541,
-                    "end": 1572,
+                    "start": 1486,
+                    "end": 1517,
                     "replacementText": "",
                     "line": 52,
                     "column": 3,
@@ -375,8 +375,8 @@
             "problem": "TsOverload",
             "autofix": [
                 {
-                    "start": 1873,
-                    "end": 1894,
+                    "start": 1793,
+                    "end": 1814,
                     "replacementText": "",
                     "line": 77,
                     "column": 3,
@@ -406,8 +406,8 @@
             "problem": "TsOverload",
             "autofix": [
                 {
-                    "start": 1992,
-                    "end": 2013,
+                    "start": 1902,
+                    "end": 1923,
                     "replacementText": "",
                     "line": 87,
                     "column": 3,
@@ -427,8 +427,8 @@
             "problem": "TsOverload",
             "autofix": [
                 {
-                    "start": 2622,
-                    "end": 2645,
+                    "start": 2512,
+                    "end": 2535,
                     "replacementText": "",
                     "line": 107,
                     "column": 1,
@@ -448,8 +448,8 @@
             "problem": "TsOverload",
             "autofix": [
                 {
-                    "start": 2656,
-                    "end": 2688,
+                    "start": 2545,
+                    "end": 2577,
                     "replacementText": "",
                     "line": 108,
                     "column": 1,
@@ -479,8 +479,8 @@
             "problem": "TsOverload",
             "autofix": [
                 {
-                    "start": 2818,
-                    "end": 2831,
+                    "start": 2702,
+                    "end": 2715,
                     "replacementText": "",
                     "line": 113,
                     "column": 3,
@@ -500,8 +500,8 @@
             "problem": "TsOverload",
             "autofix": [
                 {
-                    "start": 2844,
-                    "end": 2866,
+                    "start": 2727,
+                    "end": 2749,
                     "replacementText": "",
                     "line": 114,
                     "column": 3,
@@ -521,9 +521,9 @@
             "problem": "UIInterfaceImport",
             "autofix": [
                 {
-                    "start": 616,
-                    "end": 616,
-                    "replacementText": "\r\n\r\nimport { Component } from '@kit.ArkUI';",
+                    "start": 603,
+                    "end": 603,
+                    "replacementText": "\n\nimport { Component } from '@kit.ArkUI';",
                     "line": 64,
                     "column": 2,
                     "endLine": 64,

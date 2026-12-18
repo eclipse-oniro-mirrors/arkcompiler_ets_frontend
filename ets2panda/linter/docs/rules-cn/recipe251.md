@@ -39,7 +39,6 @@ struct Index {
 ArkTS-Sta
 
 ```typescript
-'use static'
 import {
   Entry,
   ComponentV2,
@@ -119,7 +118,6 @@ struct Star {
 ArkTS-Sta
 
 ```typescript
-'use static'
 import {
   Entry,
   ComponentV2,

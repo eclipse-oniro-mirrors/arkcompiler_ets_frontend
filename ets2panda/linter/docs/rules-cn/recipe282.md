@@ -48,7 +48,6 @@ struct ChildComponent {
 ArkTS-Sta
 
 ```typescript
-'use static'
 import {
   Observed,
   Entry,

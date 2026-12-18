@@ -46,8 +46,7 @@ class X {
   }
 }
 
-// file2.ets  ArkTS-Sta
-'use static'
+// file2.ats  ArkTS-Sta
 import { X } from './file1';
 export function foo(prx: Object) {
   Reflect.get(prx, 'a'); // 编译报错

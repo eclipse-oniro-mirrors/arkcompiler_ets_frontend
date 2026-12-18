@@ -76,7 +76,7 @@ function buildScene(projectConfig: ProjectConfig): Scene | null {
     try {
         // 构建SceneConfig
         const config: SceneConfig = new SceneConfig();
-        const fileList = FileUtils.getAllFiles(projectConfig.projectPath, ['.ts', '.ets']);
+        const fileList = FileUtils.getAllFiles(projectConfig.projectPath, ['.ts', '.ets', '.ats']);
         config.buildFromProjectFiles(projectConfig.projectName, projectConfig.projectPath, fileList, FileUtils.genSdks(projectConfig));
         logger.info('Build sceneConfig completed.');
         // 构建Scene

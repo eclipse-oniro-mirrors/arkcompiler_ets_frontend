@@ -33,8 +33,7 @@ if (foo.isGood) {}
 // file1.js
 export let foo = { isGood: true };
 
-// file2.ets
-'use static'
+// file2.ats
 let mod = ESValue.load('./file1');
 let foo = mod.getProperty('foo');
 

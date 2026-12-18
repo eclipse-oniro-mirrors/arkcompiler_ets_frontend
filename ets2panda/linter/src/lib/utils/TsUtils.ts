@@ -45,7 +45,7 @@ import type { LinterOptions } from '../LinterOptions';
 import { ETS } from './consts/TsSuffix';
 import { STRINGLITERAL_NUMBER, STRINGLITERAL_NUMBER_ARRAY } from './consts/StringLiteral';
 import { ETS_MODULE, PATH_SEPARATOR, VALID_OHM_COMPONENTS_MODULE_PATH } from './consts/OhmUrl';
-import { EXTNAME_ETS, EXTNAME_JS, EXTNAME_D_ETS } from './consts/ExtensionName';
+import { EXTNAME_ETS, EXTNAME_ATS, EXTNAME_JS, EXTNAME_D_ETS, EXTNAME_D_ATS } from './consts/ExtensionName';
 import { CONCAT_ARRAY, STRING_ERROR_LITERAL } from './consts/Literals';
 import { INT_MIN, INT_MAX, LARGE_NUMBER_MIN, LARGE_NUMBER_MAX } from './consts/NumericalConstants';
 import { IGNORE_TYPE_LIST } from './consts/TypesToBeIgnored';
@@ -1788,8 +1788,9 @@ export class TsUtils {
           return path.basename(fileName) === ignore;
         });
       const isEts = ext === '.ets';
+      const isAts = ext === '.ats';
       const isTs = ext === '.ts' && !srcFile.isDeclarationFile;
-      const isStatic = (isEts || isTs && this.options.checkTsAsSource) && !isThirdPartyCode;
+      const isStatic = (isEts || isAts || isTs && this.options.checkTsAsSource) && !isThirdPartyCode;
       const isStdLib = STANDARD_LIBRARIES.includes(path.basename(fileName).toLowerCase());
 
       /*
@@ -3757,7 +3758,10 @@ export class TsUtils {
     if (!sourceFile?.fileName) {
       return false;
     }
-    if (sourceFile.fileName.endsWith(EXTNAME_D_ETS)) {
+    if (sourceFile.fileName.endsWith(EXTNAME_D_ETS) || sourceFile.fileName.endsWith(EXTNAME_D_ATS)) {
+      return true;
+    }
+    if (sourceFile.fileName.endsWith(EXTNAME_ATS)) {
       return true;
     }
     return !!this.options.inputFiles?.includes(path.normalize(sourceFile.fileName));

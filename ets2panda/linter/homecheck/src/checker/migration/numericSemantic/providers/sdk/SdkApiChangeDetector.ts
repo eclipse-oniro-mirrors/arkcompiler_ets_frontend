@@ -96,7 +96,7 @@ export class SdkApiChangeDetector {
             return null;
         }
         const ets1SdkFileSig = fieldRef.getFieldSignature().getDeclaringSignature().getDeclaringFileSignature();
-        const ets2SdkFileSig = new FileSignature(ets1SdkFileSig.getProjectName(), ets1SdkFileSig.getFileName().replace('.d.ts', '.d.ets'));
+        const ets2SdkFileSig = new FileSignature(ets1SdkFileSig.getProjectName(), ets1SdkFileSig.getFileName().replace('.d.ts', '.d.ats'));
         const ets2SdkFileSigBak = new FileSignature(ets1SdkFileSig.getProjectName(), ets1SdkFileSig.getFileName());
         const ets2SdkFile = this.options.ets2SdkScene?.getFile(ets2SdkFileSig) ?? this.options.ets2SdkScene?.getFile(ets2SdkFileSigBak);
         if (!ets2SdkFile) {
@@ -128,7 +128,7 @@ export class SdkApiChangeDetector {
         }
 
         const ets1SdkFileSig = ets1SDK.getDeclaringArkFile().getFileSignature();
-        const ets2SdkFileSig = new FileSignature(ets1SdkFileSig.getProjectName(), ets1SdkFileSig.getFileName().replace('.d.ts', '.d.ets'));
+        const ets2SdkFileSig = new FileSignature(ets1SdkFileSig.getProjectName(), ets1SdkFileSig.getFileName().replace('.d.ts', '.d.ats'));
         const ets2SdkFileSigBak = new FileSignature(ets1SdkFileSig.getProjectName(), ets1SdkFileSig.getFileName());
         const ets2SdkFile = this.options.ets2SdkScene?.getFile(ets2SdkFileSig) ?? this.options.ets2SdkScene?.getFile(ets2SdkFileSigBak);
         if (!ets2SdkFile) {

@@ -34,8 +34,8 @@ export class BuiltinDeclarationFileResolver {
         const files: string[] = [];
         for (const dir of dirs) {
             files.push(...this.getFilesWithExtension(dir, '.d.ts'));
-            files.push(...this.getFilesWithExtension(dir, '.d.ets'));
-            files.push(...this.getFilesWithExtension(dir, '.ets'));
+            files.push(...this.getFilesWithExtension(dir, '.d.ats'));
+            files.push(...this.getFilesWithExtension(dir, '.ats'));
         }
         return [...new Set(files)];
     }

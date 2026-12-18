@@ -36,8 +36,7 @@ async function bar() {
 async function foo(){}
 export let p = foo()
 
-// file2.ets  // ArkTS-Sta
-'use static'
+// file2.ats  // ArkTS-Sta
 let mod = ESValue.load('./file1')
 let p = mod.getProperty('p')
 

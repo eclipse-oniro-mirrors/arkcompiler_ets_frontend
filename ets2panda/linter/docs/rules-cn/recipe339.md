@@ -33,8 +33,7 @@ arr[3] = 4;
 // file1.js
 export let foo = [1, 2, 3];
 
-// file2.ets  // ArkTS-Sta
-'use static'
+// file2.ats  // ArkTS-Sta
 let mod = ESValue.load('./file1');
 let foo = mod.getProperty('foo');
 let arr = foo.getProperty('arr');

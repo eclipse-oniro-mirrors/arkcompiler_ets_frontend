@@ -47,7 +47,6 @@ struct Index {
 ArkTS-Sta
 
 ```typescript
-'use static'
 import {
   AnimatableExtend,
   TextAttribute,

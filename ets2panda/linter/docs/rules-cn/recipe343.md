@@ -34,8 +34,7 @@ foo instanceof Foo;
 export class Foo {}
 export let foo = new Foo();
 
-// file2.ets  // ArkTS-Sta
-'use static'
+// file2.ats  // ArkTS-Sta
 let mod = ESValue.load('./file1');
 let Foo = mod.getProperty('Foo');
 let foo = mod.getProperty('foo');

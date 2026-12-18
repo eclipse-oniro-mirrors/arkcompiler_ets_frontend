@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -188,11 +188,14 @@ function getTypescript(detectedOS) {
         exit(1)
     }
 
-    const npm_typescript_package = shell.exec('npm pack').stdout.trim()
+    shell.exec('npm install --legacy-peer-deps', { fatal: true })
+    shell.exec('npm run pack:ats', { fatal: true })
+
+    const typescriptPackagePath = path.join(typescript_dir, 'built', 'ohos-typescript-ats.tgz')
 
     shell.cd(arkanalyzer)
     const arkanalyzerBackFile = backupPackageJson(arkanalyzer)
-    shell.exec(`npm install ${typescript_dir}/${npm_typescript_package}`)
+    shell.exec(`npm install ${JSON.stringify(typescriptPackagePath)}`)
     const arkanalyzer_source_dir = arkanalyzer + '/node_modules/ohos-typescript/lib'
     const arkanalyzer_target_dir = arkanalyzer + '/builtIn/typescript/api/@internal'
     copyTypescriptLibFilesForTarget(arkanalyzer_source_dir, arkanalyzer_target_dir, targetESVersion)
@@ -205,7 +208,7 @@ function getTypescript(detectedOS) {
     const homecheckBackFile = backupPackageJson(homecheck)
 
     shell.exec(`npm install ${arkanalyzer}/${npm_arkanalyzer_package}`)
-    shell.exec(`npm install --no-save ${typescript_dir}/${npm_typescript_package}`)
+    shell.exec(`npm install --no-save ${JSON.stringify(typescriptPackagePath)}`)
     const homecheck_source_dir = homecheck + '/node_modules/ohos-typescript/lib'
     const homecheck_target_dir = homecheck + '/resources/internalSdk/@internal'
     copyTypescriptLibFilesForTarget(homecheck_source_dir, homecheck_target_dir, targetESVersion)
@@ -215,7 +218,7 @@ function getTypescript(detectedOS) {
     shell.rm('-rf', 'lib', 'resources/internalSdk')
 
     shell.cd(linter)
-    shell.exec(`npm install --no-save ${typescript_dir}/${npm_typescript_package}  ${homecheck}/${npm_homecheck_package}`)
+    shell.exec(`npm install --no-save ${JSON.stringify(typescriptPackagePath)} ${homecheck}/${npm_homecheck_package}`)
 
     const node_modules = linter + '/node_modules'
 
@@ -224,8 +227,8 @@ function getTypescript(detectedOS) {
     const targetDir = path.join('node_modules', 'typescript')
     fs.mkdirSync(targetDir, { recursive: true })
 
-    shell.exec(`tar -xzf "${typescript_dir}/${npm_typescript_package}" -C "${targetDir}" --strip-components 1`)
-    shell.rm(`${typescript_dir}/${npm_typescript_package}`)
+    shell.exec(`tar -xzf ${JSON.stringify(typescriptPackagePath)} -C "${targetDir}" --strip-components 1`)
+    shell.rm(typescriptPackagePath)
     shell.rm(`${arkanalyzer}/${npm_arkanalyzer_package}`)
     shell.rm(`${homecheck}/${npm_homecheck_package}`)
 }

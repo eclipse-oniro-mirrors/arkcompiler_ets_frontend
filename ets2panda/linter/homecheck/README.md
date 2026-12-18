@@ -97,6 +97,7 @@ sdksThirdParty：sdk三方库，name：库名称，path:库路径，moduleName�
 {
   "files": [
     "**/*.ets",
+    "**/*.ats",
     "**/*.ts"
   ],
   "ignore": [

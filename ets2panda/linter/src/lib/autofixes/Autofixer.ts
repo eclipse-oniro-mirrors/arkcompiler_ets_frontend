@@ -44,7 +44,6 @@ import {
   NEW_PROP_DECORATOR_SUFFIX,
   VIRTUAL_SCROLL_IDENTIFIER,
   DISABLE_VIRTUAL_SCROLL_IDENTIFIER,
-  USE_STATIC_STATEMENT,
   UI_CONTEXT,
   RESOLVE_UI_CONTEXT,
   GET_CONTEXT,
@@ -3801,16 +3800,10 @@ export class Autofixer {
       annotationEndPos = leadingComments[leadingComments.length - 1].end;
       annotationEndLine = file.getLineAndCharacterOfPosition(annotationEndPos).line;
     }
-    const stmt = file?.statements[0];
-    const isUseStaticAtStart = stmt ? Autofixer.checkUseStaticAtStart(stmt) : false;
-    annotationEndLine = isUseStaticAtStart ? file.getLineAndCharacterOfPosition(stmt.end).line : annotationEndLine;
-    annotationEndPos = isUseStaticAtStart ? stmt.end : annotationEndPos;
     if (annotationEndPos !== 0) {
-      text = this.getNewLine() + (isUseStaticAtStart ? '' : this.getNewLine()) + text;
+      text = this.getNewLine() + this.getNewLine() + text;
     }
-    const codeStartLine = isUseStaticAtStart ?
-      annotationEndLine + 1 :
-      file.getLineAndCharacterOfPosition(file.getStart()).line;
+    const codeStartLine = file.getLineAndCharacterOfPosition(file.getStart()).line;
     for (let i = 2; i > codeStartLine - annotationEndLine; i--) {
       text = text + this.getNewLine();
     }
@@ -3833,12 +3826,6 @@ export class Autofixer {
       }
       return `{${importList}}`;
     });
-  }
-
-  private static checkUseStaticAtStart(stmt: ts.Statement): boolean {
-    return stmt.getText().trim().
-      replace(/^'|'$/g, '').
-      endsWith(USE_STATIC_STATEMENT);
   }
 
   fixStylesDecoratorGlobal(

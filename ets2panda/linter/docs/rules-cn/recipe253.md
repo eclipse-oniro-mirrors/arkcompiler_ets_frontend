@@ -56,7 +56,6 @@ struct MyCounter {
 ArkTS-Sta
 
 ```typescript
-'use static'
 import {
   Entry,
   Component,
