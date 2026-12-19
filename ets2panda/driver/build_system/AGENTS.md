@@ -12,6 +12,8 @@ Architecture, pipeline, worker communication, and plugin hooks are documented on
 
 ## 1. Commands
 
+Mandatory gates for this package: `npm run ut_test` and the e2e line (`npm run build` → `source ./env.sh && npm run actual_test` → `git checkout -- test/e2e`). Everything else below — including `plugin_test` — is on-demand and not part of the gate. Test execution guide (working directories, prerequisites, traps, verified baselines): [TESTING.md](TESTING.md).
+
 ```bash
 npm install            # once; pulls in @es2panda/bindings via file:../../bindings
 npm run build          # clean + tsc -> dist/ (tsconfig: strict, rootDir src, outDir dist)
@@ -20,7 +22,7 @@ npm run build_debug    # same, with source maps
 npm run ut_test                    # jest test/ut (ts-jest; no prior build needed)
 npx jest test/ut/loggerTest        # single suite (path must be inside the jest.config.js whitelist)
 npx jest test/ut/loggerTest -t "<case name>"   # single test case
-npm run plugin_test                # test/plugin (KitImportTransformer, @kit import transform)
+npm run plugin_test                # test/plugin (KitImportTransformer, @kit import transform) — on-demand, NOT part of the mandatory gate
 
 npm run demo_entry1_2:gen_abc      # single e2e demo: node ./dist/entry.js test/e2e/demo_entry1_2/build_config.json
 npm run actual_test                # full e2e aggregate (~40 demos); needs mock_sdk setup + env vars, see "E2E tests"
@@ -32,8 +34,8 @@ E2E always requires `npm run build` first (demo scripts invoke `node ./dist/entr
 
 ## 2. Jest traps
 
-- `jest.config.js` `testMatch` is a **whitelist** of 11 directories under `test/ut`. `ut_test` runs only those 21 suites; anything else under `test/ut` is **silently skipped** — `npx jest test/ut/initTest` fails with `No tests found` for non-whitelisted paths.
-- Currently outside the whitelist (8 files): `build_framework_modeTest`, `compile_WorkerTest`, `declgen_workerTest`, `initTest`, `plugins_driverTest`, `process_build_configTest`, `utilsTest`, `safeRealpath.test.ts`. `npm run build_system_Utest` overrides `testMatch` to run all 27; 7 of these currently fail (stale tests — e.g. `init_koala_modules.test.ts` no longer compiles against the current `BuildConfig`).
+- `jest.config.js` `testMatch` is a **whitelist** of 11 directories under `test/ut`. `ut_test` runs only those 22 suites; anything else under `test/ut` is **silently skipped** — `npx jest test/ut/initTest` fails with `No tests found` for non-whitelisted paths. The whitelist is the authoritative scope of the mandatory `ut_test` gate (maintainer decision); other directories under `test/ut` are intentionally excluded.
+- Currently outside the whitelist (10 files): `build_framework_modeTest`, `compile_WorkerTest`, `declgen_workerTest`, `initTest`, `obfuscationTest` (2 files, added with `src/obfuscation/` ATS support, kept outside per maintainer decision), `plugins_driverTest`, `process_build_configTest`, `utilsTest`, `safeRealpath.test.ts`. `npm run build_system_Utest` overrides `testMatch` to run all 32; 7 of these currently fail (stale tests — e.g. `init_koala_modules.test.ts` no longer compiles against the current `BuildConfig`).
 - A new test directory under `test/ut` must be added to `jest.config.js` `testMatch`, otherwise it never runs.
 - Coverage is always on (`collectCoverage: true`); reports are written to `dist/coverage`.
 - `tsconfig.json` includes only `src/` — test files are compiled by ts-jest, not by `npm run build`.
@@ -46,15 +48,10 @@ CI builds the toolchain in the "typescript driver build" job, assembles `build-t
 
 ```bash
 # 0. Notation: STATIC_ROOT=<workspace>/arkcompiler/runtime_core/static_core, DRIVER=this package
-# 1. CMake-build the toolchain (an existing build dir works; this is incremental)
-cmake $STATIC_ROOT -GNinja -DCMAKE_BUILD_TYPE=Debug \
-  -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain/host_clang_14.cmake -B <build_dir>
-ninja -C <build_dir> ark_link public dependency_analyzer etsstdlib
-#    produces: bin/{es2panda,dependency_analyzer,arktsconfig.json}, lib/ (incl. lib/bindings/public.node),
-#    plugins/ets/etsstdlib.abc
-# Notes: bindings are enabled unconditionally on Linux (tools/es2panda/CMakeLists.txt:
-# PANDA_TARGET_LINUX); the CI flag -DPANDA_TS_BINDINGS=ON is ignored by this tree (harmless).
-# bin/arktsconfig.json embeds build-dir-relative paths, so the CI arktsconfig patch step is not needed.
+# 1. Build the C++ toolchain into <build_dir>: see docs/knowledge/Build_Environment.md §5
+#    (shared configure recipe, target set, produced artifacts, and freshness rules —
+#    linked by every static-toolchain consumer instead of duplicated here).
+#    Needed targets: ark_link public dependency_analyzer etsstdlib.
 
 # 2. Assemble build-tools/ (mirrors ts_driver_build.sh)
 mkdir -p $DRIVER/build-tools/bindings $DRIVER/build-tools/ets2panda
@@ -93,7 +90,7 @@ for f in bin/es2panda bin/dependency_analyzer lib/etsstdlib.abc lib/bindings/pub
 Rules and traps:
 
 - Layer 1 is the upstream of layer 4: a C++ change makes both stale (rebuild, then re-copy). Layers 2-3 are independent.
-- `Re-checking globbed directories` / `Re-running CMake` in the ninja dry-run is routine glob re-checking, NOT a staleness signal; only actual `Compiling`/`Linking` steps count.
+- Dry-run staleness semantics (shared): `Re-checking globbed directories` is routine and never a signal; but if the dry-run schedules `Re-running CMake`, the plan is truncated at that step and "no compile steps" is NOT freshness evidence — run the real build. See `docs/knowledge/Build_Environment.md` §5.
 - Layer 2 `npm run build` is always full (clean + tsc, no `.tsbuildinfo`), so mtime comparison is the only cheap way to decide whether it is worth running.
 - Cross-check with git: `git -C <runtime_core> status --porcelain -- static_core` and `git -C <ets_frontend> status --porcelain -- ets2panda/driver/build_system/src ets2panda/bindings` — clean tracked files mean no source drift since the last build.
 - If all four layers are fresh, e2e needs no rebuild: `source ./env.sh && npm run actual_test` directly.
@@ -125,8 +122,9 @@ The jest gate resolves `TEST` to an npm script, executes it, then checks artifac
 
 - `npm run build_system_Etest` hardcodes `TEST=demo_entry1.2_hsp1.1:gen_abc` inline, so an outer `TEST=` is overridden. That demo fails on its own (`F0028: Cannot resolve 'hsp'`, needs declgen decls for the 1.1 hsp) and is excluded from the `actual_test` aggregate — do not use it as a health check. Use the direct `npx jest` form.
 - `actual_test:incremental_build` = `IncrementCompileTest1/2/3`, which `sed`-mutate fixture sources (`IncrementDemo`, `IncrementDynamicDemo`) and never restore them (no `git checkout` anywhere in `package.json`; CI survives via fresh checkout). Run `git checkout -- test/e2e` after every `actual_test`, or the mutation accumulates (`(modified) (modified)`).
+- Upgrading the `dependency_analyzer` binary does NOT heal a stale `test/e2e/IncrementDynamicDemo/dist/cache/dep_analyzer/dependency.json`: when nothing changed since the last run, the first build skips the full dependency analysis, so a graph written by an older binary persists and `IncrementCompileTest3` fails at the `dependencies.dynhar` assertion (`dynhar2` edge missing). The incremental merge cannot reconstruct the edge (its input covers only the modified file). Recovery: `rm -rf test/e2e/IncrementDynamicDemo/dist` and re-run. CI is unaffected (fresh checkout). After pulling `ets_frontend`/`runtime_core` changes, run the §3.2 layer-1/4 staleness check before e2e.
 - `public.node` is a hard runtime dependency of every build: `Ets2panda` constructor -> `initKoalaModules` -> `@es2panda/bindings` -> native module. An empty `lib/bindings/` (target never built) fails at instance creation, so the `public` ninja target is mandatory, not optional.
-- `actual_test:obfuscation_config_test` additionally needs koala UI plugins under `test/mock_sdk/ets/static/build-tools/ui-plugins/` plus `libarktsPath` (OpenHarmony repo: `developtools/ace_ets2bundle/ets1.2/libarkts`, see `src/init/init_koala_modules.ts`); the build-tools setup above does not provide them.
+- `actual_test:obfuscation_config_test` needs no extra koala artifacts by default: its build config has no `plugins` key, so `initKoalaModules` takes the bundled `src/util/koala_wrapper` mock (verified locally: passes with the standard build-tools setup + `env.sh`, 2026-12-14, exit 0). Real koala pieces are required only when a build config defines `plugins` (libarkts resolved from `KOALA_WRAPPER_PATH` or `<buildSdkPath>/build-tools/libarkts/lib/libarkts.js`) or when `USE_KOALA_UI_PLUGIN`/`USE_KOALA_MEMO_PLUGIN` are exported (plugin entries under `<buildSdkPath>/build-tools/ui2abc/{ui,memo}-plugin/lib/`, see `src/init/init_koala_modules.ts`).
 - Source `build_config.json` files use `${...}` placeholders, not absolute paths (only generated outputs under `test/e2e/*/dist/cache/` contain absolute paths) — no `sed` needed. The README "How to Run" alternatives (per-dir soft links for `lib`/`bin`, or `pandaSdkPath`/`pandaStdlibPath` in the config) are older methods.
 - `ut_test` does not need any of this (jest whitelist under `test/ut`); only e2e paths depend on mock_sdk and the env vars.
 

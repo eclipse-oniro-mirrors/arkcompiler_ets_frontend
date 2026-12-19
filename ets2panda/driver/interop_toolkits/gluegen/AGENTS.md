@@ -12,6 +12,8 @@ Sibling of `declgen` / `common` / `dependency-resolver` in `interop_toolkits`. P
 
 ## 1. Commands — TypeScript wrapper
 
+Mandatory gates for this package: `npm test` below plus the native `gluegen_unit_tests` / `gluegen_e2e_tests` ninja targets (§2); `lint` and `format:check` are on-demand. Test execution guide: [TESTING.md](TESTING.md).
+
 ```bash
 npm install                          # required first: node_modules is absent in a fresh checkout
 npm run build                        # clean + tsc -> dist/

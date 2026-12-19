@@ -6,7 +6,7 @@ Before planning or editing, read `docs/knowledge/ets2panda/Driver_Knowledge_Base
 
 **Name**: driver
 **Purpose**: Orchestrates ArkTS/ETS compilation pipeline: build configuration, dependency analysis, compilation execution, and output linking. Bridges the compiler (ets2panda) with build systems (hvigor).
-**Primary Language**: TypeScript (build_system) + C++ (dependency_analyzer)
+**Primary Language**: TypeScript (build_system, interop_toolkits) + C++ (dependency_analyzer)
 
 ## 1. Directory Structure
 
@@ -48,6 +48,14 @@ driver/
 │   ├── package.json
 │   ├── tsconfig.json
 │   └── eslint.config.mjs
+├── interop_toolkits/                # Cross-language interop toolchain (TS packages, each with its own AGENTS.md)
+│   ├── common/                      # Shared toolkit library (file indexing, arktsconfig, diagnostics, pipeline infra)
+│   ├── declgen/                     # Interop declaration generator (.d.ets across the ArkTS-Sta/Dyn boundary)
+│   ├── dependency-resolver/         # Static + dynamic dependency resolution
+│   ├── gluegen/                     # Glue code generation (TS wrapper + native side)
+│   ├── ci-build/                    # GN-route packaging scripts
+│   ├── workspace.gni                # GN workspace assembly
+│   └── BUILD.gn
 └── dependency_analyzer/              # C++ dependency analysis tool
     ├── dep_analyzer.h
     ├── dep_analyzer.cpp
@@ -55,6 +63,8 @@ driver/
     ├── CMakeLists.txt
     └── BUILD.gn
 ```
+
+For any path under `interop_toolkits/`, route to the closest package `AGENTS.md` first — package-level commands, test gates, and traps differ from `build_system/` (for example, the declgen gate is `npm test` = ut + dynamic + static, not `ut_test`/`actual_test`; the gluegen gates are `npm test` plus the native `ninja gluegen_unit_tests` / `ninja gluegen_e2e_tests` targets). The shared C++ toolchain build recipe and freshness rules live in `docs/knowledge/Build_Environment.md` §5; module test guides link to it instead of duplicating.
 
 ## 2. Build Commands
 

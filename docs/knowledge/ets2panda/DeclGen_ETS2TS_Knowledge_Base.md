@@ -78,6 +78,7 @@ IsolatedDeclgenChecker::Check()
 - Output file path / parameter configuration issues → check `DeclgenOptions` and `declgenV1OutPath`/`declgenV2OutPath` passed by `build_system`
 - Upstream AST issues (parse errors, checker not completed) → `docs/knowledge/ets2panda/Static_Frontend_Knowledge_Base.md`
 - declgen trigger logic on the `build_system` side → `docs/knowledge/ets2panda/Driver_Knowledge_Base.md`
+- TS interop declgen (the TypeScript orchestration package, distinct from this C++ generator) → `ets2panda/driver/interop_toolkits/declgen/AGENTS.md` (its mandatory gate is `npm test` = ut + dynamic + static)
 
 ## Expert Tips
 
@@ -97,7 +98,8 @@ IsolatedDeclgenChecker::Check()
 
 - Run CLI tool standalone: `declgen_ets2ts --output-dets=out.d.ets --output-ets=out.ets input.ets`
 - Invocation via `build_system`: set `enableDeclgenEts2Ts: true` and configure `declgenV1OutPath`, then trigger through the build system
-- Related tests: declgen-related test cases under `ets2panda/test/` (including `.d.ets` and `.ets` expected output comparisons)
+- Test gates: `ninja -C <build_dir> declgen-ets2ts-plugin-test declgen-ets-test_namecache` (never the legacy `declgen-ets-test`); full suites, prerequisites, and freshness checks: `ets2panda/declgen_ets2ts/AGENTS.md` §4
+- TS orchestration gate: the TS driver layer (`driver/interop_toolkits/declgen/src/static/`) that orchestrates this generator is covered by `npm run test:static:ut` in `ets2panda/driver/interop_toolkits/declgen/` (pure TS, separate npm CI)
 - Diagnostic definitions: `declgen_ets2ts_error.yaml`, `declgen_ets2ts_warning.yaml`, and `isolated_declgen.yaml` (current definitions are authoritative)
 
 ## Debugging Methods
@@ -120,4 +122,5 @@ IsolatedDeclgenChecker::Check()
 - `docs/knowledge/ets2panda/Static_Frontend_Knowledge_Base.md` -- upstream parser/checker/lowering pipeline context
 - `docs/knowledge/ets2panda/Driver_Knowledge_Base.md` -- build-system trigger path for declgen
 - `ets2panda/declgen_ets2ts/AGENTS.md` -- directory-level architecture overview and constraints
+- `ets2panda/driver/interop_toolkits/declgen/AGENTS.md` -- TS interop declgen package that orchestrates this generator via `@es2panda/bindings` (commands, tests, sibling rebuild rules)
 - `ets2panda/docs/lowering-phases.md` -- compiler pipeline phase overview

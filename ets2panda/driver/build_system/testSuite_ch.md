@@ -1,5 +1,7 @@
 # ArkTS1.2 build system test suite
 
+> **状态：历史文档。** 下文的脚本名、`jest.config.js` 配置片段与 testHook 路径是最初引入 Jest 时的形态，与本包当前配置不符（例如 `build_system_Etest` 已不建议使用）。当前权威命令与陷阱见 [AGENTS.md](AGENTS.md) 第 1–3 节；`ut_test` 的必跑范围以 `jest.config.js` 白名单为准。
+
 本测试套件基于 [Jest](https://jestjs.io/) 编写，用于测试 build_system 的功能。
 自动化测试套件可通过命令行调用，展示测试结果（包括通过/失败的测试数量、编译时间、字节码大小、峰值内存，增量编译识别），并显示失败测试的详细信息。
 

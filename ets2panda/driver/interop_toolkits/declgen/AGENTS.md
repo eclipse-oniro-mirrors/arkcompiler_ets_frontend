@@ -8,9 +8,11 @@ Before planning or editing, read `docs/knowledge/ets2panda/Driver_Knowledge_Base
 **Purpose**: Generates interop declaration files (`.d.ets`) across the ArkTS-Sta / ArkTS-Dyn language boundary. Invoked by hvigor during project builds (programmatic entry only); also usable as a standalone dynamic-side CLI. Part of `interop_toolkits` (siblings: `common`, `dependency-resolver`, `gluegen`).
 **Primary Language**: TypeScript. Node.js 18+ required.
 
-This is **not** `ets2panda/declgen_ets2ts` (the C++ `.d.ets` generator). Parent guides: `../../AGENTS.md` (driver module) and the repo-root `AGENTS.md`.
+This is **not** `ets2panda/declgen_ets2ts` (the C++ `.d.ets` generator): that engine sits behind this package's static pipeline via `@es2panda/bindings`. `test:static:ut` here covers only the TS orchestration layer; changes on the C++ side run the `ets2panda/declgen_ets2ts/AGENTS.md` §4 gates (`ninja declgen-ets2ts-plugin-test` + `declgen-ets-test_namecache`). Parent guides: `../../AGENTS.md` (driver module) and the repo-root `AGENTS.md`.
 
 ## 1. Commands
+
+Mandatory gate: `npm test` (ut + dynamic + static); everything else here is on-demand. Test execution guide (prerequisites, sibling rebuild order, verified baselines): [TESTING.md](TESTING.md).
 
 ```bash
 npm install                # see install quirks below; network access required

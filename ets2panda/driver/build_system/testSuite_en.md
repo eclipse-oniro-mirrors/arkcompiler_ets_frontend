@@ -1,5 +1,7 @@
 # ArkTS1.2 build system test suite
 
+> **Status: historical.** The script names, `jest.config.js` snippet, and testHook paths below reflect the initial Jest introduction and no longer match this package (for example, `build_system_Etest` is no longer recommended). Authoritative commands and traps: [AGENTS.md](AGENTS.md) §1–§3. The mandatory scope of `ut_test` is the `jest.config.js` whitelist.
+
 The test suite bases on [Jest](https://jestjs.io/) and aims to test the `build_system`.
 
 ---

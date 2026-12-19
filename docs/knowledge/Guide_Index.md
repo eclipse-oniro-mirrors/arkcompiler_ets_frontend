@@ -28,6 +28,10 @@ All paths are relative to the ets_frontend repository root. Start with the repos
 | `ets2panda/declgen_ets2ts/AGENTS.md` | `ets2panda/declgen_ets2ts/` |
 | `ets2panda/docs/AGENTS.md` | `ets2panda/docs/` |
 | `ets2panda/driver/AGENTS.md` | `ets2panda/driver/` |
+| `ets2panda/driver/interop_toolkits/common/AGENTS.md` | `ets2panda/driver/interop_toolkits/common/` |
+| `ets2panda/driver/interop_toolkits/declgen/AGENTS.md` | `ets2panda/driver/interop_toolkits/declgen/` |
+| `ets2panda/driver/interop_toolkits/dependency-resolver/AGENTS.md` | `ets2panda/driver/interop_toolkits/dependency-resolver/` |
+| `ets2panda/driver/interop_toolkits/gluegen/AGENTS.md` | `ets2panda/driver/interop_toolkits/gluegen/` |
 | `ets2panda/evaluate/AGENTS.md` | `ets2panda/evaluate/` |
 | `ets2panda/ir/AGENTS.md` | `ets2panda/ir/` |
 | `ets2panda/lexer/AGENTS.md` | `ets2panda/lexer/` |
@@ -66,7 +70,7 @@ These files are companion notes for the same component scope. Read the correspon
 
 | Document | Scope |
 |---|---|
-| `docs/knowledge/Build_Environment.md` | Shared path variables and working directories |
+| `docs/knowledge/Build_Environment.md` | Shared path variables, working directories, and the static-toolchain CMake/Ninja recipe |
 | `docs/knowledge/ES2Panda_Testing.md` | Complete dynamic frontend test procedure |
 | `ets2panda/TESTING.md` | Static frontend (es2panda compiler) test execution: build, suites, case selection, pass criteria |
 

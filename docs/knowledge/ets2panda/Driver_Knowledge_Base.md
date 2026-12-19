@@ -10,7 +10,7 @@
 
 ## Overview
 
-`build_system` is the core module of the `driver` layer. It translates the `BuildConfig` passed in by hvigor or the CLI into compilation tasks for ArkTS 1.2 source files, drives ets2panda to complete the full build pipeline from `.ets`/`.ts` sources to bytecode (`.abc`), and supports declgen declaration file generation, plugin transforms, and obfuscation config generation. `dependency_analyzer` is a C++ dependency analysis sub-module in the driver layer that analyzes import dependencies between ArkTS files and outputs a file list sorted by dependency order.
+`build_system` is the core module of the `driver` layer. It translates the `BuildConfig` passed in by hvigor or the CLI into compilation tasks for ArkTS 1.2 source files, drives ets2panda to complete the full build pipeline from `.ets`/`.ts` sources to bytecode (`.abc`), and supports declgen declaration file generation, plugin transforms, and obfuscation config generation. `dependency_analyzer` is a C++ dependency analysis sub-module in the driver layer that analyzes import dependencies between ArkTS files and outputs a file list sorted by dependency order. `interop_toolkits/` is a sibling set of TypeScript packages (`common`, `declgen`, `dependency-resolver`, `gluegen`) that build cross-language interop tooling; each package has its own `AGENTS.md`, and this KB routes to them without covering them in depth.
 
 ## Directory Structure and Code Map
 
@@ -84,6 +84,10 @@ hvigor / CLI
 - Inter-file import dependency analysis → `ets2panda/driver/dependency_analyzer/README.md`
 - Compilation errors (type/semantic errors) → checker Knowledge Base
 - declgen declaration output issues → `docs/knowledge/ets2panda/DeclGen_ETS2TS_Knowledge_Base.md`
+- Interop toolkits (TS interop `.d.ets`/glue generation, shared toolkit libraries) → closest package `AGENTS.md` under `ets2panda/driver/interop_toolkits/`; `declgen` there is the TS interop generator, not the C++ `ets2panda/declgen_ets2ts/`
+- interop_toolkits test gates → `ets2panda/driver/interop_toolkits/declgen/AGENTS.md` §1 (`npm test` = `test:ut` + `test:dynamic` + `test:static`) and `ets2panda/driver/interop_toolkits/gluegen/AGENTS.md` §1–§3 (TS-side `npm test`; native-side `ninja gluegen_unit_tests` — builds the gtest binary, run it for results — and `ninja gluegen_e2e_tests`, which builds and runs the suite); `common/` and `dependency-resolver/` changes rebuild their `dist/` first, then run the consumer gates
+- declgen_ets2ts test gates (the C++ `.d.ets` generator behind the TS declgen static pipeline) → `ets2panda/declgen_ets2ts/AGENTS.md` §4 (`ninja declgen-ets2ts-plugin-test` + `declgen-ets-test_namecache`; never the legacy `declgen-ets-test`)
+- static toolchain production and freshness (the CMake/Ninja recipe shared by driver e2e, declgen_ets2ts, and gluegen native tests) → `docs/knowledge/Build_Environment.md` §5
 - Plugin-related issues → `src/plugins/`
 - ErrorCode quick reference → `src/util/error.ts`
 - Performance analysis toggle and reports → `src/util/statsRecorder.ts` and README.md
@@ -109,10 +113,11 @@ hvigor / CLI
 Run npm commands from `ets2panda/driver/build_system/` (repository-relative). Dependency-analyzer targets run from the configured static frontend build directory.
 
 - Unit tests: `npm run ut_test` (`test/ut/`, Jest-based)
-- E2E tests: `TEST=${test_script_name} npm run build_system_Etest` (`test/e2e/`)
+- E2E tests: `npm run build` first, then `source ./env.sh && npm run actual_test` (full aggregate), or `TEST=<npm-script-name> npx jest --testMatch='**/test/e2e/*.test.ts' --testPathIgnorePatterns='test/ut/'` (single demo). Do NOT use `npm run build_system_Etest` — see `ets2panda/driver/build_system/AGENTS.md` §3.4–3.5.
 - Full local test steps: see `README.md` (mock SDK → mock koala-wrapper → `npm run build` → `npm run demo_hap:gen_abc`)
 - Dependency graph visualization: set `dumpDependencyGraph: true`, then render the `.dot` files generated in `cachePath` with Graphviz
 - dependency_analyzer tests: `es2panda_depanalyz_tests`
+- interop_toolkits gates (run from the package dirs): `npm test` in `ets2panda/driver/interop_toolkits/declgen/` (ut + dynamic + static); gluegen adds TS-side `npm test` plus native gtest targets — see each package `AGENTS.md`
 
 ## Debugging Methods
 
@@ -141,3 +146,7 @@ Run npm commands from `ets2panda/driver/build_system/` (repository-relative). De
 - `ets2panda/driver/docs/target-build.en.md` -- sourceRoots multi-target build and paths generation algorithm
 - `ets2panda/driver/build_system/README.md` -- local run and test steps
 - `docs/knowledge/ets2panda/DeclGen_ETS2TS_Knowledge_Base.md` -- declaration-generation downstream behavior
+- `ets2panda/driver/interop_toolkits/declgen/AGENTS.md` -- TS interop declaration generator (commands, tests, sibling rebuild rules)
+- `ets2panda/driver/interop_toolkits/gluegen/AGENTS.md` -- glue code generator guide
+- `ets2panda/driver/interop_toolkits/common/AGENTS.md` -- shared toolkit library guide
+- `ets2panda/driver/interop_toolkits/dependency-resolver/AGENTS.md` -- dependency resolver guide
