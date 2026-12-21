@@ -224,6 +224,28 @@ private:
     void HandleClassDeclarationTypeInfo(const ir::ClassDefinition *classDef, const std::string_view &className);
     void HandleClassInherit(const ir::Expression *expr);
     void ProcessClassBody(const ir::ClassDefinition *classDef);
+    enum class MissingMemberEmission { NONE, ABSTRACT, CONCRETE };
+    using InterfaceTypeArgMap = std::unordered_map<const checker::ETSTypeParameter *, const checker::Type *>;
+    void GenUnimplementedAbstractInterfaceMembers(const ir::ClassDefinition *classDef);
+    bool IsSynthesizedInterfaceProperty(const ir::MethodDefinition *methodDef);
+    void CollectDefaultInterfaceMethodNames(const checker::ETSObjectType *interface,
+                                            std::unordered_set<std::string> &names);
+    void CollectMissingInterfaceMembers(const checker::ETSObjectType *classType,
+                                        const checker::ETSObjectType *interface,
+                                        std::unordered_set<std::string> &emitted,
+                                        const std::unordered_set<std::string> &defaultProvided, bool isAbstractClass);
+    MissingMemberEmission ShouldEmitMissingInterfaceMember(const checker::ETSObjectType *classType,
+                                                           const ir::AstNode *member,
+                                                           std::unordered_set<std::string> &emitted,
+                                                           bool isAbstractClass,
+                                                           const std::unordered_set<std::string> &defaultProvided);
+    void TryEmitMissingMember(const checker::ETSObjectType *classType, const ir::AstNode *member,
+                              std::unordered_set<std::string> &emitted, bool isAbstractClass,
+                              const std::unordered_set<std::string> &defaultProvided);
+    InterfaceTypeArgMap BuildTypeParamSubstitution(const checker::ETSObjectType *interface) const;
+    const checker::Type *GetActiveTypeArgument(const checker::Type *checkerType) const;
+    void EmitSynthesizedInterfaceProperty(const ir::MethodDefinition *methodDef, MissingMemberEmission emission);
+    void EmitMissingInterfaceMember(const ir::AstNode *member, MissingMemberEmission emission);
     void ProcessParamDefaultToMap(const ir::Statement *stmt);
     void ProcessParameterName(varbinder::LocalVariable *param);
     void ProcessFuncParameter(varbinder::LocalVariable *param);
@@ -472,6 +494,8 @@ private:
     // Per-method interop tag overrides; set and restored by GenMethodDeclaration.
     std::string interopRetOverride_;
     std::unordered_map<std::size_t, std::string> interopParamOverrides_;
+
+    const InterfaceTypeArgMap *activeInterfaceTypeArgs_ = nullptr;
 };
 
 class TSDeclgenContent {

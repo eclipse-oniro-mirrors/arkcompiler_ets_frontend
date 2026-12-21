@@ -1,0 +1,102 @@
+import st from "@ohos.lang.interop";
+export declare interface I {
+    name: string;
+    area(): number;
+    perimeter(): number;
+}
+export declare abstract class A implements I {
+    public area(): number;
+    constructor();
+    public get name(): string;
+    public set name(value: string);
+    public abstract perimeter(): number;
+}
+export declare abstract class B implements I {
+    constructor();
+    public get name(): string;
+    public set name(value: string);
+    public abstract area(): number;
+    public abstract perimeter(): number;
+}
+export declare class C extends A {
+    public perimeter(): number;
+    constructor();
+}
+export declare abstract class D implements I {
+    public perimeter(): number;
+    constructor();
+    public abstract area(): number;
+    public abstract get name(): string;
+    public abstract set name(value: string);
+}
+export declare interface IStatic {
+    compute(): number;
+    limit: number;
+}
+export declare abstract class StaticShadow implements IStatic {
+    public static get limit(): number;
+    public static set limit(value: number);
+    public static compute(): number;
+    constructor();
+    public abstract compute(): number;
+    public abstract get limit(): number;
+    public abstract set limit(value: number);
+}
+export declare interface IAccessor {
+    get value(): number;
+    set value(value: number);
+}
+export declare abstract class MissingAccessor implements IAccessor {
+    public tag(): string;
+    constructor();
+    public abstract get value(): number;
+    public abstract set value(value: number);
+}
+export declare interface IDefault {
+    defaulted?(): number;
+    required(): number;
+}
+export declare abstract class MissingDefault implements IDefault {
+    constructor();
+    public abstract required(): number;
+}
+export declare interface BoxLike<T> {
+    getItem(): T;
+    item: T;
+}
+export declare interface SizedBox<U> extends BoxLike<U> {
+    size(): number;
+}
+export declare abstract class GenericCompletion implements SizedBox<number> {
+    constructor();
+    public abstract getItem(): number;
+    public abstract get item(): number;
+    public abstract set item(value: number);
+    public abstract size(): number;
+}
+export declare interface IRequires {
+    tick(): number;
+}
+export declare interface IProvides {
+    tick?(): number;
+}
+export declare abstract class AbstractDefaultSibling implements IRequires, IProvides {
+    constructor();
+    public tick(): number;
+}
+export declare class ConcreteDefaultSibling implements IRequires, IProvides {
+    constructor();
+    public tick(): number;
+}
+export declare interface IFieldBase {
+    mixed: number;
+}
+export declare interface IAccessorChild extends IFieldBase {
+    get mixed(): number;
+    set mixed(value: number);
+}
+export declare abstract class MixedKindCompletion implements IAccessorChild {
+    constructor();
+    public abstract get mixed(): number;
+    public abstract set mixed(value: number);
+}
