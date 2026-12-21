@@ -19,7 +19,7 @@ import type { ArkTSConfigRule } from './arktsconfigRule';
 import { collectFiles, pathExists } from './fileTree';
 import { createRuleOutput, type RuleOutput } from './ruleOutput';
 
-const ETS_DECLARATION_SUFFIX = '.d.ets';
+const DECLARATION_SUFFIXES = ['.d.ets', '.d.ats'] as const;
 
 export class ExternalSdkRule implements ArkTSConfigRule {
   public constructor(private readonly externalApiPaths: readonly string[]) {}
@@ -30,18 +30,25 @@ export class ExternalSdkRule implements ArkTSConfigRule {
       if (!(await pathExists(sdkPath))) {
         continue;
       }
-      for (const filePath of await collectFiles(sdkPath, (candidate) => candidate.endsWith(ETS_DECLARATION_SUFFIX))) {
+      for (const filePath of await collectFiles(sdkPath, (candidate) =>
+        DECLARATION_SUFFIXES.some((suffix) => candidate.endsWith(suffix)),
+      )) {
         const relativePath = path.relative(sdkPath, filePath);
         const parts = relativePath.split(path.sep);
         const fileName = parts.at(-1) ?? '';
-        const basename = fileName.slice(0, -ETS_DECLARATION_SUFFIX.length);
+        const basename = stripDeclarationSuffix(fileName);
         const runtimeApiIndex = parts.findIndex(
           (part, index) => part === 'arkui' && parts[index + 1] === 'runtime-api',
         );
         const key = runtimeApiIndex === -1 ? [...parts.slice(0, -1), basename].join('.') : basename;
-        output.paths.set(key, [filePath.slice(0, -ETS_DECLARATION_SUFFIX.length)]);
+        output.paths.set(key, [stripDeclarationSuffix(filePath)]);
       }
     }
     return output;
   }
+}
+
+function stripDeclarationSuffix(filePath: string): string {
+  const suffix = DECLARATION_SUFFIXES.find((candidate) => filePath.endsWith(candidate));
+  return suffix === undefined ? filePath : filePath.slice(0, -suffix.length);
 }
