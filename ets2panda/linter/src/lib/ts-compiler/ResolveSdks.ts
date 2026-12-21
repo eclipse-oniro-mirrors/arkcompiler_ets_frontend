@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2022-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -40,12 +40,20 @@ export function readDeclareFiles(SdkPath: string): string[] {
     declarationsFileNames.push(path.resolve(SdkPath, './component/common.d.ts'));
   }
   const declarationsPath = path.resolve(SdkPath, './build-tools/ets-loader/declarations');
+  const componentPath = path.resolve(SdkPath, './component');
+  let declareFilesPath = declarationsPath;
   if (!fs.existsSync(declarationsPath)) {
-    throw new Error('get wrong sdkDefaultApiPath, declarationsPath not found');
+    if (!fs.existsSync(componentPath)) {
+      throw new Error('get wrong sdkDefaultApiPath, declarationsPath not found');
+    }
+    declareFilesPath = componentPath;
   }
-  fs.readdirSync(declarationsPath).forEach((fileName: string) => {
+  fs.readdirSync(declareFilesPath).forEach((fileName: string) => {
     if ((/\.d\.ts$/).test(fileName)) {
-      declarationsFileNames.push(path.resolve(SdkPath, './build-tools/ets-loader/declarations', fileName));
+      const declareFilePath = path.resolve(declareFilesPath, fileName);
+      if (!declarationsFileNames.includes(declareFilePath)) {
+        declarationsFileNames.push(declareFilePath);
+      }
     }
   });
   return declarationsFileNames;
