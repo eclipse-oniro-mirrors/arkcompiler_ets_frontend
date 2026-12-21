@@ -100,9 +100,14 @@ describe('arktsconfig stage', () => {
       ),
       fs.writeFile(path.join(externalApiPath, '@ohos.sample.d.ets'), 'export declare const sample: string;\n'),
       fs.writeFile(path.join(externalApiPath, 'nested', 'feature.d.ets'), 'export declare const feature: string;\n'),
+      fs.writeFile(path.join(externalApiPath, 'nested', 'featureAts.d.ats'), 'export declare const feature: string;\n'),
       fs.writeFile(
         path.join(externalApiPath, 'arkui', 'runtime-api', 'components', 'Widget.d.ets'),
         'export declare class Widget {}\n',
+      ),
+      fs.writeFile(
+        path.join(externalApiPath, 'arkui', 'runtime-api', 'components', 'WidgetAts.d.ats'),
+        'export declare class WidgetAts {}\n',
       ),
       fs.writeFile(path.join(externalApiPath, 'ignored.ets'), 'export const ignored = true;\n'),
       fs.writeFile(path.join(interopSdkPath, 'api', '@ohos.storage.d.ets'), 'export declare const storage: string;\n'),
@@ -192,8 +197,14 @@ describe('arktsconfig stage', () => {
     expect(config.compilerOptions.declgenV2OutPath).toBe(config.compilerOptions.cacheDir);
     expect(config.compilerOptions.paths['@ohos.sample']).toEqual([path.join(externalApiPath, '@ohos.sample')]);
     expect(config.compilerOptions.paths['nested.feature']).toEqual([path.join(externalApiPath, 'nested', 'feature')]);
+    expect(config.compilerOptions.paths['nested.featureAts']).toEqual([
+      path.join(externalApiPath, 'nested', 'featureAts'),
+    ]);
     expect(config.compilerOptions.paths.Widget).toEqual([
       path.join(externalApiPath, 'arkui', 'runtime-api', 'components', 'Widget'),
+    ]);
+    expect(config.compilerOptions.paths.WidgetAts).toEqual([
+      path.join(externalApiPath, 'arkui', 'runtime-api', 'components', 'WidgetAts'),
     ]);
     expect(config.compilerOptions.paths.ignored).toBeUndefined();
     expect(config.compilerOptions.paths.entry).toEqual([
