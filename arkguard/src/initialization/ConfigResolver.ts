@@ -788,7 +788,7 @@ export class ObConfigResolver {
           continue;
         }
         case OptionType.PRINT_KEPT_NAMES: {
-          configs.options.printKeptNamesPath = this.resolvePath(configPath, token);
+          configs.options.printKeptNamesPath = this.resolvePrintKeptNamesPath(configPath, token);
           type = OptionType.NONE;
           continue;
         }
@@ -1170,6 +1170,31 @@ export class ObConfigResolver {
   public writeConsumerConfigFile(selfConsumerConfig: MergedConfig, outpath: string): void {
     const configContent: string = selfConsumerConfig.serializeMergedConfig();
     fs.writeFileSync(outpath, configContent);
+  }
+
+  private resolvePrintKeptNamesPath(configPath: string, token: string): string {
+    const outputPath = this.resolvePath(configPath, token);
+    // Resolving a relative path removes its trailing directory separator.
+    let reason: string;
+    if (/[\\/]$/.test(token)) {
+      reason = 'ends with a directory separator';
+    } else if (FileUtils.isDirectory(outputPath)) {
+      reason = 'is a directory';
+    } else {
+      return outputPath;
+    }
+
+    const cause = `'${ObConfigResolver.PRINT_KEPT_NAMES}' expects a file path, but '${token}' ${reason}.`;
+    const solution = 'Specify a relative JSON file path such as ./reports/keptNames.json or omit the path.';
+    const errorInfo: HvigorErrorInfo = {
+      code: '10804003',
+      description: 'ArkTS compiler Error',
+      cause,
+      position: configPath,
+      solutions: [solution],
+    };
+    this.printObfLogger(`${configPath}: ${cause} ${solution}`, errorInfo, 'error');
+    return '';
   }
 
   private determineNameCachePath(nameCachePath: string, configPath: string): void {
