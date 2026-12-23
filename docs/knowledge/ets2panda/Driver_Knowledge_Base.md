@@ -47,6 +47,7 @@
 - `src/util/graph.ts` — `Graph`/`GraphNode`: DAG directed graph for representing module dependency relationships and topological scheduling
 - `src/util/TaskManager.ts` — `TaskManager`: multi-process/multi-thread task scheduling, manages worker pool and task queue
 - `src/util/statsRecorder.ts` — `StatisticsRecorder`: event-level performance timing, outputs `bs_record_perf.csv` report
+- `src/build/base_mode.ts` `clearDeclOutputDir()` — pre-build decl output wipe for HAR/HSP: the etsFortgz directory (`declgenV2OutPath`) is removed (`fs.rmSync` recursive+force) in the orchestrating process at the start of `run()`/`runParallel()`, before the build graph is constructed; `checkClusterFilesChanged` then marks every decl outdated, so all declarations are fully regenerated and rename residue cannot linger
 - `src/plugins/plugins_driver.ts` — `PluginDriver` singleton: manages loading of external AST transform plugins (`BUILDSYSTEM_LOAD_PLUGIN_FAIL`) and hook execution
 - `dependency_analyzer/dep_analyzer.h` — `DepAnalyzer` class: analyzes `directDependencies_`, `directDependants_`, `outputMatching_`, and outputs the file path list
 

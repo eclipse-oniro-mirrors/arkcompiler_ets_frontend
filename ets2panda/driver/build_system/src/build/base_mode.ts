@@ -34,6 +34,7 @@ import {
     ETSCACHE_SUFFIX,
     DEP_ANALYZER_DIR,
     DEP_ANALYZER_OUTPUT_FILE,
+    ENABLE_DECL_FILE_CACHE,
     RELOAD_INTERMEDIATE_DIR,
     LEGACY_OHMURL_MAP_MAX_SDK_VERSION
 } from '../pre_define';
@@ -65,6 +66,7 @@ import {
     DeclgenV1JobInfo,
     ES2PANDA_MODE,
     OHOS_MODULE_TYPE,
+    isHarOrHsp,
     DeclFileInfo,
     JobContentType,
     FileInfo,
@@ -542,6 +544,21 @@ export abstract class BaseMode {
         return this.buildConfig.declgenBridgeCodePath;
     }
 
+    // Static counterpart of the dynamic pipeline's cleanEtsForTgz: the decl output
+    // directory (etsFortgz) is wiped before the build graph is constructed, so
+    // declarations of renamed or deleted sources never linger. The wipe must run
+    // in the orchestrating process BEFORE getGraph(): checkClusterFilesChanged
+    // then sees every decl as outdated and schedules a DECL job for every source,
+    // i.e. declarations are fully regenerated. Never place this in Ets2panda or a
+    // worker: instances are created per task in parallel worker processes.
+    private clearDeclOutputDir(): void {
+        const declOutDir: string | undefined = this.buildConfig.declgenV2OutPath;
+        if (!declOutDir || !ENABLE_DECL_FILE_CACHE || !isHarOrHsp(this.buildConfig.moduleType)) {
+            return;
+        }
+        fs.rmSync(declOutDir, { recursive: true, force: true });
+    }
+
     public get enableDebugOutput(): boolean | undefined {
         return this.buildConfig.enableDebugOutput;
     }
@@ -582,6 +599,7 @@ export abstract class BaseMode {
     }
 
     public async run(): Promise<void> {
+        this.clearDeclOutputDir();
         this.statsRecorder.record(formEvent(BuildSystemEvent.DEPENDENCY_ANALYZER), true);
         const depAnalyzer = this.getDepAnalyzer();
         const allOutputs: string[] = [];
@@ -1303,6 +1321,7 @@ export abstract class BaseMode {
             await this.runSimultaneous();
             return;
         }
+        this.clearDeclOutputDir();
         this.statsRecorder.record(formEvent(BuildSystemEvent.DEPENDENCY_ANALYZER));
         const depAnalyzer = this.getDepAnalyzer();
         const allOutputs: string[] = [];
