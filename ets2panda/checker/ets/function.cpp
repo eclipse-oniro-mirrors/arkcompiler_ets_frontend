@@ -2575,6 +2575,16 @@ varbinder::FunctionParamScope *ETSChecker::CopyParams(
     return paramCtx.GetScope();
 }
 
+static bool IsScopeOnParentChain(const varbinder::Scope *scope, const varbinder::Scope *start) noexcept
+{
+    for (const auto *it = start; it != nullptr; it = it->Parent()) {
+        if (it == scope) {
+            return true;
+        }
+    }
+    return false;
+}
+
 void ETSChecker::ReplaceScope(ir::AstNode *root, ir::AstNode *oldNode, varbinder::Scope *newScope)
 {
     if (root == nullptr) {
@@ -2583,14 +2593,22 @@ void ETSChecker::ReplaceScope(ir::AstNode *root, ir::AstNode *oldNode, varbinder
 
     root->Iterate([this, oldNode, newScope](ir::AstNode *child) {
         auto *scope = NodeScope(child);
-        if (scope != nullptr) {
+        if (scope == nullptr) {
+            ReplaceScope(child, oldNode, newScope);
+            return;
+        }
+        if (scope->Parent() != nullptr) {
             while (scope->Parent() != nullptr && scope->Parent()->Node() != oldNode) {
                 scope = scope->Parent();
             }
-            scope->SetParent(newScope);
-        } else {
-            ReplaceScope(child, oldNode, newScope);
+            if (scope->Parent() == nullptr) {
+                return;
+            }
         }
+        if (IsScopeOnParentChain(scope, newScope)) {
+            return;
+        }
+        scope->SetParent(newScope);
     });
 }
 
