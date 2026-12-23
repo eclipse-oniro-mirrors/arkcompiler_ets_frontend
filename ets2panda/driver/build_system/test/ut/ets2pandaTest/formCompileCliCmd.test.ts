@@ -91,6 +91,28 @@ function formCmd(buildConfig: BuildConfig): string[] {
     return cmd;
 }
 
+describe('Ets2panda extension option', () => {
+    afterEach(() => {
+        Ets2panda.destroyInstance();
+    });
+
+    test.each([
+        [{}, ['--extension', 'ats']],
+        [{ isStrictMode: false }, ['--extension', 'ats']],
+        [{ isStrictMode: true }, []],
+        [{ frameworkMode: false, isStrictMode: true }, []],
+        [{ frameworkMode: true, isStrictMode: true }, ['--extension', 'ats']],
+        [{ frameworkMode: true, isStrictMode: false }, ['--extension', 'ats']]
+    ] as [Partial<BuildConfig>, string[]][])('compile and declgen with %j', (config, extension) => {
+        const compiler = Ets2panda.getInstance(createBuildConfig(config)) as any;
+        const job = createClusterJob();
+        for (const cmd of [compiler.formCompileCliCmd(job), compiler.formDeclgenCliCmd(job)]) {
+            expect(cmd.slice(0, cmd.indexOf('--arktsconfig'))).toEqual(['_', ...extension]);
+            expect(cmd.filter((arg: string) => arg === '--extension')).toHaveLength(extension.length ? 1 : 0);
+        }
+    });
+});
+
 describe('Ets2panda formCompileCliCmd reload flags', () => {
     afterEach(() => {
         Ets2panda.destroyInstance();

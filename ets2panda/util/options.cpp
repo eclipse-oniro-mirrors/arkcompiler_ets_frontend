@@ -341,7 +341,7 @@ void Options::InitializeWarnings()
     }
 }
 
-bool Options::DetermineProjectExtension()
+bool Options::DetermineAtsExtension()
 {
     if (WasSetExtension() && gen::Options::GetExtension() != "ats") {
         diagnosticEngine_.LogDiagnostic(diagnostic::PROJECT_EXT_NOT_ETS, DiagnosticMessageParams {});
@@ -368,8 +368,8 @@ bool Options::CheckArktsConfigFile()
 
 bool Options::DetermineExtension()
 {
-    if (compilationMode_ == CompilationMode::PROJECT) {
-        return DetermineProjectExtension();
+    if (compilationMode_ == CompilationMode::PROJECT || IsSimultaneous()) {
+        return DetermineAtsExtension();
     }
 
     std::string sourceFileExtension = SourceFileName().substr(SourceFileName().find_last_of('.') + 1);

@@ -103,6 +103,7 @@ Risk levels use 🔴 High, 🟡 Medium, and 🟢 Low throughout this guide. Risk
 | Dependencies/legacy | 🔴 High | Ask before additions or shim removal | Package and legacy consumers |
 | Documentation | 🟢 Low | Proceed | Paths, flags, symbols, links |
 
+- Static project and simultaneous builds accept only ATS. Simultaneous builds without `--extension` report `UNKNOWN_EXT` for direct inputs that do not end in `.ats` or `.etscache`. Explicit `--extension ats` preserves compatibility. See `ets2panda/util/AGENTS.md`.
 - `es2panda` is the ArkTS-Dyn / JS / TS dynamic compiler route
 - `ets2panda` is the C++-implemented ArkTS-Sta static compiler route
 - compiler implementation must stay consistent with the language syntax spec; the spec documents generally live in the companion `runtime_core` repository

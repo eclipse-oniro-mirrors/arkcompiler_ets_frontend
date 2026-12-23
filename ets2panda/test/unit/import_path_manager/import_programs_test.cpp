@@ -16,6 +16,7 @@
 #include <iterator>
 
 #include "import_path_manager_test.h"
+#include "util/options.h"
 
 namespace ark::es2panda::util::test {
 
@@ -270,6 +271,255 @@ TEST_F(ImportPathManagerTest, PreparingProgramForReparseDropsOutgoingEdgesAndRef
     EXPECT_EQ(Manager()->CollectReverseDependencies(Main()->AbsoluteName().Utf8()),
               (std::unordered_set<std::string> {"upstream"}));
     EXPECT_EQ(Resolve("./Dep"), Path("Dep.ats"));
+}
+
+TEST_F(ImportPathManagerTest, ProjectStillRejectsExplicitNonAtsExtension)
+{
+    const char *args[] = {ES2PANDA_BIN_PATH, "--extension=ts"};
+    DiagnosticEngine diagnostics;
+    Options options(ES2PANDA_BIN_PATH, diagnostics);
+    ASSERT_FALSE(options.Parse(args));
+    const auto &errors = diagnostics.GetDiagnosticStorage(DiagnosticType::FATAL);
+    ASSERT_EQ(errors.size(), 1U);
+    EXPECT_EQ(errors.front()->GetId(), diagnostic::PROJECT_EXT_NOT_ETS.Id());
+}
+
+TEST_F(ImportPathManagerTest, SimultaneousDoesNotInferExtensionFromPositionalInput)
+{
+    Write("Input.ts");
+    ASSERT_NO_FATAL_FAILURE(Configure("", {"--simultaneous=true", Path("Input.ts").string()}, ".", false));
+    const auto *options = reinterpret_cast<const public_lib::ConfigImpl *>(config_)->options;
+    EXPECT_EQ(options->GetExtension(), ScriptExtension::ATS);
+    EXPECT_FALSE(options->WasSetExtension());
+}
+
+TEST_F(ImportPathManagerTest, SimultaneousImplicitAtsParsesCanonicalInputs)
+{
+    Write("Other.ats");
+    ASSERT_NO_FATAL_FAILURE(Configure("", {"--simultaneous"}, ".", false));
+    const auto main = Path("Main.ats").string();
+    const auto other = Path("Other.ats").string();
+    const char *files[] = {main.c_str(), other.c_str()};
+    handle_ = impl_->CreateContextSimultaneousMode(config_, static_cast<int>(std::size(files)), files);
+    ASSERT_NE(handle_, nullptr);
+    impl_->ProceedToState(handle_, ES2PANDA_STATE_PARSED);
+    ASSERT_EQ(impl_->ContextState(handle_), ES2PANDA_STATE_PARSED) << impl_->ContextErrorMessage(handle_);
+    const auto &parseQueue = Manager()->GetParseQueue();
+    ASSERT_EQ(parseQueue.size(), std::size(files));
+    std::vector<std::string> inputs;
+    for (const auto &item : parseQueue) {
+        ASSERT_NE(item.program, nullptr);
+        EXPECT_TRUE(item.isParsed);
+        EXPECT_NE(item.program->Ast(), nullptr);
+        inputs.emplace_back(item.program->GetImportInfo().ResolvedSource());
+    }
+    EXPECT_EQ(inputs, (std::vector<std::string> {main, other}));
+}
+
+TEST_F(ImportPathManagerTest, SimultaneousRejectsExplicitNonAtsExtension)
+{
+    const char *args[] = {ES2PANDA_BIN_PATH, "--simultaneous", "--extension=ts"};
+    DiagnosticEngine diagnostics;
+    Options options(ES2PANDA_BIN_PATH, diagnostics);
+    ASSERT_FALSE(options.Parse(args));
+    const auto &errors = diagnostics.GetDiagnosticStorage(DiagnosticType::FATAL);
+    ASSERT_EQ(errors.size(), 1U);
+    EXPECT_EQ(errors.front()->GetId(), diagnostic::PROJECT_EXT_NOT_ETS.Id());
+}
+
+TEST_F(ImportPathManagerTest, SimultaneousExplicitAtsRejectsMissingConfig)
+{
+    const auto configArg = "--arktsconfig=" + Path("missing.json").string();
+    const char *args[] = {ES2PANDA_BIN_PATH, "--simultaneous", "--extension=ats", configArg.c_str()};
+    DiagnosticEngine diagnostics;
+    Options options(ES2PANDA_BIN_PATH, diagnostics);
+    ASSERT_FALSE(options.Parse(args));
+    const auto &errors = diagnostics.GetDiagnosticStorage(DiagnosticType::FATAL);
+    ASSERT_EQ(errors.size(), 1U);
+    EXPECT_EQ(errors.front()->GetId(), diagnostic::INVALID_ARKTSCONFIG.Id());
+}
+
+TEST_F(ImportPathManagerTest, SimultaneousImplicitAtsRejectsLegacySourceInMixedInputs)
+{
+    Write("Legacy.ets", "'use static'\nexport class Legacy {}");
+    ASSERT_NO_FATAL_FAILURE(Configure("", {"--simultaneous"}, ".", false));
+    const auto main = Path("Main.ats").string();
+    const auto legacy = Path("Legacy.ets").string();
+    const char *files[] = {main.c_str(), legacy.c_str()};
+    handle_ = impl_->CreateContextSimultaneousMode(config_, static_cast<int>(std::size(files)), files);
+    ASSERT_NE(handle_, nullptr);
+    Manager()->InitParseQueueForSimult();
+    ExpectDiagnostic(diagnostic::UNKNOWN_EXT);
+    Context()->diagnosticEngine->ClearDiagnostics();
+    ASSERT_EQ(Manager()->GetParseQueue().size(), 1U);
+    EXPECT_EQ(Manager()->GetParseQueue().front().program->GetImportInfo().ResolvedSource(), main);
+}
+
+TEST_F(ImportPathManagerTest, SimultaneousImplicitAtsParsesEtscacheAlongsideSource)
+{
+    Write("cache/dep/Foo.etscache", "'use static'\nexport declare class Foo { value(): int; }");
+    ASSERT_NO_FATAL_FAILURE(Configure("", {"--simultaneous"}, ".", false));
+    const auto main = Path("Main.ats").string();
+    const auto cache = Path("cache/dep/Foo.etscache").string();
+    const char *files[] = {main.c_str(), cache.c_str()};
+    handle_ = impl_->CreateContextSimultaneousMode(config_, static_cast<int>(std::size(files)), files);
+    ASSERT_NE(handle_, nullptr);
+    impl_->ProceedToState(handle_, ES2PANDA_STATE_PARSED);
+    ASSERT_EQ(impl_->ContextState(handle_), ES2PANDA_STATE_PARSED) << impl_->ContextErrorMessage(handle_);
+    const auto &queue = Manager()->GetParseQueue();
+    ASSERT_EQ(queue.size(), std::size(files));
+    EXPECT_EQ(queue.back().program->GetImportInfo().ResolvedSource(), cache);
+    EXPECT_TRUE(queue.back().isParsed);
+}
+
+TEST_F(ImportPathManagerTest, SimultaneousImplicitAtsRejectsTsAndUnknownSuffixes)
+{
+    Write("Source.ts");
+    Write("Types.d.ats");
+    Write("Other.xyz");
+    ASSERT_NO_FATAL_FAILURE(Configure("", {"--simultaneous"}, ".", false));
+    const auto source = Path("Source.ts").string();
+    const auto decl = Path("Types.d.ats").string();
+    const auto other = Path("Other.xyz").string();
+    const char *files[] = {source.c_str(), decl.c_str(), other.c_str()};
+    handle_ = impl_->CreateContextSimultaneousMode(config_, static_cast<int>(std::size(files)), files);
+    ASSERT_NE(handle_, nullptr);
+    Manager()->InitParseQueueForSimult();
+    ExpectDiagnostic(diagnostic::UNKNOWN_EXT);
+    Context()->diagnosticEngine->ClearDiagnostics();
+    ASSERT_EQ(Manager()->GetParseQueue().size(), 1U);
+    EXPECT_EQ(Manager()->GetParseQueue().front().program->GetImportInfo().ResolvedSource(), decl);
+}
+
+TEST_F(ImportPathManagerTest, SimultaneousImplicitAtsRejectsEachUnsupportedDirectInput)
+{
+    Write("NoExtension");
+    Write("Upper.ATS");
+    Write("Backup.ats.tmp");
+    Write("Types.d.ets");
+    ASSERT_NO_FATAL_FAILURE(Configure("", {"--simultaneous"}, ".", false));
+    const auto noExtension = Path("NoExtension").string();
+    const auto upper = Path("Upper.ATS").string();
+    const auto backup = Path("Backup.ats.tmp").string();
+    const auto decl = Path("Types.d.ets").string();
+    const char *files[] = {noExtension.c_str(), upper.c_str(), backup.c_str(), decl.c_str()};
+    handle_ = impl_->CreateContextSimultaneousMode(config_, static_cast<int>(std::size(files)), files);
+    ASSERT_NE(handle_, nullptr);
+    Manager()->InitParseQueueForSimult();
+    EXPECT_TRUE(Manager()->GetParseQueue().empty());
+    const auto &errors = Context()->diagnosticEngine->GetDiagnosticStorage(DiagnosticType::FATAL);
+    ASSERT_EQ(errors.size(), std::size(files));
+    for (const auto &error : errors) {
+        EXPECT_EQ(error->GetId(), diagnostic::UNKNOWN_EXT.Id());
+    }
+    Context()->diagnosticEngine->ClearDiagnostics();
+}
+
+TEST_F(ImportPathManagerTest, SimultaneousImplicitAtsContinuesAfterRejectedInputAndPreservesOrder)
+{
+    Write("First.ats");
+    Write("Rejected.ts");
+    Write("Types.d.ats");
+    Write("Last.ats");
+    ASSERT_NO_FATAL_FAILURE(Configure("", {"--simultaneous"}, ".", false));
+    const auto first = Path("First.ats").string();
+    const auto rejected = Path("Rejected.ts").string();
+    const auto decl = Path("Types.d.ats").string();
+    const auto last = Path("Last.ats").string();
+    const char *files[] = {first.c_str(), rejected.c_str(), decl.c_str(), last.c_str()};
+    handle_ = impl_->CreateContextSimultaneousMode(config_, static_cast<int>(std::size(files)), files);
+    ASSERT_NE(handle_, nullptr);
+    Manager()->InitParseQueueForSimult();
+    const auto &errors = Context()->diagnosticEngine->GetDiagnosticStorage(DiagnosticType::FATAL);
+    ASSERT_EQ(errors.size(), 1U);
+    EXPECT_EQ(errors.front()->GetId(), diagnostic::UNKNOWN_EXT.Id());
+    Context()->diagnosticEngine->ClearDiagnostics();
+    const auto &parseQueue = Manager()->GetParseQueue();
+    ASSERT_EQ(parseQueue.size(), 3U);
+    std::vector<std::string> inputs;
+    for (const auto &item : parseQueue) {
+        ASSERT_NE(item.program, nullptr);
+        inputs.emplace_back(item.program->GetImportInfo().ResolvedSource());
+    }
+    EXPECT_EQ(inputs, (std::vector<std::string> {first, decl, last}));
+}
+
+TEST_F(ImportPathManagerTest, SimultaneousImplicitAtsStillResolvesLegacyImport)
+{
+    Write("Legacy.ets", "'use static'\nexport class Legacy {}");
+    ASSERT_NO_FATAL_FAILURE(Configure("", {"--simultaneous"}, ".", false));
+    const auto main = Path("Main.ats").string();
+    const char *files[] = {main.c_str()};
+    handle_ = impl_->CreateContextSimultaneousMode(config_, static_cast<int>(std::size(files)), files);
+    ASSERT_NE(handle_, nullptr);
+    Manager()->InitParseQueueForSimult();
+    ASSERT_EQ(Manager()->GetParseQueue().size(), 1U);
+    auto *directInput = Manager()->GetParseQueue().front().program;
+    ASSERT_NE(directInput, nullptr);
+    auto *legacy = Import("./Legacy", directInput);
+    ASSERT_NE(legacy, nullptr);
+    EXPECT_EQ(legacy->GetImportInfo().ResolvedSource(), Path("Legacy.ets").string());
+    ASSERT_EQ(Manager()->GetParseQueue().size(), 2U);
+    EXPECT_EQ(Manager()->GetParseQueue().back().program, legacy);
+}
+
+TEST_F(ImportPathManagerTest, SimultaneousExplicitAtsAcceptsLegacySourceAndDeclaration)
+{
+    Write("Legacy.ets");
+    Write("Types.d.ets");
+    ASSERT_NO_FATAL_FAILURE(Configure("", {"--simultaneous"}));
+    const auto legacy = Path("Legacy.ets").string();
+    const auto decl = Path("Types.d.ets").string();
+    const char *files[] = {legacy.c_str(), decl.c_str()};
+    handle_ = impl_->CreateContextSimultaneousMode(config_, static_cast<int>(std::size(files)), files);
+    ASSERT_NE(handle_, nullptr);
+    Manager()->InitParseQueueForSimult();
+    const auto &parseQueue = Manager()->GetParseQueue();
+    ASSERT_EQ(parseQueue.size(), 2U);
+    EXPECT_EQ(parseQueue.front().program->GetImportInfo().ResolvedSource(), legacy);
+    EXPECT_EQ(parseQueue.back().program->GetImportInfo().ResolvedSource(), decl);
+    const auto *options = reinterpret_cast<const public_lib::ConfigImpl *>(config_)->options;
+    EXPECT_TRUE(options->WasSetExtension());
+}
+
+TEST_F(ImportPathManagerTest, IncrementalImplicitAtsRejectsLegacyDeclaration)
+{
+    Write("Types.d.ets");
+    const auto output = Path("out");
+    ASSERT_TRUE(fs::create_directory(output));
+    ASSERT_NO_FATAL_FAILURE(
+        Configure("", {"--simultaneous", "--incremental", "--output=" + output.string()}, ".", false));
+    const auto main = Path("Main.ats").string();
+    const auto decl = Path("Types.d.ets").string();
+    const char *files[] = {main.c_str(), decl.c_str()};
+    handle_ = impl_->CreateContextSimultaneousMode(config_, static_cast<int>(std::size(files)), files);
+    ASSERT_NE(handle_, nullptr);
+    Manager()->InitParseQueueForSimult();
+    ExpectDiagnostic(diagnostic::UNKNOWN_EXT);
+    Context()->diagnosticEngine->ClearDiagnostics();
+    ASSERT_EQ(Manager()->GetParseQueue().size(), 1U);
+    EXPECT_EQ(Manager()->GetParseQueue().front().program->GetImportInfo().ResolvedSource(), main);
+}
+
+TEST_F(ImportPathManagerTest, IncrementalExplicitAtsAcceptsLegacyInputs)
+{
+    Write("Legacy.ets");
+    Write("Types.d.ets");
+    const auto output = Path("out");
+    ASSERT_TRUE(fs::create_directory(output));
+    ASSERT_NO_FATAL_FAILURE(Configure("", {"--simultaneous", "--incremental", "--output=" + output.string()}));
+    const auto legacy = Path("Legacy.ets").string();
+    const auto decl = Path("Types.d.ets").string();
+    const char *files[] = {legacy.c_str(), decl.c_str()};
+    handle_ = impl_->CreateContextSimultaneousMode(config_, static_cast<int>(std::size(files)), files);
+    ASSERT_NE(handle_, nullptr);
+    Manager()->InitParseQueueForSimult();
+    const auto &parseQueue = Manager()->GetParseQueue();
+    ASSERT_EQ(parseQueue.size(), 2U);
+    EXPECT_EQ(parseQueue.front().program->GetImportInfo().ResolvedSource(), legacy);
+    EXPECT_EQ(parseQueue.back().program->GetImportInfo().ResolvedSource(), decl);
+    const auto *options = reinterpret_cast<const public_lib::ConfigImpl *>(config_)->options;
+    EXPECT_TRUE(options->WasSetExtension());
 }
 
 TEST_F(ImportPathManagerTest, SimultaneousInputsHaveIndividualQueueEntriesAndSyntheticMain)

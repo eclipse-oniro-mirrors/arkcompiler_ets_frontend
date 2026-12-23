@@ -1585,6 +1585,12 @@ void ImportPathManager::InitParseQueueForSimult()
     for (auto &sourceName : Context()->sourceFileNames) {
         // Build of `importInfo` should be refined.
         const std::string sourcePath {sourceName};
+        // Declgen V1 also passes declarations extracted from dependency ABCs as direct inputs.
+        if (!Context()->config->options->WasSetExtension() && !Helpers::EndsWith(sourcePath, ATS_SUFFIX) &&
+            !Helpers::EndsWith(sourcePath, CACHE_SUFFIX)) {
+            DE()->LogDiagnostic(diagnostic::UNKNOWN_EXT, DiagnosticMessageParams {});
+            continue;
+        }
         util::ImportInfo importInfo {*this, sourcePath};
         SetEtsTextFileByExtension(&importInfo, sourcePath);
         auto *program = IntroduceProgram(importInfo);

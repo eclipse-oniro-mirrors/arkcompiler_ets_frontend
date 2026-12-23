@@ -34,6 +34,8 @@ IR (AST node definitions) → Lexer (text→tokens) → Parser (tokens→AST, al
 
 ---
 
+Simultaneous and incremental builds supply file lists after config creation. Project and simultaneous builds use `Options::DetermineAtsExtension` in `util/options.cpp` to select ATS regardless of positional input and reject other explicit extensions. When `WasSetExtension()` is false, `InitParseQueueForSimult` in `util/importPathManager.cpp` queues direct inputs ending in `.ats` (including `.d.ats`) or `.etscache` and reports `UNKNOWN_EXT` for all other suffixes. Declgen V1 adds `.etscache` files extracted from dependency ABCs to the entry files. Import resolution remains unchanged.
+
 ## Per-Stage Guardrails
 
 ### 0. IR (AST Nodes)
