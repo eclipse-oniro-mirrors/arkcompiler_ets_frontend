@@ -142,9 +142,16 @@ TEST_F(AtsDependenciesTest, ExplicitAtsExtensionMatchesAtsSource)
     CheckSingleFileExtension("Main.ats", "ats", false);
 }
 
-TEST_F(AtsDependenciesTest, LegacyEtsExtensionMatchesAtsSource)
+TEST_F(AtsDependenciesTest, EtsExtensionIsRejected)
 {
-    CheckSingleFileExtension("Main.ats", "ets", false);
+    Write("Main.ats", "function main(): void {}");
+    const auto configOption = "--arktsconfig=" + Configure(ats);
+    auto sourcePath = root_;
+    sourcePath.append("Main.ats");
+    const auto sourcePathStr = sourcePath.string();
+    const std::array args = {ES2PANDA_BIN_PATH, "--extension=ets", configOption.c_str(), sourcePathStr.c_str()};
+    ark::es2panda::util::Options options {ES2PANDA_BIN_PATH, diagnostics_};
+    EXPECT_FALSE(options.Parse({args.data(), args.size()}));
 }
 
 TEST_F(AtsDependenciesTest, ExplicitAtsExtensionWithEtsSourceWarns)

@@ -20,10 +20,10 @@ namespace ark::es2panda::public_lib::test {
 using ApiLifecycleTest = ::test::utils::AstVerifierTest;
 TEST_F(ApiLifecycleTest, WB08_ExternalResultsSurviveTheirContext)
 {
-    CONTEXT(ES2PANDA_STATE_PARSED, "class Host {}", "host.ets")
+    CONTEXT(ES2PANDA_STATE_PARSED, "class Host {}", "host.ats")
     {
         auto *host = reinterpret_cast<Context *>(GetContext());
-        const std::string fileName = "external_result_" + std::to_string(reinterpret_cast<uintptr_t>(host)) + ".ets";
+        const std::string fileName = "external_result_" + std::to_string(reinterpret_cast<uintptr_t>(host)) + ".ats";
         {
             std::ofstream file(fileName);
             file << "class External { value: int = 1; }";

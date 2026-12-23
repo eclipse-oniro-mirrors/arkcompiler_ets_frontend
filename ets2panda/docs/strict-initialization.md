@@ -10,7 +10,7 @@ Importing std does not change the consuming compilation's default.
 No arktsconfig field is required:
 
 ```sh
-es2panda --extension=ets --strict=true input.ats --output=input.abc
+es2panda --extension=ats --strict=true input.ats --output=input.abc
 ```
 
 ## Initialization

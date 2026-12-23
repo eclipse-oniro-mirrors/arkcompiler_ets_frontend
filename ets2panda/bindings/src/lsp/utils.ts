@@ -164,7 +164,7 @@ export function formEts2pandaCmd(
   const ets2pandaCmd: string[] = [
       '-',
       '--extension',
-      'ets',
+      'ats',
       '--arktsconfig',
       defaultArkTsConfig
   ]

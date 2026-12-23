@@ -132,10 +132,10 @@ void MarkDeclarationAsAmbient(ir::AstNode *node)
 
 namespace {
 
-bool ShouldUseEtsRelativePath(const util::ImportInfo &importInfo)
+bool ShouldUseAtsRelativePath(const util::ImportInfo &importInfo)
 {
-    return importInfo.Lang() == Language::Id::ETS ||
-           util::Helpers::EndsWith(importInfo.TextSource(), util::ImportPathManager::ETS_SUFFIX);
+    return importInfo.Lang() == Language::Id::ATS ||
+           util::Helpers::EndsWith(importInfo.TextSource(), util::ImportPathManager::ATS_SUFFIX);
 }
 
 std::optional<std::string> TryRelativeFilePathFromMapping(const std::string &normAbsPath, const std::string &key,
@@ -178,14 +178,14 @@ Program::Program(const util::ImportInfo &importInfo, ArenaAllocator *allocator, 
         default:
             textView = importInfo_.Data().DataFor<CacheType::SOURCES>();
     }
-    bool isDynamic = importInfo_.Lang() != Language::Id::ETS;
+    bool isDynamic = importInfo_.Lang() != Language::Id::ATS;
     es2panda::SourceFile sf {importInfo_.TextSource(), textView, importInfo_.ResolvedSource(), false, isDynamic};
     SetSource(sf);
 }
 
 std::string Program::RelativeFilePath(const public_lib::Context *context) const
 {
-    if (!ShouldUseEtsRelativePath(importInfo_)) {
+    if (!ShouldUseAtsRelativePath(importInfo_)) {
         return std::string {importInfo_.TextSource()};
     }
     if (!Is<util::ModuleKind::MODULE>() && !Is<util::ModuleKind::SOURCE_DECL>()) {
@@ -199,7 +199,7 @@ std::string Program::RelativeFilePath(const public_lib::Context *context) const
 
 std::optional<std::string> Program::TryRelativeFilePathViaArkTsPaths(const public_lib::Context *context) const
 {
-    if (!ShouldUseEtsRelativePath(importInfo_)) {
+    if (!ShouldUseAtsRelativePath(importInfo_)) {
         return std::nullopt;
     }
     if (!Is<util::ModuleKind::MODULE>() && !Is<util::ModuleKind::SOURCE_DECL>()) {

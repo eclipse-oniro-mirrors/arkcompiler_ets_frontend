@@ -59,7 +59,7 @@ static ir::ClassDefinition *GetUnionAccessClass(public_lib::Context *ctx, varbin
     auto classCtx = varbinder::LexicalScope<varbinder::ClassScope>(varbinder);
     auto *classDef =
         ctx->AllocNode<ir::ClassDefinition>(ctx->Allocator(), ident, ir::ClassDefinitionModifiers::CLASS_DECL,
-                                            ir::ModifierFlags::ABSTRACT, Language(Language::Id::ETS));
+                                            ir::ModifierFlags::ABSTRACT, Language(Language::Id::ATS));
     ES2PANDA_ASSERT(classDef != nullptr);
     classDef->SetScope(classCtx.GetScope());
     auto *classDecl = ctx->AllocNode<ir::ClassDeclaration>(classDef, allocator);

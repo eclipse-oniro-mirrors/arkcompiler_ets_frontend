@@ -94,7 +94,7 @@ protected:
     {
         auto *context = reinterpret_cast<public_lib::Context *>(GetContext());
         const auto executable = ::test::utils::PandaExecutablePathGetter::Get()[0];
-        const std::array args {executable, "--extension=ets", "--strict=true"};
+        const std::array args {executable, "--extension=ats", "--strict=true"};
         auto *config = GetImpl()->CreateConfig(args.size(), args.data());
         ASSERT_NE(config, nullptr);
         auto *previousConfig = context->config;

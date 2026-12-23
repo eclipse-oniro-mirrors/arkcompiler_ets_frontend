@@ -215,7 +215,7 @@ let derivedQ = new DerivedQ();)";
 // TS/JS/AS parsers (statementTSParser.cpp:374, statementParser.cpp:2052,
 // ASparser.cpp:1747). The ETS parser builds ir::ETSImportDeclaration
 // exclusively (ETSparser.cpp:1187), and LSP contexts are always created with
-// "--extension ets" (bindings lsp_helper.ts). This test guards the invariant
+// "--extension ats" (bindings lsp_helper.ts). This test guards the invariant
 // that keeps those arms removed.
 TEST_F(LspQuickInfo3Tests, EtsImportsProduceOnlyEtsImportDeclarations)
 {

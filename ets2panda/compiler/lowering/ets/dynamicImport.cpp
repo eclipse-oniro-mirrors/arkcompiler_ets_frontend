@@ -114,7 +114,7 @@ static ir::ClassDeclaration *GetOrCreateLazyImportObjectClass(ArenaAllocator *al
     auto *ident = allocator->New<ir::Identifier>(className.View(), allocator);
     auto *classDef = util::NodeAllocator::ForceSetParent<ir::ClassDefinition>(
         allocator, allocator, ident, ir::ClassDefinitionModifiers::CLASS_DECL, ir::ModifierFlags::ABSTRACT,
-        Language(Language::Id::ETS));
+        Language(Language::Id::ATS));
 
     classDef->SetLazyImportObjectClass();
     return util::NodeAllocator::ForceSetParent<ir::ClassDeclaration>(allocator, classDef, allocator);

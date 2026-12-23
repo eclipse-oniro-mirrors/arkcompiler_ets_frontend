@@ -137,7 +137,7 @@ export function buildDeclgenOutputPath(
 }
 
 function formDeclgenCliCmd(projectRootPath: string, arktsConfigPath: string): string[] {
-  const ets2pandaCmd: string[] = ['_', '--extension', 'ets', '--arktsconfig', arktsConfigPath];
+  const ets2pandaCmd: string[] = ['_', '--extension', 'ats', '--arktsconfig', arktsConfigPath];
 
   ets2pandaCmd.push('--simultaneous');
   ets2pandaCmd.push('--ets-warnings:base-path=' + projectRootPath);

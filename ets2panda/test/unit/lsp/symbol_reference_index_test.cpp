@@ -514,7 +514,7 @@ struct CheckedModuleContext {
         if (impl == nullptr) {
             return false;
         }
-        std::array<const char *, 4> argv = {buildDir.c_str(), "--extension=ets", "--ets-module", filePath.c_str()};
+        std::array<const char *, 4> argv = {buildDir.c_str(), "--extension=ats", "--ets-module", filePath.c_str()};
         cfg = impl->CreateConfig(argv.size(), argv.data());
         if (cfg == nullptr) {
             return false;

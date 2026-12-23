@@ -77,7 +77,7 @@ inline Language ToLanguage(ScriptExtension ext)
         case ScriptExtension::AS:
             return Language(Language::Id::AS);
         case ScriptExtension::ATS:
-            return Language(Language::Id::ETS);
+            return Language(Language::Id::ATS);
         default:
             ES2PANDA_UNREACHABLE();
     }

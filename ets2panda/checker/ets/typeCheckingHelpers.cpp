@@ -300,7 +300,7 @@ static bool ObjectPossiblyInForeignDomain(ETSObjectType const *type)
     }
     auto lang = dnode->IsClassDefinition() ? dnode->AsClassDefinition()->Language()
                                            : dnode->AsTSInterfaceDeclaration()->Language();
-    return lang != Language::Id::ETS;
+    return lang != Language::Id::ATS;
 }
 
 bool Type::PossiblyInForeignDomain() const

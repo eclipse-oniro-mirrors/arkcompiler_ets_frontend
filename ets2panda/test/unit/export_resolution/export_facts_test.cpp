@@ -119,7 +119,7 @@ protected:
         EXPECT_FALSE(named->isTypeOnlySurface);
         EXPECT_FALSE(named->isExplicitTypeOnly);
         EXPECT_NE(named->importDecl, nullptr);
-        EXPECT_TRUE(EndsWith(named->importDecl->ResolvedSource(), "/source.ets"));
+        EXPECT_TRUE(EndsWith(named->importDecl->ResolvedSource(), "/source.ats"));
         EXPECT_NE(named->origin, nullptr);
         EXPECT_EQ(named->variable, nullptr);
 
@@ -130,7 +130,7 @@ protected:
         EXPECT_TRUE(typeOnly->isTypeOnlySurface);
         EXPECT_TRUE(typeOnly->isExplicitTypeOnly);
         EXPECT_NE(typeOnly->importDecl, nullptr);
-        EXPECT_TRUE(EndsWith(typeOnly->importDecl->ResolvedSource(), "/source.ets"));
+        EXPECT_TRUE(EndsWith(typeOnly->importDecl->ResolvedSource(), "/source.ats"));
         EXPECT_NE(typeOnly->origin, nullptr);
         EXPECT_EQ(typeOnly->variable, nullptr);
     }
@@ -146,7 +146,7 @@ protected:
         EXPECT_FALSE(star.isTypeOnlySurface);
         EXPECT_FALSE(star.isExplicitTypeOnly);
         EXPECT_NE(star.importDecl, nullptr);
-        EXPECT_TRUE(EndsWith(star.importDecl->ResolvedSource(), "/source.ets"));
+        EXPECT_TRUE(EndsWith(star.importDecl->ResolvedSource(), "/source.ats"));
         EXPECT_NE(star.origin, nullptr);
 
         const auto &namespaceExport = snapshot.namespaceExports[0];
@@ -155,7 +155,7 @@ protected:
         EXPECT_FALSE(namespaceExport.isTypeOnlySurface);
         EXPECT_FALSE(namespaceExport.isExplicitTypeOnly);
         EXPECT_NE(namespaceExport.importDecl, nullptr);
-        EXPECT_TRUE(EndsWith(namespaceExport.importDecl->ResolvedSource(), "/source.ets"));
+        EXPECT_TRUE(EndsWith(namespaceExport.importDecl->ResolvedSource(), "/source.ats"));
         EXPECT_NE(namespaceExport.origin, nullptr);
         EXPECT_NE(namespaceExport.variable, nullptr);
     }
@@ -166,7 +166,7 @@ private:
 
 TEST_F(ExportFactsTest, GetExportFactsReturnsReadableSnapshot)
 {
-    InitializeFromFile("main.ets", R"ETS(
+    InitializeFromFile("main.ats", R"ETS(
         class LocalExport {}
     )ETS");
 
@@ -180,17 +180,17 @@ TEST_F(ExportFactsTest, GetExportFactsReturnsReadableSnapshot)
 
 TEST_F(ExportFactsTest, CollectsLocalAndReExportFacts)
 {
-    WriteFile("source.ets", R"ETS(
+    WriteFile("source.ats", R"ETS(
         export class Original {}
         export type TypeSource = int;
     )ETS");
 
-    InitializeFromFile("main.ets", R"ETS(
+    InitializeFromFile("main.ats", R"ETS(
         export class LocalExport {}
-        export { Original as Renamed } from "./source.ets";
-        export * from "./source.ets";
-        export * as NamespaceAlias from "./source.ets";
-        export type { TypeSource as ExportedType } from "./source.ets";
+        export { Original as Renamed } from "./source.ats";
+        export * from "./source.ats";
+        export * as NamespaceAlias from "./source.ats";
+        export type { TypeSource as ExportedType } from "./source.ats";
     )ETS");
 
     const auto &snapshot = Snapshot();
@@ -208,7 +208,7 @@ TEST_F(ExportFactsTest, CollectsLocalAndReExportFacts)
 
 TEST_F(ExportFactsTest, CollectsLocalSelectiveExportAliasByExportedName)
 {
-    InitializeFromFile("main.ets", R"ETS(
+    InitializeFromFile("main.ats", R"ETS(
         class LocalA {}
         export { LocalA as A };
     )ETS");
@@ -234,7 +234,7 @@ TEST_F(ExportFactsTest, CollectsLocalSelectiveExportAliasByExportedName)
 
 TEST_F(ExportFactsTest, CollectsSameNameSelectiveExportAsClassDefinition)
 {
-    InitializeFromFile("main.ets", R"ETS(
+    InitializeFromFile("main.ats", R"ETS(
         class A {}
         export { A };
     )ETS");
@@ -253,7 +253,7 @@ TEST_F(ExportFactsTest, CollectsSameNameSelectiveExportAsClassDefinition)
 
 TEST_F(ExportFactsTest, ProgramCleanupRemovesPendingLocalExportAliases)
 {
-    InitializeFromFile("main.ets", R"ETS(
+    InitializeFromFile("main.ats", R"ETS(
         function a() {}
         export { a };
     )ETS");
@@ -274,7 +274,7 @@ TEST_F(ExportFactsTest, ProgramCleanupRemovesPendingLocalExportAliases)
 
 TEST_F(ExportFactsTest, CollectsExportDeclareNamespace)
 {
-    InitializeFromFile("main.ets", R"ETS(
+    InitializeFromFile("main.ats", R"ETS(
         export declare namespace ns {}
     )ETS");
 

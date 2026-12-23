@@ -2238,7 +2238,7 @@ change_types:
         default_expression: >-
           auto |es2panda_arg.type.ptr_depth||arg_name|E2p =
           reinterpret_cast<Context *>(context)->allocator->
-          New<Language |es2panda_arg.type.ptr_depth|>(Language::Id::ETS);
+          New<Language |es2panda_arg.type.ptr_depth|>(Language::Id::ATS);
         reverse_cast:
           start: >-
             static_cast<Es2pandaLanguage>(
@@ -2260,7 +2260,7 @@ change_types:
     cast:
         expression: >-
           ark::es2panda::Language |arg_name|E2p {static_cast<Language::Id>(|arg_name|)};
-        default_expression: ark::es2panda::Language |arg_name|E2p {Language::Id::ETS};
+        default_expression: ark::es2panda::Language |arg_name|E2p {Language::Id::ATS};
         reverse_cast:
           start: >-
             static_cast<Es2pandaLanguage>(
@@ -3747,7 +3747,7 @@ change_types:
         auto es2pandaId = reinterpret_cast<ir::Identifier *>(id);\n
         auto es2pandaTypeParams = reinterpret_cast<ir::TSTypeParameterDeclaration *>(typeParams);\n
         auto es2pandaBody = reinterpret_cast<ir::TSInterfaceBody *>(body);\n
-        ark::es2panda::Language es2pandaLang {Language::Id::ETS};\n
+        ark::es2panda::Language es2pandaLang {Language::Id::ATS};\n
         "
       var_name: "ir::TSInterfaceDeclaration::ConstructorData {es2pandaId, es2pandaTypeParams, es2pandaBody, isStatic, isExternal, es2pandaLang}"
 
@@ -3808,7 +3808,7 @@ change_types:
         auto |arg_name|signatureE2p = std::move(*reinterpret_cast<ir::FunctionSignature *>(|arg_name|signature));\n
         auto |arg_name|funcFlagsE2p = E2pToIrScriptFunctionFlags((Es2pandaScriptFunctionFlags)|arg_name|funcFlags);\n
         auto |arg_name|flagsE2p = E2pToIrModifierFlags((Es2pandaModifierFlags)|arg_name|flags);\n
-        ark::es2panda::Language |arg_name|langE2p {Language::Id::ETS};\n
+        ark::es2panda::Language |arg_name|langE2p {Language::Id::ATS};\n
         "
       var_name: "ir::ScriptFunction::ScriptFunctionData {|arg_name|bodyE2p, std::move(|arg_name|signatureE2p),
         |arg_name|funcFlagsE2p, |arg_name|flagsE2p, |arg_name|langE2p}"

@@ -385,7 +385,7 @@ TEST_F(PluginConversionRuleUnitTest, TSEnumDeclarationConstructorFlagsInputParam
             membersArenaVector.push_back(membersElement1E2p);
         }
 
-        ark::es2panda::Language langE2p {Language::Id::ETS};
+        ark::es2panda::Language langE2p {Language::Id::ATS};
         auto *ctx = reinterpret_cast<Context *>(context);
         auto *ctxAllocator = ctx->allocator;
         auto *astNode = (ctxAllocator->New<ir::TSEnumDeclaration>(allocatorE2p, keyE2p,
@@ -418,7 +418,7 @@ TEST_F(PluginConversionRuleUnitTest, TSInterfaceDeclarationConstructorDataInputP
         auto es2pandaId = reinterpret_cast<ir::Identifier *>(id);
         auto es2pandaTypeParams = reinterpret_cast<ir::TSTypeParameterDeclaration *>(typeParams);
         auto es2pandaBody = reinterpret_cast<ir::TSInterfaceBody *>(body);
-        ark::es2panda::Language es2pandaLang {Language::Id::ETS};
+        ark::es2panda::Language es2pandaLang {Language::Id::ATS};
 
         auto *ctx = reinterpret_cast<Context *>(context);
         auto *ctxAllocator = ctx->allocator;

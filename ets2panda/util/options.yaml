@@ -56,7 +56,6 @@ options:
   - js
   - ts
   - as
-  - ets
   - ats
 
 - name: module

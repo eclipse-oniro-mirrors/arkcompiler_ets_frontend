@@ -417,12 +417,12 @@ static parser::Program *FindResolvedProgramForFilePath(util::ImportPathManager *
                                                        std::string_view fileName)
 {
     auto normalizedPath = util::ImportPathManager::NormalizeDriveLetter(fileName);
-    util::ImportInfo importInfo {*importPathManager, normalizedPath, Language::Id::ETS};
+    util::ImportInfo importInfo {*importPathManager, normalizedPath, Language::Id::ATS};
     auto *resolved = importPathManager->SearchResolved(importInfo);
 #ifdef PANDA_TARGET_WINDOWS
     if (resolved == nullptr) {
         if (auto alt = util::ImportPathManager::AlternateWindowsDriveLetter(normalizedPath); !alt.empty()) {
-            util::ImportInfo altImportInfo {*importPathManager, alt, Language::Id::ETS};
+            util::ImportInfo altImportInfo {*importPathManager, alt, Language::Id::ATS};
             resolved = importPathManager->SearchResolved(altImportInfo);
         }
     }

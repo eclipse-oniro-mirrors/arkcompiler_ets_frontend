@@ -447,7 +447,7 @@ ir::MethodDefinition *GlobalClassHandler::CreateGlobalMethod(const std::string_v
     auto *func = NodeAllocator::Alloc<ir::ScriptFunction>(
         allocator_, allocator_,
         ir::ScriptFunction::ScriptFunctionData {
-            body, std::move(funcSignature), functionFlags, {}, Language(Language::Id::ETS)});
+            body, std::move(funcSignature), functionFlags, {}, Language(Language::Id::ATS)});
     ES2PANDA_ASSERT(func != nullptr);
     func->SetIdent(ident);
     func->AddModifier(functionModifiers);
@@ -599,7 +599,7 @@ ir::ClassStaticBlock *GlobalClassHandler::CreateStaticBlock(ir::ClassDefinition 
         allocator_, allocator_,
         ir::ScriptFunction::ScriptFunctionData {body, ir::FunctionSignature(nullptr, std::move(params), nullptr),
                                                 ir::ScriptFunctionFlags::STATIC_BLOCK | ir::ScriptFunctionFlags::HIDDEN,
-                                                ir::ModifierFlags::STATIC, Language(Language::Id::ETS)});
+                                                ir::ModifierFlags::STATIC, Language(Language::Id::ATS)});
     ES2PANDA_ASSERT(func != nullptr);
     func->SetRange({classDef->Start(), classDef->Start()});
     func->SetIdent(id);
@@ -665,7 +665,7 @@ ir::ClassDeclaration *GlobalClassHandler::CreateGlobalClass()
     ES2PANDA_ASSERT(ident != nullptr);
     ident->SetRange(rangeToStartOfFile);
     auto lang =
-        globalProgram_->IsDeclForDynamicStaticInterop() ? Language(Language::Id::JS) : Language(Language::Id::ETS);
+        globalProgram_->IsDeclForDynamicStaticInterop() ? Language(Language::Id::JS) : Language(Language::Id::ATS);
     auto *classDef = NodeAllocator::Alloc<ir::ClassDefinition>(
         allocator_, allocator_, ident, ir::ClassDefinitionModifiers::GLOBAL, ir::ModifierFlags::ABSTRACT, lang);
     ES2PANDA_ASSERT(classDef != nullptr);

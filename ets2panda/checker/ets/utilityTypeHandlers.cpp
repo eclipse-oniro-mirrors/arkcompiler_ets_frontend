@@ -825,7 +825,7 @@ ir::TSInterfaceDeclaration *ETSChecker::CreateInterfaceProto(util::StringView na
         ProgramAllocator(), std::move(extends),
         ir::TSInterfaceDeclaration::ConstructorData {interfaceId, newTypeParams, body, isStatic,
                                                      interfaceDeclProgram != VarBinder()->Program(),
-                                                     Language(Language::Id::ETS)});
+                                                     Language(Language::Id::ATS)});
 
     const auto classCtx = varbinder::LexicalScope<varbinder::ClassScope>(VarBinder());
     ES2PANDA_ASSERT(partialInterface != nullptr);
@@ -1040,7 +1040,7 @@ ir::ClassDefinition *ETSChecker::CreateClassPrototype(util::StringView name, par
     auto *const classDef =
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         ProgramAllocNode<ir::ClassDefinition>(ProgramAllocator(), classId, ir::ClassDefinitionModifiers::DECLARATION,
-                                              ir::ModifierFlags::NONE, Language(Language::Id::ETS));
+                                              ir::ModifierFlags::NONE, Language(Language::Id::ATS));
     ES2PANDA_ASSERT(classDef != nullptr);
     classDef->SetScope(classCtx.GetScope());
     classDef->SetVariable(var);

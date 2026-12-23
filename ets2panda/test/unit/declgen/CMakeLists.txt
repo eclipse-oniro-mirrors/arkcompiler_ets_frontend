@@ -231,7 +231,7 @@ foreach(test_file IN LISTS ETS_TESTS)
 endforeach()
 
 # nameCache.json generation during declgen (see --generate-decl:nameCachePath)
-set(NAMECACHE_INPUT ${CMAKE_CURRENT_SOURCE_DIR}/../../declgen/namecache.ets)
+set(NAMECACHE_INPUT ${CMAKE_CURRENT_SOURCE_DIR}/../../declgen/namecache.ats)
 set(NAMECACHE_EXPECTED ${CMAKE_CURRENT_SOURCE_DIR}/../../declgen/namecache-expected.json)
 set(NAMECACHE_WORKDIR ${CMAKE_CURRENT_BINARY_DIR}/namecache)
 set(NAMECACHE_DECL_OUT ${NAMECACHE_WORKDIR}/namecache.d.ets)

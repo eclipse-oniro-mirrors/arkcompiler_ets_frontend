@@ -993,7 +993,7 @@ static parser::Program *ResolveProgramByDependencyKey(util::ImportPathManager *i
         return nullptr;
     }
     const auto normalizedKey = util::ImportPathManager::NormalizeDriveLetter(key);
-    const util::ImportInfo importInfo {*ipm, normalizedKey, Language::Id::ETS};
+    const util::ImportInfo importInfo {*ipm, normalizedKey, Language::Id::ATS};
     if (auto *exact = ipm->SearchResolvedExact(importInfo); exact != nullptr) {
         return exact;
     }
@@ -1002,7 +1002,7 @@ static parser::Program *ResolveProgramByDependencyKey(util::ImportPathManager *i
     }
 #ifdef PANDA_TARGET_WINDOWS
     if (auto alt = util::ImportPathManager::AlternateWindowsDriveLetter(normalizedKey); !alt.empty()) {
-        const util::ImportInfo altInfo {*ipm, alt, Language::Id::ETS};
+        const util::ImportInfo altInfo {*ipm, alt, Language::Id::ATS};
         if (auto *exact = ipm->SearchResolvedExact(altInfo); exact != nullptr) {
             return exact;
         }

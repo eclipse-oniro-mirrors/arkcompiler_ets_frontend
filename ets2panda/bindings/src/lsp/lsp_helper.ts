@@ -96,7 +96,7 @@ import { logger } from './logger';
 import { TextPositionUtils, formEts2pandaCmd } from './utils';
 import { ArkTSConfigGenerator } from '../common/arkTSConfigGenerator'
 
-const ets2pandaCmdPrefix = ['-', '--extension', 'ets', '--arktsconfig'];
+const ets2pandaCmdPrefix = ['-', '--extension', 'ats', '--arktsconfig'];
 const LSP_OPTIONS = ['--unused-vars-analyzer'];
 // The native node-info lookup treats -1 as a request for the target module's anchor.
 const MODULE_DEFINITION_POSITION = -1;
@@ -3695,7 +3695,7 @@ export class Lsp {
     let ets2pandaCmd: string[] = [
       '_',
       '--extension',
-      'ets',
+      'ats',
       '--arktsconfig',
       this.defaultArkTsConfig,
       Object.keys(this.moduleInfos)[0]
@@ -4034,7 +4034,7 @@ export class Lsp {
     let ets2pandaCmd = [
       '-',
       '--extension',
-      'ets',
+      'ats',
       '--arktsconfig',
       jobInfo.arktsConfigFile,
       ...LSP_OPTIONS

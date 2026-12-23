@@ -39,7 +39,7 @@ TEST_F(PluginConversionRuleUnitTest, ParserProgramPtrInputParameter)
         }
         auto *identE2p = reinterpret_cast<ir::Identifier *>(ident);
         auto flagE2p = E2pToIrModuleFlag(flag);
-        ark::es2panda::Language langE2p {Language::Id::ETS};
+        ark::es2panda::Language langE2p {Language::Id::ATS};
         auto *programE2p =  reinterpret_cast<parser::Program *>(program);
         auto *ctx = reinterpret_cast<Context *>(context);
         auto *ctxAllocator = ctx->allocator;
@@ -162,7 +162,7 @@ TEST_F(PluginConversionRuleUnitTest, DISABLED_LanguageInputParameter)
     {
         auto *sourceE2p = reinterpret_cast<ir::StringLiteral *>(source);
         auto *resolvedSourceE2p = reinterpret_cast<ir::StringLiteral *>(resolvedSource);
-        ark::es2panda::Language langE2p {Language::Id::ETS};
+        ark::es2panda::Language langE2p {Language::Id::ATS};
 
         auto *ctx = reinterpret_cast<Context *>(context);
         auto *ctxAllocator = ctx->allocator;
@@ -507,7 +507,7 @@ TEST_F(PluginConversionRuleUnitTest, DISABLED_ImportSourcePtrReturnValue)
     {
         auto *sourceE2p = reinterpret_cast<ir::StringLiteral *>(source);
         auto *resolvedSourceE2p = reinterpret_cast<ir::StringLiteral *>(resolvedSource);
-        ark::es2panda::Language langE2p {Language::Id::ETS};
+        ark::es2panda::Language langE2p {Language::Id::ATS};
 
         auto *ctx = reinterpret_cast<Context *>(context);
         auto *ctxAllocator = ctx->allocator;
@@ -545,7 +545,7 @@ TEST_F(PluginConversionRuleUnitTest, DISABLED_ImportSourcePtrConstructor)
     {
         auto *sourceE2p = reinterpret_cast<ir::StringLiteral *>(source);
         auto *resolvedSourceE2p = reinterpret_cast<ir::StringLiteral *>(resolvedSource);
-        ark::es2panda::Language langE2p {Language::Id::ETS};
+        ark::es2panda::Language langE2p {Language::Id::ATS};
 
         auto *ctx = reinterpret_cast<Context *>(context);
         auto *ctxAllocator = ctx->allocator;
