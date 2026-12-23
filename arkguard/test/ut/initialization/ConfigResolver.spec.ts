@@ -46,6 +46,7 @@ import {
 } from '../../../src/initialization/CommonObject';
 import path from 'path';
 import fs from 'fs';
+import os from 'os';
 import { FileUtils } from '../../../src/utils/FileUtils';
 import sinon from 'sinon';
 import { AtKeepCollections, UnobfuscationCollections } from '../../../src/utils/CommonCollections';
@@ -869,6 +870,83 @@ describe('test for ConfigResolve', function() {
     });
 
     describe('handleConfigContent', () => {
+      describe('-print-kept-names', () => {
+        let directory: string;
+        let configPath: string;
+        let defaultPath: string;
+        let configs: MergedConfig;
+        let log: ReturnType<typeof sinon.spy>;
+        let resolver: ObConfigResolver;
+
+        beforeEach(() => {
+          directory = fs.mkdtempSync(path.join(os.tmpdir(), 'arkguard-kept-names-'));
+          configPath = path.join(directory, 'obfuscation-rules.txt');
+          defaultPath = path.join(directory, 'cache', 'keptNames.json');
+          configs = new MergedConfig();
+          log = sinon.spy();
+          resolver = new ObConfigResolver(projectConfig, log);
+        });
+
+        afterEach(() => {
+          fs.rmSync(directory, { recursive: true, force: true });
+        });
+
+        function checkInvalidPath(token: string, reason: string): void {
+          resolver.handleConfigContentForTest(`-print-kept-names ${token}`, configs, configPath);
+          expect(log.calledOnce).to.be.true;
+          const [message, diagnostic, level] = log.firstCall.args;
+          expect(level).to.equal('error');
+          expect(message).to.include(configPath).and.include(token).and.include(reason);
+          expect(diagnostic).to.include({ code: '10804003', position: configPath });
+          expect(diagnostic.cause).to.include('-print-kept-names').and.include(token).and.include(reason);
+          expect(diagnostic.solutions[0]).to.include('./reports/keptNames.json');
+          expect(configs.options.printKeptNamesPath).to.equal('');
+        }
+
+        it('should reject an existing directory even if its name ends in .json', () => {
+          fs.mkdirSync(path.join(directory, 'reports.json'));
+          checkInvalidPath('./reports.json', 'is a directory');
+        });
+
+        it('should diagnose a trailing slash on a nonexistent path', () => {
+          checkInvalidPath('./keptNames.json/', 'ends with a directory separator');
+        });
+
+        it('should diagnose a trailing backslash on a Windows path', () => {
+          checkInvalidPath('.\\reports\\', 'ends with a directory separator');
+        });
+
+        it('should write the default report when the path is omitted', () => {
+          resolver.handleConfigContentForTest('-print-kept-names\n-compact', configs, configPath);
+          expect(log.called).to.be.false;
+          expect(configs.options.printKeptNames).to.be.true;
+          expect(configs.options.printKeptNamesPath).to.equal('');
+          expect(configs.options.compact).to.be.true;
+
+          printUnobfuscationReasons(configs.options.printKeptNamesPath, defaultPath);
+          expect(JSON.parse(fs.readFileSync(defaultPath, 'utf8'))).to.have.property('keptNames');
+        });
+
+        function checkCustomReport(token: string): void {
+          resolver.handleConfigContentForTest(`-print-kept-names\n${token}`, configs, configPath);
+          expect(log.called).to.be.false;
+          expect(configs.options.printKeptNames).to.be.true;
+          expect(configs.options.printKeptNamesPath).to.equal(path.resolve(directory, token));
+
+          printUnobfuscationReasons(configs.options.printKeptNamesPath, defaultPath);
+          expect(fs.readFileSync(configs.options.printKeptNamesPath, 'utf8')).to.equal(fs.readFileSync(defaultPath, 'utf8'));
+        }
+
+        it('should overwrite an existing report file', () => {
+          fs.writeFileSync(path.join(directory, 'reports.json'), '{}');
+          checkCustomReport('./reports.json');
+        });
+
+        it('should create missing parent directories relative to the rules file', () => {
+          checkCustomReport('./new-reports/keptNames.json');
+        });
+      });
+
       it('should handle config content correctly', () => {
         const configs: MergedConfig = new MergedConfig();
         configs.options = new ObOptionsForTest();
