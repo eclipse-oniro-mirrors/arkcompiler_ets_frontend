@@ -171,7 +171,7 @@ Build the affected dynamic frontend target from the OpenHarmony source root befo
 ./build.sh --product-name rk3568 --build-target arkcompiler/ets_frontend/es2panda:es2abc_tests --no-prebuilt-sdk
 ```
 
-Set and validate paths using `docs/knowledge/Build_Environment.md`. Prepare `RUNTIME_DIR` and `TEST_LD_LIBRARY_PATH` using `docs/knowledge/ES2Panda_Testing.md`, then run the relevant suite from the repository root:
+Set and validate paths using `docs/knowledge/Build_Environment.md`. Suite commands, case selection, and pass criteria are in [`es2panda/TESTING.md`](../TESTING.md); prepare `RUNTIME_DIR` and `TEST_LD_LIBRARY_PATH` using `docs/knowledge/ES2Panda_Testing.md`, then run the relevant suite from the repository root:
 
 ```bash
 python3 es2panda/test/runner.py --regression "$FRONTEND_BUILD_DIR"
