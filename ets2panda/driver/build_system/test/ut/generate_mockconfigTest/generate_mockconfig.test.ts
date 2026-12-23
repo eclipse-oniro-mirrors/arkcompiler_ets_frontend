@@ -19,6 +19,7 @@ import path from 'path';
 import { MockConfigGenerator } from '../../../src/build/generate_mockconfig';
 import { BuildConfig, DependencyModuleConfig } from '../../../src/types';
 import { DriverError } from '../../../src/util/error';
+import { readFirstLineSync } from '../../../src/util/utils';
 
 /**
  * `fs` / `path` / `json5` are real — the generator operates on a real temp fixture tree,
@@ -265,5 +266,42 @@ describe('MockConfigGenerator getMockConfigInfo', () => {
 
         gen.collectMockConfigInfo();
         expect(Object.keys(gen.getMockConfigInfo())).toHaveLength(1);
+    });
+});
+
+describe('readFirstLineSync', () => {
+    // Regression: an import specifier that resolves to a directory (e.g. '\\' or
+    // '/') flowed into the language-version fallback and crashed fs.readSync with
+    // a bare EISDIR, replacing the normal 115xxx diagnostics with 11410001.
+    test('returns null for a directory instead of throwing EISDIR', () => {
+        expect(() => readFirstLineSync(moduleRootPath)).not.toThrow();
+        expect(readFirstLineSync(moduleRootPath)).toBeNull();
+    });
+
+    test('returns null for a non-existent path', () => {
+        expect(readFirstLineSync(path.join(tmpDir, 'no-such-file.ets'))).toBeNull();
+    });
+
+    test('returns the trimmed first line of a regular file', () => {
+        const filePath = path.join(tmpDir, 'first_line.ets');
+        fs.writeFileSync(filePath, `'use static'\nexport function foo() {}\n`);
+        expect(readFirstLineSync(filePath)).toBe(`'use static'`);
+    });
+
+    test('keeps recognizing a use-static file (fallback feature stays intact)', () => {
+        const filePath = path.join(moduleRootPath, 'mocks', 'ohos_mock.ets');
+        expect(readFirstLineSync(filePath)).toBe(`'use static'`);
+    });
+
+    test('trims a CRLF first line', () => {
+        const filePath = path.join(tmpDir, 'crlf.ets');
+        fs.writeFileSync(filePath, `'use static'\r\nexport function foo() {}\r\n`);
+        expect(readFirstLineSync(filePath)).toBe(`'use static'`);
+    });
+
+    test('returns an empty string for an empty file', () => {
+        const filePath = path.join(tmpDir, 'empty.ets');
+        fs.writeFileSync(filePath, '');
+        expect(readFirstLineSync(filePath)).toBe('');
     });
 });
