@@ -102,6 +102,9 @@ function changeFileExtension(file: string, targetExt: string, originExt = ''): s
 }
 
 function changeDeclgenFileExtension(file: string, targetExt: string): string {
+  if (file.endsWith(common.fileUtils.Extension.DATS)) {
+    return changeFileExtension(file, targetExt, common.fileUtils.Extension.DATS);
+  }
   if (file.endsWith(common.fileUtils.Extension.DETS)) {
     return changeFileExtension(file, targetExt, common.fileUtils.Extension.DETS);
   }

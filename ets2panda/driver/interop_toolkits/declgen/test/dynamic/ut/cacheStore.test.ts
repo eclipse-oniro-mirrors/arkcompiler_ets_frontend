@@ -236,7 +236,7 @@ describe('CacheStore', () => {
           contentHash: 'c1',
         });
         s1.recordEmittedArtifact('/abs/foo.ts', {
-          path: '/out/foo.d.ets',
+          path: '/out/foo.d.ats',
           sha256: 'deadbeef',
           mtime: 1234567,
           size: 42,
@@ -247,7 +247,7 @@ describe('CacheStore', () => {
         const entry = s2.getFile('/abs/foo.ts');
         expect(entry).toBeTruthy();
         expect(entry!.emittedArtifact).toEqual({
-          path: '/out/foo.d.ets',
+          path: '/out/foo.d.ats',
           sha256: 'deadbeef',
           mtime: 1234567,
           size: 42,
@@ -267,7 +267,7 @@ describe('CacheStore', () => {
           contentHash: '',
         });
         s1.recordEmittedArtifact('/abs/foo.ts', {
-          path: '/out/foo.d.ets',
+          path: '/out/foo.d.ats',
           sha256: 'aaaa',
           mtime: 1,
           size: 1,
@@ -276,7 +276,7 @@ describe('CacheStore', () => {
 
         const s2 = cacheStore.open({ cacheDir: dir, globalKey: 'k1' });
         s2.recordEmittedArtifact('/abs/foo.ts', {
-          path: '/out/foo.d.ets',
+          path: '/out/foo.d.ats',
           sha256: 'bbbb',
           mtime: 2,
           size: 2,
@@ -296,7 +296,7 @@ describe('CacheStore', () => {
       try {
         const s1 = cacheStore.open({ cacheDir: dir, globalKey: 'k1' });
         s1.recordEmittedArtifact('/abs/foo.ts', {
-          path: '/out/foo.d.ets',
+          path: '/out/foo.d.ats',
           sha256: 'cccc',
           mtime: 3,
           size: 3,
@@ -322,7 +322,7 @@ describe('CacheStore', () => {
           contentHash: '',
         });
         s1.recordEmittedArtifact('/abs/foo.ts', {
-          path: '/out/foo.d.ets',
+          path: '/out/foo.d.ats',
           sha256: 'eeee',
           mtime: 4,
           size: 4,
@@ -375,7 +375,7 @@ describe('CacheStore', () => {
           contentHash: 'c1',
         });
         s1.recordEmittedArtifact('/abs/foo.ts', {
-          path: '/out/foo.d.ets',
+          path: '/out/foo.d.ats',
           sha256: 'emit-sha-1',
           mtime: 1000,
           size: 24,
@@ -397,7 +397,7 @@ describe('CacheStore', () => {
         expect(entry).toBeTruthy();
         expect(entry!.fileKey).toBe('fk2');
         expect(entry!.emittedArtifact).toEqual({
-          path: '/out/foo.d.ets',
+          path: '/out/foo.d.ats',
           sha256: 'emit-sha-1',
           mtime: 1000,
           size: 24,

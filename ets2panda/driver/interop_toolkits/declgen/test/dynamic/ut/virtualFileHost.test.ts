@@ -17,7 +17,12 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import * as ts from 'typescript';
-import { VirtualFileHost, normalizePath, INTERNAL_PREFIX } from '../../../src/dynamic/compiler/virtualFileHost';
+import {
+  VirtualFileHost,
+  normalizePath,
+  convertToDatsFileName,
+  INTERNAL_PREFIX,
+} from '../../../src/dynamic/compiler/virtualFileHost';
 
 function createVirtualHost(): VirtualFileHost {
   return new VirtualFileHost({
@@ -103,6 +108,17 @@ describe('VirtualFileHost', () => {
     const virtualHost = createVirtualHost();
     const input = 'hash-input';
     expect(virtualHost.createHash(input)).toBe(ts.sys.createHash!(input));
+  });
+});
+
+describe('convertToDatsFileName', () => {
+  it('should map every supported input extension to the .d.ats output suffix', () => {
+    expect(convertToDatsFileName('/pkg/src/main.ts')).toBe('/pkg/src/main.d.ats');
+    expect(convertToDatsFileName('/pkg/sdk/pack.d.ts')).toBe('/pkg/sdk/pack.d.ats');
+    expect(convertToDatsFileName('/pkg/src/main.ets')).toBe('/pkg/src/main.d.ats');
+    expect(convertToDatsFileName('/pkg/sdk/pack.d.ets')).toBe('/pkg/sdk/pack.d.ats');
+    // Already-emitted declaration names are returned unchanged.
+    expect(convertToDatsFileName('/pkg/sdk/pack.d.ats')).toBe('/pkg/sdk/pack.d.ats');
   });
 });
 

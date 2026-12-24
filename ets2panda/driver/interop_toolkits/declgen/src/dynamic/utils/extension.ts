@@ -13,9 +13,18 @@
  * limitations under the License.
  */
 
+/**
+ * File extensions handled by declgen.
+ *
+ * Inputs keep the `.ts`/`.d.ts`/`.ets`/`.d.ets` suffixes that `ohos-typescript`
+ * understands natively; every emitted declaration output uses the new `.d.ats`
+ * suffix (see `convertToDatsFileName`).
+ */
 export const enum Extension {
   ETS = '.ets',
   DETS = '.d.ets',
   TS = '.ts',
   DTS = '.d.ts',
+  /** Suffix of every emitted declaration output. */
+  DATS = '.d.ats',
 }

@@ -15,7 +15,7 @@
 
 import { promises as fs } from 'node:fs';
 
-import { Language, getLanguageFromSourceCode } from '../fileUtils';
+import { Extension, Language, getLanguageFromSourceCode } from '../fileUtils';
 
 /**
  * Adapter for the build-environment facts needed while resolving interop
@@ -27,20 +27,21 @@ import { Language, getLanguageFromSourceCode } from '../fileUtils';
  */
 export interface InteropConfigHost {
   /**
-   * Reads the file at `filePath` and returns the language its source code
-   * declares. Receives an absolute path; implementations normalize it as needed.
+   * Returns the language of the file at `filePath`: `.ats` files are static by
+   * suffix, `.ets` files are classified by their directive prologue. Receives
+   * an absolute path; implementations normalize it as needed.
    */
-  getLanguageFromSourceCode(filePath: string): Promise<Language>;
+  getLanguage(filePath: string): Promise<Language>;
 }
 
 /** Creates the default host that custom hosts are merged over. */
 export function createDefaultInteropConfigHost(): InteropConfigHost {
   return {
-    async getLanguageFromSourceCode(filePath: string): Promise<Language> {
-      const sourceCode = await fs.readFile(filePath, 'utf8');
-      if (filePath.endsWith('.ats')) {
+    async getLanguage(filePath: string): Promise<Language> {
+      if (filePath.endsWith(Extension.ATS)) {
         return Language.STATIC;
       }
+      const sourceCode = await fs.readFile(filePath, 'utf8');
       return getLanguageFromSourceCode(sourceCode);
     },
   };
@@ -55,8 +56,8 @@ export function createDefaultInteropConfigHost(): InteropConfigHost {
  */
 export function createInteropConfigHost(custom: Partial<InteropConfigHost>): InteropConfigHost {
   const host = createDefaultInteropConfigHost();
-  if (custom.getLanguageFromSourceCode !== undefined) {
-    host.getLanguageFromSourceCode = custom.getLanguageFromSourceCode;
+  if (custom.getLanguage !== undefined) {
+    host.getLanguage = custom.getLanguage;
   }
   return host;
 }

@@ -194,4 +194,30 @@ describe('StaticDeclgen', () => {
 
     expect(fs.readFileSync(`${outputPath}.backup`, 'utf-8')).toBe('user modification');
   });
+
+  it('maps static declgen inputs to .d.ets declaration outputs', () => {
+    const moduleInfo = {
+      language: common.fileUtils.Language.STATIC,
+      moduleName: 'module',
+      modulePath: root,
+      packageName: 'package',
+      packageVersion: '',
+      dynamicFiles: new Set<string>(),
+      staticFiles: new Set<string>([sourceFile]),
+      declgenV1OutPath: outputRoot,
+      declgenV2OutPath: '',
+    };
+    // Static declgen reads `.ats` sources and emits `.d.ets` declarations.
+    expect(buildDeclgenOutputPath(path.join(root, 'src', 'main.ats'), moduleInfo).declEtsOutputPath).toBe(
+      path.join(outputRoot, 'src', 'main.d.ets'),
+    );
+    // A `.d.ats` declaration input keeps its name in the `.d.ets` output.
+    expect(buildDeclgenOutputPath(path.join(root, 'src', 'main.d.ats'), moduleInfo).declEtsOutputPath).toBe(
+      path.join(outputRoot, 'src', 'main.d.ets'),
+    );
+    // Legacy `.ets` sources map the same way.
+    expect(buildDeclgenOutputPath(path.join(root, 'src', 'main.ets'), moduleInfo).declEtsOutputPath).toBe(
+      path.join(outputRoot, 'src', 'main.d.ets'),
+    );
+  });
 });

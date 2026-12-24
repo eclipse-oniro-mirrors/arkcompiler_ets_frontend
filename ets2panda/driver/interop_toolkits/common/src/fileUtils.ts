@@ -30,6 +30,7 @@ export enum Extension {
   ETS = '.ets',
   ATS = '.ats',
   DETS = '.d.ets',
+  DATS = '.d.ats',
   TS = '.ts',
   DTS = '.d.ts',
   JS = '.js',

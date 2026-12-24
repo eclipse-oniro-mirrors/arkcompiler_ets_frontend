@@ -111,7 +111,7 @@ export class CookbookLoader {
     const sourceEntry = suite === 'package_source' ? name : `${name}${ext}`;
     const expectedReport = path.join(jsonDir, `${name}${ts.Extension.Json}`);
     const expectedOutput =
-      suite === 'package_source' ? path.join(detsDir, name) : path.join(detsDir, `${name}${Extension.DETS}`);
+      suite === 'package_source' ? path.join(detsDir, name) : path.join(detsDir, `${name}${Extension.DATS}`);
 
     // Build input files
     let inputFiles: string[];
