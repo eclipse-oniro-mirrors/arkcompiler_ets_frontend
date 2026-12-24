@@ -36,12 +36,16 @@
 #include "find_safe_delete_location.h"
 #include "references.h"
 #include "public/es2panda_lib.h"
+#include "checker/ETSchecker.h"
+#include "varbinder/ETSBinder.h"
 #include "cancellation_token.h"
 #include "generate_constructor.h"
 #include "public/public.h"
 #include "util/helpers.h"
 #include "util/importPathManager.h"
+#include "util/lspInternalAccess.h"
 #include "util/options.h"
+#include "generated/signatures.h"
 #include "quick_info.h"
 #include "suggestion_diagnostics.h"
 #include "brace_matching.h"
@@ -1713,6 +1717,121 @@ bool CollectApiInfoWrapper(es2panda_Context *context)
     return ark::es2panda::lsp::CollectApiCompletionInfo(context);
 }
 
+static bool ShouldEvictProgramOnConfigSwitch(const parser::Program *program)
+{
+    if (program == nullptr || program->IsStdLib() || program->IsDeclarationModule()) {
+        return false;
+    }
+    if (!program->Is<util::ModuleKind::MODULE>() && !program->Is<util::ModuleKind::PACKAGE>()) {
+        return false;
+    }
+    return program->ModuleName() != compiler::Signatures::STDLIB_IMPORTS_MODULE_NAME;
+}
+
+static void CollectEvictedPackageFractions(parser::Program *program, std::unordered_set<parser::Program *> &evicted)
+{
+    if (!program->Is<util::ModuleKind::PACKAGE>()) {
+        return;
+    }
+    for (auto *fraction : program->As<util::ModuleKind::PACKAGE>()->GetUnmergedPackagePrograms()) {
+        if (fraction != nullptr) {
+            evicted.insert(fraction);
+        }
+    }
+}
+
+static void CleanEvictedProgramState(public_lib::Context *ctx, checker::ETSChecker *checker, parser::Program *program,
+                                     std::unordered_set<std::string> &evictedPaths)
+{
+    if (const auto absPath = program->AbsoluteName().Utf8(); !absPath.empty()) {
+        evictedPaths.emplace(absPath);
+    }
+    // Note: symbol reference index entries pointing to evicted user Programs are intentionally
+    // left untouched here; the TS host rebuilds the index via BuildSymbolReferenceIndex after
+    // IncrementalPrepareProgram. Native callers invoking SwitchArkTsConfig directly must not
+    // query symbol reference indexes before re-preparing the target program.
+    ctx->lspFullyAnalyzedPrograms.erase(program);
+    if (checker != nullptr) {
+        checker->PrepareExportImportCacheForIncrementalCheck(program, true);
+    }
+    if (program->VarBinder() != nullptr && program->VarBinder()->IsETSBinder()) {
+        auto *etsBinder = program->VarBinder()->AsETSBinder();
+        etsBinder->ReExportImports().erase(program);
+        etsBinder->GetExportFactsStore().RemoveProgram(program);
+    }
+}
+
+static void EraseEvictedFromGlobalExternals(parser::Program *globalProgram,
+                                            const std::unordered_set<parser::Program *> &evicted)
+{
+    if (globalProgram == nullptr || evicted.empty()) {
+        return;
+    }
+    auto *externals = globalProgram->GetExternalPrograms();
+    auto isEvicted = [&evicted](parser::Program *prog) { return evicted.count(prog) != 0; };
+    auto &modules = externals->Get<util::ModuleKind::MODULE>();
+    modules.erase(std::remove_if(modules.begin(), modules.end(), isEvicted), modules.end());
+    auto &packages = externals->Get<util::ModuleKind::PACKAGE>();
+    packages.erase(std::remove_if(packages.begin(), packages.end(), isEvicted), packages.end());
+    auto &direct = externals->Direct();
+    for (auto it = direct.begin(); it != direct.end();) {
+        it = (evicted.count(it->second) != 0) ? direct.erase(it) : std::next(it);
+    }
+}
+
+static void EvictUserProgramsForConfigSwitch(public_lib::Context *ctx, util::ImportPathManager *ipm)
+{
+    auto evictedList = util::ImportPathManagerLspAccess::EvictResolvedPrograms(*ipm, ShouldEvictProgramOnConfigSwitch);
+    std::unordered_set<parser::Program *> evicted {};
+    for (auto *program : evictedList) {
+        if (evicted.insert(program).second) {
+            CollectEvictedPackageFractions(program, evicted);
+        }
+    }
+    auto *checker = (ctx->GetChecker() != nullptr && ctx->GetChecker()->IsETSChecker())
+                        ? ctx->GetChecker()->AsETSChecker()
+                        : nullptr;
+    std::unordered_set<std::string> evictedPaths {};
+    for (auto *program : evicted) {
+        CleanEvictedProgramState(ctx, checker, program, evictedPaths);
+    }
+    EraseEvictedFromGlobalExternals(ctx->parserProgram, evicted);
+    if (!evictedPaths.empty()) {
+        ipm->RemoveProgramsFromFileDependencies(evictedPaths);
+    }
+    ipm->ClearParseList();
+    ipm->ClearResolutionCaches();
+}
+
+// Switches the active ArkTsConfig in-place for LSP cross-module queries/edits while keeping
+// the base Context (and its loaded stdlib / declaration caches) intact, evicting only user module Programs
+// on config change so stale cross-module ASTs are not reused under a different config.
+// Not thread-safe: callers must serialize SwitchArkTsConfig and Options/Config construction and destruction on the
+// single LSP host thread in the process (mutates Config::options in place and touches process-global
+// g_diagnosticEngine when initializing/destroying Options::switchDiagnosticEngine_).
+int SwitchArkTsConfig(es2panda_Context *context, const char *arktsConfigPath)
+{
+    if (context == nullptr || arktsConfigPath == nullptr || *arktsConfigPath == '\0') {
+        return -1;
+    }
+    auto *ctx = reinterpret_cast<public_lib::Context *>(context);
+    if (ctx->config == nullptr || ctx->config->options == nullptr) {
+        return -1;
+    }
+
+    const ArkTsConfig *previousConfig = util::OptionsArkTsConfigAccess::Current(*ctx->config->options);
+    // ConfigImpl::options is const for general compiler readers, while the underlying Options instance created
+    // in CreateConfig is non-const; LSP in-place switching runs single-threaded per process.
+    if (!util::OptionsArkTsConfigAccess::Switch(*const_cast<util::Options *>(ctx->config->options), arktsConfigPath)) {
+        return -1;
+    }
+    if (util::OptionsArkTsConfigAccess::Current(*ctx->config->options) != previousConfig && ctx->parser != nullptr &&
+        ctx->parser->GetImportPathManager() != nullptr) {
+        EvictUserProgramsForConfigSwitch(ctx, ctx->parser->GetImportPathManager());
+    }
+    return 0;
+}
+
 LSPAPI g_lspImpl = {GetDefinitionAtPosition,
                     GetApplicableRefactors,
                     GetEditsForRefactor,
@@ -1785,7 +1904,8 @@ LSPAPI g_lspImpl = {GetDefinitionAtPosition,
                     GetIndexedNodeDefinition,
                     GetBoundNodeDefinition,
                     GetSymbolIdAtPositionWrapper,
-                    GetDefinitionDataBySymbolIdWrapper};
+                    GetDefinitionDataBySymbolIdWrapper,
+                    SwitchArkTsConfig};
 }  // namespace ark::es2panda::lsp
 
 CAPI_EXPORT LSPAPI const *GetImpl()
@@ -1809,6 +1929,9 @@ CAPI_EXPORT bool HasLspCapability(const char *capabilityName)
         std::strcmp(capabilityName, "indexedNodeDefinition") == 0 ||
         std::strcmp(capabilityName, "boundNodeDefinition") == 0 ||
         std::strcmp(capabilityName, "symbolIdDefinition") == 0) {
+        return true;
+    }
+    if (std::strcmp(capabilityName, "switchArkTsConfig") == 0) {
         return true;
     }
     return false;

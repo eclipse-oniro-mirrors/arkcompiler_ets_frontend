@@ -814,6 +814,26 @@ KInt impl_RefreshExternalProgram(KNativePointer contextPtr, KStringPtr &importKe
 }
 TS_INTEROP_4(RefreshExternalProgram, KInt, KNativePointer, KStringPtr, KStringPtr, KStringPtr)
 
+// Not thread-safe on the native side; N-API bridges execute synchronously on the single
+// Node.js LSP host thread with no concurrent Options/Config lifecycle mutations in this process.
+KInt impl_SwitchArkTsConfig(KNativePointer contextPtr, KStringPtr &arktsConfigPathPtr)
+{
+    static int canSwitch = -1;
+    if (canSwitch == -1) {
+        canSwitch = ProbeLspCapability("switchArkTsConfig") ? 1 : 0;
+    }
+    if (canSwitch != 1) {
+        return -1;
+    }
+    LSPAPI const *ctx = GetLspApiImpl();
+    if (ctx == nullptr || ctx->SwitchArkTsConfig == nullptr) {
+        return -1;
+    }
+    auto context = reinterpret_cast<es2panda_Context *>(contextPtr);
+    return ctx->SwitchArkTsConfig(context, arktsConfigPathPtr.Data());
+}
+TS_INTEROP_2(SwitchArkTsConfig, KInt, KNativePointer, KStringPtr)
+
 KBoolean impl_buildSymbolReferenceIndexForContext(KNativePointer context)
 {
     LSPAPI const *ctx = GetLspApiImpl();

@@ -18,8 +18,9 @@ Use this file for work under `util/` together with the repository-level `AGENTS.
 util/
 ├── diagnostic*.cpp, *.h, diagnosticEngine.*   # Diagnostics and engine
 ├── diagnostic/         # Diagnostic definitions and codegen (syntax/semantic/warning/fatal YAML + .erb)
-├── options.*, options.yaml   # Compile option parsing and definition
-├── arktsconfig.*       # ArkTS config
+├── options.*, options.yaml   # Compile option parsing, definition, and LSP in-place ArkTsConfig switch
+├── arktsconfig.*           # ArkTS config
+├── lspInternalAccess.h     # Internal friend accessors (LSP-only)
 ├── path.*, importPathManager.*   # Path and import path management
 ├── ustring.*, helpers.*, nameMangler.*   # Strings, helpers, name mangling
 ├── ast-builders/       # AST node builders (*Builder.h; used by parser/tests)

@@ -161,6 +161,13 @@ export class Lsp {
   private fileDependencies: string;
   private pendingInvalidationRoots: Set<string> = new Set<string>();
   private compiledFileHashes: Map<string, string> = new Map<string, string>();
+  private compiledFileConfigs?: Map<string, string> = new Map<string, string>();
+  private loadedArkTsConfigs?: Set<string> = new Set<string>();
+  private loadedDeclBindings?: Map<string, string> = new Map<string, string>();
+  private configSwitchCount: number = 0;
+  // Stay true only if an exception escapes after native _IncrementalPrepareProgram mutated the context and before JS bookkeeping finishes.
+  private activeContextMutatedDuringPrepare: boolean = false;
+  private activeContextMutatedDuringRestore: boolean = false;
   private diagnosticFiles: Set<string> = new Set<string>();
   private pendingInitialDiagnosticFiles: Set<string> = new Set<string>();
   private diagnosticsOwnerFile: string | undefined = undefined;
@@ -239,6 +246,12 @@ export class Lsp {
   public static minRecycleIntervalMs: number = 90000;
   public static declIndexDebounceMs: number = 1000;
   public static NODE_INFO_ORIGIN_MEMO_LIMIT: number = 2048;
+  // Caps Options::cachedArktsConfigs_ per active Context because surviving declaration Programs retain raw pointers into
+  // ArkTsConfig::dependencies_; exceeding the cap triggers context rebuild / temporary fallback to reclaim memory.
+  private static readonly maxLoadedArkTsConfigsPerContext: number = 32;
+  // Shortens idle recycle delay to highMemoryRecycleDelayMs (3s) after repeated cross-module switches so dead
+  // user Programs accumulated by EvictPrograms are freed promptly via idle context recycle.
+  public static highSwitchCountRecycleThreshold: number = 40;
 
   constructor(
     pathConfig: PathConfig,
@@ -459,11 +472,13 @@ export class Lsp {
     });
 
     if (activeEntry !== undefined) {
-      if (changedConfigFiles.has(activeEntry[1].arktsConfigPath)) {
-        this.destroyContext(activeEntry[1].fileConfig, activeEntry[1].fileContext);
-        this.filesMap.clear();
-        this.pendingInvalidationRoots.clear();
-        this.diagnosticsOwnerFile = undefined;
+      const activeConfigChanged =
+        changedConfigFiles.has(activeEntry[1].arktsConfigPath) ||
+        Array.from(changedConfigFiles).some((cfgPath) =>
+          this.loadedArkTsConfigs?.has(this.normalizePathForComparison(cfgPath))
+        );
+      if (activeConfigChanged) {
+        this.destroyCorruptedActiveContext(activeEntry[1]);
       } else if (changedDecls.length > 0) {
         // Same-config declaration refresh: force-recompile the active consumer so the checker
         // and the symbol index observe the new content.
@@ -494,6 +509,7 @@ export class Lsp {
       global.es2pandaPublic._DeleteProgramForFile(activeFileCache.fileContext, fileName);
       this.tryRemoveSymbolReferenceIndex(fileName);
       this.compiledFileHashes.delete(fileName);
+      this.compiledFileConfigs?.delete(fileName);
       this.diagnosticFiles.delete(fileName);
       this.pendingInitialDiagnosticFiles.delete(fileName);
       this.pendingInvalidationRoots.delete(fileName);
@@ -621,7 +637,9 @@ export class Lsp {
         ? process.memoryUsage().rss / (1024 * 1024)
         : 0;
     const growthMB = currentRssMB - this.baselineRssMB;
-    if (this.baselineRssMB > 0 && growthMB >= Lsp.highMemoryGrowthThresholdMB) {
+    const isHighMemoryGrowth = this.baselineRssMB > 0 && growthMB >= Lsp.highMemoryGrowthThresholdMB;
+    const isHighSwitchCount = (this.configSwitchCount ?? 0) >= Lsp.highSwitchCountRecycleThreshold;
+    if (isHighMemoryGrowth || isHighSwitchCount) {
       return Lsp.highMemoryRecycleDelayMs;
     }
     return Lsp.idleRecycleDelayMs;
@@ -730,7 +748,7 @@ export class Lsp {
     }
     const [activeFilePath, activeFileCache] = firstEntry;
     const fileSource = activeFileCache.fileContent;
-    const hash = activeFileCache.fileHash;
+    const hash = activeFileCache.fileHash || this.computeContentHash(fileSource);
 
     const beforeRssMB = this.getCurrentRssMB().toFixed(1);
     const startTime = Date.now();
@@ -891,6 +909,96 @@ export class Lsp {
     return this.normalizePathForComparison(left) === this.normalizePathForComparison(right);
   }
 
+  public hasArkTsConfigSwitchSupport(): boolean {
+    const switcher = global.es2pandaPublic?._SwitchArkTsConfig;
+    return switcher !== undefined && switcher !== Es2pandaNativeModule.prototype._SwitchArkTsConfig;
+  }
+
+  private hasConflictingDeclBindings(arktsConfigPath: string): boolean {
+    if (!this.loadedDeclBindings || this.loadedDeclBindings.size === 0) {
+      return false;
+    }
+    const deps = this.getDynamicDeclDependencies(arktsConfigPath);
+    if (!deps) {
+      // Fail closed when loaded bindings exist and the target config cannot be parsed cleanly.
+      return true;
+    }
+    return Object.entries(deps).some(([depKey, entry]) => {
+      const existing = this.loadedDeclBindings?.get(depKey);
+      return Boolean(entry?.path && existing !== undefined && existing !== this.normalizePathForComparison(entry.path));
+    });
+  }
+
+  private recordLoadedDeclBindings(arktsConfigPath: string): void {
+    const deps = this.getDynamicDeclDependencies(arktsConfigPath);
+    if (!deps) {
+      return;
+    }
+    if (!this.loadedDeclBindings) {
+      this.loadedDeclBindings = new Map<string, string>();
+    }
+    Object.entries(deps).forEach(([depKey, entry]) => {
+      if (entry?.path) {
+        this.loadedDeclBindings!.set(depKey, this.normalizePathForComparison(entry.path));
+      }
+    });
+  }
+
+  private isNewConfigSwitchAllowed(arktsConfigPath: string, normalizedConfig: string): boolean {
+    if (this.loadedArkTsConfigs?.has(normalizedConfig)) {
+      return true;
+    }
+    if (this.loadedArkTsConfigs && this.loadedArkTsConfigs.size >= Lsp.maxLoadedArkTsConfigsPerContext) {
+      logger.info(
+        `reached max cached ArkTsConfigs per context (${Lsp.maxLoadedArkTsConfigsPerContext}); falling back for ${arktsConfigPath}`
+      );
+      return false;
+    }
+    if (this.hasConflictingDeclBindings(arktsConfigPath)) {
+      logger.info(`detected conflicting declaration dependency binding; falling back for ${arktsConfigPath}`);
+      return false;
+    }
+    return true;
+  }
+
+  private switchContextArkTsConfig(context: KNativePointer, arktsConfigPath: string): boolean {
+    if (!this.hasArkTsConfigSwitchSupport() || !arktsConfigPath) {
+      return false;
+    }
+    const normalizedConfig = this.normalizePathForComparison(arktsConfigPath);
+    if (!this.isNewConfigSwitchAllowed(arktsConfigPath, normalizedConfig)) {
+      return false;
+    }
+    try {
+      const ret = global.es2pandaPublic._SwitchArkTsConfig(context, arktsConfigPath);
+      if (ret !== 0) {
+        return false;
+      }
+      if (!this.loadedArkTsConfigs) {
+        this.loadedArkTsConfigs = new Set<string>();
+      }
+      this.loadedArkTsConfigs.add(normalizedConfig);
+      this.recordLoadedDeclBindings(arktsConfigPath);
+      this.configSwitchCount = (this.configSwitchCount ?? 0) + 1;
+      return true;
+    } catch (error) {
+      logger.warn(`failed to switch arktsconfig to ${arktsConfigPath}: ${String(error)}`);
+      return false;
+    }
+  }
+
+  private wasCompiledUnderDifferentConfig(fileName: string, targetArkTsConfig: string): boolean {
+    const prevConfig = this.compiledFileConfigs?.get(fileName);
+    return prevConfig !== undefined && !this.hasSameArkTsConfig(prevConfig, targetArkTsConfig);
+  }
+
+  private recordCompiledFileConfig(fileName: string, arktsConfigPath: string): void {
+    if (!this.compiledFileConfigs) {
+      this.compiledFileConfigs = new Map<string, string>();
+    }
+    this.compiledFileConfigs.set(fileName, arktsConfigPath);
+  }
+
   private withTemporaryFileCacheForQuery<T>(
     fileName: string,
     query: (fileCache: mainFileCache) => T | undefined
@@ -926,7 +1034,7 @@ export class Lsp {
   private ensureFileCacheForQuery(fileName: string, forceRecompile: boolean = false): mainFileCache | undefined {
     fileName = this.normalizeDriveLetter(fileName);
     const fileCache = this.filesMap.get(fileName);
-    if (fileCache && !forceRecompile && !this.hasPendingInvalidationFor(fileName)) {
+    if (fileCache && fileCache.fileHash !== '' && !forceRecompile && !this.hasPendingInvalidationFor(fileName)) {
       return fileCache;
     }
 
@@ -938,8 +1046,26 @@ export class Lsp {
     }
   }
 
-  private restoreFileCacheForQuery(fileName: string, fileCache: mainFileCache): void {
+  private clearActiveContextState(): void {
+    this.filesMap.clear();
+    this.compiledFileHashes?.clear();
+    this.pendingInvalidationRoots?.clear();
+    this.compiledFileConfigs?.clear();
+    this.loadedArkTsConfigs?.clear();
+    this.loadedDeclBindings?.clear();
+    this.configSwitchCount = 0;
+    this.diagnosticFiles?.clear();
+    this.diagnosticsOwnerFile = undefined;
+  }
+
+  private destroyCorruptedActiveContext(fileCache: mainFileCache): void {
+    this.destroyContext(fileCache.fileConfig, fileCache.fileContext);
+    this.clearActiveContextState();
+  }
+
+  private restoreFileCacheForQuery(fileName: string, fileCache: mainFileCache): boolean {
     fileName = this.normalizeDriveLetter(fileName);
+    this.activeContextMutatedDuringRestore = false;
     this.invalidatePendingDependants(fileCache.fileContext, fileName);
     const ret = global.es2pandaPublic._IncrementalPrepareProgram(
       fileCache.fileContext,
@@ -949,17 +1075,83 @@ export class Lsp {
     );
     if (ret !== 0 && ret !== 1) {
       logger.error('restore file cache failed for ' + fileName + ', ret: ' + ret);
-      return;
+      return false;
     }
+    this.activeContextMutatedDuringRestore = true;
     if (ret === 0) {
       this.diagnosticsOwnerFile = fileName;
       this.proceedPreparedContext(fileName, fileCache.fileContext, true);
       this.tryBuildSymbolReferenceIndexWithExternal(fileName, fileCache.fileContext);
       this.updateDiagnosticFilesForContext(fileName, fileCache.fileContext);
     }
-    this.recordCompilationState(fileName, fileCache.fileHash, ret === 0);
+    const effectiveHash = fileCache.fileHash || this.computeContentHash(fileCache.fileContent);
+    this.recordCompilationState(fileName, effectiveHash, ret === 0);
+    this.recordCompiledFileConfig(fileName, fileCache.arktsConfigPath);
+    fileCache.fileHash = effectiveHash;
     this.filesMap.clear();
     this.filesMap.set(fileName, fileCache);
+    this.activeContextMutatedDuringRestore = false;
+    return true;
+  }
+
+  private restoreSwitchedQueryContext(activeFileEntry: [string, mainFileCache]): void {
+    if (!this.switchContextArkTsConfig(activeFileEntry[1].fileContext, activeFileEntry[1].arktsConfigPath)) {
+      this.destroyCorruptedActiveContext(activeFileEntry[1]);
+      return;
+    }
+    let restored = false;
+    try {
+      restored = this.restoreFileCacheForQuery(activeFileEntry[0], activeFileEntry[1]);
+    } finally {
+      this.activeContextMutatedDuringRestore = false;
+      if (!restored) {
+        this.destroyCorruptedActiveContext(activeFileEntry[1]);
+      }
+    }
+  }
+
+  private withSwitchedConfigFileCacheForQuery<T>(
+    activeFileEntry: [string, mainFileCache],
+    fileName: string,
+    targetArkTsConfig: string,
+    query: (fileCache: mainFileCache) => T | undefined,
+    forceRecompile: boolean,
+    shouldRestoreActiveFile: boolean
+  ): T | undefined {
+    let fileSource: string;
+    try {
+      fileSource = this.getFileSource(fileName);
+    } catch (error) {
+      logger.error('failed to read file for query context', error);
+      return undefined;
+    }
+    if (!this.switchContextArkTsConfig(activeFileEntry[1].fileContext, targetArkTsConfig)) {
+      // Fallback for older native libraries without switchArkTsConfig support:
+      // isolate cross-module queries from the active cache in a temporary context.
+      return this.withTemporaryFileCacheForQuery(fileName, query);
+    }
+    let preparedCache: mainFileCache | undefined = undefined;
+    try {
+      const hash = this.computeContentHash(fileSource);
+      preparedCache = this.prepareFileCacheFromActiveContext(
+        fileName,
+        fileSource,
+        hash,
+        forceRecompile,
+        targetArkTsConfig
+      );
+      if (!preparedCache) {
+        return undefined;
+      }
+      return query(preparedCache);
+    } finally {
+      this.activeContextMutatedDuringPrepare = false;
+      if (shouldRestoreActiveFile) {
+        this.restoreSwitchedQueryContext(activeFileEntry);
+      } else if (preparedCache === undefined) {
+        this.rollbackSwitchedActiveCache(activeFileEntry[0], activeFileEntry[1]);
+      }
+    }
   }
 
   private withFileCacheForQuery<T>(
@@ -991,8 +1183,14 @@ export class Lsp {
       targetModuleArkTsConfig !== undefined &&
       !this.hasSameArkTsConfig(activeFileEntry[1].arktsConfigPath, targetModuleArkTsConfig)
     ) {
-      // A context keeps the ArkTSConfig it was created with; isolate cross-module queries from the active cache.
-      return this.withTemporaryFileCacheForQuery(fileName, query);
+      return this.withSwitchedConfigFileCacheForQuery(
+        activeFileEntry,
+        fileName,
+        targetModuleArkTsConfig,
+        query,
+        forceRecompile,
+        shouldRestoreActiveFile
+      );
     }
 
     try {
@@ -1002,10 +1200,89 @@ export class Lsp {
       }
       return query(fileCache);
     } finally {
-      if (shouldRestoreActiveFile) {
-        this.restoreFileCacheForQuery(activeFileEntry[0], activeFileEntry[1]);
+      this.finalizeSameConfigQuery(activeFileEntry, shouldRestoreActiveFile);
+    }
+  }
+
+  private finalizeSameConfigQuery(
+    activeFileEntry: [string, mainFileCache] | undefined,
+    shouldRestoreActiveFile: boolean
+  ): void {
+    const mutatedDuringPrepare = this.activeContextMutatedDuringPrepare;
+    this.activeContextMutatedDuringPrepare = false;
+    if (activeFileEntry === undefined) {
+      return;
+    }
+    if (!shouldRestoreActiveFile) {
+      if (mutatedDuringPrepare) {
+        this.destroyCorruptedActiveContext(activeFileEntry[1]);
+      }
+      return;
+    }
+    let restored = false;
+    try {
+      restored = this.restoreFileCacheForQuery(activeFileEntry[0], activeFileEntry[1]);
+    } finally {
+      const contextCorrupted = mutatedDuringPrepare || this.activeContextMutatedDuringRestore;
+      this.activeContextMutatedDuringRestore = false;
+      if (!restored && contextCorrupted) {
+        this.destroyCorruptedActiveContext(activeFileEntry[1]);
       }
     }
+  }
+
+  private rollbackSwitchedActiveCache(activeFilePath: string, activeFileCache: mainFileCache): void {
+    this.activeContextMutatedDuringPrepare = false;
+    if (!this.switchContextArkTsConfig(activeFileCache.fileContext, activeFileCache.arktsConfigPath)) {
+      this.destroyCorruptedActiveContext(activeFileCache);
+      return;
+    }
+    let restored = false;
+    try {
+      restored = this.restoreFileCacheForQuery(activeFilePath, activeFileCache);
+    } catch (error) {
+      logger.warn(`failed to restore active cache after switch rollback: ${String(error)}`);
+    } finally {
+      this.activeContextMutatedDuringRestore = false;
+    }
+    if (!restored) {
+      this.destroyCorruptedActiveContext(activeFileCache);
+    }
+  }
+
+  private switchOrRecreateActiveCache(
+    activeFilePath: string,
+    activeFileCache: mainFileCache,
+    fileName: string,
+    fileSource: string,
+    hash: string,
+    preferModuleArkTsConfig: boolean,
+    targetArkTsConfig: string
+  ): mainFileCache | undefined {
+    if (this.switchContextArkTsConfig(activeFileCache.fileContext, targetArkTsConfig)) {
+      let prepared: mainFileCache | undefined = undefined;
+      try {
+        prepared = this.prepareFileCacheFromActiveContext(fileName, fileSource, hash, true, targetArkTsConfig);
+      } finally {
+        if (prepared === undefined) {
+          this.rollbackSwitchedActiveCache(activeFilePath, activeFileCache);
+        }
+      }
+      return prepared;
+    }
+    this.destroyCorruptedActiveContext(activeFileCache);
+    const newCache = this.createFileCache(fileName, fileSource, hash, preferModuleArkTsConfig);
+    // createFileCache compiles the file into a bare context: the dependency
+    // programs stay unregistered in its external sources and the checker's
+    // export/import caches stay unprepared (both are only done by the
+    // incremental prepare), so every codefix query re-derives that work until
+    // an edit runs the prepare. Prepare here so switching modules leaves the
+    // context as warm as after an edit (mirroring rebuildActiveContext).
+    if (newCache !== undefined) {
+      const prepared = this.prepareFileCacheFromActiveContext(fileName, fileSource, hash, true);
+      return prepared ?? newCache;
+    }
+    return newCache;
   }
 
   private prepareFileCache(
@@ -1037,26 +1314,20 @@ export class Lsp {
     }
 
     if (this.filesMap.size === 1) {
-      const [, activeFileCache] = Array.from(this.filesMap.entries())[0];
+      const [activeFilePath, activeFileCache] = Array.from(this.filesMap.entries())[0];
       const activeConfigMatches =
         targetModuleArkTsConfig === undefined ||
         this.hasSameArkTsConfig(activeFileCache.arktsConfigPath, targetArkTsConfig);
       if (!activeConfigMatches) {
-        this.destroyContext(activeFileCache.fileConfig, activeFileCache.fileContext);
-        this.filesMap.clear();
-        this.pendingInvalidationRoots.clear();
-        const newCache = this.createFileCache(fileName, fileSource, hash, preferModuleArkTsConfig);
-        // createFileCache compiles the file into a bare context: the dependency
-        // programs stay unregistered in its external sources and the checker's
-        // export/import caches stay unprepared (both are only done by the
-        // incremental prepare), so every codefix query re-derives that work until
-        // an edit runs the prepare. Prepare here so switching modules leaves the
-        // context as warm as after an edit (mirroring rebuildActiveContext).
-        if (newCache !== undefined) {
-          const prepared = this.prepareFileCacheFromActiveContext(fileName, fileSource, hash, true);
-          return prepared ?? newCache;
-        }
-        return newCache;
+        return this.switchOrRecreateActiveCache(
+          activeFilePath,
+          activeFileCache,
+          fileName,
+          fileSource,
+          hash,
+          preferModuleArkTsConfig,
+          targetArkTsConfig
+        );
       }
       return this.prepareFileCacheFromActiveContext(fileName, fileSource, hash, forceRecompile);
     }
@@ -1067,17 +1338,21 @@ export class Lsp {
     fileName: string,
     fileSource: string,
     hash: string,
-    forceRecompile: boolean = false
+    forceRecompile: boolean = false,
+    targetArkTsConfig?: string
   ): mainFileCache | undefined {
     fileName = this.normalizeDriveLetter(fileName);
+    this.activeContextMutatedDuringPrepare = false;
     const [, activeFileCache] = Array.from(this.filesMap.entries())[0];
     this.invalidatePendingDependants(activeFileCache.fileContext, fileName);
 
+    const effectiveArkTsConfig = targetArkTsConfig ?? activeFileCache.arktsConfigPath;
     const previousCompiledHash = this.compiledFileHashes.get(fileName);
     // An unknown compiled hash means we cannot prove the file is unchanged: treat it as changed
     // instead of letting the native side reuse a possibly stale AST.
     const isChanged = previousCompiledHash === undefined || previousCompiledHash !== hash;
-    const shouldRecompile = forceRecompile || isChanged || this.diagnosticFiles.has(fileName);
+    const configMismatch = this.wasCompiledUnderDifferentConfig(fileName, effectiveArkTsConfig);
+    const shouldRecompile = forceRecompile || isChanged || configMismatch || this.diagnosticFiles.has(fileName);
     const ret = global.es2pandaPublic._IncrementalPrepareProgram(
       activeFileCache.fileContext,
       fileName,
@@ -1088,6 +1363,7 @@ export class Lsp {
       logger.error('incremental update failed for ' + fileName + ', ret: ' + ret);
       return undefined;
     }
+    this.activeContextMutatedDuringPrepare = true;
     if (ret === 0) {
       this.diagnosticsOwnerFile = fileName;
       this.proceedPreparedContext(fileName, activeFileCache.fileContext, true);
@@ -1096,15 +1372,17 @@ export class Lsp {
     }
 
     this.recordCompilationState(fileName, hash, ret === 0);
+    this.recordCompiledFileConfig(fileName, effectiveArkTsConfig);
     const updatedFileCache = {
       fileContent: fileSource,
       fileConfig: activeFileCache.fileConfig,
       fileContext: activeFileCache.fileContext,
       fileHash: hash,
-      arktsConfigPath: activeFileCache.arktsConfigPath
+      arktsConfigPath: effectiveArkTsConfig
     };
     this.filesMap.clear();
     this.filesMap.set(fileName, updatedFileCache);
+    this.activeContextMutatedDuringPrepare = false;
     return updatedFileCache;
   }
 
@@ -1122,30 +1400,89 @@ export class Lsp {
       return undefined;
     }
 
+    const arktsConfigPath = this.getArkTsConfigPath(fileName, preferModuleArkTsConfig);
     this.tryBuildSymbolReferenceIndexWithExternal(fileName, ctx);
     this.diagnosticsOwnerFile = fileName;
+    this.loadedArkTsConfigs = new Set([this.normalizePathForComparison(arktsConfigPath)]);
+    this.loadedDeclBindings = new Map();
+    this.configSwitchCount = 0;
+    this.recordLoadedDeclBindings(arktsConfigPath);
+    this.compiledFileHashes?.clear();
+    this.compiledFileConfigs?.clear();
     this.recordCompilationState(fileName, hash, false);
+    this.recordCompiledFileConfig(fileName, arktsConfigPath);
     const newFileCache = {
       fileContent: fileSource,
       fileConfig: cfg,
       fileContext: ctx,
       fileHash: hash,
-      arktsConfigPath: this.getArkTsConfigPath(fileName, preferModuleArkTsConfig)
+      arktsConfigPath
     };
     this.filesMap.set(fileName, newFileCache);
     return newFileCache;
   }
 
+  private discardStaleClosedFileProgram(
+    activeFileContext: KNativePointer,
+    fileName: string,
+    diskContent: string,
+    fileCache?: mainFileCache
+  ): void {
+    this.invalidateDependantsByRoot(activeFileContext, fileName);
+    global.es2pandaPublic._DeleteProgramForFile(activeFileContext, fileName);
+    this.compiledFileHashes?.delete(fileName);
+    this.compiledFileConfigs?.delete(fileName);
+    this.diagnosticFiles?.delete(fileName);
+    if (fileCache !== undefined) {
+      fileCache.fileContent = diskContent;
+      fileCache.fileHash = '';
+      this.pendingInvalidationRoots?.delete(fileName);
+    } else {
+      this.pendingInvalidationRoots?.add(fileName);
+    }
+  }
+
+  private syncClosedFileWithDisk(fileName: string, fileCache: mainFileCache | undefined): boolean {
+    let diskContent: string;
+    try {
+      if (!fs.existsSync(fileName) || fs.statSync(fileName).isDirectory()) {
+        return false;
+      }
+      diskContent = fs.readFileSync(fileName, 'utf8').replace(/\r\n/g, '\n');
+    } catch (error) {
+      return false;
+    }
+    const activeFileCache = fileCache ?? Array.from(this.filesMap.values())[0];
+    if (activeFileCache === undefined) {
+      return true;
+    }
+    const diskHash = this.computeContentHash(diskContent);
+    const compiledHash = this.compiledFileHashes?.get(fileName);
+    const activeHashMismatch = fileCache !== undefined && fileCache.fileHash !== diskHash;
+    const compiledHashMismatch = compiledHash !== undefined && compiledHash !== diskHash;
+    if (activeHashMismatch || compiledHashMismatch) {
+      this.discardStaleClosedFileProgram(activeFileCache.fileContext, fileName, diskContent, fileCache);
+    }
+    return true;
+  }
+
   deleteFromFilesMap(fileName: string): void {
     fileName = this.normalizeDriveLetter(fileName);
-    let fileCache = this.filesMap.get(fileName);
+    this.inMemoryFileContents?.delete(fileName);
+    this.pendingInitialDiagnosticFiles?.delete(fileName);
+    const fileCache = this.filesMap.get(fileName);
+    if (this.syncClosedFileWithDisk(fileName, fileCache)) {
+      if (this.filesMap.size > 0) {
+        this.scheduleIdleContextRecycle();
+      }
+      return;
+    }
     if (fileCache) {
       this.destroyContext(fileCache.fileConfig, fileCache.fileContext);
       this.filesMap.delete(fileName);
-      this.pendingInitialDiagnosticFiles.delete(fileName);
       if (this.filesMap.size === 0) {
         this.clearIdleRecycleTimer();
-        this.diagnosticsOwnerFile = undefined;
+        this.clearActiveContextState();
       }
     }
   }
@@ -1489,8 +1826,13 @@ export class Lsp {
     });
   }
 
-  private prepareReferenceResult(filename: String, reference: LspReferenceData): void {
-    const nodeInfo = this.getNodeInfos(filename, reference.fileName, reference.start);
+  private prepareReferenceResult(
+    filename: String,
+    reference: LspReferenceData,
+    activeContext?: KNativePointer,
+    tempDeclContexts?: Map<string, [Config, KNativePointer] | null>
+  ): void {
+    const nodeInfo = this.getNodeInfos(filename, reference.fileName, reference.start, activeContext, tempDeclContexts);
     if (nodeInfo !== undefined && nodeInfo.length > 0) {
       reference.nodeInfos = nodeInfo;
     }
@@ -2010,14 +2352,14 @@ export class Lsp {
   // The arktsconfig 'dependencies' section of the given config, served from the parse
   // cache; undefined when the config cannot be read or parsed.
   private getDynamicDeclDependencies(arktsConfigFile: string): Record<string, { path?: string }> | undefined {
-    const cachedDependencies = this.dynamicDeclDependenciesCache.get(arktsConfigFile);
+    const cachedDependencies = this.dynamicDeclDependenciesCache?.get(arktsConfigFile);
     if (cachedDependencies !== undefined) {
       return cachedDependencies;
     }
     try {
       const parsed = JSON5.parse(fs.readFileSync(arktsConfigFile, 'utf-8'));
       const dependencies = parsed?.compilerOptions?.dependencies ?? {};
-      this.dynamicDeclDependenciesCache.set(arktsConfigFile, dependencies);
+      this.dynamicDeclDependenciesCache?.set(arktsConfigFile, dependencies);
       return dependencies;
     } catch (error) {
       logger.warn(`failed to parse arktsconfig for dynamic decls: ${arktsConfigFile}`);
@@ -2322,6 +2664,36 @@ export class Lsp {
     }
   }
 
+  private collectPreparedReferences(
+    filename: String,
+    ptr: KPointer,
+    activeContext?: KNativePointer
+  ): LspReferenceData[] {
+    const refs = new LspReferences(ptr);
+    const collected: LspReferenceData[] = [];
+    const tempDeclContexts = new Map<string, [Config, KNativePointer] | null>();
+    try {
+      refs.referenceInfos.forEach((ref) => {
+        this.prepareReferenceResult(filename, ref, activeContext, tempDeclContexts);
+        collected.push(ref);
+      });
+    } finally {
+      this.destroyTempDeclContexts(tempDeclContexts);
+    }
+    return Array.from(new Set(collected));
+  }
+
+  private getReferencesFromFileCache(filename: String, offset: number): LspReferenceData[] | undefined {
+    return this.withFileCacheForQuery(filename, (fileCache) => {
+      const codePointOffset = TextPositionUtils.utf16OffsetToCodePointOffset(fileCache.fileContent, offset);
+      if (codePointOffset === undefined) {
+        return undefined;
+      }
+      const cachedPtr = global.es2panda._getReferencesAtPositionFromIndex(fileCache.fileContext, codePointOffset);
+      return this.collectPreparedReferences(filename, cachedPtr, fileCache.fileContext);
+    });
+  }
+
   getReferencesAtPosition(filename: String, offset: number, nodeInfos?: NodeInfo[]): LspReferenceData[] | undefined {
     const perfScope = this.enablePerfMetric ? new PerfMetricScope('getReferencesAtPosition', this.perfMetricLogFilePath) : undefined;
     let result: LspDefinitionData[] = [];
@@ -2335,47 +2707,36 @@ export class Lsp {
       return result;
     }
 
+    const isWindows = typeof process !== 'undefined' && process.platform === 'win32';
+    filename = isWindows ? filename.replace(/\//g, '\\') : filename;
+    // Index the dynamic SDK declaration files imported by this file before querying.
+    this.indexDynamicSdkDecls(filename);
+    if ((this.filesMap?.size ?? 0) > 0) {
+      const cachedResult = this.getReferencesFromFileCache(filename, offset);
+      perfScope?.end();
+      return cachedResult;
+    }
+
     const source = this.getFileSource(filename.valueOf());
     const codePointOffset = TextPositionUtils.utf16OffsetToCodePointOffset(source, offset);
     if (codePointOffset === undefined) {
       perfScope?.end();
       return undefined;
     }
-
+    const [cfg, ctx] = this.createContextForCrossModule(filename) ?? [];
+    if (!cfg || !ctx) {
+      perfScope?.end();
+      return;
+    }
     let ptr: KPointer;
-    const isWindows = typeof process !== 'undefined' && process.platform === 'win32';
-    filename = isWindows ? filename.replace(/\//g, '\\') : filename;
-    // Index the dynamic SDK declaration files imported by this file before querying.
-    this.indexDynamicSdkDecls(filename);
-    if (this.filesMap.size > 0) {
-      const cachedPtr = this.withFileCacheForQuery(
-        filename,
-        (fileCache) => global.es2panda._getReferencesAtPositionFromIndex(fileCache.fileContext, codePointOffset)
-      );
-      if (cachedPtr === undefined) {
-        return;
-      }
-      ptr = cachedPtr;
-    } else {
-      const [cfg, ctx] = this.createContextForCrossModule(filename) ?? [];
-      if (!cfg || !ctx) {
-        return;
-      }
-      try {
-        global.es2panda._buildSymbolReferenceIndexForContextWithExternal(ctx);
-        ptr = global.es2panda._getReferencesAtPositionFromIndex(ctx, codePointOffset);
-      } finally {
-        this.destroyContext(cfg, ctx);
-      }
+    try {
+      global.es2panda._buildSymbolReferenceIndexForContextWithExternal(ctx);
+      ptr = global.es2panda._getReferencesAtPositionFromIndex(ctx, codePointOffset);
+    } finally {
+      this.destroyContext(cfg, ctx);
     }
 
-    const refs = new LspReferences(ptr);
-    refs.referenceInfos.forEach((ref) => {
-      this.prepareReferenceResult(filename, ref);
-      result.push(ref);
-    });
-
-    result = Array.from(new Set(result));
+    result = this.collectPreparedReferences(filename, ptr);
     perfScope?.end();
     return result;
   }
@@ -2442,60 +2803,99 @@ export class Lsp {
     });
   }
 
-  private decodeNodeInfosFromContext(ctx: KPointer, fileName: String, position: number): LspNodeInfo[] {
-    const ptr = global.es2panda._getNodeInfosByDefinitionData(ctx, fileName, position);
-    return new NativePtrDecoder().decode(ptr).map((elPeer: KNativePointer) => {
-      return new LspNodeInfo(elPeer);
-    });
-  }
-
-  // Extracts the node infos through an existing context (definitionContext or the
-  // cached one) and records the symbolId origin; returns undefined on failure.
-  private decodeNodeInfosWithMemo(
-    context: KNativePointer, fileName: String, position: number, errorLabel: string
+  private queryNodeInfosFromContext(
+    contextPtr: KNativePointer,
+    fileName: String,
+    start: number,
+    errorMsg: string
   ): LspNodeInfo[] | undefined {
     try {
-      const nodeInfos = this.decodeNodeInfosFromContext(context, fileName, position);
+      const ptr = global.es2panda._getNodeInfosByDefinitionData(contextPtr, fileName, start);
+      const nodeInfos = new NativePtrDecoder().decode(ptr).map((elPeer: KNativePointer) => {
+        return new LspNodeInfo(elPeer);
+      });
       if (nodeInfos.length && !this.getSdkNodeSource(fileName.valueOf(), true)) {
-        this.rememberNodeInfoSymbolId(nodeInfos, context, fileName, position);
+        this.rememberNodeInfoSymbolId(nodeInfos, contextPtr, fileName, start);
       }
       return nodeInfos;
     } catch (error) {
-      logger.error(errorLabel, error);
+      logger.error(errorMsg, error);
       return undefined;
     }
   }
 
-  // Decodes the node infos through a temporary context when no reusable one exists.
-  private decodeNodeInfosFromTempContext(fileName: String, position: number): LspNodeInfo[] | undefined {
-    const [declFileCfg, declFileCtx] =
-      this.createContextByArkTsConfigPriority(fileName, true, undefined, true) ?? [];
-    if (!declFileCfg || !declFileCtx) { return undefined; }
+  private destroyTempDeclContexts(tempDeclContexts: Map<string, [Config, KNativePointer] | null>): void {
+    tempDeclContexts.forEach((entry) => {
+      if (entry) {
+        this.destroyContext(entry[0], entry[1]);
+      }
+    });
+    tempDeclContexts.clear();
+  }
+
+  private getNodeInfosFromTempContext(
+    fileName: String,
+    start: number,
+    tempDeclContexts?: Map<string, [Config, KNativePointer] | null>
+  ): LspNodeInfo[] | undefined {
+    const normalizedFileName = this.normalizeDriveLetter(fileName.valueOf());
+    const created = this.createContext(fileName, true, undefined, true);
+    if (!created) {
+      tempDeclContexts?.set(normalizedFileName, null);
+      return undefined;
+    }
+    const [declFileCfg, declFileCtx] = created;
+    if (tempDeclContexts) {
+      tempDeclContexts.set(normalizedFileName, created);
+      return this.queryNodeInfosFromContext(declFileCtx, fileName, start, 'failed to getNodeInfos');
+    }
     try {
-      return this.decodeNodeInfosWithMemo(declFileCtx, fileName, position, 'failed to getNodeInfos');
+      return this.queryNodeInfosFromContext(declFileCtx, fileName, start, 'failed to getNodeInfos');
     } finally {
       this.destroyContext(declFileCfg, declFileCtx);
     }
+  }
+
+  private resolveDeclNodeInfos(
+    fileName: String,
+    start: number,
+    activeContext?: KNativePointer,
+    tempDeclContexts?: Map<string, [Config, KNativePointer] | null>
+  ): LspNodeInfo[] | undefined {
+    const normalizedFileName = this.normalizeDriveLetter(fileName.valueOf());
+    if (tempDeclContexts?.has(normalizedFileName)) {
+      const cachedTemp = tempDeclContexts.get(normalizedFileName);
+      return cachedTemp
+        ? this.queryNodeInfosFromContext(cachedTemp[1], fileName, start, 'failed to getNodeInfos')
+        : undefined;
+    }
+    const ownFileContext = this.filesMap?.get(normalizedFileName)?.fileContext;
+    const contextPtr = activeContext ?? ownFileContext;
+    if (contextPtr === undefined) {
+      return this.getNodeInfosFromTempContext(fileName, start, tempDeclContexts);
+    }
+    const nodeInfos = this.queryNodeInfosFromContext(contextPtr, fileName, start, 'failed to getNodeInfos by fileCache');
+    const canFallbackToTemp =
+      tempDeclContexts !== undefined && activeContext !== undefined && ownFileContext === undefined;
+    if (nodeInfos !== undefined && nodeInfos.length === 0 && canFallbackToTemp) {
+      return this.getNodeInfosFromTempContext(fileName, start, tempDeclContexts);
+    }
+    return nodeInfos;
   }
 
   private getNodeInfos(
     paramFileName: String,
     fileName: String,
     position: number,
-    definitionContext?: KNativePointer
+    activeContext?: KNativePointer,
+    tempDeclContexts?: Map<string, [Config, KNativePointer] | null>
   ): LspNodeInfo[] | undefined {
     const perfScope = this.enablePerfMetric ? new PerfMetricScope('getNodeInfos', this.perfMetricLogFilePath) : undefined;
-    let nodeInfos: LspNodeInfo[] | undefined = [];
-    if (this.isDeclNodeInfoTarget(paramFileName, fileName)) {
-      const resolvedParamFileName = this.normalizeDriveLetter(path.resolve(paramFileName.valueOf()));
-      const context =
-        definitionContext ??
-        this.filesMap?.get(resolvedParamFileName)?.fileContext ??
-        this.filesMap?.get(this.normalizeDriveLetter(paramFileName.valueOf()))?.fileContext;
-      nodeInfos = context
-        ? this.decodeNodeInfosWithMemo(context, fileName, position, 'failed to getNodeInfos by fileCache')
-        : this.decodeNodeInfosFromTempContext(fileName, position);
+    if (!this.isDeclNodeInfoTarget(paramFileName, fileName)) {
+      perfScope?.end();
+      return [];
     }
+    const nodeInfos = this.resolveDeclNodeInfos(fileName, position, activeContext, tempDeclContexts);
     perfScope?.end();
     return nodeInfos;
   }
@@ -2625,6 +3025,23 @@ export class Lsp {
       new LspReferenceData(ptr, sourceFilePath);
   }
 
+  private queryNodeInfoInContext(
+    ctx: KPointer, nodeInfos: NodeInfo[], query: { source: string; chain: Uint8Array } | undefined,
+    file: string, useBinder: boolean, type: 'definition' | 'reference' | 'renameLocation',
+    sourceFilePath: string, errorLabel: string
+  ): LspNode | undefined {
+    try {
+      const bound = this.tryGetBoundNodeDefinition(ctx, query, file, useBinder, type);
+      if (bound !== undefined) {
+        return bound;
+      }
+      return this.wrapQueriedNodeInfo(this.queryNodeInfoPosition(ctx, nodeInfos, type), type, sourceFilePath);
+    } catch (error) {
+      logger.error(errorLabel, error);
+      return undefined;
+    }
+  }
+
   private getAtPositionByNodeInfos(
     declFilePath: String,
     nodeInfos: NodeInfo[],
@@ -2650,18 +3067,18 @@ export class Lsp {
         return active;
       }
     }
+    if (projectSource !== undefined && (this.filesMap?.size ?? 0) > 0 && fs.existsSync(file)) {
+      return this.withFileCacheForQuery(file, (cached) => {
+        return this.queryNodeInfoInContext(cached.fileContext, nodeInfos, query, file, useBinder, type, sourceFilePath,
+          'failed to getAtPositionByNodeInfos by fileCache');
+      });
+    }
     const temporary = fileCache ? undefined : this.createContext(file, true, query?.source);
     const ctx = fileCache?.fileContext ?? temporary?.[1];
     if (!ctx) { return; }
     try {
-      const bound = this.tryGetBoundNodeDefinition(ctx, query, file, useBinder, type);
-      if (bound !== undefined) {
-        return bound;
-      }
-      return this.wrapQueriedNodeInfo(this.queryNodeInfoPosition(ctx, nodeInfos, type), type, sourceFilePath);
-    } catch (error) {
-      logger.error('failed to getAtPositionByNodeInfos', error);
-      return;
+      return this.queryNodeInfoInContext(ctx, nodeInfos, query, file, useBinder, type, sourceFilePath,
+        'failed to getAtPositionByNodeInfos');
     } finally {
       if (temporary) { this.destroyContext(temporary[0], temporary[1]); }
     }
@@ -3055,26 +3472,44 @@ export class Lsp {
   getSyntacticDiagnostics(filename: String): LspDiagsNode | undefined {
     const perfScope = this.enablePerfMetric ? new PerfMetricScope('getSyntacticDiagnostics', this.perfMetricLogFilePath) : undefined;
     const fileName = this.normalizeDriveLetter(filename.valueOf());
+    if ((this.filesMap?.size ?? 0) > 0) {
+      const shouldRefreshDiagnostics = this.shouldRefreshDiagnosticsFor(fileName);
+      const result = this.withFileCacheForQuery(
+        fileName,
+        (fileCache) => {
+          try {
+            const diagnostics = new LspDiagsNode(global.es2panda._getSyntacticDiagnostics(fileCache.fileContext));
+            this.convertDiagnosticsToUtf16(fileCache.fileContent, diagnostics);
+            this.markDiagnosticFile(fileName, diagnostics);
+            return diagnostics;
+          } catch (error) {
+            logger.error('failed to getSyntacticDiagnostics by fileCache', error);
+            return undefined;
+          }
+        },
+        shouldRefreshDiagnostics
+      );
+      if (result) {
+        this.pendingInitialDiagnosticFiles.delete(fileName);
+      }
+      perfScope?.end();
+      return result;
+    }
+
     let ptr: KPointer;
-    let fileCache = this.filesMap.get(fileName);
-    if (fileCache) {
-      try {
-        ptr = global.es2panda._getSyntacticDiagnostics(fileCache.fileContext);
-      } catch (error) {
-        logger.error('failed to getSyntacticDiagnostics by fileCache', error);
-        return;
-      }
-    } else {
-      const [cfg, ctx] = this.createContext(fileName, false) ?? [];
-      if (!cfg || !ctx) { return; }
-      try {
-        ptr = global.es2panda._getSyntacticDiagnostics(ctx);
-      } catch (error) {
-        logger.error('failed to getSyntacticDiagnostics', error);
-        return;
-      } finally {
-        this.destroyContext(cfg, ctx);
-      }
+    const [cfg, ctx] = this.createContext(fileName, false) ?? [];
+    if (!cfg || !ctx) {
+      perfScope?.end();
+      return;
+    }
+    try {
+      ptr = global.es2panda._getSyntacticDiagnostics(ctx);
+    } catch (error) {
+      logger.error('failed to getSyntacticDiagnostics', error);
+      perfScope?.end();
+      return;
+    } finally {
+      this.destroyContext(cfg, ctx);
     }
     const result = new LspDiagsNode(ptr);
     this.convertDiagnosticsToUtf16(this.getFileSource(fileName), result);
@@ -3113,38 +3548,7 @@ export class Lsp {
     return result;
   }
 
-  getDocumentHighlights(filename: String, offset: number): LspDocumentHighlightsReferences | undefined {
-    const perfScope = this.enablePerfMetric ? new PerfMetricScope('getDocumentHighlights', this.perfMetricLogFilePath) : undefined;
-    const fileName = this.normalizeDriveLetter(filename.valueOf());
-    const source = this.getFileSource(fileName);
-    const codePointOffset = TextPositionUtils.utf16OffsetToCodePointOffset(source, offset);
-    if (codePointOffset === undefined) {
-      return undefined;
-    }
-    let ptr: KPointer;
-    let fileCache = this.filesMap.get(fileName);
-    if (fileCache) {
-      try {
-        ptr = global.es2panda._getDocumentHighlights(fileCache.fileContext, codePointOffset);
-      } catch (error) {
-        logger.error('failed to getDocumentHighlights by fileCache', error);
-        return;
-      }
-    } else {
-      const [cfg, ctx] = this.createContext(fileName) ?? [];
-      if (!cfg || !ctx) {
-        return;
-      }
-      try {
-        global.es2panda._buildSymbolReferenceIndexForContextWithExternal(ctx);
-        ptr = global.es2panda._getDocumentHighlights(ctx, codePointOffset);
-      } catch (error) {
-        logger.error('failed to getDocumentHighlights', error);
-        return;
-      } finally {
-        this.destroyContext(cfg, ctx);
-      }
-    }
+  private decodeDocumentHighlights(ptr: KPointer): LspDocumentHighlightsReferences {
     const result = new LspDocumentHighlightsReferences(ptr);
     result.documentHighlights.forEach((documentHighlight) => {
       documentHighlight.highlightSpans.forEach((highlight) => {
@@ -3153,6 +3557,60 @@ export class Lsp {
         this.convertTextSpanToUtf16(highlightSource, highlight.contextSpan);
       });
     });
+    return result;
+  }
+
+  private getDocumentHighlightsFromFileCache(
+    fileCache: mainFileCache,
+    offset: number
+  ): LspDocumentHighlightsReferences | undefined {
+    try {
+      const codePointOffset = TextPositionUtils.utf16OffsetToCodePointOffset(fileCache.fileContent, offset);
+      if (codePointOffset === undefined) {
+        return undefined;
+      }
+      const ptr = global.es2panda._getDocumentHighlights(fileCache.fileContext, codePointOffset);
+      return this.decodeDocumentHighlights(ptr);
+    } catch (error) {
+      logger.error('failed to getDocumentHighlights by fileCache', error);
+      return undefined;
+    }
+  }
+
+  getDocumentHighlights(filename: String, offset: number): LspDocumentHighlightsReferences | undefined {
+    const perfScope = this.enablePerfMetric ? new PerfMetricScope('getDocumentHighlights', this.perfMetricLogFilePath) : undefined;
+    const fileName = this.normalizeDriveLetter(filename.valueOf());
+    if ((this.filesMap?.size ?? 0) > 0) {
+      const result = this.withFileCacheForQuery(fileName, (fileCache) =>
+        this.getDocumentHighlightsFromFileCache(fileCache, offset)
+      );
+      perfScope?.end();
+      return result;
+    }
+
+    const source = this.getFileSource(fileName);
+    const codePointOffset = TextPositionUtils.utf16OffsetToCodePointOffset(source, offset);
+    if (codePointOffset === undefined) {
+      perfScope?.end();
+      return undefined;
+    }
+    let ptr: KPointer;
+    const [cfg, ctx] = this.createContext(fileName) ?? [];
+    if (!cfg || !ctx) {
+      perfScope?.end();
+      return;
+    }
+    try {
+      global.es2panda._buildSymbolReferenceIndexForContextWithExternal(ctx);
+      ptr = global.es2panda._getDocumentHighlights(ctx, codePointOffset);
+    } catch (error) {
+      logger.error('failed to getDocumentHighlights', error);
+      perfScope?.end();
+      return;
+    } finally {
+      this.destroyContext(cfg, ctx);
+    }
+    const result = this.decodeDocumentHighlights(ptr);
     perfScope?.end();
     return result;
   }
@@ -3237,45 +3695,13 @@ export class Lsp {
     return match !== null ? match[0] : undefined;
   }
 
-  findRenameLocations(filename: String, offset: number, nodeInfos?: NodeInfo[]): LspRenameLocation[] | undefined {
-    const perfScope = this.enablePerfMetric ? new PerfMetricScope('findRenameLocations', this.perfMetricLogFilePath) : undefined;
-    if (nodeInfos) {
-      const location =
-        this.getAtPositionByNodeInfos(filename, nodeInfos, 'renameLocation') as LspRenameLocation | undefined;
-      const result = location ? [location] : [];
-      result.forEach((ref) => this.convertRenameLocationToUtf16(ref));
-      perfScope?.end();
-      return result;
-    }
-
-    let ptr: KPointer;
-    const isWindows = typeof process !== 'undefined' && process.platform === 'win32';
-    filename = isWindows ? filename.replace(/\//g, '\\') : filename;
-    const fileCache = this.filesMap.get(this.normalizeDriveLetter(filename.valueOf()));
-    if (fileCache) {
-      const codePointOffset = TextPositionUtils.utf16OffsetToCodePointOffset(fileCache.fileContent, offset);
-      if (codePointOffset === undefined) {
-        return undefined;
-      }
-      ptr = global.es2panda._findRenameLocationsFromIndex(fileCache.fileContext, codePointOffset);
-    } else {
-      const [cfg, ctx] = this.createContextForCrossModule(filename) ?? [];
-      if (!cfg || !ctx) {
-        return;
-      }
-      try {
-        const source = this.getFileSource(filename.valueOf());
-        const codePointOffset = TextPositionUtils.utf16OffsetToCodePointOffset(source, offset);
-        if (codePointOffset === undefined) {
-          return undefined;
-        }
-        global.es2panda._buildSymbolReferenceIndexForContextWithExternal(ctx);
-        ptr = global.es2panda._findRenameLocationsFromIndex(ctx, codePointOffset);
-      } finally {
-        this.destroyContext(cfg, ctx);
-      }
-    }
-
+  private buildFilteredRenameLocations(
+    filename: String,
+    offset: number,
+    ptr: KPointer,
+    queriedSource: string,
+    activeContext?: KNativePointer
+  ): LspRenameLocation[] {
     const result: LspRenameLocation[] = new NativePtrDecoder().decode(ptr).map((elPeer: KPointer) => {
       return new LspRenameLocation(elPeer);
     });
@@ -3284,7 +3710,6 @@ export class Lsp {
     // reference index aggregates alias and declaration references under one symbol, so
     // the aggregated locations are filtered by the queried name and the original-name
     // locations stay untouched.
-    const queriedSource = fileCache ? fileCache.fileContent : this.getFileSource(filename.valueOf());
     const queriedName = this.extractIdentifierAt(queriedSource, offset);
     // The per-file source is read once: the aggregated rename locations may contain many
     // references inside the same file.
@@ -3306,15 +3731,77 @@ export class Lsp {
       })
       : result;
 
-    sameNameResult.forEach((ref) => {
-      const nodeInfoTemp: NodeInfo[] | undefined = this.getNodeInfos(filename, ref.fileName, ref.start);
-      if (nodeInfoTemp !== undefined && nodeInfoTemp.length > 0) {
-        ref.nodeInfos = nodeInfoTemp;
-      }
-      this.convertRenameLocationToUtf16(ref);
-    });
+    const tempDeclContexts = new Map<string, [Config, KNativePointer] | null>();
+    try {
+      sameNameResult.forEach((ref) => {
+        const nodeInfoTemp: NodeInfo[] | undefined = this.getNodeInfos(
+          filename,
+          ref.fileName,
+          ref.start,
+          activeContext,
+          tempDeclContexts
+        );
+        if (nodeInfoTemp !== undefined && nodeInfoTemp.length > 0) {
+          ref.nodeInfos = nodeInfoTemp;
+        }
+        this.convertRenameLocationToUtf16(ref);
+      });
+    } finally {
+      this.destroyTempDeclContexts(tempDeclContexts);
+    }
 
-    const uniqueResult = Array.from(new Set(sameNameResult));
+    return Array.from(new Set(sameNameResult));
+  }
+
+  private findRenameLocationsFromFileCache(filename: String, offset: number): LspRenameLocation[] | undefined {
+    return this.withFileCacheForQuery(filename, (fileCache) => {
+      const codePointOffset = TextPositionUtils.utf16OffsetToCodePointOffset(fileCache.fileContent, offset);
+      if (codePointOffset === undefined) {
+        return undefined;
+      }
+      const cachedPtr = global.es2panda._findRenameLocationsFromIndex(fileCache.fileContext, codePointOffset);
+      return this.buildFilteredRenameLocations(filename, offset, cachedPtr, fileCache.fileContent, fileCache.fileContext);
+    });
+  }
+
+  findRenameLocations(filename: String, offset: number, nodeInfos?: NodeInfo[]): LspRenameLocation[] | undefined {
+    const perfScope = this.enablePerfMetric ? new PerfMetricScope('findRenameLocations', this.perfMetricLogFilePath) : undefined;
+    if (nodeInfos) {
+      const location =
+        this.getAtPositionByNodeInfos(filename, nodeInfos, 'renameLocation') as LspRenameLocation | undefined;
+      const result = location ? [location] : [];
+      result.forEach((ref) => this.convertRenameLocationToUtf16(ref));
+      perfScope?.end();
+      return result;
+    }
+
+    const isWindows = typeof process !== 'undefined' && process.platform === 'win32';
+    filename = isWindows ? filename.replace(/\//g, '\\') : filename;
+    if ((this.filesMap?.size ?? 0) > 0) {
+      const locations = this.findRenameLocationsFromFileCache(filename, offset);
+      perfScope?.end();
+      return locations;
+    }
+
+    const queriedSource = this.getFileSource(filename.valueOf());
+    const codePointOffset = TextPositionUtils.utf16OffsetToCodePointOffset(queriedSource, offset);
+    if (codePointOffset === undefined) {
+      perfScope?.end();
+      return undefined;
+    }
+    const [cfg, ctx] = this.createContextForCrossModule(filename) ?? [];
+    if (!cfg || !ctx) {
+      perfScope?.end();
+      return;
+    }
+    let ptr: KPointer;
+    try {
+      global.es2panda._buildSymbolReferenceIndexForContextWithExternal(ctx);
+      ptr = global.es2panda._findRenameLocationsFromIndex(ctx, codePointOffset);
+    } finally {
+      this.destroyContext(cfg, ctx);
+    }
+    const uniqueResult = this.buildFilteredRenameLocations(filename, offset, ptr, queriedSource);
     perfScope?.end();
     return uniqueResult;
   }
@@ -3952,6 +4439,13 @@ export class Lsp {
 
   private recordInitialFileStates(defaultFiles: string[], allFiles: string[]): void {
     this.compiledFileHashes.clear();
+    this.compiledFileConfigs = new Map();
+    this.loadedArkTsConfigs = new Set([this.normalizePathForComparison(this.defaultArkTsConfig)]);
+    this.loadedDeclBindings = new Map();
+    this.configSwitchCount = 0;
+    if (this.defaultArkTsConfig) {
+      this.recordLoadedDeclBindings(this.defaultArkTsConfig);
+    }
     this.diagnosticFiles.clear();
     this.pendingInitialDiagnosticFiles.clear();
     // Only defaultFiles reside in the primary simultaneous context; secondary modules are
@@ -3963,6 +4457,7 @@ export class Lsp {
       // computeContentHash normalizes line endings internally.
       const rawContent = fs.readFileSync(defaultFiles[i], 'utf8');
       this.compiledFileHashes.set(defaultFiles[i], this.computeContentHash(rawContent));
+      this.compiledFileConfigs.set(defaultFiles[i], this.defaultArkTsConfig);
     }
     for (let i = 0; i < allFiles.length; ++i) {
       if (!fs.existsSync(allFiles[i]) || fs.statSync(allFiles[i]).isDirectory()) {
@@ -4319,11 +4814,7 @@ export class Lsp {
       contexts.add(fileCache.fileContext);
       configs.set(fileCache.fileConfig.peer, fileCache.fileConfig);
     });
-    this.filesMap.clear();
-    this.compiledFileHashes.clear();
-    this.diagnosticFiles.clear();
-    this.pendingInvalidationRoots.clear();
-    this.diagnosticsOwnerFile = undefined;
+    this.clearActiveContextState();
 
     try {
       if (contexts.size > 0) {

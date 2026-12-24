@@ -14,7 +14,7 @@ All paths below are repository-relative. Use the repository `AGENTS.md` and `ets
 |---|---|---|
 | `ets2panda/bindings/src/` | TS wrappers and declarations | High: compiler/consumer contract |
 | `ets2panda/bindings/native/` | Native bridges and conversions | High: compiler/consumer contract |
-| `ets2panda/bindings/src/lsp/` | LSP wrappers/cache lifecycle | High: compiler/consumer contract |
+| `ets2panda/bindings/src/lsp/` | LSP wrappers/cache lifecycle (incl. in-place cross-module `ArkTsConfig` switch via `_SwitchArkTsConfig`) | High: compiler/consumer contract |
 | `ets2panda/bindings/test/` | Unit/e2e fixtures | High: compiler/consumer contract |
 | `ets2panda/bindings/package.json` | Package scripts | High: compiler/consumer contract |
 | `ets2panda/bindings/CMakeLists.txt` | Native build registration | High: compiler/consumer contract |

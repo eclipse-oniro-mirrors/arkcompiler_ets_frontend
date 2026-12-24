@@ -90,7 +90,7 @@ ets2panda/
 ### 5.1 Adding a New LSP Method
 1. Add C++ implementation in `lsp/src/` with header in `lsp/include/`
 2. Add C wrapper in `lsp/src/api.cpp`
-3. Update `lsp/include/api.h` if external access needed
+3. Update `lsp/include/api.h` if external access needed (append new slots to `LSPAPI` and gate via `HasLspCapability`, e.g. `SwitchArkTsConfig` / `"switchArkTsConfig"` for in-place `Options` config switching — a transitional design while `ets2panda` lacks a shared read-only stdlib/SDK base across isolated per-config Contexts; callers sharing one context must not bind the same virtual dependency key to conflicting declaration files across modules)
 4. Update `lsp/CMakeLists.txt` with new source file
 5. Update `lsp/BUILD.gn` with new source file
 6. Update `test/unit/lsp/CMakeLists.txt` with new test file

@@ -20,8 +20,13 @@
 #include "util/diagnosticEngine.h"
 
 #include <algorithm>
+#include <array>
+#include <chrono>
+#include <cstdlib>
+#include <filesystem>
 #include <fstream>
 #include <gtest/gtest.h>
+#include <memory>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -434,6 +439,557 @@ TEST_F(LspIncrementalPrepareTest, IncrementalPrepareReparsesLazyCheckedExternalD
         publicApi->IncrementalPrepareProgram(ctx, middleFile.c_str(), texts[middleFileIndex].c_str(), FILE_UNCHANGED),
         INCREMENTAL_PREPARE_REUSE_AST);
     initializer.DestroyContext(ctx);
+}
+
+std::string ResolveBuildFolderForTest()
+{
+#ifdef BUILD_FOLDER
+    std::string buildDir = BUILD_FOLDER;
+#else
+    std::string buildDir;
+#endif
+    if (const char *env = std::getenv("BUILD_FOLDER"); env != nullptr) {
+        buildDir = env;
+    }
+    return buildDir;
+}
+
+std::string BuildStdlibDependenciesJsonForTest(const std::string &buildDir)
+{
+    constexpr std::array STDLIB_PACKAGE_NAMES = {
+        "std/core",        "std/math",        "std/math/consts",       "std/containers", "std/interop/js",
+        "std/time",        "std/debug",       "std/debug/concurrency", "std/dfx",        "std/testing",
+        "std/concurrency", "std/annotations", "std/interop",           "escompat",       "arkruntime"};
+    const auto stdlibAbc = buildDir + "/plugins/ets/etsstdlib.abc";
+    std::string entries;
+    for (const auto *name : STDLIB_PACKAGE_NAMES) {
+        if (!entries.empty()) {
+            entries += ", ";
+        }
+        entries += R"(")" + std::string(name) + R"(": {"path": ")" + stdlibAbc + R"("})";
+    }
+    return entries;
+}
+
+std::string WriteModuleFileForTest(const std::filesystem::path &path, const std::string &contents)
+{
+    std::filesystem::create_directories(path.parent_path());
+    std::ofstream out(path, std::ios::trunc);
+    out << contents;
+    out.close();
+    return path.string();
+}
+
+std::string WriteSwitchModuleConfig(const std::filesystem::path &dir, const std::string &pkg,
+                                    const std::string &pathsJson, const std::string &stdlibDeps)
+{
+    const std::string json = R"({"compilerOptions": {"package": ")" + pkg + R"(", "baseUrl": ")" + dir.string() +
+                             R"(", "paths":)" + pathsJson + R"(, "dependencies":{)" + stdlibDeps + "}}}";
+    return WriteModuleFileForTest(dir / "arktsconfig.json", json);
+}
+
+struct SwitchTestSession {
+    const es2panda_Impl *publicApi {nullptr};
+    LSPAPI const *lspApi {nullptr};
+    std::unique_ptr<es2panda_Config, void (*)(es2panda_Config *)> config {nullptr, nullptr};
+    std::unique_ptr<es2panda_Context, void (*)(es2panda_Context *)> context {nullptr, nullptr};
+    es2panda_Context *rawCtx {nullptr};
+};
+
+void DestroyTestConfig(es2panda_Config *cfg)
+{
+    if (auto *api = es2panda_GetImpl(ES2PANDA_LIB_VERSION); api != nullptr && cfg != nullptr) {
+        api->DestroyConfigWithoutLog(cfg);
+    }
+}
+
+void DestroyTestContext(es2panda_Context *ctx)
+{
+    if (auto *api = es2panda_GetImpl(ES2PANDA_LIB_VERSION); api != nullptr && ctx != nullptr) {
+        api->DestroyContext(ctx);
+    }
+}
+
+void CreateSwitchTestSession(const std::string &configPath, const std::string &entryFile, const std::string &entryText,
+                             SwitchTestSession &out)
+{
+    out.publicApi = es2panda_GetImpl(ES2PANDA_LIB_VERSION);
+    out.lspApi = GetImpl();
+    ASSERT_NE(out.publicApi, nullptr);
+    ASSERT_NE(out.lspApi, nullptr);
+    ASSERT_NE(out.lspApi->SwitchArkTsConfig, nullptr);
+
+    const auto configOption = "--arktsconfig=" + configPath;
+    std::array<const char *, 2U> args = {entryFile.c_str(), configOption.c_str()};
+    out.config = {out.publicApi->CreateConfig(args.size(), args.data()), DestroyTestConfig};
+    ASSERT_NE(out.config, nullptr);
+
+    out.context = {out.publicApi->CreateCacheContextFromString(out.config.get(), entryText.c_str(), entryFile.c_str(),
+                                                               nullptr, false, true),
+                   DestroyTestContext};
+    ASSERT_NE(out.context, nullptr);
+    out.rawCtx = out.publicApi->ProceedToState(out.context.get(), ES2PANDA_STATE_CHECKED);
+    ASSERT_NE(out.rawCtx, nullptr);
+}
+
+TEST_F(LspIncrementalPrepareTest, HasLspCapabilityReportsSwitchArkTsConfig)
+{
+    EXPECT_TRUE(HasLspCapability("switchArkTsConfig"));
+    EXPECT_FALSE(HasLspCapability("nonexistentCapability"));
+}
+
+TEST_F(LspIncrementalPrepareTest, SwitchArkTsConfigSupportsPureStaticCrossModuleNavigationAndAstReuse)
+{
+    const auto tempRoot =
+        std::filesystem::path(testing::TempDir()) /
+        ("lsp_switch_cfg_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    tempFiles_.push_back(tempRoot.string());
+    const auto stdlibDeps = BuildStdlibDependenciesJsonForTest(ResolveBuildFolderForTest());
+    const std::string harText =
+        "'use static'\nexport class HarUtil { static greet(): string { return 'hello'; } }\n"
+        "export function harHelper(): number { return 42; }\n";
+    const std::string entryText =
+        "'use static'\nimport { HarUtil, harHelper } from 'har/HarUtil';\n"
+        "export function useHar(): string { let n: number = harHelper(); return HarUtil.greet() + n; }\n";
+    const auto harDir = tempRoot / "har";
+    const auto entryDir = tempRoot / "entry";
+    const auto harFile = WriteModuleFileForTest(harDir / "HarUtil.ets", harText);
+    const auto entryFile = WriteModuleFileForTest(entryDir / "Entry.ets", entryText);
+    const auto entryConfig =
+        WriteSwitchModuleConfig(entryDir, "entry", R"({"har": [")" + harDir.string() + R"("]})", stdlibDeps);
+    const auto harConfig = WriteSwitchModuleConfig(harDir, "har", "{}", stdlibDeps);
+
+    ark::es2panda::EHeap::Scope eheapScope;
+    SwitchTestSession session;
+    ASSERT_NO_FATAL_FAILURE(CreateSwitchTestSession(entryConfig, entryFile, entryText, session));
+    ASSERT_EQ(session.publicApi->ContextState(session.rawCtx), ES2PANDA_STATE_CHECKED);
+    EXPECT_EQ(session.lspApi->getSemanticDiagnostics(session.rawCtx).diagnostic.size(), 0U);
+
+    const auto defOffset = entryText.find("harHelper();");
+    ASSERT_NE(defOffset, std::string::npos);
+    EXPECT_EQ(session.lspApi->getDefinitionAtPosition(session.rawCtx, defOffset).fileName, harFile);
+    EXPECT_EQ(session.lspApi->SwitchArkTsConfig(session.rawCtx, (tempRoot / "missing/arktsconfig.json").c_str()), -1);
+    EXPECT_EQ(session.lspApi->SwitchArkTsConfig(session.rawCtx, nullptr), -1);
+
+    EXPECT_EQ(session.lspApi->SwitchArkTsConfig(session.rawCtx, harConfig.c_str()), LSP_API_SUCCESS);
+    ASSERT_NO_FATAL_FAILURE(PrepareAndCheck(session.publicApi, session.rawCtx, harFile, harText, FILE_CHANGED));
+    EXPECT_EQ(session.lspApi->getSemanticDiagnostics(session.rawCtx).diagnostic.size(), 0U);
+
+    EXPECT_EQ(session.lspApi->SwitchArkTsConfig(session.rawCtx, entryConfig.c_str()), LSP_API_SUCCESS);
+    ASSERT_NO_FATAL_FAILURE(PrepareAndCheck(session.publicApi, session.rawCtx, entryFile, entryText, FILE_UNCHANGED));
+    EXPECT_EQ(session.lspApi->getSemanticDiagnostics(session.rawCtx).diagnostic.size(), 0U);
+    EXPECT_EQ(session.publicApi->IncrementalPrepareProgram(session.rawCtx, entryFile.c_str(), entryText.c_str(),
+                                                           FILE_UNCHANGED),
+              INCREMENTAL_PREPARE_REUSE_AST);
+    EXPECT_EQ(session.lspApi->SwitchArkTsConfig(session.rawCtx, harConfig.c_str()), LSP_API_SUCCESS);
+    ASSERT_NO_FATAL_FAILURE(PrepareAndCheck(session.publicApi, session.rawCtx, harFile, harText, FILE_UNCHANGED));
+    EXPECT_EQ(session.lspApi->getSemanticDiagnostics(session.rawCtx).diagnostic.size(), 0U);
+    EXPECT_EQ(
+        session.publicApi->IncrementalPrepareProgram(session.rawCtx, harFile.c_str(), harText.c_str(), FILE_UNCHANGED),
+        INCREMENTAL_PREPARE_REUSE_AST);
+}
+
+TEST_F(LspIncrementalPrepareTest, SwitchArkTsConfigEnforcesModuleDependencyIsolation)
+{
+    const auto tempRoot =
+        std::filesystem::path(testing::TempDir()) /
+        ("lsp_switch_iso_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    tempFiles_.push_back(tempRoot.string());
+    const auto stdlibDeps = BuildStdlibDependenciesJsonForTest(ResolveBuildFolderForTest());
+
+    const auto entryDir = tempRoot / "entry";
+    const auto harDir = tempRoot / "har";
+    WriteModuleFileForTest(entryDir / "EntryHelper.ets",
+                           "'use static'\nexport function entryOnlyFn(): number { return 1; }\n");
+    const std::string harBadText =
+        "'use static'\nimport { entryOnlyFn } from 'entry/EntryHelper';\n"
+        "export function bad(): number { return entryOnlyFn(); }\n";
+    const auto harFile = WriteModuleFileForTest(harDir / "HarBad.ets", harBadText);
+    const std::string seedText = "'use static'\nexport let seed = 1;\n";
+    const auto entrySeedFile = WriteModuleFileForTest(entryDir / "EntrySeed.ets", seedText);
+    const auto entryConfig = WriteSwitchModuleConfig(
+        entryDir, "entry", R"({"entry": [")" + entryDir.string() + R"("], "har": [")" + harDir.string() + R"("]})",
+        stdlibDeps);
+    const auto harConfig = WriteSwitchModuleConfig(harDir, "har", "{}", stdlibDeps);
+
+    ark::es2panda::EHeap::Scope eheapScope;
+    SwitchTestSession session;
+    ASSERT_NO_FATAL_FAILURE(CreateSwitchTestSession(entryConfig, entrySeedFile, seedText, session));
+
+    ASSERT_EQ(session.lspApi->SwitchArkTsConfig(session.rawCtx, harConfig.c_str()), LSP_API_SUCCESS);
+    ASSERT_NO_FATAL_FAILURE(PrepareAndCheck(session.publicApi, session.rawCtx, harFile, harBadText, FILE_CHANGED));
+    EXPECT_GT(session.lspApi->getSemanticDiagnostics(session.rawCtx).diagnostic.size(), 0U);
+}
+
+TEST_F(LspIncrementalPrepareTest, SwitchArkTsConfigIsolatesDiagnosticsAndRefreshesProgramModule)
+{
+    const auto tempRoot =
+        std::filesystem::path(testing::TempDir()) /
+        ("lsp_switch_diag_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    tempFiles_.push_back(tempRoot.string());
+    const auto stdlibDeps = BuildStdlibDependenciesJsonForTest(ResolveBuildFolderForTest());
+
+    const auto entryDir = tempRoot / "entry";
+    const auto harDir = tempRoot / "har";
+    const std::string harText = "'use static'\nexport function h(): number { return 1; }\n";
+    const std::string entryText = "'use static'\nexport function e(): number { return 2; }\n";
+    const auto harFile = WriteModuleFileForTest(harDir / "HarSeed.ets", harText);
+    const auto entryFile = WriteModuleFileForTest(entryDir / "EntryTarget.ets", entryText);
+    const auto harConfig = WriteSwitchModuleConfig(harDir, "har", "{}", stdlibDeps);
+    const auto entryConfig = WriteSwitchModuleConfig(entryDir, "entry", "{}", stdlibDeps);
+    const auto malformedConfig = WriteModuleFileForTest(tempRoot / "bad/arktsconfig.json", "{ invalid json");
+
+    ark::es2panda::EHeap::Scope eheapScope;
+    SwitchTestSession session;
+    ASSERT_NO_FATAL_FAILURE(CreateSwitchTestSession(harConfig, harFile, harText, session));
+    ASSERT_EQ(session.lspApi->getSemanticDiagnostics(session.rawCtx).diagnostic.size(), 0U);
+
+    // Malformed target config must fail cleanly without polluting the active context's DiagnosticEngine.
+    EXPECT_EQ(session.lspApi->SwitchArkTsConfig(session.rawCtx, malformedConfig.c_str()), -1);
+    EXPECT_FALSE(HasDiagnosticsOfType(session.rawCtx, DiagnosticType::ARKTS_CONFIG_ERROR));
+    EXPECT_EQ(session.lspApi->getSemanticDiagnostics(session.rawCtx).diagnostic.size(), 0U);
+
+    // Simulate a file first introduced under a mismatched config, then re-prepared under entryConfig.
+    ASSERT_NO_FATAL_FAILURE(PrepareAndCheck(session.publicApi, session.rawCtx, entryFile, entryText, FILE_CHANGED));
+    auto *internalCtx = reinterpret_cast<ark::es2panda::public_lib::Context *>(session.rawCtx);
+    EXPECT_NE(internalCtx->parserProgram->ModuleName().rfind("entry.", 0), 0U);
+
+    ASSERT_EQ(session.lspApi->SwitchArkTsConfig(session.rawCtx, entryConfig.c_str()), LSP_API_SUCCESS);
+    ASSERT_NO_FATAL_FAILURE(PrepareAndCheck(session.publicApi, session.rawCtx, entryFile, entryText, FILE_CHANGED));
+    EXPECT_EQ(internalCtx->parserProgram->ModuleName(), "entry.EntryTarget");
+}
+
+bool HasExternalModuleProgram(const ark::es2panda::public_lib::Context *ctx, std::string_view filePath)
+{
+    const auto &modules = ctx->parserProgram->GetExternalPrograms()->Get<ark::es2panda::util::ModuleKind::MODULE>();
+    return std::any_of(modules.begin(), modules.end(), [filePath](const auto *program) {
+        return program != nullptr && program->AbsoluteName().Utf8() == filePath;
+    });
+}
+
+TEST_F(LspIncrementalPrepareTest, SwitchArkTsConfigPreservesCrossModuleReverseInvalidation)
+{
+    const auto tempRoot =
+        std::filesystem::path(testing::TempDir()) /
+        ("lsp_switch_rev_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    tempFiles_.push_back(tempRoot.string());
+    const auto stdlibDeps = BuildStdlibDependenciesJsonForTest(ResolveBuildFolderForTest());
+
+    const auto entryDir = tempRoot / "entry";
+    const auto harDir = tempRoot / "har";
+    const std::string harText = "'use static'\nexport function harHelper(): number { return 42; }\n";
+    const std::string entryText =
+        "'use static'\nimport { harHelper } from 'har/HarUtil';\n"
+        "export function useHar(): number { return harHelper(); }\n";
+    const auto harFile = WriteModuleFileForTest(harDir / "HarUtil.ets", harText);
+    const auto entryFile = WriteModuleFileForTest(entryDir / "Entry.ets", entryText);
+    const auto entryConfig =
+        WriteSwitchModuleConfig(entryDir, "entry", R"({"har": [")" + harDir.string() + R"("]})", stdlibDeps);
+    const auto harConfig = WriteSwitchModuleConfig(harDir, "har", "{}", stdlibDeps);
+
+    ark::es2panda::EHeap::Scope eheapScope;
+    SwitchTestSession session;
+    ASSERT_NO_FATAL_FAILURE(CreateSwitchTestSession(entryConfig, entryFile, entryText, session));
+    ASSERT_EQ(session.lspApi->getSemanticDiagnostics(session.rawCtx).diagnostic.size(), 0U);
+
+    // 1st cross-module switch + recompile of har must keep entry <-> har dependency graph intact after switching back.
+    ASSERT_EQ(session.lspApi->SwitchArkTsConfig(session.rawCtx, harConfig.c_str()), LSP_API_SUCCESS);
+    ASSERT_NO_FATAL_FAILURE(PrepareAndCheck(session.publicApi, session.rawCtx, harFile, harText, FILE_CHANGED));
+    ASSERT_EQ(session.lspApi->SwitchArkTsConfig(session.rawCtx, entryConfig.c_str()), LSP_API_SUCCESS);
+    ASSERT_NO_FATAL_FAILURE(PrepareAndCheck(session.publicApi, session.rawCtx, entryFile, entryText, FILE_UNCHANGED));
+    EXPECT_EQ(session.publicApi->IncrementalPrepareProgram(session.rawCtx, entryFile.c_str(), entryText.c_str(),
+                                                           FILE_UNCHANGED),
+              INCREMENTAL_PREPARE_REUSE_AST);
+    auto *internalCtx = reinterpret_cast<ark::es2panda::public_lib::Context *>(session.rawCtx);
+    EXPECT_TRUE(HasExternalModuleProgram(internalCtx, harFile));
+
+    // Edit har signature, invalidate dependants, then verify entry recompiles and observes the type mismatch.
+    const std::string updatedHar = "'use static'\nexport function harHelper(): string { return 'changed'; }\n";
+    ASSERT_EQ(session.lspApi->SwitchArkTsConfig(session.rawCtx, harConfig.c_str()), LSP_API_SUCCESS);
+    ASSERT_EQ(session.lspApi->DeleteDependantProgramsForFiles(session.rawCtx, harFile.c_str()), LSP_API_SUCCESS);
+    ASSERT_NO_FATAL_FAILURE(WritePrepareAndCheck(session.publicApi, session.rawCtx, harFile, updatedHar));
+    EXPECT_EQ(session.lspApi->getSemanticDiagnostics(session.rawCtx).diagnostic.size(), 0U);
+
+    ASSERT_EQ(session.lspApi->SwitchArkTsConfig(session.rawCtx, entryConfig.c_str()), LSP_API_SUCCESS);
+    ASSERT_EQ(session.publicApi->IncrementalPrepareProgram(session.rawCtx, entryFile.c_str(), entryText.c_str(),
+                                                           FILE_UNCHANGED),
+              INCREMENTAL_PREPARE_REPARSE);
+    session.rawCtx = session.publicApi->ProceedToState(session.rawCtx, ES2PANDA_STATE_CHECKED);
+    ASSERT_NE(session.rawCtx, nullptr);
+    EXPECT_GT(session.lspApi->getSemanticDiagnostics(session.rawCtx).diagnostic.size(), 0U);
+}
+
+TEST_F(LspIncrementalPrepareTest, SwitchArkTsConfigRefreshesStaleIntraModuleTransitiveDependency)
+{
+    const auto tempRoot =
+        std::filesystem::path(testing::TempDir()) /
+        ("lsp_switch_transitive_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    tempFiles_.push_back(tempRoot.string());
+    const auto stdlibDeps = BuildStdlibDependenciesJsonForTest(ResolveBuildFolderForTest());
+
+    const auto entryDir = tempRoot / "entry";
+    const auto harDir = tempRoot / "har";
+    const auto harPrivateDir = tempRoot / "har_private";
+    WriteModuleFileForTest(harPrivateDir / "Secret.ets",
+                           "'use static'\nexport function secretValue(): number { return 7; }\n");
+    const std::string harInternalText =
+        "'use static'\nimport { secretValue } from 'harPrivate/Secret';\n"
+        "export function readSecret(): number { return secretValue(); }\n";
+    WriteModuleFileForTest(harDir / "HarInternal.ets", harInternalText);
+    const std::string harEntryText =
+        "'use static'\nimport { readSecret } from './HarInternal';\n"
+        "export function getHar(): number { return readSecret(); }\n";
+    const auto harEntryFile = WriteModuleFileForTest(harDir / "HarEntry.ets", harEntryText);
+    const std::string entryText =
+        "'use static'\nimport { getHar } from 'har/HarEntry';\n"
+        "export function mainFn(): number { return getHar(); }\n";
+    const auto entryFile = WriteModuleFileForTest(entryDir / "Entry.ets", entryText);
+    const auto entryConfig =
+        WriteSwitchModuleConfig(entryDir, "entry", R"({"har": [")" + harDir.string() + R"("]})", stdlibDeps);
+    const auto harConfig =
+        WriteSwitchModuleConfig(harDir, "har", R"({"harPrivate": [")" + harPrivateDir.string() + R"("]})", stdlibDeps);
+
+    ark::es2panda::EHeap::Scope eheapScope;
+    SwitchTestSession session;
+    ASSERT_NO_FATAL_FAILURE(CreateSwitchTestSession(entryConfig, entryFile, entryText, session));
+    ASSERT_EQ(session.lspApi->SwitchArkTsConfig(session.rawCtx, harConfig.c_str()), LSP_API_SUCCESS);
+    ASSERT_NO_FATAL_FAILURE(
+        PrepareAndCheck(session.publicApi, session.rawCtx, harEntryFile, harEntryText, FILE_UNCHANGED));
+    EXPECT_EQ(session.lspApi->getSemanticDiagnostics(session.rawCtx).diagnostic.size(), 0U);
+    EXPECT_EQ(session.publicApi->IncrementalPrepareProgram(session.rawCtx, harEntryFile.c_str(), harEntryText.c_str(),
+                                                           FILE_UNCHANGED),
+              INCREMENTAL_PREPARE_REUSE_AST);
+}
+
+TEST_F(LspIncrementalPrepareTest, SwitchArkTsConfigRefreshesOnReusePathAndDeletedDiskFile)
+{
+    const auto tempRoot =
+        std::filesystem::path(testing::TempDir()) /
+        ("lsp_switch_deleted_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    tempFiles_.push_back(tempRoot.string());
+    const auto stdlibDeps = BuildStdlibDependenciesJsonForTest(ResolveBuildFolderForTest());
+
+    const auto harDir = tempRoot / "har";
+    const auto entryDir = tempRoot / "entry";
+    const std::string harText = "'use static'\nexport function h(): number { return 1; }\n";
+    const std::string entryText = "'use static'\nexport function e(): number { return 2; }\n";
+    const auto harFile = WriteModuleFileForTest(harDir / "HarSeed.ets", harText);
+    const auto entryFile = WriteModuleFileForTest(entryDir / "EntryTarget.ets", entryText);
+    const auto harConfig = WriteSwitchModuleConfig(harDir, "har", "{}", stdlibDeps);
+    const auto entryConfig = WriteSwitchModuleConfig(entryDir, "entry", "{}", stdlibDeps);
+
+    ark::es2panda::EHeap::Scope eheapScope;
+    SwitchTestSession session;
+    ASSERT_NO_FATAL_FAILURE(CreateSwitchTestSession(harConfig, harFile, harText, session));
+    ASSERT_NO_FATAL_FAILURE(PrepareAndCheck(session.publicApi, session.rawCtx, entryFile, entryText, FILE_CHANGED));
+
+    std::error_code ec;
+    ASSERT_TRUE(std::filesystem::remove(entryFile, ec));
+    ASSERT_EQ(session.lspApi->SwitchArkTsConfig(session.rawCtx, entryConfig.c_str()), LSP_API_SUCCESS);
+    ASSERT_NO_FATAL_FAILURE(PrepareAndCheck(session.publicApi, session.rawCtx, entryFile, entryText, FILE_UNCHANGED));
+    auto *internalCtx = reinterpret_cast<ark::es2panda::public_lib::Context *>(session.rawCtx);
+    EXPECT_EQ(internalCtx->parserProgram->ModuleName(), "entry.EntryTarget");
+    EXPECT_EQ(session.lspApi->getSemanticDiagnostics(session.rawCtx).diagnostic.size(), 0U);
+}
+
+TEST_F(LspIncrementalPrepareTest, SwitchArkTsConfigRefreshesReExportChainAndGuardsNullFileName)
+{
+    const auto tempRoot =
+        std::filesystem::path(testing::TempDir()) /
+        ("lsp_switch_reexport_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    tempFiles_.push_back(tempRoot.string());
+    const auto stdlibDeps = BuildStdlibDependenciesJsonForTest(ResolveBuildFolderForTest());
+
+    const auto entryDir = tempRoot / "entry";
+    const auto harDir = tempRoot / "har";
+    const auto harPrivateDir = tempRoot / "har_private";
+    WriteModuleFileForTest(harPrivateDir / "Secret.ets",
+                           "'use static'\nexport function secretValue(): number { return 11; }\n");
+    WriteModuleFileForTest(harDir / "HarInternal.ets",
+                           "'use static'\nimport { secretValue } from 'harPrivate/Secret';\n"
+                           "export function readSecret(): number { return secretValue(); }\n");
+    const std::string harBarrelText = "'use static'\nexport { readSecret } from './HarInternal';\n";
+    const auto harBarrelFile = WriteModuleFileForTest(harDir / "HarBarrel.ets", harBarrelText);
+    const std::string entryText =
+        "'use static'\nimport { readSecret } from 'har/HarBarrel';\n"
+        "export function mainFn(): number { return readSecret(); }\n";
+    const auto entryFile = WriteModuleFileForTest(entryDir / "Entry.ets", entryText);
+    const auto entryConfig =
+        WriteSwitchModuleConfig(entryDir, "entry", R"({"har": [")" + harDir.string() + R"("]})", stdlibDeps);
+    const auto harConfig =
+        WriteSwitchModuleConfig(harDir, "har", R"({"harPrivate": [")" + harPrivateDir.string() + R"("]})", stdlibDeps);
+
+    ark::es2panda::EHeap::Scope eheapScope;
+    SwitchTestSession session;
+    ASSERT_NO_FATAL_FAILURE(CreateSwitchTestSession(entryConfig, entryFile, entryText, session));
+    EXPECT_EQ(session.publicApi->IncrementalPrepareProgram(session.rawCtx, nullptr, "", FILE_UNCHANGED), -1);
+    EXPECT_EQ(session.publicApi->IncrementalPrepareProgram(session.rawCtx, "", "", FILE_UNCHANGED), -1);
+
+    ASSERT_EQ(session.lspApi->SwitchArkTsConfig(session.rawCtx, harConfig.c_str()), LSP_API_SUCCESS);
+    ASSERT_NO_FATAL_FAILURE(
+        PrepareAndCheck(session.publicApi, session.rawCtx, harBarrelFile, harBarrelText, FILE_UNCHANGED));
+    EXPECT_EQ(session.lspApi->getSemanticDiagnostics(session.rawCtx).diagnostic.size(), 0U);
+    EXPECT_EQ(session.publicApi->IncrementalPrepareProgram(session.rawCtx, harBarrelFile.c_str(), harBarrelText.c_str(),
+                                                           FILE_UNCHANGED),
+              INCREMENTAL_PREPARE_REUSE_AST);
+}
+
+TEST_F(LspIncrementalPrepareTest, IncrementalPrepareProgramSurvivesDestroyedTemporaryContextPhaseManager)
+{
+    const auto tempRoot =
+        std::filesystem::path(testing::TempDir()) /
+        ("lsp_phase_uaf_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    tempFiles_.push_back(tempRoot.string());
+    const auto stdlibDeps = BuildStdlibDependenciesJsonForTest(ResolveBuildFolderForTest());
+
+    const auto entryDir = tempRoot / "entry";
+    const auto harDir = tempRoot / "har";
+    const std::string entryText = "'use static'\nexport function mainFn(): number { return 1; }\n";
+    const std::string harText = "'use static'\nexport function harFn(): number { return 2; }\n";
+    const std::string helperText = "'use static'\nexport function helperFn(): number { return 3; }\n";
+    const auto entryFile = WriteModuleFileForTest(entryDir / "Entry.ets", entryText);
+    const auto harFile = WriteModuleFileForTest(harDir / "Har.ets", harText);
+    const auto helperFile = WriteModuleFileForTest(entryDir / "TempHelper.ets", helperText);
+    const auto entryConfig = WriteSwitchModuleConfig(entryDir, "entry", "{}", stdlibDeps);
+    const auto harConfig = WriteSwitchModuleConfig(harDir, "har", "{}", stdlibDeps);
+
+    ark::es2panda::EHeap::Scope eheapScope;
+    SwitchTestSession session;
+    ASSERT_NO_FATAL_FAILURE(CreateSwitchTestSession(entryConfig, entryFile, entryText, session));
+    ASSERT_NO_FATAL_FAILURE(PrepareAndCheck(session.publicApi, session.rawCtx, harFile, harText, FILE_CHANGED));
+
+    {
+        SwitchTestSession tempSession;
+        ASSERT_NO_FATAL_FAILURE(CreateSwitchTestSession(entryConfig, helperFile, helperText, tempSession));
+    }
+    EXPECT_EQ(
+        session.publicApi->IncrementalPrepareProgram(session.rawCtx, harFile.c_str(), harText.c_str(), FILE_UNCHANGED),
+        INCREMENTAL_PREPARE_REUSE_AST);
+
+    ASSERT_EQ(session.lspApi->SwitchArkTsConfig(session.rawCtx, harConfig.c_str()), LSP_API_SUCCESS);
+    {
+        SwitchTestSession tempSession;
+        ASSERT_NO_FATAL_FAILURE(CreateSwitchTestSession(entryConfig, helperFile, helperText, tempSession));
+    }
+    ASSERT_NO_FATAL_FAILURE(PrepareAndCheck(session.publicApi, session.rawCtx, harFile, harText, FILE_UNCHANGED));
+    EXPECT_EQ(session.lspApi->getSemanticDiagnostics(session.rawCtx).diagnostic.size(), 0U);
+}
+
+#ifndef PANDA_TARGET_WINDOWS
+TEST_F(LspIncrementalPrepareTest, SwitchArkTsConfigRefreshesStaleDependencyAcrossSymlinkedBaseUrl)
+{
+    const auto tempRoot =
+        std::filesystem::path(testing::TempDir()) /
+        ("lsp_switch_symlink_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    tempFiles_.push_back(tempRoot.string());
+    const auto stdlibDeps = BuildStdlibDependenciesJsonForTest(ResolveBuildFolderForTest());
+
+    const auto realRoot = tempRoot / "real";
+    const auto linkRoot = tempRoot / "link";
+    const auto entryDir = realRoot / "entry";
+    const auto harDir = realRoot / "har";
+    const auto harPrivateDir = realRoot / "har_private";
+    std::filesystem::create_directories(entryDir);
+    std::filesystem::create_directories(harDir);
+    std::filesystem::create_directory_symlink(realRoot, linkRoot);
+
+    WriteModuleFileForTest(harPrivateDir / "Secret.ets",
+                           "'use static'\nexport function secretValue(): number { return 9; }\n");
+    WriteModuleFileForTest(harDir / "HarInternal.ets",
+                           "'use static'\nimport { secretValue } from 'harPrivate/Secret';\n"
+                           "export function readSecret(): number { return secretValue(); }\n");
+    const std::string harEntryText =
+        "'use static'\nimport { readSecret } from './HarInternal';\nexport function getHar(): number { return "
+        "readSecret(); }\n";
+    const auto harEntryFile = WriteModuleFileForTest(harDir / "HarEntry.ets", harEntryText);
+    const std::string entryText =
+        "'use static'\nimport { getHar } from 'har/HarEntry';\nexport function mainFn(): number { return getHar(); }\n";
+    const auto entryFile = WriteModuleFileForTest(entryDir / "Entry.ets", entryText);
+
+    const auto entryConfig =
+        WriteSwitchModuleConfig(entryDir, "entry", R"({"har": [")" + harDir.string() + R"("]})", stdlibDeps);
+    const std::string symHarJson = R"({"compilerOptions": {"package": "har", "baseUrl": ")" +
+                                   (linkRoot / "har").string() + R"(", "paths": {"harPrivate": [")" +
+                                   harPrivateDir.string() + R"("]}, "dependencies": {)" + stdlibDeps + "}}}";
+    const auto harConfig = WriteModuleFileForTest(realRoot / "har_cfg/arktsconfig.json", symHarJson);
+
+    ark::es2panda::EHeap::Scope eheapScope;
+    SwitchTestSession session;
+    ASSERT_NO_FATAL_FAILURE(CreateSwitchTestSession(entryConfig, entryFile, entryText, session));
+    ASSERT_EQ(session.lspApi->SwitchArkTsConfig(session.rawCtx, harConfig.c_str()), LSP_API_SUCCESS);
+    ASSERT_NO_FATAL_FAILURE(
+        PrepareAndCheck(session.publicApi, session.rawCtx, harEntryFile, harEntryText, FILE_UNCHANGED));
+    EXPECT_EQ(session.lspApi->getSemanticDiagnostics(session.rawCtx).diagnostic.size(), 0U);
+}
+#endif
+
+TEST_F(LspIncrementalPrepareTest, GetNodeInfosByDefinitionDataFindsTransitiveResolvedDeclarationAfterReuse)
+{
+    const auto tempRoot =
+        std::filesystem::path(testing::TempDir()) /
+        ("lsp_nodeinfo_trans_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    tempFiles_.push_back(tempRoot.string());
+    const auto stdlibDeps = BuildStdlibDependenciesJsonForTest(ResolveBuildFolderForTest());
+
+    const auto entryDir = tempRoot / "entry";
+    const std::string leafDeclText = "export declare class LeafDecl {\n    run(): void;\n}\n";
+    const std::string midText =
+        "'use static'\nimport { LeafDecl } from './Leaf';\nexport function makeLeaf(): LeafDecl { return new "
+        "LeafDecl(); }\n";
+    const std::string mainText =
+        "'use static'\nimport { makeLeaf } from './Mid';\nexport function callIt(): void { makeLeaf().run(); }\n";
+    const auto leafDeclFile = WriteModuleFileForTest(entryDir / "Leaf.d.ets", leafDeclText);
+    WriteModuleFileForTest(entryDir / "Mid.ets", midText);
+    const auto mainFile = WriteModuleFileForTest(entryDir / "Main.ets", mainText);
+    const auto entryConfig = WriteSwitchModuleConfig(entryDir, "entry", "{}", stdlibDeps);
+
+    ark::es2panda::EHeap::Scope eheapScope;
+    SwitchTestSession session;
+    ASSERT_NO_FATAL_FAILURE(CreateSwitchTestSession(entryConfig, mainFile, mainText, session));
+    ASSERT_EQ(session.publicApi->IncrementalPrepareProgram(session.rawCtx, mainFile.c_str(), mainText.c_str(),
+                                                           FILE_UNCHANGED),
+              INCREMENTAL_PREPARE_REUSE_AST);
+
+    const auto runPos = leafDeclText.find("run");
+    ASSERT_NE(runPos, std::string::npos);
+    const auto nodeInfos = session.lspApi->getNodeInfosByDefinitionData(session.rawCtx, leafDeclFile.c_str(), runPos);
+    ASSERT_EQ(nodeInfos.size(), 2U);
+    EXPECT_EQ(nodeInfos[0].name, "LeafDecl");
+    EXPECT_EQ(nodeInfos[1].name, "run");
+}
+
+TEST_F(LspIncrementalPrepareTest, SwitchArkTsConfigRejectsExternallyModifiedCachedConfig)
+{
+    const auto tempRoot =
+        std::filesystem::path(testing::TempDir()) /
+        ("lsp_switch_stale_cfg_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    tempFiles_.push_back(tempRoot.string());
+    const auto stdlibDeps = BuildStdlibDependenciesJsonForTest(ResolveBuildFolderForTest());
+
+    const auto entryDir = tempRoot / "entry";
+    const auto harDir = tempRoot / "har";
+    const std::string entryText = "'use static'\nexport function entryFn(): number { return 1; }\n";
+    const auto entryFile = WriteModuleFileForTest(entryDir / "Entry.ets", entryText);
+    const auto entryConfig = WriteSwitchModuleConfig(entryDir, "entry", "{}", stdlibDeps);
+    const auto harConfig = WriteSwitchModuleConfig(harDir, "har", "{}", stdlibDeps);
+
+    ark::es2panda::EHeap::Scope eheapScope;
+    SwitchTestSession session;
+    ASSERT_NO_FATAL_FAILURE(CreateSwitchTestSession(entryConfig, entryFile, entryText, session));
+    ASSERT_EQ(session.lspApi->SwitchArkTsConfig(session.rawCtx, harConfig.c_str()), LSP_API_SUCCESS);
+    ASSERT_EQ(session.lspApi->SwitchArkTsConfig(session.rawCtx, entryConfig.c_str()), LSP_API_SUCCESS);
+
+    {
+        std::ofstream appendHar(harConfig, std::ios::app);
+        appendHar << "\n  ";
+    }
+    EXPECT_EQ(session.lspApi->SwitchArkTsConfig(session.rawCtx, harConfig.c_str()), -1);
+
+    {
+        std::ofstream appendEntry(entryConfig, std::ios::app);
+        appendEntry << "\n  ";
+    }
+    EXPECT_EQ(session.lspApi->SwitchArkTsConfig(session.rawCtx, entryConfig.c_str()), -1);
 }
 
 }  // namespace
