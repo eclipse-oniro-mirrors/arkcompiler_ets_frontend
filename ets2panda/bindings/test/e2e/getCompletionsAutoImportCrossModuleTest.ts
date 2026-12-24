@@ -87,7 +87,7 @@ describe('getCompletionsAutoImportCrossModuleTest', () => {
   });
 
   function queryCompletions(token: string) {
-    const queryFile = getRealPath(projectName, 'entry/Query.ets');
+    const queryFile = getRealPath(projectName, 'entry/Query.ats');
     const source = fs.readFileSync(queryFile, 'utf8');
     const offset = source.lastIndexOf(token) + token.length;
     return getLspInstance().getCompletionAtPosition(queryFile, offset);
@@ -130,13 +130,13 @@ describe('getCompletionsAutoImportCrossModuleTest', () => {
     // the importers' 'module:har:<symbol>' key - the 'dependencies' entry 'har/Index'
     // carries no 'dynamic@' prefix, its first segment is the importable name - so both
     // the reference list and the rename locations cover the declaration site.
-    const file = getRealPath(projectName, 'entry/Importer.ets');
+    const file = getRealPath(projectName, 'entry/Importer.ats');
     const source = fs.readFileSync(file, 'utf8');
     const offset = source.indexOf('HarHelper.val') + 2;
 
     const refs = getLspInstance().getReferencesAtPosition(file, offset);
     expect((refs ?? []).map((r) => path.basename(r.fileName.valueOf())).sort()).toEqual([
-      'Importer.ets', 'Importer.ets', 'Index.d.ets'
+      'Importer.ats', 'Importer.ats', 'Index.d.ets'
     ]);
 
     const locs = getLspInstance().findRenameLocations(file, offset);
@@ -214,7 +214,7 @@ describe('getCompletionsAutoImportCrossModuleTest', () => {
   (process.env.SKIP_UI_PLUGINS ? test.skip : test)('dynamic sibling sub-path import stays separate from the other file', () => {
     // The sub-path import of A's Foo binds to A's own symbol: its references cover A's
     // declaration and the importer, never the same-named Foo independently declared in B.
-    const file = getRealPath(projectName, 'entry/SubpathImport.ets');
+    const file = getRealPath(projectName, 'entry/SubpathImport.ats');
     const source = fs.readFileSync(file, 'utf8');
     const offset = source.indexOf('new Foo()') + 'new '.length;
 

@@ -22,7 +22,7 @@ import time
 from typing import Iterable
 
 
-SUPPORTED_SUFFIXES = (".ets", ".d.ets", ".ts", ".d.ts")
+SUPPORTED_SUFFIXES = (".ets", ".d.ets", ".ats", ".d.ats", ".ts", ".d.ts")
 SEVERITY_NAMES = {1: "error", 2: "warning", 3: "information", 4: "hint"}
 WARNING_SEVERITY = 2
 DEFAULT_EXCLUDED_DIRS = ("arkts/builtin", "build-tools")

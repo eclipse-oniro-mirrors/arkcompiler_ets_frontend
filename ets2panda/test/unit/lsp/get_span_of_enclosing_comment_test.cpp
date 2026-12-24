@@ -23,7 +23,7 @@ class LspGetSpanTests : public LSPAPITests {};
 
 TEST_F(LspGetSpanTests, getSpanOfEnclosingComment1)
 {
-    std::vector<std::string> files = {"get_span_1.ets"};
+    std::vector<std::string> files = {"get_span_1.ats"};
     std::vector<std::string> texts = {"function A(a:number, b:number) {\n  return a + b;  // add\n}\nA(1, 2);"};
     auto filePaths = CreateTempFile(files, texts);
     LSPAPI const *lspApi = GetImpl();
@@ -43,7 +43,7 @@ TEST_F(LspGetSpanTests, getSpanOfEnclosingComment1)
 
 TEST_F(LspGetSpanTests, getSpanOfEnclosingComment2)
 {
-    std::vector<std::string> files = {"get_span_2.ets"};
+    std::vector<std::string> files = {"get_span_2.ats"};
     std::vector<std::string> texts = {"function A(a:number, b:number) {\n  return a + b;  // add\n}\nA(1, 2);"};
     auto filePaths = CreateTempFile(files, texts);
     LSPAPI const *lspApi = GetImpl();
@@ -65,7 +65,7 @@ TEST_F(LspGetSpanTests, getSpanOfEnclosingComment2)
 
 TEST_F(LspGetSpanTests, getSpanOfEnclosingComment3)
 {
-    std::vector<std::string> files = {"get_span_3.ets"};
+    std::vector<std::string> files = {"get_span_3.ats"};
     std::vector<std::string> texts = {"function A(a:number, b:number) {\n  return a + b;  /* add */\n}\nA(1, 2);"};
     auto filePaths = CreateTempFile(files, texts);
     LSPAPI const *lspApi = GetImpl();
@@ -85,7 +85,7 @@ TEST_F(LspGetSpanTests, getSpanOfEnclosingComment3)
 
 TEST_F(LspGetSpanTests, getSpanOfEnclosingComment4)
 {
-    std::vector<std::string> files = {"get_span_4.ets"};
+    std::vector<std::string> files = {"get_span_4.ats"};
     std::vector<std::string> texts = {R"(function A(a:number, b:number) {
           //中文测试
           return a + b;  /* 中文测试 */

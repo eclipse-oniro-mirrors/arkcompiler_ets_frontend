@@ -69,7 +69,7 @@ TEST_F(LspFindRenameLocationsTests5, LocalVariableRenameLocations)
 {
     const std::string source = "let box = new Box();\nlet unpack: Box = box;\nbox.value;";
     Initializer initializer = Initializer();
-    auto *context = initializer.CreateContext("rename5_local_var.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *context = initializer.CreateContext("rename5_local_var.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(context, nullptr);
 
     const auto position = source.find("box =");
@@ -86,9 +86,9 @@ TEST_F(LspFindRenameLocationsTests5, LocalVariableRenameLocations)
     size_t const boxEnd = 7;
     // NOLINTNEXTLINE(readability-identifier-naming)
     constexpr size_t thirdLocation = 2;
-    ExpectLocation(actual[0], "rename5_local_var.ets", declStart, boxEnd);
-    ExpectLocation(actual[1], "rename5_local_var.ets", useInUnpack, useInUnpack + std::string("box").size());
-    ExpectLocation(actual[thirdLocation], "rename5_local_var.ets", memberAccess,
+    ExpectLocation(actual[0], "rename5_local_var.ats", declStart, boxEnd);
+    ExpectLocation(actual[1], "rename5_local_var.ats", useInUnpack, useInUnpack + std::string("box").size());
+    ExpectLocation(actual[thirdLocation], "rename5_local_var.ats", memberAccess,
                    memberAccess + std::string("box").size());
 }
 
@@ -97,7 +97,7 @@ TEST_F(LspFindRenameLocationsTests5, FunctionRenameLocations)
 {
     const std::string source = "function score(): number {\n  return 1;\n}\nscore();\nlet total = score();";
     Initializer initializer = Initializer();
-    auto *context = initializer.CreateContext("rename5_function.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *context = initializer.CreateContext("rename5_function.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(context, nullptr);
 
     const auto position = source.find("score(): number");
@@ -114,9 +114,9 @@ TEST_F(LspFindRenameLocationsTests5, FunctionRenameLocations)
     size_t const scoreLen = std::string("score").size();
     // NOLINTNEXTLINE(readability-identifier-naming)
     constexpr size_t thirdLocation = 2;
-    ExpectLocation(actual[0], "rename5_function.ets", declStart, declStart + scoreLen);
-    ExpectLocation(actual[1], "rename5_function.ets", firstCall, firstCall + scoreLen);
-    ExpectLocation(actual[thirdLocation], "rename5_function.ets", secondCall, secondCall + scoreLen);
+    ExpectLocation(actual[0], "rename5_function.ats", declStart, declStart + scoreLen);
+    ExpectLocation(actual[1], "rename5_function.ats", firstCall, firstCall + scoreLen);
+    ExpectLocation(actual[thirdLocation], "rename5_function.ats", secondCall, secondCall + scoreLen);
 }
 
 // Plan: class rename - declaration, type annotation and new expression are collected.
@@ -124,7 +124,7 @@ TEST_F(LspFindRenameLocationsTests5, ClassRenameLocations)
 {
     const std::string source = "class Car {}\nlet mine: Car = new Car();\nmine;";
     Initializer initializer = Initializer();
-    auto *context = initializer.CreateContext("rename5_class.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *context = initializer.CreateContext("rename5_class.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(context, nullptr);
 
     const auto position = source.find("Car {}");
@@ -141,9 +141,9 @@ TEST_F(LspFindRenameLocationsTests5, ClassRenameLocations)
     size_t const carLen = std::string("Car").size();
     // NOLINTNEXTLINE(readability-identifier-naming)
     constexpr size_t thirdLocation = 2;
-    ExpectLocation(actual[0], "rename5_class.ets", declStart, declStart + carLen);
-    ExpectLocation(actual[1], "rename5_class.ets", typeRef, typeRef + carLen);
-    ExpectLocation(actual[thirdLocation], "rename5_class.ets", newExpr, newExpr + carLen);
+    ExpectLocation(actual[0], "rename5_class.ats", declStart, declStart + carLen);
+    ExpectLocation(actual[1], "rename5_class.ats", typeRef, typeRef + carLen);
+    ExpectLocation(actual[thirdLocation], "rename5_class.ats", newExpr, newExpr + carLen);
 }
 
 // Plan: interface rename - declaration, type annotation and property access are collected.
@@ -151,7 +151,7 @@ TEST_F(LspFindRenameLocationsTests5, InterfaceRenameLocations)
 {
     const std::string source = "interface Shape {\n  name: string;\n}\nlet s: Shape = { name: \"round\" };\ns.name;";
     Initializer initializer = Initializer();
-    auto *context = initializer.CreateContext("rename5_interface.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *context = initializer.CreateContext("rename5_interface.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(context, nullptr);
 
     const auto position = source.find("Shape {");
@@ -165,8 +165,8 @@ TEST_F(LspFindRenameLocationsTests5, InterfaceRenameLocations)
     size_t const declStart = 10;
     size_t const typeRef = 43;
     size_t const shapeLen = std::string("Shape").size();
-    ExpectLocation(actual[0], "rename5_interface.ets", declStart, declStart + shapeLen);
-    ExpectLocation(actual[1], "rename5_interface.ets", typeRef, typeRef + shapeLen);
+    ExpectLocation(actual[0], "rename5_interface.ats", declStart, declStart + shapeLen);
+    ExpectLocation(actual[1], "rename5_interface.ats", typeRef, typeRef + shapeLen);
 }
 
 // Plan: type alias rename - declaration and both type annotations are collected.
@@ -174,7 +174,7 @@ TEST_F(LspFindRenameLocationsTests5, TypeAliasRenameLocations)
 {
     const std::string source = "type Num = number;\nlet first: Num = 1;\nlet second: Num = 2;";
     Initializer initializer = Initializer();
-    auto *context = initializer.CreateContext("rename5_type_alias.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *context = initializer.CreateContext("rename5_type_alias.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(context, nullptr);
 
     const auto position = source.find("Num = number");
@@ -191,15 +191,15 @@ TEST_F(LspFindRenameLocationsTests5, TypeAliasRenameLocations)
     size_t const numLen = std::string("Num").size();
     // NOLINTNEXTLINE(readability-identifier-naming)
     constexpr size_t thirdLocation = 2;
-    ExpectLocation(actual[0], "rename5_type_alias.ets", declStart, declStart + numLen);
-    ExpectLocation(actual[1], "rename5_type_alias.ets", firstUse, firstUse + numLen);
-    ExpectLocation(actual[thirdLocation], "rename5_type_alias.ets", secondUse, secondUse + numLen);
+    ExpectLocation(actual[0], "rename5_type_alias.ats", declStart, declStart + numLen);
+    ExpectLocation(actual[1], "rename5_type_alias.ats", firstUse, firstUse + numLen);
+    ExpectLocation(actual[thirdLocation], "rename5_type_alias.ats", secondUse, secondUse + numLen);
 }
 
 // Plan: import alias rename - alias in the import specifier and every usage are collected.
 TEST_F(LspFindRenameLocationsTests5, ImportAliasRenameLocations)
 {
-    std::vector<std::string> files = {"rename5_import_alias_export.ets", "rename5_import_alias_use.ets"};
+    std::vector<std::string> files = {"rename5_import_alias_export.ats", "rename5_import_alias_use.ats"};
     std::vector<std::string> texts = {
         "export class Gadget {\n  level: number = 1;\n}",
         "import { Gadget as Tool } from './rename5_import_alias_export';\nlet dev: Tool = new Tool();\ndev.level;"};
@@ -241,7 +241,7 @@ TEST_F(LspFindRenameLocationsTests5, PropertyRenameThroughThisAndExternalAccess)
 let c = new Counter();
 c.count = 2;)";
     Initializer initializer = Initializer();
-    auto *context = initializer.CreateContext("rename5_property.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *context = initializer.CreateContext("rename5_property.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(context, nullptr);
 
     const auto position = source.find("count: number");
@@ -258,9 +258,9 @@ c.count = 2;)";
     size_t const countLen = std::string("count").size();
     // NOLINTNEXTLINE(readability-identifier-naming)
     constexpr size_t thirdLocation = 2;
-    ExpectLocation(actual[0], "rename5_property.ets", declStart, declStart + countLen);
-    ExpectLocation(actual[1], "rename5_property.ets", thisAccess, thisAccess + countLen);
-    ExpectLocation(actual[thirdLocation], "rename5_property.ets", externalAccess, externalAccess + countLen);
+    ExpectLocation(actual[0], "rename5_property.ats", declStart, declStart + countLen);
+    ExpectLocation(actual[1], "rename5_property.ats", thisAccess, thisAccess + countLen);
+    ExpectLocation(actual[thirdLocation], "rename5_property.ats", externalAccess, externalAccess + countLen);
 }
 
 // Plan: shorthand property `{ foo }` rename - declaration, shorthand usage and member access are collected.
@@ -268,7 +268,7 @@ TEST_F(LspFindRenameLocationsTests5, ShorthandPropertyRenameLocations)
 {
     const std::string source = "let foo: number = 1;\nlet obj = { foo };\nobj.foo;";
     Initializer initializer = Initializer();
-    auto *context = initializer.CreateContext("rename5_shorthand.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *context = initializer.CreateContext("rename5_shorthand.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(context, nullptr);
 
     const auto position = source.find("foo: number");
@@ -285,9 +285,9 @@ TEST_F(LspFindRenameLocationsTests5, ShorthandPropertyRenameLocations)
     size_t const fooLen = std::string("foo").size();
     // NOLINTNEXTLINE(readability-identifier-naming)
     constexpr size_t thirdLocation = 2;
-    ExpectLocation(actual[0], "rename5_shorthand.ets", declStart, declStart + fooLen);
-    ExpectLocation(actual[1], "rename5_shorthand.ets", shorthand, shorthand + fooLen);
-    ExpectLocation(actual[thirdLocation], "rename5_shorthand.ets", memberAccess, memberAccess + fooLen);
+    ExpectLocation(actual[0], "rename5_shorthand.ats", declStart, declStart + fooLen);
+    ExpectLocation(actual[1], "rename5_shorthand.ats", shorthand, shorthand + fooLen);
+    ExpectLocation(actual[thirdLocation], "rename5_shorthand.ats", memberAccess, memberAccess + fooLen);
 }
 
 // ETS currently rejects object-destructuring declarations during parsing. Rename
@@ -297,7 +297,7 @@ TEST_F(LspFindRenameLocationsTests5, UnsupportedDestructuringSyntaxReturnsNoRena
 {
     const std::string source = "let cfg = { port: 80 };\nlet { port } = cfg;\nport;";
     Initializer initializer = Initializer();
-    auto *context = initializer.CreateContext("rename5_destructuring.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *context = initializer.CreateContext("rename5_destructuring.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(context, nullptr);
 
     const auto bracePos = source.find("{ port }");
@@ -324,7 +324,7 @@ let text = "marker in string";
 marker;
 )";
     Initializer initializer = Initializer();
-    auto *context = initializer.CreateContext("rename5_string_comment.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *context = initializer.CreateContext("rename5_string_comment.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(context, nullptr);
 
     const auto position = source.find("marker = 1");
@@ -338,8 +338,8 @@ marker;
     size_t const declStart = 25;
     size_t const usage = 68;
     size_t const markerLen = std::string("marker").size();
-    ExpectLocation(actual[0], "rename5_string_comment.ets", declStart, declStart + markerLen);
-    ExpectLocation(actual[1], "rename5_string_comment.ets", usage, usage + markerLen);
+    ExpectLocation(actual[0], "rename5_string_comment.ats", declStart, declStart + markerLen);
+    ExpectLocation(actual[1], "rename5_string_comment.ats", usage, usage + markerLen);
 
     const auto commentPos = source.find("marker in comment");
     const auto stringPos = source.find("marker in string");
@@ -354,7 +354,7 @@ marker;
 // Plan: cancellation token - a cancelled token interrupts the cross-file rename search.
 TEST_F(LspFindRenameLocationsTests5, CancellationTokenInterruptsRenameSearch)
 {
-    std::vector<std::string> files = {"rename5_cancel_export.ets", "rename5_cancel_use.ets"};
+    std::vector<std::string> files = {"rename5_cancel_export.ats", "rename5_cancel_use.ats"};
     std::vector<std::string> texts = {"export function ping(): number {\n  return 1;\n}",
                                       "import { ping } from './rename5_cancel_export';\nping();"};
     auto filePaths = CreateTempFile(files, texts);
@@ -392,7 +392,7 @@ TEST_F(LspFindRenameLocationsTests5, CancellationTokenInterruptsRenameSearch)
 // boundaries).
 TEST_F(LspFindRenameLocationsTests5, NeedsCrossFileRenameForExportedMemberAccess)
 {
-    std::vector<std::string> files = {"rename5_need_cross_export.ets", "rename5_need_cross_use.ets"};
+    std::vector<std::string> files = {"rename5_need_cross_export.ats", "rename5_need_cross_use.ats"};
     std::vector<std::string> texts = {"export class SharedService {\n  sharedValue: number = 1;\n  serve(): void {}\n}",
                                       "import { SharedService } from './rename5_need_cross_export';\n"
                                       "let svc = new SharedService();\nsvc.sharedValue = 2;"};
@@ -420,7 +420,7 @@ TEST_F(LspFindRenameLocationsTests5, NeedsCrossFileRenameFalseForLocalSymbol)
 {
     const std::string source = "function localOnly(): number {\n  return 1;\n}\nlocalOnly();";
     Initializer initializer = Initializer();
-    auto *context = initializer.CreateContext("rename5_local_only.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *context = initializer.CreateContext("rename5_local_only.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(context, nullptr);
 
     const auto position = source.find("localOnly();");

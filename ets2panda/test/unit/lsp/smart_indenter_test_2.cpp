@@ -48,7 +48,7 @@ public:
 
     TestResult RunIndentationTest(const std::string &code, size_t position,
                                   const FormatCodeSettings &settings = FormatCodeSettings(),
-                                  const std::string &fileName = "smart_indenter_test_2.ets")
+                                  const std::string &fileName = "smart_indenter_test_2.ats")
     {
         std::vector<std::string> files = {fileName};
         std::vector<std::string> texts = {code};
@@ -95,7 +95,7 @@ TEST_F(SmartIndenterTests2, TabColumnMathUnderBlockStyle)
     constexpr std::string_view X_MARKER = "let x";
     size_t position = code.find(X_MARKER.data()) + X_MARKER.length();
     ASSERT_NE(position, std::string::npos);
-    auto result = RunIndentationTest(code, position, settings, "smart_indenter2_tab_block.ets");
+    auto result = RunIndentationTest(code, position, settings, "smart_indenter2_tab_block.ats");
     EXPECT_TRUE(result.isValid);
     EXPECT_EQ(result.indentation, 6U);
 }
@@ -112,7 +112,7 @@ TEST_F(SmartIndenterTests2, TabColumnMathCommentContinuation)
     constexpr std::string_view MORE_MARKER = "more text";
     size_t position = code.find(MORE_MARKER.data()) + ONE;
     ASSERT_NE(position, std::string::npos);
-    auto result = RunIndentationTest(code, position, settings, "smart_indenter2_tab_comment.ets");
+    auto result = RunIndentationTest(code, position, settings, "smart_indenter2_tab_comment.ats");
     EXPECT_TRUE(result.isValid);
     EXPECT_EQ(result.indentation, 6U);
 }
@@ -129,7 +129,7 @@ TEST_F(SmartIndenterTests2, CommentCursorOnOpeningLineKeepsLineColumn)
     constexpr std::string_view ALPHA_MARKER = "alpha";
     size_t position = code.find(ALPHA_MARKER.data()) + ONE;
     ASSERT_NE(position, std::string::npos);
-    auto result = RunIndentationTest(code, position, DefaultSettings(), "smart_indenter2_comment_open.ets");
+    auto result = RunIndentationTest(code, position, DefaultSettings(), "smart_indenter2_comment_open.ats");
     EXPECT_TRUE(result.isValid);
     EXPECT_EQ(result.indentation, 4U);
 }
@@ -140,7 +140,7 @@ TEST_F(SmartIndenterTests2, CommentContinuationAtLineStartGetsZeroIndent)
     constexpr std::string_view TEXT_MARKER = "text */";
     size_t position = code.find(TEXT_MARKER.data());
     ASSERT_NE(position, std::string::npos);
-    auto result = RunIndentationTest(code, position, DefaultSettings(), "smart_indenter2_comment_zero.ets");
+    auto result = RunIndentationTest(code, position, DefaultSettings(), "smart_indenter2_comment_zero.ats");
     EXPECT_TRUE(result.isValid);
     EXPECT_EQ(result.indentation, ZERO);
 }
@@ -153,7 +153,7 @@ TEST_F(SmartIndenterTests2, CommentAsteriskAlignmentIsOneLeftOfStar)
     constexpr std::string_view TAIL_MARKER = "tail here";
     size_t position = code.find(TAIL_MARKER.data()) + ONE;
     ASSERT_NE(position, std::string::npos);
-    auto result = RunIndentationTest(code, position, DefaultSettings(), "smart_indenter2_comment_star.ets");
+    auto result = RunIndentationTest(code, position, DefaultSettings(), "smart_indenter2_comment_star.ats");
     EXPECT_TRUE(result.isValid);
     EXPECT_EQ(result.indentation, 4U);
 }
@@ -173,7 +173,7 @@ TEST_F(SmartIndenterTests2, SingleLineThenBlockNextTokenIsBlockOnSameLine)
     size_t brace = code.find('{', code.find("if (c)"));
     ASSERT_NE(brace, std::string::npos);
     ASSERT_GT(brace, ZERO);
-    auto result = RunIndentationTest(code, brace - ONE, DefaultSettings(), "smart_indenter2_if_inline.ets");
+    auto result = RunIndentationTest(code, brace - ONE, DefaultSettings(), "smart_indenter2_if_inline.ats");
     EXPECT_TRUE(result.isValid);
     // Observed behavior: statement column (4) plus one indent delta picked up
     // while ascending past the if-statement; pinned as-is.
@@ -189,7 +189,7 @@ TEST_F(SmartIndenterTests2, NextLineOpenBraceClassifiedAsOpenBraceToken)
     size_t brace = code.find('{', code.find("if (c)"));
     ASSERT_NE(brace, std::string::npos);
     ASSERT_GT(brace, ZERO);
-    auto result = RunIndentationTest(code, brace - ONE, DefaultSettings(), "smart_indenter2_if_nextline_brace.ets");
+    auto result = RunIndentationTest(code, brace - ONE, DefaultSettings(), "smart_indenter2_if_nextline_brace.ats");
     EXPECT_TRUE(result.isValid);
     EXPECT_EQ(result.indentation, 4U);
 }
@@ -205,7 +205,7 @@ TEST_F(SmartIndenterTests2, ElseBodyIndentationResolvedBeforeIfLevelWalk)
     constexpr std::string_view B_MARKER = "b();";
     size_t position = code.find(B_MARKER.data()) + ONE;
     ASSERT_NE(position, std::string::npos);
-    auto result = RunIndentationTest(code, position, DefaultSettings(), "smart_indenter2_else_same_line.ets");
+    auto result = RunIndentationTest(code, position, DefaultSettings(), "smart_indenter2_else_same_line.ats");
     EXPECT_TRUE(result.isValid);
     EXPECT_EQ(result.indentation, 10U);
 }
@@ -221,7 +221,7 @@ TEST_F(SmartIndenterTests2, ElseSplitBraceBodyResolvesSameAsSameLineLayout)
     constexpr std::string_view B_MARKER = "b();";
     size_t position = code.find(B_MARKER.data()) + ONE;
     ASSERT_NE(position, std::string::npos);
-    auto result = RunIndentationTest(code, position, DefaultSettings(), "smart_indenter2_else_split_line.ets");
+    auto result = RunIndentationTest(code, position, DefaultSettings(), "smart_indenter2_else_split_line.ats");
     EXPECT_TRUE(result.isValid);
     EXPECT_EQ(result.indentation, 10U);
 }
@@ -241,7 +241,7 @@ TEST_F(SmartIndenterTests2, MultilineObjectFirstArgumentReanchorsToCallStart)
     constexpr std::string_view KEY_MARKER = "key:";
     size_t position = code.find(KEY_MARKER.data()) + ONE;
     ASSERT_NE(position, std::string::npos);
-    auto result = RunIndentationTest(code, position, DefaultSettings(), "smart_indenter2_call_obj_arg.ets");
+    auto result = RunIndentationTest(code, position, DefaultSettings(), "smart_indenter2_call_obj_arg.ats");
     EXPECT_TRUE(result.isValid);
     EXPECT_EQ(result.indentation, 8U);
 }
@@ -255,7 +255,7 @@ TEST_F(SmartIndenterTests2, MemberExpressionCalleeIsNotCallArgument)
     constexpr std::string_view METHOD_MARKER = "method";
     size_t position = code.find(METHOD_MARKER.data()) + ONE;
     ASSERT_NE(position, std::string::npos);
-    auto result = RunIndentationTest(code, position, DefaultSettings(), "smart_indenter2_call_member.ets");
+    auto result = RunIndentationTest(code, position, DefaultSettings(), "smart_indenter2_call_member.ats");
     EXPECT_TRUE(result.isValid);
     EXPECT_EQ(result.indentation, 6U);
 }
@@ -266,7 +266,7 @@ TEST_F(SmartIndenterTests2, SecondArgumentOnOwnLineAddsIndentDelta)
     constexpr std::string_view B_MARKER = "b);";
     size_t position = code.find(B_MARKER.data()) + ONE;
     ASSERT_NE(position, std::string::npos);
-    auto result = RunIndentationTest(code, position, DefaultSettings(), "smart_indenter2_call_second_arg.ets");
+    auto result = RunIndentationTest(code, position, DefaultSettings(), "smart_indenter2_call_second_arg.ats");
     EXPECT_TRUE(result.isValid);
     EXPECT_EQ(result.indentation, 4U);
 }
@@ -277,7 +277,7 @@ TEST_F(SmartIndenterTests2, ArgumentListWrappedAfterOpenParenAddsDelta)
     constexpr std::string_view A_MARKER = "a);";
     size_t position = code.find(A_MARKER.data()) + ONE;
     ASSERT_NE(position, std::string::npos);
-    auto result = RunIndentationTest(code, position, DefaultSettings(), "smart_indenter2_call_wrapped.ets");
+    auto result = RunIndentationTest(code, position, DefaultSettings(), "smart_indenter2_call_wrapped.ats");
     EXPECT_TRUE(result.isValid);
     EXPECT_EQ(result.indentation, 4U);
 }
@@ -303,7 +303,7 @@ TEST_F(SmartIndenterTests2, EmptyStatementInCatchFallsBackToWalkerIndent)
     const std::string code = "function t(): void {\n    try {\n        a();\n    } catch (e) {\n        ;\n    }\n}\n";
     size_t position = code.find(';', code.find("catch (e)"));
     ASSERT_NE(position, std::string::npos);
-    auto result = RunIndentationTest(code, position, DefaultSettings(), "smart_indenter2_catch_empty_stmt.ets");
+    auto result = RunIndentationTest(code, position, DefaultSettings(), "smart_indenter2_catch_empty_stmt.ats");
     EXPECT_TRUE(result.isValid);
     EXPECT_EQ(result.indentation, 4U);
 }
@@ -321,7 +321,7 @@ TEST_F(SmartIndenterTests2, BracelessWhileBodyResolvesToPinnedIndent)
     constexpr std::string_view DECR_MARKER = "n--;";
     size_t position = code.find(DECR_MARKER.data()) + ONE;
     ASSERT_NE(position, std::string::npos);
-    auto result = RunIndentationTest(code, position, DefaultSettings(), "smart_indenter2_while_braceless.ets");
+    auto result = RunIndentationTest(code, position, DefaultSettings(), "smart_indenter2_while_braceless.ats");
     EXPECT_TRUE(result.isValid);
     EXPECT_EQ(result.indentation, 10U);
 }
@@ -334,7 +334,7 @@ TEST_F(SmartIndenterTests2, BracelessDoWhileBodyResolvesToPinnedIndent)
     constexpr std::string_view DECR_MARKER = "n--;";
     size_t position = code.find(DECR_MARKER.data()) + ONE;
     ASSERT_NE(position, std::string::npos);
-    auto result = RunIndentationTest(code, position, DefaultSettings(), "smart_indenter2_dowhile_braceless.ets");
+    auto result = RunIndentationTest(code, position, DefaultSettings(), "smart_indenter2_dowhile_braceless.ats");
     EXPECT_TRUE(result.isValid);
     EXPECT_EQ(result.indentation, 10U);
 }
@@ -349,7 +349,7 @@ TEST_F(SmartIndenterTests2, ReturnInsideBracelessIfBodyResolvesThroughWalk)
     constexpr std::string_view ONE_LITERAL = "return 1;";
     size_t position = code.find(ONE_LITERAL.data()) + std::string_view("return ").length() + ONE;
     ASSERT_NE(position, std::string::npos);
-    auto result = RunIndentationTest(code, position, DefaultSettings(), "smart_indenter2_if_return_end.ets");
+    auto result = RunIndentationTest(code, position, DefaultSettings(), "smart_indenter2_if_return_end.ats");
     EXPECT_TRUE(result.isValid);
     EXPECT_EQ(result.indentation, 10U);
 }

@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -23,7 +23,7 @@ class LSPIsolatedDeclarationTests : public LSPAPITests {};
 
 TEST_F(LSPIsolatedDeclarationTests, IsolatedDeclaration1)
 {
-    std::vector<std::string> files = {"IsolatedDeclaration1_export.ets", "IsolatedDeclaration1.ets"};
+    std::vector<std::string> files = {"IsolatedDeclaration1_export.ats", "IsolatedDeclaration1.ats"};
     std::vector<std::string> texts = {R"(export class C {
   pro1: number = 123;
   pro2: string = "hello";
@@ -69,7 +69,7 @@ export function foo(n: number) {
 
 TEST_F(LSPIsolatedDeclarationTests, IsolatedDeclaration2)
 {
-    std::vector<std::string> files = {"IsolatedDeclaration2_export.ets", "IsolatedDeclaration2.ets"};
+    std::vector<std::string> files = {"IsolatedDeclaration2_export.ats", "IsolatedDeclaration2.ats"};
     std::vector<std::string> texts = {R"(export const arr = [1, 2, 3];
 export const tuple = [1, "hello", true];
 )",
@@ -108,7 +108,7 @@ export function foo(n: number) {
 
 TEST_F(LSPIsolatedDeclarationTests, IsolatedDeclaration3)
 {
-    std::vector<std::string> files = {"IsolatedDeclaration3_export.ets", "IsolatedDeclaration3.ets"};
+    std::vector<std::string> files = {"IsolatedDeclaration3_export.ats", "IsolatedDeclaration3.ats"};
     std::vector<std::string> texts = {R"(export class C {
   pro1: number = 123;
   pro2: string = "hello";
@@ -148,7 +148,7 @@ export const foo = () => {
 
 TEST_F(LSPIsolatedDeclarationTests, IsolatedDeclaration4)
 {
-    std::vector<std::string> files = {"IsolatedDeclaration4_export.ets", "IsolatedDeclaration4.ets"};
+    std::vector<std::string> files = {"IsolatedDeclaration4_export.ats", "IsolatedDeclaration4.ats"};
     std::vector<std::string> texts = {R"(export const arr = [1, 2, 3];
 export const tuple = [1, "hello", true];
 )",
@@ -189,7 +189,7 @@ export class A {
 
 TEST_F(LSPIsolatedDeclarationTests, IsolatedDeclaration5)
 {
-    std::vector<std::string> files = {"IsolatedDeclaration5_export.ets", "IsolatedDeclaration5.ets"};
+    std::vector<std::string> files = {"IsolatedDeclaration5_export.ats", "IsolatedDeclaration5.ats"};
     std::vector<std::string> texts = {R"(export const arr = [1, 2, 3];
 export const tuple = [1, "hello", true];
 )",

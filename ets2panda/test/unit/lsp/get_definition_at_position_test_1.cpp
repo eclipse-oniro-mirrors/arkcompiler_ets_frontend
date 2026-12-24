@@ -29,7 +29,7 @@ class LspGetDefTests1 : public LSPAPITests {};
 // Test: interface method definition jumps to the interface method declaration
 TEST_F(LspGetDefTests1, InterfaceMethodDefinitionJumpsToInterfaceDeclaration)
 {
-    std::vector<std::string> files = {"iface_def.ets"};
+    std::vector<std::string> files = {"iface_def.ats"};
     std::vector<std::string> texts = {R"(interface IShape {
     area(): number;
 }
@@ -65,7 +65,7 @@ let a = s.area();)"};
 // Test: abstract method override - definition from override points to abstract declaration
 TEST_F(LspGetDefTests1, AbstractMethodOverrideDefinitionPointsToAbstractDeclaration)
 {
-    std::vector<std::string> files = {"abstract_def.ets"};
+    std::vector<std::string> files = {"abstract_def.ats"};
     std::vector<std::string> texts = {R"(abstract class Animal {
     abstract makeSound(): void;
 }
@@ -100,7 +100,7 @@ d.makeSound();)"};
 // Test: base class method - definition from subclass call points to base method
 TEST_F(LspGetDefTests1, BaseMethodDefinitionFromSubclassCall)
 {
-    std::vector<std::string> files = {"base_method_def.ets"};
+    std::vector<std::string> files = {"base_method_def.ats"};
     std::vector<std::string> texts = {R"(class Base {
     greet(): void {
         console.log("hello");
@@ -137,7 +137,7 @@ d.greet();)"};
 // Test: getImplementationAtPosition on interface method should find the implementing class method
 TEST_F(LspGetDefTests1, ImplementationAtPositionFindsClassImplementation)
 {
-    std::vector<std::string> files = {"impl_at_pos.ets"};
+    std::vector<std::string> files = {"impl_at_pos.ats"};
     std::vector<std::string> texts = {R"(interface ICounter {
     increment(): void;
 }
@@ -171,7 +171,7 @@ c.increment();)"};
 
 TEST_F(LspGetDefTests1, ImplementationAtPositionUsesCodePointOffsets)
 {
-    std::vector<std::string> files = {"impl_at_pos_utf16.ets"};
+    std::vector<std::string> files = {"impl_at_pos_utf16.ats"};
     std::vector<std::string> texts = {R"(let faces: string = "😀😀😀";
 let target: number = 1;
 target;)"};
@@ -199,7 +199,7 @@ target;)"};
 // Test: definition at non-identifier position returns empty fileName
 TEST_F(LspGetDefTests1, DefinitionAtNonIdentifierPositionReturnsEmpty)
 {
-    std::vector<std::string> files = {"non_ident_def.ets"};
+    std::vector<std::string> files = {"non_ident_def.ats"};
     std::vector<std::string> texts = {R"(let x: number = 1;
 console.log(x);)"};
     auto filePaths = CreateTempFile(files, texts);
@@ -225,7 +225,7 @@ console.log(x);)"};
 // Test: definition of local variable in shadowing scenario does not crash the API
 TEST_F(LspGetDefTests1, ShadowedVariableDefinitionDoesNotCrash)
 {
-    std::vector<std::string> files = {"shadow_def.ets"};
+    std::vector<std::string> files = {"shadow_def.ats"};
     std::vector<std::string> texts = {R"(let value: number = 1;
 function outer(): void {
     let value: string = "inner";

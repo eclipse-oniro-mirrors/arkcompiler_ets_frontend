@@ -126,7 +126,7 @@ private:
 // named export: unresolved symbol gets a new named import statement inserted
 TEST_F(ImportFixesTest1, InsertImportForNamedExport)
 {
-    std::vector<std::string> fileNames = {"IfNamedSource.ets", "IfNamedConsumer.ets"};
+    std::vector<std::string> fileNames = {"IfNamedSource.ats", "IfNamedConsumer.ats"};
     std::vector<std::string> fileContents = {R"(export function helperFn(): void {})",
                                              R"(function use(): void {
     helperFn();
@@ -162,7 +162,7 @@ TEST_F(ImportFixesTest1, InsertImportForNamedExport)
 // default export: unresolved symbol gets a default import statement inserted
 TEST_F(ImportFixesTest1, InsertImportForDefaultExport)
 {
-    std::vector<std::string> fileNames = {"IfDefaultSource.ets", "IfDefaultConsumer.ets"};
+    std::vector<std::string> fileNames = {"IfDefaultSource.ats", "IfDefaultConsumer.ats"};
     std::vector<std::string> fileContents = {R"(export default class MainWidget {})",
                                              R"(function build(): void {
     let w = new MainWidget();
@@ -200,7 +200,7 @@ TEST_F(ImportFixesTest1, InsertImportForDefaultExport)
 // (documented behavior; alias exported via import `import { X as Y } from ...; export { Y };` is indexed)
 TEST_F(ImportFixesTest1, NoFixForLocalAliasExport)
 {
-    std::vector<std::string> fileNames = {"IfAliasSource.ets", "IfAliasConsumer.ets"};
+    std::vector<std::string> fileNames = {"IfAliasSource.ats", "IfAliasConsumer.ats"};
     std::vector<std::string> fileContents = {
         R"(function internalFn(): void {}
 export { internalFn as publicFn };)",
@@ -231,7 +231,7 @@ export { internalFn as publicFn };)",
 // not registered in the export index either, so no import fix can be offered (documented behavior)
 TEST_F(ImportFixesTest1, NoFixForAliasExportViaImport)
 {
-    std::vector<std::string> fileNames = {"IfAliasOrigin.ets", "IfAliasBarrel.ets", "IfAliasViaConsumer.ets"};
+    std::vector<std::string> fileNames = {"IfAliasOrigin.ats", "IfAliasBarrel.ats", "IfAliasViaConsumer.ats"};
     std::vector<std::string> fileContents = {R"(export function rawFn(): void {})",
                                              R"(import { rawFn as renamedFn } from './IfAliasOrigin';
 export { renamedFn };)",
@@ -262,7 +262,7 @@ export { renamedFn };)",
 // registered for the barrel file itself; the fix resolves to the defining origin file
 TEST_F(ImportFixesTest1, InsertImportThroughBarrelReExport)
 {
-    std::vector<std::string> fileNames = {"IfOrigin.ets", "IfBarrel.ets", "IfBarrelConsumer.ets"};
+    std::vector<std::string> fileNames = {"IfOrigin.ats", "IfBarrel.ats", "IfBarrelConsumer.ats"};
     std::vector<std::string> fileContents = {R"(export class OriginItem {})",
                                              R"(import { OriginItem } from './IfOrigin';
 export { OriginItem };)",
@@ -296,7 +296,7 @@ export { OriginItem };)",
 // index, so no import fix can be offered for the re-exported symbol (documented behavior)
 TEST_F(ImportFixesTest1, NoFixForDirectReExportWithoutImport)
 {
-    std::vector<std::string> fileNames = {"IfReExportOrigin.ets", "IfDirectBarrel.ets", "IfReExportConsumer.ets"};
+    std::vector<std::string> fileNames = {"IfReExportOrigin.ats", "IfDirectBarrel.ats", "IfReExportConsumer.ats"};
     std::vector<std::string> fileContents = {R"(export class ReExportItem {})",
                                              R"(export { ReExportItem } from './IfReExportOrigin';)",
                                              R"(function use(): void {
@@ -322,7 +322,7 @@ TEST_F(ImportFixesTest1, NoFixForDirectReExportWithoutImport)
 // multiple files export the same symbol name: one fix per source file is offered
 TEST_F(ImportFixesTest1, MultipleSourcesWithSameExportName)
 {
-    std::vector<std::string> fileNames = {"IfDupA.ets", "IfDupB.ets", "IfDupConsumer.ets"};
+    std::vector<std::string> fileNames = {"IfDupA.ats", "IfDupB.ats", "IfDupConsumer.ats"};
     std::vector<std::string> fileContents = {R"(export class DupItem {})", R"(export class DupItem {})",
                                              R"(function use(): void {
     let i = new DupItem();
@@ -362,7 +362,7 @@ TEST_F(ImportFixesTest1, MultipleSourcesWithSameExportName)
 // existing import from the same module: the fix merges into it instead of adding a duplicate import
 TEST_F(ImportFixesTest1, MergeIntoExistingNamedImport)
 {
-    std::vector<std::string> fileNames = {"IfMergeSource.ets", "IfMergeConsumer.ets"};
+    std::vector<std::string> fileNames = {"IfMergeSource.ats", "IfMergeConsumer.ats"};
     std::vector<std::string> fileContents = {
         R"(export function alphaFn(): void {}
 export function betaFn(): void {})",
@@ -406,7 +406,7 @@ function use(): void {
 // symbol already imported: no fix is offered and no duplicate import is created
 TEST_F(ImportFixesTest1, NoFixWhenSymbolAlreadyImported)
 {
-    std::vector<std::string> fileNames = {"IfReadySource.ets", "IfReadyConsumer.ets"};
+    std::vector<std::string> fileNames = {"IfReadySource.ats", "IfReadyConsumer.ats"};
     std::vector<std::string> fileContents = {R"(export function readyFn(): void {})",
                                              R"(import { readyFn } from './IfReadySource';
 function use(): void {
@@ -428,7 +428,9 @@ function use(): void {
     EXPECT_TRUE(CollectImportFixes(fixes).empty());
 }
 
-// 'use static' directive: the new import is inserted after the directive, not before it
+// Legacy '.ets' + 'use static' transition path: the new import is inserted after the
+// directive, not before it. A '.ats' counterpart without the directive is covered by
+// InsertImportAtTopOfAtsSource below.
 TEST_F(ImportFixesTest1, InsertImportAfterUseStaticDirective)
 {
     std::vector<std::string> fileNames = {"IfStaticSource.ets", "IfStaticConsumer.ets"};
@@ -467,10 +469,45 @@ function use(): void {
               "'use static'\nimport { StaticItem } from './IfStaticSource';\n" + consumer.substr(directiveEnd));
 }
 
+// '.ats' files carry no 'use static' directive: the new import is inserted at the top.
+TEST_F(ImportFixesTest1, InsertImportAtTopOfAtsSource)
+{
+    std::vector<std::string> fileNames = {"IfAtsTopSource.ats", "IfAtsTopConsumer.ats"};
+    std::vector<std::string> fileContents = {R"(export class AtsTopItem {})",
+                                             R"(function use(): void {
+    let s = new AtsTopItem();
+})"};
+    auto filePaths = CreateTempFile(fileNames, fileContents);
+    ASSERT_EQ(filePaths.size(), fileNames.size());
+
+    Initializer indexInitializer;
+    BuildSymbolIndex(indexInitializer, filePaths[SOURCE_FILE_INDEX]);
+
+    Initializer initializer;
+    auto *context = initializer.CreateContext(filePaths[CONSUMER_FILE_INDEX].c_str(), ES2PANDA_STATE_CHECKED);
+    ASSERT_NE(context, nullptr);
+
+    auto fixes = GetImportFixes(context, fileContents[CONSUMER_FILE_INDEX], "AtsTopItem");
+    initializer.DestroyContext(context);
+
+    auto importFixes = CollectImportFixes(fixes);
+    ASSERT_EQ(importFixes.size(), 1U);
+    EXPECT_EQ(importFixes[0]->description_, "Add import {AtsTopItem} from './IfAtsTopSource'");
+    const auto &consumer = fileContents[CONSUMER_FILE_INDEX];
+    ASSERT_EQ(importFixes[0]->changes_.size(), 1U);
+    ASSERT_EQ(importFixes[0]->changes_[0].textChanges.size(), 1U);
+    const auto &change = importFixes[0]->changes_[0].textChanges[0];
+    EXPECT_EQ(change.span.start, 0U);
+    EXPECT_EQ(change.span.length, 0U);
+    EXPECT_EQ(change.newText, "import { AtsTopItem } from './IfAtsTopSource';\n");
+    EXPECT_EQ(ApplyFirstChange(consumer, *importFixes[0]),
+              "import { AtsTopItem } from './IfAtsTopSource';\n" + consumer);
+}
+
 // merged import keeps the existing declaration's single-quote module path style
 TEST_F(ImportFixesTest1, MergedImportKeepsSingleQuoteStyle)
 {
-    std::vector<std::string> fileNames = {"IfQuoteSource.ets", "IfQuoteConsumer.ets"};
+    std::vector<std::string> fileNames = {"IfQuoteSource.ats", "IfQuoteConsumer.ats"};
     std::vector<std::string> fileContents = {
         R"(export function firstFn(): void {}
 export function secondFn(): void {})",
@@ -506,7 +543,7 @@ function use(): void {
 // result carries no edits.
 TEST_F(ImportFixesTest1, FixAllEntryIsStubAndReturnsNoChanges)
 {
-    std::vector<std::string> fileNames = {"IfFixAllStub.ets"};
+    std::vector<std::string> fileNames = {"IfFixAllStub.ats"};
     std::vector<std::string> fileContents = {
         R"(function use(): void {
     unknownFn();
@@ -529,7 +566,7 @@ TEST_F(ImportFixesTest1, FixAllEntryIsStubAndReturnsNoChanges)
 
 TEST_F(ImportFixesTest1, DISABLED_MergedImportSortsSpecifiersAndPreservesDoubleQuoteStyle)
 {
-    std::vector<std::string> fileNames = {"IfOrderSource.ets", "IfOrderConsumer.ets"};
+    std::vector<std::string> fileNames = {"IfOrderSource.ats", "IfOrderConsumer.ats"};
     std::vector<std::string> fileContents = {
         R"(export function alphaFn(): void {}
 export function zetaFn(): void {})",

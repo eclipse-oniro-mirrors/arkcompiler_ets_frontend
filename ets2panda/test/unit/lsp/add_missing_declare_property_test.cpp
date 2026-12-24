@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at*
@@ -23,7 +23,7 @@ class AddMissingDeclareProperty : public LSPAPITests {};
 
 TEST_F(AddMissingDeclareProperty, AddMissingDeclareProperty1)
 {
-    std::vector<std::string> files = {"Add_missing_declare_property.ets"};
+    std::vector<std::string> files = {"Add_missing_declare_property.ats"};
     std::vector<std::string> texts = {R"(
         function foo(): void;
         class MyClass {

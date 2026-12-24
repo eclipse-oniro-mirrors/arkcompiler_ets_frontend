@@ -60,7 +60,7 @@ TEST_F(LspInlayHintsRemainingTests, GetFullWidth_ReturnsWidth)
 {
     const std::string source = "let x = 42;";
     Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("ih01.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("ih01.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -162,7 +162,7 @@ function foo(): void {}
 let x = foo();
 )";
     Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("ih06.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("ih06.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -184,7 +184,7 @@ TEST_F(LspInlayHintsRemainingTests, IsExpressionWithTypeArguments_False)
 {
     const std::string source = "let x = 42;";
     Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("ih07.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("ih07.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -305,7 +305,7 @@ TEST_F(LspInlayHintsRemainingTests, SaveToList_SavesHint)
 {
     const std::string source = "let x = 42;";
     Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("ih13.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("ih13.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);

@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -54,7 +54,7 @@ const obj: Temp = {
 }
 )";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("fix_equals.ets", ES2PANDA_STATE_CHECKED, code.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("fix_equals.ats", ES2PANDA_STATE_CHECKED, code.c_str());
     const size_t cursor = code.find("age = 30") + std::string("age ").size();
     ASSERT_NE(cursor, std::string::npos);
     std::vector<int> errorCodes(ERROR_CODES.begin(), ERROR_CODES.end());
@@ -76,7 +76,7 @@ interface Temp {
 const obj: Temp = { a: 1 };
 )";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("fix3.ets", ES2PANDA_STATE_CHECKED, code.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("fix3.ats", ES2PANDA_STATE_CHECKED, code.c_str());
     size_t cursor = code.find("a: 1");
     std::vector<int> errorCodes(ERROR_CODES.begin(), ERROR_CODES.end());
     CodeFixOptions emptyOptions = {CreateToken(), ark::es2panda::lsp::FormatCodeSettings(), {}};
@@ -93,7 +93,7 @@ TEST_F(FixPropertyAssignmentTests, SkipsIrrelevantContext)
 let x = 5;
 )";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("fix5.ets", ES2PANDA_STATE_CHECKED, code.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("fix5.ats", ES2PANDA_STATE_CHECKED, code.c_str());
     size_t cursor = code.find('x');
     std::vector<int> errorCodes(ERROR_CODES.begin(), ERROR_CODES.end());
     CodeFixOptions emptyOptions = {CreateToken(), ark::es2panda::lsp::FormatCodeSettings(), {}};

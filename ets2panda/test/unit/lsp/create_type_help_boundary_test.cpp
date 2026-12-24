@@ -120,7 +120,7 @@ void VerifyUnionTypeHelp(const SignatureHelpItem &result)
 // (see create_type_help_items.cpp:48-50), so for 2 params (T, U) -> 4 entries.
 TEST_F(LSPCreateTypeHelpBoundaryTests, GenericConstraintTypeParams)
 {
-    const auto fileName = "genericConstraintTypeParams.ets";
+    const auto fileName = "genericConstraintTypeParams.ats";
     const auto source = R"(
     class GenericClass<T extends Object, U> {
         constructor(param1: T, param2: U) {}
@@ -167,7 +167,7 @@ TEST_F(LSPCreateTypeHelpBoundaryTests, GenericConstraintTypeParams)
 // < (punctuation)], suffix = [> (punctuation)], parameters = 0.
 TEST_F(LSPCreateTypeHelpBoundaryTests, NestedTypeReferenceItem)
 {
-    const auto fileName = "nestedTypeReferenceItem.ets";
+    const auto fileName = "nestedTypeReferenceItem.ats";
     const auto source = R"(
     class Outer {
         class Inner {}
@@ -220,7 +220,7 @@ TEST_F(LSPCreateTypeHelpBoundaryTests, NestedTypeReferenceItem)
 // GetLocalTypeParametersOfClassOrInterfaceOrTypeAlias: 1 param -> 2 entries.
 TEST_F(LSPCreateTypeHelpBoundaryTests, UnionTypeItem)
 {
-    const auto fileName = "unionTypeItem.ets";
+    const auto fileName = "unionTypeItem.ats";
     const auto source = R"(
     class UnionBound<T extends Object | null> {
         constructor(x: T) {}
@@ -269,7 +269,7 @@ TEST_F(LSPCreateTypeHelpBoundaryTests, UnionTypeItem)
 // GetLocalTypeParametersOfClassOrInterfaceOrTypeAlias double-adds -> 6 entries.
 TEST_F(LSPCreateTypeHelpBoundaryTests, EffectiveTypeParameters)
 {
-    const auto fileName = "effectiveTypeParameters.ets";
+    const auto fileName = "effectiveTypeParameters.ats";
     const auto source = R"(
     class MultiParam<T, U, V> {
         constructor(a: T, b: U, c: V) {}

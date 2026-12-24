@@ -22,10 +22,15 @@ export enum LANGUAGE_VERSION {
 }
 
 export const DECL_ETS_SUFFIX: string = '.d.ets';
+export const DECL_ATS_SUFFIX: string = '.d.ats';
+// Declaration suffixes in preference order: the current '.ats' static naming first, the
+// legacy interop '.d.ets' one second. Scans accept both so a mixed SDK tree stays resolvable.
+export const DECL_SUFFIXES: string[] = [DECL_ATS_SUFFIX, DECL_ETS_SUFFIX];
 export const PANDA_SDK_PATH_FROM_SDK: string = './build-tools/ets2panda';
 export const SYSTEM_SDK_PATH_FROM_SDK: string = './';
 export const EXTERNAL_API_PATH_FROM_SDK: string = '../../../hms/ets/static';
 export const INTEROP_DYNAMIC_API_PATH_FROM_SDK: string = '../dynamic/build-tools/interop';
 export const DEFAULT_CACHE_DIR: string = './.idea/.deveco';
 export const ETS_SUFFIX: string = '.ets';
+export const ATS_SUFFIX: string = '.ats';
 export const TS_SUFFIX: string = '.ts';

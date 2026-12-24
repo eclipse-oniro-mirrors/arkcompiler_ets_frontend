@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -113,7 +113,7 @@ function a() {
 a();
 )";
     es2panda_Context *contexts =
-        initializer.CreateContext("GetExpression.ets", ES2PANDA_STATE_PARSED, sourceCode.c_str());
+        initializer.CreateContext("GetExpression.ats", ES2PANDA_STATE_PARSED, sourceCode.c_str());
     LSPAPI const *lspApi = GetImpl();
     const std::string nodeName = "a";
     std::vector<NodeInfo> nodeInfos;
@@ -150,7 +150,7 @@ class Child extends Parent {
 }
 )";
     es2panda_Context *contexts =
-        initializer.CreateContext("GetExpression.ets", ES2PANDA_STATE_PARSED, sourceCode.c_str());
+        initializer.CreateContext("GetExpression.ats", ES2PANDA_STATE_PARSED, sourceCode.c_str());
     LSPAPI const *lspApi = GetImpl();
     const std::string nodeName = "super";
     std::vector<NodeInfo> nodeInfos;
@@ -187,7 +187,7 @@ class Child extends Parent {
 }
 )";
     es2panda_Context *contexts =
-        initializer.CreateContext("GetExpression.ets", ES2PANDA_STATE_PARSED, sourceCode.c_str());
+        initializer.CreateContext("GetExpression.ats", ES2PANDA_STATE_PARSED, sourceCode.c_str());
     LSPAPI const *lspApi = GetImpl();
     const std::string nodeName = "super";
     std::vector<NodeInfo> nodeInfos;
@@ -213,7 +213,7 @@ let foo = new Foo();
 foo.bar();
 )";
     es2panda_Context *contexts =
-        initializer.CreateContext("GetExpression.ets", ES2PANDA_STATE_PARSED, sourceCode.c_str());
+        initializer.CreateContext("GetExpression.ats", ES2PANDA_STATE_PARSED, sourceCode.c_str());
     LSPAPI const *lspApi = GetImpl();
     const std::string nodeName = "bar";
     std::vector<NodeInfo> nodeInfos;
@@ -250,7 +250,7 @@ class Child extends Parent {
 }
 )";
     es2panda_Context *contexts =
-        initializer.CreateContext("GetExpression.ets", ES2PANDA_STATE_PARSED, sourceCode.c_str());
+        initializer.CreateContext("GetExpression.ats", ES2PANDA_STATE_PARSED, sourceCode.c_str());
     LSPAPI const *lspApi = GetImpl();
     const std::string nodeName = "nonexistent";
     std::vector<NodeInfo> nodeInfos;

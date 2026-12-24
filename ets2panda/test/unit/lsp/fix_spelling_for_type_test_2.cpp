@@ -107,7 +107,7 @@ TEST_F(FixSpellingForTypeTests2, SuggestsTypeAliasName)
 type UserIdentifier = string;
 let userId: UserIdentfier;
 )";
-    auto filePaths = CreateTempFile({"suggest_type_alias.ets"}, {source});
+    auto filePaths = CreateTempFile({"suggest_type_alias.ats"}, {source});
     ASSERT_EQ(filePaths.size(), 1U);
 
     Initializer initializer;
@@ -138,7 +138,7 @@ namespace GeometryUtils {
 }
 let point: GeometryUtls.Point;
 )";
-    auto filePaths = CreateTempFile({"suggest_namespace_name.ets"}, {source});
+    auto filePaths = CreateTempFile({"suggest_namespace_name.ats"}, {source});
     ASSERT_EQ(filePaths.size(), 1U);
 
     Initializer initializer;
@@ -165,7 +165,7 @@ class GenericContainer<T> {
 }
 let box: GenericContaner<number>;
 )";
-    auto filePaths = CreateTempFile({"suggest_generic_type.ets"}, {source});
+    auto filePaths = CreateTempFile({"suggest_generic_type.ats"}, {source});
     ASSERT_EQ(filePaths.size(), 1U);
 
     Initializer initializer;
@@ -186,7 +186,7 @@ let box: GenericContaner<number>;
 // Plan: imported type participates in candidates; the change is reported on the importing file path
 TEST_F(FixSpellingForTypeTests2, SuggestsImportedTypeWithCorrectFilePath)
 {
-    std::vector<std::string> fileNames = {"spell_types_export.ets", "spell_types_import.ets"};
+    std::vector<std::string> fileNames = {"spell_types_export.ats", "spell_types_import.ats"};
     const std::string importSource = R"(
 import { PaymentGateway } from './spell_types_export';
 let gateway: PaymentGatewy;
@@ -219,7 +219,7 @@ export class PaymentGateway {
 // Plan: a local type with the closest spelling wins over an imported similar-name candidate
 TEST_F(FixSpellingForTypeTests2, PrefersClosestLocalTypeOverImportedCandidate)
 {
-    std::vector<std::string> fileNames = {"spell_priority_export.ets", "spell_priority_import.ets"};
+    std::vector<std::string> fileNames = {"spell_priority_export.ats", "spell_priority_import.ats"};
     const std::string importSource = R"(
 import { OrderDetail } from './spell_priority_export';
 class OrderDetailsView {
@@ -264,7 +264,7 @@ class DataRecorder {
 }
 let record: DataRecrod;
 )";
-    auto filePaths = CreateTempFile({"suggest_closest_local_type.ets"}, {source});
+    auto filePaths = CreateTempFile({"suggest_closest_local_type.ats"}, {source});
     ASSERT_EQ(filePaths.size(), 1U);
 
     Initializer initializer;

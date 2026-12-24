@@ -34,28 +34,28 @@ class InternalApiArmsTests : public LSPAPITests {};
 
 // ComputeRelativeImportPath (internal_api.cpp:72-116) segment walk-up/walk-down loops
 // (100-106), "./" prefix arm (111-113), empty-segment skip arms (84-93) and StripExtension
-// (57-68) suffix arms (.ets 62-63, .ts 64-65, .d.ets 60-61, no-extension default). Pure
+// (57-68) suffix arms (.ats 62-63, .ts 64-65, .d.ets 60-61, no-extension default). Pure
 // path contract exercised on real file-path shapes, including a doubled separator.
 TEST_F(InternalApiArmsTests, ComputeRelativeImportPathMatrix)
 {
     using ark::es2panda::lsp::ComputeRelativeImportPath;
-    // Same directory: equal segment lists, relative name gets the "./" prefix, ".ets" strip.
-    EXPECT_EQ(ComputeRelativeImportPath("/prj/feature/A.ets", "/prj/feature/B.ets"), "./B");
+    // Same directory: equal segment lists, relative name gets the "./" prefix, ".ats" strip.
+    EXPECT_EQ(ComputeRelativeImportPath("/prj/feature/A.ats", "/prj/feature/B.ats"), "./B");
     // Target nested deeper: only the walk-down loop (104-106) contributes.
-    EXPECT_EQ(ComputeRelativeImportPath("/prj/feature/A.ets", "/prj/feature/sub/B.ets"), "./sub/B");
+    EXPECT_EQ(ComputeRelativeImportPath("/prj/feature/A.ats", "/prj/feature/sub/B.ats"), "./sub/B");
     // Target one level up: walk-up loop (100-102) emits one "../".
-    EXPECT_EQ(ComputeRelativeImportPath("/prj/feature/A.ets", "/prj/B.ets"), "../B");
+    EXPECT_EQ(ComputeRelativeImportPath("/prj/feature/A.ats", "/prj/B.ats"), "../B");
     // Diverging at the root segment: two "../" plus the sibling directory walk-down.
-    EXPECT_EQ(ComputeRelativeImportPath("/prj/feature/A.ets", "/lib/dep/B.ets"), "../../lib/dep/B");
+    EXPECT_EQ(ComputeRelativeImportPath("/prj/feature/A.ats", "/lib/dep/B.ats"), "../../lib/dep/B");
     // Deep divergence: three "../" then one "e/" walk-down segment.
-    EXPECT_EQ(ComputeRelativeImportPath("/a/b/c/d/A.ets", "/a/e/B.ets"), "../../../e/B");
+    EXPECT_EQ(ComputeRelativeImportPath("/a/b/c/d/A.ats", "/a/e/B.ats"), "../../../e/B");
     // Doubled separator: the empty-segment skip arms keep the segment lists clean, and the
     // ".ts" suffix arm of StripExtension fires.
-    EXPECT_EQ(ComputeRelativeImportPath("/prj//feature/A.ets", "/prj/feature/C.ts"), "./C");
-    // ".d.ets" is stripped before the plain ".ets" suffix would match (60-61).
-    EXPECT_EQ(ComputeRelativeImportPath("/prj/feature/A.ets", "/prj/feature/B.d.ets"), "./B");
+    EXPECT_EQ(ComputeRelativeImportPath("/prj//feature/A.ats", "/prj/feature/C.ts"), "./C");
+    // ".d.ets" is stripped before the plain ".ats" suffix would match (60-61).
+    EXPECT_EQ(ComputeRelativeImportPath("/prj/feature/A.ats", "/prj/feature/B.d.ets"), "./B");
     // Extension-less target: StripExtension takes the implicit default arm.
-    EXPECT_EQ(ComputeRelativeImportPath("/prj/feature/A.ets", "/prj/feature/B"), "./B");
+    EXPECT_EQ(ComputeRelativeImportPath("/prj/feature/A.ats", "/prj/feature/B"), "./B");
 }
 
 // Initializer ctor BUILD_FOLDER env override arm (internal_api.cpp:127-130) and the
@@ -73,7 +73,7 @@ TEST_F(InternalApiArmsTests, InitializerEnvOverrideAndLoggedDestruction)
     {
         Initializer loggedInitializer(true);
         es2panda_Context *ctx =
-            loggedInitializer.CreateContext("ArmsInitializerEnv.ets", ES2PANDA_STATE_PARSED, "let a = 1;\n");
+            loggedInitializer.CreateContext("ArmsInitializerEnv.ats", ES2PANDA_STATE_PARSED, "let a = 1;\n");
         ASSERT_NE(ctx, nullptr);
         ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
         loggedInitializer.DestroyContext(ctx);
@@ -98,19 +98,19 @@ TEST_F(InternalApiArmsTests, GetCurrentTokenValueLexerFallbackArms)
     Initializer initializer = Initializer();
 
     es2panda_Context *leadingSpaceCtx =
-        initializer.CreateContext("ArmsTokenLeading.ets", ES2PANDA_STATE_CHECKED, " let s = 1;");
+        initializer.CreateContext("ArmsTokenLeading.ats", ES2PANDA_STATE_CHECKED, " let s = 1;");
     ASSERT_NE(leadingSpaceCtx, nullptr);
     EXPECT_EQ(lspApi->getCurrentTokenValue(leadingSpaceCtx, 0), "");
     initializer.DestroyContext(leadingSpaceCtx);
 
     es2panda_Context *commentCtx =
-        initializer.CreateContext("ArmsTokenComment.ets", ES2PANDA_STATE_CHECKED, "let v = 1; // note\nlet w = 2;");
+        initializer.CreateContext("ArmsTokenComment.ats", ES2PANDA_STATE_CHECKED, "let v = 1; // note\nlet w = 2;");
     ASSERT_NE(commentCtx, nullptr);
     const size_t commentOffset = 15;  // inside "// note"
     EXPECT_EQ(lspApi->getCurrentTokenValue(commentCtx, commentOffset), "");
     initializer.DestroyContext(commentCtx);
 
-    es2panda_Context *eofCtx = initializer.CreateContext("ArmsTokenEof.ets", ES2PANDA_STATE_CHECKED, "let s = 1;");
+    es2panda_Context *eofCtx = initializer.CreateContext("ArmsTokenEof.ats", ES2PANDA_STATE_CHECKED, "let s = 1;");
     ASSERT_NE(eofCtx, nullptr);
     // Measured (2026-09-11): on the re-lexed CHECKED source the final ";" token end extends
     // past the last real byte, so every position beyond the final token resolves through the
@@ -127,7 +127,7 @@ TEST_F(InternalApiArmsTests, GetCurrentTokenValueLexerFallbackArms)
 // parent/Source test and returns "" (1468 FALSE -> 1471).
 TEST_F(InternalApiArmsTests, GetImportFilePathFallbackArms)
 {
-    std::vector<std::string> files = {"ArmsImportFrank.ets", "ArmsImportMain.ets"};
+    std::vector<std::string> files = {"ArmsImportFrank.ats", "ArmsImportMain.ats"};
     std::vector<std::string> texts = {"export function frank(): void {}\n",
                                       "import { frank } from './ArmsImportFrank';\nfrank();"};
     auto filePaths = CreateTempFile(files, texts);
@@ -166,7 +166,7 @@ TEST_F(InternalApiArmsTests, SpanOfEnclosingCommentCommentKindAndModuleFallbackA
     Initializer initializer = Initializer();
 
     // Trailing line comment at EOF without newline.
-    std::vector<std::string> noNewlineFiles = {"ArmsSpanNoNewline.ets"};
+    std::vector<std::string> noNewlineFiles = {"ArmsSpanNoNewline.ats"};
     std::vector<std::string> noNewlineTexts = {"let a // tail comment"};
     auto noNewlinePaths = CreateTempFile(noNewlineFiles, noNewlineTexts);
     ASSERT_EQ(noNewlinePaths.size(), 1U);
@@ -179,7 +179,7 @@ TEST_F(InternalApiArmsTests, SpanOfEnclosingCommentCommentKindAndModuleFallbackA
     EXPECT_EQ(tailSpan.length, noNewlineTexts[0].size() - noNewlineTexts[0].find("//"));
 
     // Line comment queried while a block comment sits beyond the right search boundary.
-    std::vector<std::string> twoCommentFiles = {"ArmsSpanTwoComments.ets"};
+    std::vector<std::string> twoCommentFiles = {"ArmsSpanTwoComments.ats"};
     std::vector<std::string> twoCommentTexts = {"let a // c1\nlet b /* c2 */"};
     auto twoCommentPaths = CreateTempFile(twoCommentFiles, twoCommentTexts);
     ASSERT_EQ(twoCommentPaths.size(), 1U);
@@ -192,7 +192,7 @@ TEST_F(InternalApiArmsTests, SpanOfEnclosingCommentCommentKindAndModuleFallbackA
     EXPECT_EQ(c1Span.length, std::string("// c1").size());
 
     // PARSED state: ETS_MODULE without a global class declaration yet.
-    std::vector<std::string> parsedFiles = {"ArmsSpanParsed.ets"};
+    std::vector<std::string> parsedFiles = {"ArmsSpanParsed.ats"};
     std::vector<std::string> parsedTexts = {"function A() { return 1; } // done"};
     auto parsedPaths = CreateTempFile(parsedFiles, parsedTexts);
     ASSERT_EQ(parsedPaths.size(), 1U);

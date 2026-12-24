@@ -92,7 +92,7 @@ TEST_F(LSPSymbolReferenceIndexModuleKeyTests, LevenshteinDistanceEmptyOperandEdg
 // occurrences so FindSimilarSymbolNames runs its full pipeline.
 TEST_F(LSPSymbolReferenceIndexModuleKeyTests, SpellingSuggestionSkipsShortNamesWithoutCaseMatch)
 {
-    std::vector<std::string> files = {"sri_short_names.ets"};
+    std::vector<std::string> files = {"sri_short_names.ats"};
     std::vector<std::string> texts = {R"(let ab = 7;
 console.log(ab);)"};
     auto filePaths = CreateTempFile(files, texts);
@@ -121,7 +121,7 @@ console.log(ab);)"};
 // directory here, so the lookup misses).
 TEST_F(LSPSymbolReferenceIndexModuleKeyTests, PackageModuleFileReferencesRequirePathSeparator)
 {
-    std::vector<std::string> files = {"sri_pkg_base.ets", "sri_pkg_user.ets"};
+    std::vector<std::string> files = {"sri_pkg_base.ats", "sri_pkg_user.ats"};
     std::vector<std::string> texts = {R"(export let pkgValue: number = 1;)",
                                       R"(import { pkgValue } from './sri_pkg_base';
 console.log(pkgValue);)"};
@@ -143,7 +143,7 @@ console.log(pkgValue);)"};
     EXPECT_EQ(plainRefs.referenceInfos[0].length, std::string("'./sri_pkg_base'").size());
 
     // Package-mode lookup of a separator-less name is rejected up front.
-    auto noSeparator = ark::es2panda::lsp::GetFileReferencesFromIndex(userCtx, "plain-file-name.ets", true);
+    auto noSeparator = ark::es2panda::lsp::GetFileReferencesFromIndex(userCtx, "plain-file-name.ats", true);
     EXPECT_TRUE(noSeparator.referenceInfos.empty());
     // Package-mode lookup strips the last path component; no import resolved to
     // the bare directory, so the directory key has no references.
@@ -158,7 +158,7 @@ console.log(pkgValue);)"};
 
 TEST_F(LSPSymbolReferenceIndexModuleKeyTests, UnresolvedModuleImportContributesNoIndexEntry)
 {
-    std::vector<std::string> files = {"sri_missing_main.ets"};
+    std::vector<std::string> files = {"sri_missing_main.ats"};
     std::vector<std::string> texts = {R"(import { ghost } from './sri_missing_module_xyz';
 let localOnly: number = 1;
 console.log(localOnly);)"};
@@ -183,7 +183,7 @@ console.log(localOnly);)"};
     // index entry is keyed by its literal text.
     auto fileRefs = ark::es2panda::lsp::GetFileReferencesFromIndex(ctx, "./sri_missing_module_xyz", false);
     EXPECT_TRUE(fileRefs.referenceInfos.empty());
-    auto byLiteralName = ark::es2panda::lsp::GetFileReferencesFromIndex(ctx, "sri_missing_main.ets", false);
+    auto byLiteralName = ark::es2panda::lsp::GetFileReferencesFromIndex(ctx, "sri_missing_main.ats", false);
     EXPECT_TRUE(byLiteralName.referenceInfos.empty());
 
     initializer.DestroyContext(ctx);
@@ -197,10 +197,10 @@ console.log(localOnly);)"};
 // attached to the alias key.
 TEST_F(LSPSymbolReferenceIndexModuleKeyTests, SameNamedExportsFromDifferentModulesStayDistinct)
 {
-    // Index 2 selects sri_dup_main.ets, whose aliases must not leak across modules.
+    // Index 2 selects sri_dup_main.ats, whose aliases must not leak across modules.
     constexpr size_t mainFileIndex = 2;
 
-    std::vector<std::string> files = {"sri_dup_a.ets", "sri_dup_b.ets", "sri_dup_main.ets"};
+    std::vector<std::string> files = {"sri_dup_a.ats", "sri_dup_b.ats", "sri_dup_main.ats"};
     std::vector<std::string> texts = {R"(export let value = 10;
 let localUse = value;)",
                                       R"(export let value = 20;
@@ -261,7 +261,7 @@ console.log(valueA + valueB);)"};
 // the originating declaration in the exporting file.
 TEST_F(LSPSymbolReferenceIndexModuleKeyTests, DefaultImportResolvesToExportingDeclaration)
 {
-    std::vector<std::string> files = {"sri_def_mod.ets", "sri_def_main.ets"};
+    std::vector<std::string> files = {"sri_def_mod.ats", "sri_def_main.ats"};
     std::vector<std::string> texts = {R"(export default class Shape {
     area(): number {
         return 1;
@@ -294,7 +294,7 @@ console.log(shape.area());)"};
 // key while named members still resolve into the exporting file.
 TEST_F(LSPSymbolReferenceIndexModuleKeyTests, NamespaceImportResolvesMemberIntoOriginModule)
 {
-    std::vector<std::string> files = {"sri_ns_mod.ets", "sri_ns_main.ets"};
+    std::vector<std::string> files = {"sri_ns_mod.ats", "sri_ns_main.ats"};
     std::vector<std::string> texts = {R"(export function nsHelper(): number {
     return 42;
 })",
@@ -324,7 +324,7 @@ console.log(helpers.nsHelper());)"};
 // to the checker signature return type.
 TEST_F(LSPSymbolReferenceIndexModuleKeyTests, ExportedMembersExposeDeclTypeAndReturnType)
 {
-    std::vector<std::string> files = {"sri_members_mod.ets", "sri_members_main.ets"};
+    std::vector<std::string> files = {"sri_members_mod.ats", "sri_members_main.ats"};
     std::vector<std::string> texts = {R"(export class Repo {
     fetch(): string {
         return "data";
@@ -384,7 +384,7 @@ bare();)"};
 // definition lives in the excluded file are dropped, others survive.
 TEST_F(LSPSymbolReferenceIndexModuleKeyTests, ExportPrefixSearchExcludesOwningFile)
 {
-    std::vector<std::string> files = {"sri_excl_mod.ets", "sri_excl_other.ets"};
+    std::vector<std::string> files = {"sri_excl_mod.ats", "sri_excl_other.ats"};
     std::vector<std::string> texts = {R"(export let markerOne = 1;)", R"(export let markerTwo = 2;)"};
     auto filePaths = CreateTempFile(files, texts);
     ASSERT_EQ(filePaths.size(), files.size());
@@ -419,7 +419,7 @@ TEST_F(LSPSymbolReferenceIndexModuleKeyTests, ExportPrefixSearchExcludesOwningFi
 // Remove followed by rebuild restores an identical reference set byte-for-byte.
 TEST_F(LSPSymbolReferenceIndexModuleKeyTests, RemoveThenRebuildRestoresIdenticalReferenceSet)
 {
-    std::vector<std::string> files = {"sri_rr_base.ets", "sri_rr_user.ets"};
+    std::vector<std::string> files = {"sri_rr_base.ats", "sri_rr_user.ats"};
     std::vector<std::string> texts = {R"(export let rrValue: number = 1;
 let rrLocal = rrValue;)",
                                       R"(import { rrValue } from './sri_rr_base';
@@ -468,8 +468,8 @@ console.log(rrValue);)"};
 
 TEST_F(LSPSymbolReferenceIndexModuleKeyTests, RebuildingReExportFilePreservesReference)
 {
-    std::vector<std::string> files = {"sri_reexport_origin.ets", "sri_reexport_barrel.ets",
-                                      "sri_reexport_consumer.ets"};
+    std::vector<std::string> files = {"sri_reexport_origin.ats", "sri_reexport_barrel.ats",
+                                      "sri_reexport_consumer.ats"};
     std::vector<std::string> texts = {R"(export class Foo {})", R"(export { Foo } from './sri_reexport_origin';)",
                                       R"(import { Foo } from './sri_reexport_barrel';
 let value = new Foo();)"};
@@ -502,7 +502,7 @@ let value = new Foo();)"};
 
 TEST_F(LSPSymbolReferenceIndexModuleKeyTests, RebuildingDefaultReExportPreservesReference)
 {
-    std::vector<std::string> files = {"sri_default_origin.ets", "sri_default_barrel.ets", "sri_default_consumer.ets"};
+    std::vector<std::string> files = {"sri_default_origin.ats", "sri_default_barrel.ats", "sri_default_consumer.ats"};
     std::vector<std::string> texts = {R"(export default class Foo {})",
                                       R"(export { default as PublicFoo } from './sri_default_origin';)",
                                       R"(import { PublicFoo } from './sri_default_barrel';
@@ -535,8 +535,8 @@ TEST_F(LSPSymbolReferenceIndexModuleKeyTests, RebuildingChainedReExportPreserves
 {
     constexpr size_t BARREL_FILE_INDEX = 2;
     constexpr size_t CONSUMER_FILE_INDEX = 3;
-    std::vector<std::string> files = {"sri_chain_origin.ets", "sri_chain_middle.ets", "sri_chain_barrel.ets",
-                                      "sri_chain_consumer.ets"};
+    std::vector<std::string> files = {"sri_chain_origin.ats", "sri_chain_middle.ats", "sri_chain_barrel.ats",
+                                      "sri_chain_consumer.ats"};
     std::vector<std::string> texts = {R"(export class Foo {})", R"(export { Foo } from './sri_chain_origin';)",
                                       R"(export { Foo } from './sri_chain_middle';)",
                                       R"(import { Foo } from './sri_chain_barrel';

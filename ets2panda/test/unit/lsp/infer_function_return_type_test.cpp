@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -34,7 +34,7 @@ public:
 
 TEST_F(LSPInferFunctionReturnType, InferBooleanReturnType)
 {
-    std::vector<std::string> files = {"infer_bool.ets"};
+    std::vector<std::string> files = {"infer_bool.ats"};
     std::vector<std::string> texts = {R"(function example1() { return true; })"};
 
     auto tempFiles = CreateTempFile(files, texts);
@@ -67,7 +67,7 @@ TEST_F(LSPInferFunctionReturnType, InferBooleanReturnType)
 
 TEST_F(LSPInferFunctionReturnType, InferNumberReturnType)
 {
-    std::vector<std::string> files = {"infer_number.ets"};
+    std::vector<std::string> files = {"infer_number.ats"};
     std::vector<std::string> texts = {R"(const multiply = (a: number, b: number) => { return a * b; })"};
 
     auto tempFiles = CreateTempFile(files, texts);
@@ -101,7 +101,7 @@ TEST_F(LSPInferFunctionReturnType, InferNumberReturnType)
 
 TEST_F(LSPInferFunctionReturnType, InferStringReturnType)
 {
-    std::vector<std::string> files = {"infer_string.ets"};
+    std::vector<std::string> files = {"infer_string.ats"};
     std::vector<std::string> texts = {R"(function alreadyTyped() { return "hello"; })"};
 
     auto tempFiles = CreateTempFile(files, texts);
@@ -135,7 +135,7 @@ TEST_F(LSPInferFunctionReturnType, InferStringReturnType)
 
 TEST_F(LSPInferFunctionReturnType, ConvertFunctionArrayTest)
 {
-    std::vector<std::string> files = {"inferArray.ets"};
+    std::vector<std::string> files = {"inferArray.ats"};
     std::vector<std::string> texts = {
         R"(function createNumberArray(count: number) {
     const result: number[] = [];

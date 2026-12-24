@@ -15,7 +15,6 @@
 
 #include <gtest/gtest.h>
 #include <cstddef>
-#include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <string>
@@ -114,46 +113,46 @@ public:
 TEST_F(RenameModuleShapesTests, ModuleKindPlainPath)
 {
     Initializer initializer;
-    const std::string source = "const s = \"lib/network.ets\";\n";
-    auto filePaths = CreateTempFile({"module_shapes_plain.ets"}, {source});
+    const std::string source = "const s = \"lib/network.ats\";\n";
+    auto filePaths = CreateTempFile({"module_shapes_plain.ats"}, {source});
     ASSERT_EQ(filePaths.size(), 1U);
 
     es2panda_Context *ctx = initializer.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
     auto *ast = GetAstFromContext<AstNode>(ctx);
-    auto *strLit = FindStringLiteral(ast, "lib/network.ets");
+    auto *strLit = FindStringLiteral(ast, "lib/network.ats");
     ASSERT_NE(strLit, nullptr);
     auto *program = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx)->parserProgram;
 
     auto renameInfo = ark::es2panda::lsp::GetRenameInfoForModule(strLit, program);
     ASSERT_TRUE(renameInfo.has_value());
     EXPECT_TRUE(renameInfo->GetCanRenameSuccess());
-    EXPECT_EQ(renameInfo->GetDisplayName(), "lib/network.ets");
-    EXPECT_EQ(renameInfo->GetFullDisplayName(), "lib/network.ets");
+    EXPECT_EQ(renameInfo->GetDisplayName(), "lib/network.ats");
+    EXPECT_EQ(renameInfo->GetFullDisplayName(), "lib/network.ats");
     EXPECT_EQ(renameInfo->GetKind(), "module");
-    // span: skip quote + "lib/" (5 bytes), cover "network.ets" (11 bytes)
+    // span: skip quote + "lib/" (5 bytes), cover "network.ats" (11 bytes)
     EXPECT_EQ(renameInfo->GetTriggerSpan().start, strLit->Start().index + 5);
-    EXPECT_EQ(renameInfo->GetTriggerSpan().length, strlen("network.ets"));
+    EXPECT_EQ(renameInfo->GetTriggerSpan().length, strlen("network.ats"));
 
     initializer.DestroyContext(ctx);
 }
 
-// PI-003 — directory kind: "app/index.ets" misses the literal "/index" suffix, drops the
-// ".ets" extension (rename.cpp:339-340), then ends with "/index" so the "/index" suffix is
+// PI-003 — directory kind: "app/index.ats" misses the literal "/index" suffix, drops the
+// ".ats" extension (rename.cpp:339-340), then ends with "/index" so the "/index" suffix is
 // stripped into a "directory" rename (rename.cpp:341-342, kind rename.cpp:354).
 TEST_F(RenameModuleShapesTests, DirectoryKindIndexedExtension)
 {
     Initializer initializer;
-    const std::string source = "const s = \"app/index.ets\";\n";
-    auto filePaths = CreateTempFile({"module_shapes_indexed.ets"}, {source});
+    const std::string source = "const s = \"app/index.ats\";\n";
+    auto filePaths = CreateTempFile({"module_shapes_indexed.ats"}, {source});
     ASSERT_EQ(filePaths.size(), 1U);
 
     es2panda_Context *ctx = initializer.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
     auto *ast = GetAstFromContext<AstNode>(ctx);
-    auto *strLit = FindStringLiteral(ast, "app/index.ets");
+    auto *strLit = FindStringLiteral(ast, "app/index.ats");
     ASSERT_NE(strLit, nullptr);
     auto *program = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx)->parserProgram;
 
@@ -162,9 +161,9 @@ TEST_F(RenameModuleShapesTests, DirectoryKindIndexedExtension)
     EXPECT_EQ(renameInfo->GetDisplayName(), "app");
     EXPECT_EQ(renameInfo->GetFullDisplayName(), "app");
     EXPECT_EQ(renameInfo->GetKind(), "directory");
-    // span: skip quote + "app/" (5 bytes), cover "index.ets" (9 bytes)
+    // span: skip quote + "app/" (5 bytes), cover "index.ats" (9 bytes)
     EXPECT_EQ(renameInfo->GetTriggerSpan().start, strLit->Start().index + 5);
-    EXPECT_EQ(renameInfo->GetTriggerSpan().length, strlen("index.ets"));
+    EXPECT_EQ(renameInfo->GetTriggerSpan().length, strlen("index.ats"));
 
     initializer.DestroyContext(ctx);
 }
@@ -177,7 +176,7 @@ TEST_F(RenameModuleShapesTests, ModuleKindDotPrefixStaysModule)
 {
     Initializer initializer;
     const std::string source = "const s = \"v1.2/pkg\";\n";
-    auto filePaths = CreateTempFile({"module_shapes_dot.ets"}, {source});
+    auto filePaths = CreateTempFile({"module_shapes_dot.ats"}, {source});
     ASSERT_EQ(filePaths.size(), 1U);
 
     es2panda_Context *ctx = initializer.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
@@ -231,7 +230,7 @@ TEST_F(RenameModuleShapesTests, NodeKindNamespaceEnumAccessorMatrix)
         "  }\n"
         "}\n";
     es2panda_Context *ctx =
-        initializer.CreateContext("module_shapes_kinds1.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("module_shapes_kinds1.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
     auto *ast = GetAstFromContext<AstNode>(ctx);
@@ -266,7 +265,7 @@ TEST_F(RenameModuleShapesTests, NodeKindEnumMemberAndClassArms)
         "  v: number = 0;\n"
         "}\n";
     es2panda_Context *ctx =
-        initializer.CreateContext("module_shapes_kinds2.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("module_shapes_kinds2.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
     auto *ast = GetAstFromContext<AstNode>(ctx);
@@ -294,7 +293,7 @@ TEST_F(RenameModuleShapesTests, StructParsedStateKindProbe)
     Initializer initializer;
     const std::string source = "struct S {\n  a: number = 1;\n}\n";
     es2panda_Context *ctx =
-        initializer.CreateContext("module_shapes_struct.ets", ES2PANDA_STATE_PARSED, source.c_str());
+        initializer.CreateContext("module_shapes_struct.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
 
     auto *ast = GetAstFromContext<AstNode>(ctx);
@@ -314,7 +313,7 @@ TEST_F(RenameModuleShapesTests, SuccessTriggerSpanStringTrim)
 {
     Initializer initializer;
     const std::string source = "let s: string = \"hello\";\nlet q: number = 1;\n";
-    es2panda_Context *ctx = initializer.CreateContext("module_shapes_span.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("module_shapes_span.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
     auto *ast = GetAstFromContext<AstNode>(ctx);
@@ -346,7 +345,7 @@ TEST_F(RenameModuleShapesTests, LibraryFileArms)
     Initializer initializer;
     const std::string source = "console.log(\"x\");\nlet q: number = 1;\n";
     es2panda_Context *ctx =
-        initializer.CreateContext("module_shapes_libfile.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("module_shapes_libfile.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
     auto *ast = GetAstFromContext<AstNode>(ctx);
@@ -389,7 +388,7 @@ TEST_F(RenameModuleShapesTests, OhModulesArms)
 
     fs::path ohModulesDir = fs::path(testing::TempDir()) / GetExecutableName() / "oh_modules";
     fs::create_directories(ohModulesDir);
-    fs::path pkgPath = ohModulesDir / "pkg.ets";
+    fs::path pkgPath = ohModulesDir / "pkg.ats";
     {
         std::ofstream outStream(pkgPath);
         ASSERT_FALSE(outStream.fail());
@@ -409,7 +408,7 @@ TEST_F(RenameModuleShapesTests, OhModulesArms)
     initializer.DestroyContext(ohModulesCtx);
     fs::remove_all(ohModulesDir);
 
-    auto filePaths = CreateTempFile({"module_shapes_plain_ctx.ets"}, {source});
+    auto filePaths = CreateTempFile({"module_shapes_plain_ctx.ats"}, {source});
     ASSERT_EQ(filePaths.size(), 1U);
     es2panda_Context *plainCtx = initializer.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
     ASSERT_EQ(ContextState(plainCtx), ES2PANDA_STATE_CHECKED);

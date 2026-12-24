@@ -32,7 +32,7 @@ TEST_F(LspScriptElementKindTests, GetAliasScriptElementKind_1)
 
     Initializer initializer = Initializer();
     es2panda_Context *context = initializer.CreateContext(
-        "script_element_kind_1.ets", ES2PANDA_STATE_CHECKED,
+        "script_element_kind_1.ats", ES2PANDA_STATE_CHECKED,
         "let number_literal: number = 1234;\nlet string_literal: string = \"hello\";\nconst str_property = "
         "\"foo\";\n");
 
@@ -52,7 +52,7 @@ TEST_F(LspScriptElementKindTests, GetAliasScriptElementKind_2)
     LSPAPI const *lspApi = GetImpl();
     Initializer initializer = Initializer();
     es2panda_Context *context =
-        initializer.CreateContext("script_element_kind_2.ets", ES2PANDA_STATE_CHECKED,
+        initializer.CreateContext("script_element_kind_2.ats", ES2PANDA_STATE_CHECKED,
                                   "    \nfunction f() {\n    let a = 123;\n}\nconst s = \"hello\";\n");
 
     size_t const startOfFile = 0;            // 0: position of start of file, first space
@@ -76,7 +76,7 @@ TEST_F(LspScriptElementKindTests, GetAliasScriptElementKind_3)
     const char *statement = R"(let empty: null = null;
 let notAssigned: undefined = undefined;)";
     es2panda_Context *context =
-        initializer.CreateContext("script_element_kind_3.ets", ES2PANDA_STATE_CHECKED, statement);
+        initializer.CreateContext("script_element_kind_3.ats", ES2PANDA_STATE_CHECKED, statement);
 
     size_t const nullLiteral = 19;       // 19：position of the second null.
     size_t const etsNullType = 25;       // 25: position of the second let.
@@ -102,7 +102,7 @@ type alias/*1*/ = Person;)";
     auto pos = text.find("/*1*/");
     ASSERT_NE(pos, std::string::npos);
     Initializer initializer = Initializer();
-    auto context = initializer.CreateContext("aliasScriptElementKind_4.ets", ES2PANDA_STATE_CHECKED, text.c_str());
+    auto context = initializer.CreateContext("aliasScriptElementKind_4.ats", ES2PANDA_STATE_CHECKED, text.c_str());
 
     auto result = lspApi->getAliasScriptElementKind(context, pos);
     EXPECT_EQ(result, CompletionEntryKind::CLASS);
@@ -125,7 +125,7 @@ type alias/*1*/ = MockInterface;)";
     auto pos = text.find("/*1*/");
     ASSERT_NE(pos, std::string::npos);
     Initializer initializer = Initializer();
-    auto context = initializer.CreateContext("aliasScriptElementKind_5.ets", ES2PANDA_STATE_CHECKED, text.c_str());
+    auto context = initializer.CreateContext("aliasScriptElementKind_5.ats", ES2PANDA_STATE_CHECKED, text.c_str());
 
     auto result = lspApi->getAliasScriptElementKind(context, pos);
     EXPECT_EQ(result, CompletionEntryKind::INTERFACE);
@@ -166,7 +166,7 @@ type alias/*1*/ = Index;)";
     auto pos = text.find("/*1*/");
     ASSERT_NE(pos, std::string::npos);
     Initializer initializer = Initializer();
-    auto context = initializer.CreateContext("aliasScriptElementKind_6.ets", ES2PANDA_STATE_CHECKED, text.c_str());
+    auto context = initializer.CreateContext("aliasScriptElementKind_6.ats", ES2PANDA_STATE_CHECKED, text.c_str());
 
     auto result = lspApi->getAliasScriptElementKind(context, pos);
     EXPECT_EQ(result, CompletionEntryKind::CLASS);
@@ -182,7 +182,7 @@ TEST_F(LspScriptElementKindTests, GetAliasScriptElementKind_7)
     auto pos = text.find("/*1*/");
     ASSERT_NE(pos, std::string::npos);
     Initializer initializer = Initializer();
-    auto context = initializer.CreateContext("aliasScriptElementKind_7.ets", ES2PANDA_STATE_CHECKED, text.c_str());
+    auto context = initializer.CreateContext("aliasScriptElementKind_7.ats", ES2PANDA_STATE_CHECKED, text.c_str());
 
     auto result = lspApi->getAliasScriptElementKind(context, pos);
     EXPECT_EQ(result, CompletionEntryKind::VALUE);
@@ -198,7 +198,7 @@ TEST_F(LspScriptElementKindTests, GetAliasScriptElementKind_8)
     auto pos = text.find("/*1*/");
     ASSERT_NE(pos, std::string::npos);
     Initializer initializer = Initializer();
-    auto context = initializer.CreateContext("aliasScriptElementKind_8.ets", ES2PANDA_STATE_CHECKED, text.c_str());
+    auto context = initializer.CreateContext("aliasScriptElementKind_8.ats", ES2PANDA_STATE_CHECKED, text.c_str());
     auto result = lspApi->getAliasScriptElementKind(context, pos);
     EXPECT_EQ(result, CompletionEntryKind::ALIAS_TYPE);
     initializer.DestroyContext(context);
@@ -213,7 +213,7 @@ TEST_F(LspScriptElementKindTests, GetAliasScriptElementKind_9)
     auto pos = text.find("/*1*/");
     ASSERT_NE(pos, std::string::npos);
     Initializer initializer = Initializer();
-    auto context = initializer.CreateContext("aliasScriptElementKind_9.ets", ES2PANDA_STATE_CHECKED, text.c_str());
+    auto context = initializer.CreateContext("aliasScriptElementKind_9.ats", ES2PANDA_STATE_CHECKED, text.c_str());
     auto result = lspApi->getAliasScriptElementKind(context, pos);
     EXPECT_EQ(result, CompletionEntryKind::TYPE_PARAMETER);
     initializer.DestroyContext(context);
@@ -228,7 +228,7 @@ TEST_F(LspScriptElementKindTests, GetAliasScriptElementKind_10)
     auto pos = text.find("/*1*/");
     ASSERT_NE(pos, std::string::npos);
     Initializer initializer = Initializer();
-    auto context = initializer.CreateContext("aliasScriptElementKind_10.ets", ES2PANDA_STATE_CHECKED, text.c_str());
+    auto context = initializer.CreateContext("aliasScriptElementKind_10.ats", ES2PANDA_STATE_CHECKED, text.c_str());
     auto result = lspApi->getAliasScriptElementKind(context, pos);
     EXPECT_EQ(result, CompletionEntryKind::FUNCTION);
     initializer.DestroyContext(context);
@@ -243,7 +243,7 @@ TEST_F(LspScriptElementKindTests, GetAliasScriptElementKind_11)
     auto pos = text.find("/*1*/");
     ASSERT_NE(pos, std::string::npos);
     Initializer initializer = Initializer();
-    auto context = initializer.CreateContext("aliasScriptElementKind_11.ets", ES2PANDA_STATE_CHECKED, text.c_str());
+    auto context = initializer.CreateContext("aliasScriptElementKind_11.ats", ES2PANDA_STATE_CHECKED, text.c_str());
     auto result = lspApi->getAliasScriptElementKind(context, pos);
     EXPECT_EQ(result, CompletionEntryKind::FUNCTION);
     initializer.DestroyContext(context);
@@ -262,7 +262,7 @@ type alias/*1*/ = Person;)";
     auto pos = text.find("/*1*/");
     ASSERT_NE(pos, std::string::npos);
     Initializer initializer = Initializer();
-    auto context = initializer.CreateContext("aliasScriptElementKind_12.ets", ES2PANDA_STATE_CHECKED, text.c_str());
+    auto context = initializer.CreateContext("aliasScriptElementKind_12.ats", ES2PANDA_STATE_CHECKED, text.c_str());
     auto result = lspApi->getAliasScriptElementKind(context, pos);
     EXPECT_EQ(result, CompletionEntryKind::CLASS);
     initializer.DestroyContext(context);
@@ -278,7 +278,7 @@ TEST_F(LspScriptElementKindTests, GetAliasScriptElementKind_13)
     auto pos = text.find("/*1*/");
     ASSERT_NE(pos, std::string::npos);
     Initializer initializer = Initializer();
-    auto context = initializer.CreateContext("aliasScriptElementKind_13.ets", ES2PANDA_STATE_CHECKED, text.c_str());
+    auto context = initializer.CreateContext("aliasScriptElementKind_13.ats", ES2PANDA_STATE_CHECKED, text.c_str());
     auto result = lspApi->getAliasScriptElementKind(context, pos);
     EXPECT_EQ(result, CompletionEntryKind::CLASS);
     initializer.DestroyContext(context);
@@ -294,7 +294,7 @@ TEST_F(LspScriptElementKindTests, GetAliasScriptElementKind_14)
     auto pos = text.find("/*1*/");
     ASSERT_NE(pos, std::string::npos);
     Initializer initializer = Initializer();
-    auto context = initializer.CreateContext("aliasScriptElementKind_14.ets", ES2PANDA_STATE_CHECKED, text.c_str());
+    auto context = initializer.CreateContext("aliasScriptElementKind_14.ats", ES2PANDA_STATE_CHECKED, text.c_str());
     auto result = lspApi->getAliasScriptElementKind(context, pos);
     EXPECT_EQ(result, CompletionEntryKind::TYPE_PARAMETER);
     initializer.DestroyContext(context);
@@ -312,7 +312,7 @@ TEST_F(LspScriptElementKindTests, GetAliasScriptElementKind_15)
     const size_t pos = 29;
     ASSERT_NE(pos, std::string::npos);
     Initializer initializer = Initializer();
-    auto context = initializer.CreateContext("aliasScriptElementKind_15.ets", ES2PANDA_STATE_CHECKED, text.c_str());
+    auto context = initializer.CreateContext("aliasScriptElementKind_15.ats", ES2PANDA_STATE_CHECKED, text.c_str());
     auto result = lspApi->getAliasScriptElementKind(context, pos);
     EXPECT_EQ(result, CompletionEntryKind::TYPE_PARAMETER);
     initializer.DestroyContext(context);

@@ -55,7 +55,7 @@ class C {
     private unusedMethod(): void {}
 }
 )";
-    std::vector<std::string> files = {"lbb01.ets"};
+    std::vector<std::string> files = {"lbb01.ats"};
     auto filePaths = CreateTempFile(files, {source});
     ASSERT_EQ(filePaths.size(), files.size());
 
@@ -93,7 +93,7 @@ function test(): void {
     let x = target;
 }
 )";
-    std::vector<std::string> files = {"lbb02.ets"};
+    std::vector<std::string> files = {"lbb02.ats"};
     auto filePaths = CreateTempFile(files, {source});
     ASSERT_EQ(filePaths.size(), files.size());
 
@@ -124,7 +124,7 @@ function test(): void {
 TEST_F(LspLoopBoundaryBranchTests, GetCompletions_EmptyScope_LoopZeroIterations)
 {
     std::string source = "// empty file with only comment\n";
-    std::vector<std::string> files = {"lbb03.ets"};
+    std::vector<std::string> files = {"lbb03.ats"};
     auto filePaths = CreateTempFile(files, {source});
     ASSERT_EQ(filePaths.size(), files.size());
 
@@ -156,7 +156,7 @@ TEST_F(LspLoopBoundaryBranchTests, FindRenameLocations_SingleLocation_LoopOneIte
     std::string source = R"(
 let singleUse = 42;
 )";
-    std::vector<std::string> files = {"lbb05.ets"};
+    std::vector<std::string> files = {"lbb05.ats"};
     auto filePaths = CreateTempFile(files, {source});
     ASSERT_EQ(filePaths.size(), files.size());
 

@@ -101,7 +101,7 @@ TEST_F(LSPAPITests, CreateDiagnosticForNode1)
     using ark::es2panda::ir::AstNode;
     using ark::es2panda::public_lib::Context;
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("file1.ets", ES2PANDA_STATE_CHECKED, "function main() {}");
+    es2panda_Context *ctx = initializer.CreateContext("file1.ats", ES2PANDA_STATE_CHECKED, "function main() {}");
     auto astNode = GetAstFromContext<es2panda_AstNode>(ctx);
     int const dataValue = 42;
     std::variant<int, std::string> data = dataValue;
@@ -130,7 +130,7 @@ TEST_F(LSPAPITests, CreateDiagnosticForNode2)
     using ark::es2panda::ir::AstNode;
     using ark::es2panda::public_lib::Context;
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("file1.ets", ES2PANDA_STATE_CHECKED, "function main() {}");
+    es2panda_Context *ctx = initializer.CreateContext("file1.ats", ES2PANDA_STATE_CHECKED, "function main() {}");
     auto astNode = GetAstFromContext<es2panda_AstNode>(ctx);
     int const dataValue = 42;
     std::variant<int, std::string> data = dataValue;
@@ -161,7 +161,7 @@ TEST_F(LSPAPITests, CreateDiagnosticForNode3)
     using ark::es2panda::public_lib::Context;
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("file1.ets", ES2PANDA_STATE_CHECKED, "let a =     () => {\n  return 1;\n}");
+        initializer.CreateContext("file1.ats", ES2PANDA_STATE_CHECKED, "let a =     () => {\n  return 1;\n}");
     auto astNode = reinterpret_cast<AstNode *>(GetAstFromContext<ark::es2panda::ir::AstNode>(ctx));
     astNode = astNode->FindChild([](ark::es2panda::ir::AstNode *child) { return child->IsArrowFunctionExpression(); });
     int const dataValue = 42;
@@ -190,7 +190,7 @@ TEST_F(LSPAPITests, CreateDiagnosticForNode3)
 
 TEST_F(LSPAPITests, ImportEmptyFileHasWarning)
 {
-    std::vector<std::string> files = {"empty.ets", "main.ets"};
+    std::vector<std::string> files = {"empty.ats", "main.ats"};
     std::vector<std::string> contents = {"", "import * as ns from \"./empty\""};
     auto paths = CreateTempFile(files, contents);
     ASSERT_EQ(paths.size(), files.size());

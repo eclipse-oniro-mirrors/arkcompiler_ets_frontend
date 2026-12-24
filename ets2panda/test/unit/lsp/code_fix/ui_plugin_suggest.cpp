@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -43,7 +43,7 @@ void AssertDiagnosticContainsCodeAndMessage(const DiagnosticReferences &suggest,
 TEST_F(LspUISuggestionTests, UIPluginsErrorTest1)
 {
     Initializer initializer = Initializer();
-    std::vector<std::string> files = {"ui_error1.ets"};
+    std::vector<std::string> files = {"ui_error1.ats"};
     std::vector<std::string> texts = {R"delimiter(function main() {})delimiter"};
     auto filePaths = CreateTempFile(files, texts);
     auto ctx = initializer.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
@@ -90,7 +90,7 @@ TEST_F(LspUISuggestionTests, UIPluginsErrorTest1)
 TEST_F(LspUISuggestionTests, UIPluginsErrorTest2)
 {
     Initializer initializer = Initializer();
-    std::vector<std::string> files = {"ui_error2.ets"};
+    std::vector<std::string> files = {"ui_error2.ats"};
     std::vector<std::string> texts = {R"delimiter(function main() {})delimiter"};
     auto filePaths = CreateTempFile(files, texts);
     auto ctx = initializer.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
@@ -124,7 +124,7 @@ TEST_F(LspUISuggestionTests, UIPluginsErrorTest3)
 {
     Initializer initializer = Initializer();
     auto ctx =
-        initializer.CreateContext("ui_error3.ets", ES2PANDA_STATE_CHECKED, R"delimiter(function main() {})delimiter");
+        initializer.CreateContext("ui_error3.ats", ES2PANDA_STATE_CHECKED, R"delimiter(function main() {})delimiter");
     LSPAPI const *lspApi = GetImpl();
     const char *dmessage1 = "origin a";
     const char *substitutionCode = "replace b";
@@ -177,7 +177,7 @@ TEST_F(LspUISuggestionTests, UIPluginsErrorTest3)
 TEST_F(LspUISuggestionTests, UIPluginsErrorTest4)
 {
     Initializer initializer = Initializer();
-    std::vector<std::string> files = {"ui_error1.ets"};
+    std::vector<std::string> files = {"ui_error1.ats"};
     std::vector<std::string> texts = {R"delimiter(function main() { return 1 })delimiter"};
     auto filePaths = CreateTempFile(files, texts);
     auto ctx = initializer.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);

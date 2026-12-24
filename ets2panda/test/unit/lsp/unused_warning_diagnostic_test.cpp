@@ -324,7 +324,7 @@ useEnum()
 
 TEST_F(LSPUnusedWarningDiagnosticTests, ReportsLocalVariablesParametersRestAndForVariables)
 {
-    const auto diagnostics = GetSemanticDiagnostics("unused_local_parameter_for.ets", LOCAL_PARAMETER_FOR_SOURCE);
+    const auto diagnostics = GetSemanticDiagnostics("unused_local_parameter_for.ats", LOCAL_PARAMETER_FOR_SOURCE);
 
     ExpectDiagnostics(diagnostics, {
                                        "'unusedParam' is never used",
@@ -345,7 +345,7 @@ TEST_F(LSPUnusedWarningDiagnosticTests, ReportsLocalVariablesParametersRestAndFo
 
 TEST_F(LSPUnusedWarningDiagnosticTests, ReportsUnusedTopLevelAndTypeDeclarations)
 {
-    const auto diagnostics = GetSemanticDiagnostics("unused_top_level_declarations.ets", TOP_LEVEL_DECLARATIONS_SOURCE);
+    const auto diagnostics = GetSemanticDiagnostics("unused_top_level_declarations.ats", TOP_LEVEL_DECLARATIONS_SOURCE);
 
     ExpectDiagnostics(diagnostics, {
                                        "'unusedTopLevelValue' is never used",
@@ -397,7 +397,7 @@ export class Caller {
 
 TEST_F(LSPUnusedWarningDiagnosticTests, ReportsUnusedPrivateMembersWithScopedNames)
 {
-    const auto diagnostics = GetSemanticDiagnostics("unused_private_members.ets", PRIVATE_MEMBERS_SOURCE);
+    const auto diagnostics = GetSemanticDiagnostics("unused_private_members.ats", PRIVATE_MEMBERS_SOURCE);
 
     ExpectDiagnostics(diagnostics, {
                                        "'unusedField' is never used",
@@ -420,7 +420,7 @@ TEST_F(LSPUnusedWarningDiagnosticTests, ReportsUnusedPrivateMembersWithScopedNam
 
 TEST_F(LSPUnusedWarningDiagnosticTests, ReportsUnusedNamespaceMembersWithScopedNames)
 {
-    const auto diagnostics = GetSemanticDiagnostics("unused_namespace_members.ets", NAMESPACE_MEMBERS_SOURCE);
+    const auto diagnostics = GetSemanticDiagnostics("unused_namespace_members.ats", NAMESPACE_MEMBERS_SOURCE);
 
     ExpectDiagnostics(diagnostics, {
                                        "'NamespaceA' is never used",
@@ -437,7 +437,7 @@ TEST_F(LSPUnusedWarningDiagnosticTests, ReportsUnusedNamespaceMembersWithScopedN
 TEST_F(LSPUnusedWarningDiagnosticTests, MarksMemberExpressionObjectAndComputedPropertyReferences)
 {
     const auto diagnostics =
-        GetSemanticDiagnostics("unused_member_expression_references.ets", MEMBER_EXPRESSION_SOURCE);
+        GetSemanticDiagnostics("unused_member_expression_references.ats", MEMBER_EXPRESSION_SOURCE);
 
     ExpectNoDiagnostics(diagnostics, {
                                          "'holder' is never used",
@@ -450,7 +450,7 @@ TEST_F(LSPUnusedWarningDiagnosticTests, MarksMemberExpressionObjectAndComputedPr
 
 TEST_F(LSPUnusedWarningDiagnosticTests, ReportsUnusedCatchParameters)
 {
-    const auto diagnostics = GetSemanticDiagnostics("unused_catch_parameters.ets", CATCH_PARAMETER_SOURCE);
+    const auto diagnostics = GetSemanticDiagnostics("unused_catch_parameters.ats", CATCH_PARAMETER_SOURCE);
 
     ExpectDiagnostics(diagnostics, {
                                        "'unusedError' is never used",
@@ -464,7 +464,7 @@ TEST_F(LSPUnusedWarningDiagnosticTests, ReportsUnusedCatchParameters)
 
 TEST_F(LSPUnusedWarningDiagnosticTests, DoesNotReportEnumUsedByMemberAccess)
 {
-    const auto diagnostics = GetSemanticDiagnostics("used_enum_member_access.ets", ENUM_MEMBER_ACCESS_SOURCE);
+    const auto diagnostics = GetSemanticDiagnostics("used_enum_member_access.ats", ENUM_MEMBER_ACCESS_SOURCE);
 
     ExpectNoDiagnostics(diagnostics, {
                                          "'Color' is never used",
@@ -475,7 +475,7 @@ TEST_F(LSPUnusedWarningDiagnosticTests, DoesNotReportEnumUsedByMemberAccess)
 
 TEST_F(LSPUnusedWarningDiagnosticTests, ReportsUnusedNamespaceImport)
 {
-    const std::vector<std::string> files = {"unused_import_source.ets", "unused_import_main.ets"};
+    const std::vector<std::string> files = {"unused_import_source.ats", "unused_import_main.ats"};
     const std::vector<std::string> contents = {IMPORT_SOURCE_FILE_SOURCE, IMPORT_MAIN_FILE_SOURCE};
     auto paths = CreateTempFile(files, contents);
     ASSERT_EQ(paths.size(), files.size());
@@ -500,7 +500,7 @@ TEST_F(LSPUnusedWarningDiagnosticTests, ReportsUnusedNamespaceImport)
 TEST_F(LSPUnusedWarningDiagnosticTests, ReturnsUnusedDataFromSemanticDiagnosticsOnly)
 {
     const auto [syntacticDiagnostics, semanticDiagnostics] =
-        GetSyntacticAndSemanticDiagnostics("unused_data_split.ets", DATA_SPLIT_SOURCE);
+        GetSyntacticAndSemanticDiagnostics("unused_data_split.ats", DATA_SPLIT_SOURCE);
     const std::string message = "'unusedLocal' is never used";
 
     EXPECT_FALSE(HasDiagnosticMessage(syntacticDiagnostics, message));

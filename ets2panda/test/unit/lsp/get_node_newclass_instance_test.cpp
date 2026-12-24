@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -86,7 +86,7 @@ const a = new A(42);
     static void GenerateContexts(Initializer &initializer)
     {
         contexts_ =
-            initializer.CreateContext("GetNodeNewClassInstance.ets", ES2PANDA_STATE_PARSED, sourceCode_.c_str());
+            initializer.CreateContext("GetNodeNewClassInstance.ats", ES2PANDA_STATE_PARSED, sourceCode_.c_str());
     }
     // NOLINTBEGIN(fuchsia-statically-constructed-objects, cert-err58-cpp)
     static inline es2panda_Context *contexts_ = nullptr;

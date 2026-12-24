@@ -85,7 +85,7 @@ function area(radius: number): number {
 )";
 
     Initializer initializer;
-    auto *context = initializer.CreateContext("applicable_expr.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *context = initializer.CreateContext("applicable_expr.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(context, nullptr);
 
     LSPAPI const *lspApi = GetImpl();
@@ -122,7 +122,7 @@ function compute(a: number, b: number): number {
 )";
 
     Initializer initializer;
-    auto *context = initializer.CreateContext("applicable_stmt.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *context = initializer.CreateContext("applicable_stmt.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(context, nullptr);
 
     LSPAPI const *lspApi = GetImpl();
@@ -153,7 +153,7 @@ let pair: [number, string] = [1, "one"];
 )";
 
     Initializer initializer;
-    auto *context = initializer.CreateContext("applicable_type.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *context = initializer.CreateContext("applicable_type.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(context, nullptr);
 
     LSPAPI const *lspApi = GetImpl();
@@ -191,7 +191,7 @@ class Counter {
 )";
 
     Initializer initializer;
-    auto *context = initializer.CreateContext("applicable_member.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *context = initializer.CreateContext("applicable_member.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(context, nullptr);
 
     LSPAPI const *lspApi = GetImpl();
@@ -229,7 +229,7 @@ class Point {
 )";
 
     Initializer initializer;
-    auto *context = initializer.CreateContext("applicable_class.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *context = initializer.CreateContext("applicable_class.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(context, nullptr);
 
     LSPAPI const *lspApi = GetImpl();
@@ -262,7 +262,7 @@ const value = 1;
 )";
 
     Initializer initializer;
-    auto *context = initializer.CreateContext("applicable_comment.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *context = initializer.CreateContext("applicable_comment.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(context, nullptr);
 
     LSPAPI const *lspApi = GetImpl();
@@ -282,7 +282,7 @@ const text = "pi * radius in string";
 )";
 
     Initializer initializer;
-    auto *context = initializer.CreateContext("applicable_string.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *context = initializer.CreateContext("applicable_string.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(context, nullptr);
 
     LSPAPI const *lspApi = GetImpl();
@@ -324,7 +324,7 @@ const value = 1 + 2;
 )";
 
     Initializer initializer;
-    auto *context = initializer.CreateContext("applicable_empty.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *context = initializer.CreateContext("applicable_empty.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(context, nullptr);
 
     LSPAPI const *lspApi = GetImpl();
@@ -344,7 +344,7 @@ const value = 1 + 2;
 )";
 
     Initializer initializer;
-    auto *context = initializer.CreateContext("applicable_invalid.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *context = initializer.CreateContext("applicable_invalid.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(context, nullptr);
 
     LSPAPI const *lspApi = GetImpl();
@@ -364,7 +364,7 @@ TEST_F(LspRefactorProviderApplicableTests, IncompleteSyntaxDoesNotCrash)
     const std::string source = "function broken( {\n    return 1 + ;\n}\n";
 
     Initializer initializer;
-    auto *context = initializer.CreateContext("applicable_incomplete.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    auto *context = initializer.CreateContext("applicable_incomplete.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(context, nullptr);
 
     LSPAPI const *lspApi = GetImpl();
@@ -401,7 +401,7 @@ class Point {
 )";
 
     Initializer initializer;
-    auto *context = initializer.CreateContext("applicable_kind.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *context = initializer.CreateContext("applicable_kind.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(context, nullptr);
 
     LSPAPI const *lspApi = GetImpl();

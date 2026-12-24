@@ -433,8 +433,8 @@ public:
 // namespace -> "*").
 TEST_F(LSPSymbolReferenceIndexShapesTests, ImportDeclSpecifierShapesRegisterFileReferences)
 {
-    std::vector<std::string> files = {"shapes_lib_named.ets", "shapes_lib_default.ets", "shapes_lib_ns.ets",
-                                      "shapes_import_main.ets"};
+    std::vector<std::string> files = {"shapes_lib_named.ats", "shapes_lib_default.ats", "shapes_lib_ns.ats",
+                                      "shapes_import_main.ats"};
     std::vector<std::string> texts = {R"(export let namedVal: number = 1;)",
                                       R"(export default class DefaultCls {
     v: number = 1;
@@ -484,7 +484,7 @@ console.log(nsAll.nsVal);)"};
 // (symbol_reference_index.cpp:1026-1066) expose both sides of the chain.
 TEST_F(LSPSymbolReferenceIndexShapesTests, ImportDeclReExportChainResolvesAlias)
 {
-    std::vector<std::string> files = {"shapes_rex_base.ets", "shapes_rex_mid.ets", "shapes_rex_main.ets"};
+    std::vector<std::string> files = {"shapes_rex_base.ats", "shapes_rex_mid.ats", "shapes_rex_main.ats"};
     std::vector<std::string> texts = {R"(export let reShared: number = 1;)",
                                       R"(export { reShared as reAlias } from './shapes_rex_base';)",
                                       R"(import { reAlias } from './shapes_rex_mid';
@@ -522,7 +522,7 @@ console.log(reAlias);)"};
 // Source()->Str() when ResolvedSource() is empty, and the index build still succeeds.
 TEST_F(LSPSymbolReferenceIndexShapesTests, ImportDeclUnresolvedModuleStillBuildsIndex)
 {
-    std::vector<std::string> files = {"shapes_ghost_main.ets"};
+    std::vector<std::string> files = {"shapes_ghost_main.ats"};
     std::vector<std::string> texts = {R"(import { ghostVal } from './shapes_no_such_module';
 console.log(ghostVal);)"};
     auto filePaths = CreateTempFile(files, texts);
@@ -546,7 +546,7 @@ console.log(ghostVal);)"};
 // (symbol_reference_index.cpp:736-789).
 TEST_F(LSPSymbolReferenceIndexShapesTests, ModuleKeysAndSymbolIdsForNestedStaticShapes)
 {
-    std::vector<std::string> files = {"shapes_nested.ets"};
+    std::vector<std::string> files = {"shapes_nested.ats"};
     std::vector<std::string> texts = {R"(namespace OuterNS {
     export namespace InnerNS {
         export class InnerClass {
@@ -582,7 +582,7 @@ console.log(callSite);)"};
 // generic annotation, and the signature fallback (symbol_reference_index.cpp:171-178).
 TEST_F(LSPSymbolReferenceIndexShapesTests, FunctionReturnTypesForIndexExportMatrix)
 {
-    std::vector<std::string> files = {"shapes_return_types.ets"};
+    std::vector<std::string> files = {"shapes_return_types.ats"};
     std::vector<std::string> texts = {R"(export function retNum(x: number): number {
     return x;
 }
@@ -627,7 +627,7 @@ export function retInferred(x: number) {
 // arm (symbol_reference_index.cpp:1098) and the dedup guard (symbol_reference_index.cpp:1103).
 TEST_F(LSPSymbolReferenceIndexShapesTests, PrefixLookupHitMissExcludeArms)
 {
-    std::vector<std::string> files = {"shapes_prefix.ets"};
+    std::vector<std::string> files = {"shapes_prefix.ats"};
     std::vector<std::string> texts = {R"(export function prefixAlpha(x: number): number {
     return x;
 }
@@ -679,7 +679,7 @@ console.log(localHidden);)"};
 // (L1056) with overloaded declarations of one name.
 TEST_F(LSPSymbolReferenceIndexShapesTests, ExactNameLookupHitMissExcludeDedup)
 {
-    std::vector<std::string> files = {"shapes_overloads.ets"};
+    std::vector<std::string> files = {"shapes_overloads.ats"};
     std::vector<std::string> texts = {R"(export function pick(a: string): void;
 export function pick(a: number): void;
 export function pick(a: string | number): void {
@@ -733,7 +733,7 @@ export function soloShape(): void {
 // symbol_reference_index.cpp:638-668 re-registers after RemoveFileContributions L641).
 TEST_F(LSPSymbolReferenceIndexShapesTests, RemoveDefiningFilePrunesDefinitionsAndRefs)
 {
-    std::vector<std::string> files = {"shapes_lc_def.ets", "shapes_lc_use.ets"};
+    std::vector<std::string> files = {"shapes_lc_def.ats", "shapes_lc_use.ats"};
     std::vector<std::string> texts = {R"(export let lifeVal: number = 1;)",
                                       R"(import { lifeVal } from './shapes_lc_def';
 console.log(lifeVal);)"};
@@ -800,7 +800,7 @@ console.log(lifeVal);)"};
 // repeated entries once.
 TEST_F(LSPSymbolReferenceIndexShapesTests, RemoveFileWithAllRefsErasesSymbolEntries)
 {
-    std::vector<std::string> files = {"shapes_single_file_symbol.ets"};
+    std::vector<std::string> files = {"shapes_single_file_symbol.ats"};
     std::vector<std::string> texts = {R"(let onlyLocal = 1;
 onlyLocal = 2;
 onlyLocal = 3;
@@ -850,7 +850,7 @@ console.log(onlyLocal);)"};
 // name without any path separator (L802).
 TEST_F(LSPSymbolReferenceIndexShapesTests, EmptyIndexQueriesAndPackageModuleBoundary)
 {
-    std::vector<std::string> files = {"shapes_no_import.ets"};
+    std::vector<std::string> files = {"shapes_no_import.ats"};
     std::vector<std::string> texts = {R"(let soloVal: number = 1;
 console.log(soloVal);)"};
     auto filePaths = CreateTempFile(files, texts);
@@ -894,7 +894,7 @@ console.log(soloVal);)"};
 // symbol_reference_index.cpp:394-412).
 TEST_F(LSPSymbolReferenceIndexShapesTests, ExternalTransitiveCrossFileIndex)
 {
-    std::vector<std::string> files = {"shapes_deep_lib.ets", "shapes_mid_lib.ets", "shapes_trans_main.ets"};
+    std::vector<std::string> files = {"shapes_deep_lib.ats", "shapes_mid_lib.ats", "shapes_trans_main.ats"};
     std::vector<std::string> texts = {R"(export let deepVal: number = 3;)",
                                       R"(import { deepVal } from './shapes_deep_lib';
 export let midVal: number = deepVal + 1;
@@ -932,7 +932,7 @@ console.log(midVal);)"};
 // (L756-760); positions at occurrence end (L753 `position >= end`) yield no hit.
 TEST_F(LSPSymbolReferenceIndexShapesTests, QueryPositionBoundariesHitAndMiss)
 {
-    std::vector<std::string> files = {"shapes_positions.ets"};
+    std::vector<std::string> files = {"shapes_positions.ats"};
     std::vector<std::string> texts = {R"(let posTarget: number = 1;
 console.log(posTarget);)"};
     auto filePaths = CreateTempFile(files, texts);
@@ -994,7 +994,7 @@ console.log(posTarget);)"};
 // isDefaultExport=true through both lookups, while the named sibling stays false.
 TEST_F(LSPSymbolReferenceIndexShapesTests, DefaultExportModuleKeyAndFlags)
 {
-    std::vector<std::string> files = {"shapes_default_export.ets"};
+    std::vector<std::string> files = {"shapes_default_export.ats"};
     std::vector<std::string> texts = {R"(export default class DefaultShape {
     v: number = 1;
 }

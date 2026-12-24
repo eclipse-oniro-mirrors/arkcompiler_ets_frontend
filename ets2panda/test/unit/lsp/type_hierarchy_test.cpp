@@ -29,7 +29,7 @@ class LspTypeHierarchyTests : public LSPAPITests {};
 // Test: class extends class - superHierarchies should contain the base class
 TEST_F(LspTypeHierarchyTests, ClassExtendsClassReturnsBaseInSuperHierarchies)
 {
-    std::vector<std::string> fileNames = {"th_base.ets", "th_derived.ets"};
+    std::vector<std::string> fileNames = {"th_base.ats", "th_derived.ats"};
     std::vector<std::string> fileContents = {
         R"(export class Base {
     value: number = 1;
@@ -61,7 +61,7 @@ export class Derived extends Base {
 // Test: interface extends interface - superHierarchies should contain the base interface
 TEST_F(LspTypeHierarchyTests, InterfaceExtendsInterfaceReturnsBaseInSuperHierarchies)
 {
-    std::vector<std::string> fileNames = {"th_iface_base.ets", "th_iface_derived.ets"};
+    std::vector<std::string> fileNames = {"th_iface_base.ats", "th_iface_derived.ats"};
     std::vector<std::string> fileContents = {
         R"(export interface IBase {
     method(): void;
@@ -92,7 +92,7 @@ export interface IDerived extends IBase {
 // Test: generic base class - superHierarchies should contain the generic base class
 TEST_F(LspTypeHierarchyTests, GenericBaseClassReturnsBaseInSuperHierarchies)
 {
-    std::vector<std::string> fileNames = {"th_generic_base.ets", "th_generic_derived.ets"};
+    std::vector<std::string> fileNames = {"th_generic_base.ats", "th_generic_derived.ats"};
     std::vector<std::string> fileContents = {
         R"(export class Container<T> {
     item: T = null!;
@@ -123,7 +123,7 @@ export class NumberContainer extends Container<number> {
 // Test: same-name classes in different files should not mix
 TEST_F(LspTypeHierarchyTests, SameNameClassesInDifferentFilesDoNotMix)
 {
-    std::vector<std::string> fileNames = {"th_same_a.ets", "th_same_b.ets"};
+    std::vector<std::string> fileNames = {"th_same_a.ats", "th_same_b.ats"};
     std::vector<std::string> fileContents = {
         R"(export class SameName {
     fieldA: number = 1;
@@ -163,7 +163,7 @@ TEST_F(LspTypeHierarchyTests, SameNameClassesInDifferentFilesDoNotMix)
 // Test: missing parent class (referenced but not imported) should not crash
 TEST_F(LspTypeHierarchyTests, MissingParentClassDoesNotCrash)
 {
-    std::vector<std::string> fileNames = {"th_missing_parent.ets"};
+    std::vector<std::string> fileNames = {"th_missing_parent.ats"};
     std::vector<std::string> fileContents = {
         R"(class Orphan extends NonExistentBase {
     value: number = 1;
@@ -190,7 +190,7 @@ TEST_F(LspTypeHierarchyTests, MissingParentClassDoesNotCrash)
 // Test: class implements interface - superHierarchies should contain the interface
 TEST_F(LspTypeHierarchyTests, ClassImplementsInterfaceReturnsInterfaceInSuperHierarchies)
 {
-    std::vector<std::string> fileNames = {"th_impl_iface.ets", "th_impl_class.ets"};
+    std::vector<std::string> fileNames = {"th_impl_iface.ats", "th_impl_class.ats"};
     std::vector<std::string> fileContents = {
         R"(export interface IRunnable {
     run(): void;
@@ -221,7 +221,7 @@ export class Runner implements IRunnable {
 // Test: querying at a position with no class/interface returns empty hierarchies
 TEST_F(LspTypeHierarchyTests, QueryAtNonTypePositionReturnsEmptyHierarchies)
 {
-    std::vector<std::string> fileNames = {"th_no_type.ets"};
+    std::vector<std::string> fileNames = {"th_no_type.ats"};
     std::vector<std::string> fileContents = {
         R"(let standalone: number = 42;
 console.log(standalone);)"};

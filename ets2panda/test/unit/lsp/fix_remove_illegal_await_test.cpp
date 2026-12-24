@@ -180,7 +180,7 @@ TEST_F(FixRemoveIllegalAwaitTests, TestIndependentFixRegistration)
 TEST_F(FixRemoveIllegalAwaitTests, TestIllegalAwaitDiagnosticStartsAtAwaitKeyword)
 {
     Initializer initializer = Initializer();
-    auto *context = initializer.CreateContext("TestIllegalAwaitDiagnosticStartsAtAwaitKeyword.ets",
+    auto *context = initializer.CreateContext("TestIllegalAwaitDiagnosticStartsAtAwaitKeyword.ats",
                                               ES2PANDA_STATE_CHECKED, "function foo(): void {\n  await mp;\n}\n");
 
     LSPAPI const *lspApi = GetImpl();
@@ -203,7 +203,7 @@ TEST_F(FixRemoveIllegalAwaitTests, TestIllegalAwaitDiagnosticStartsAtAwaitKeywor
 // Test: await in non-async function should offer both adding async and removing await
 TEST_F(FixRemoveIllegalAwaitTests, TestFixRemoveIllegalAwait01)
 {
-    std::vector<std::string> fileNames = {"TestFixRemoveIllegalAwait01.ets"};
+    std::vector<std::string> fileNames = {"TestFixRemoveIllegalAwait01.ats"};
     std::vector<std::string> fileContents = {R"(
 function foo(): void {
     let p = new Promise<void>(() => {});
@@ -258,7 +258,7 @@ function foo(): void {
 // Test: await in non-async function with Promise should offer both fixes
 TEST_F(FixRemoveIllegalAwaitTests, TestFixRemoveIllegalAwait02)
 {
-    std::vector<std::string> fileNames = {"TestFixRemoveIllegalAwait02.ets"};
+    std::vector<std::string> fileNames = {"TestFixRemoveIllegalAwait02.ats"};
     std::vector<std::string> fileContents = {R"(
 function bar(): void {
     await foo();
@@ -300,7 +300,7 @@ function foo(): Promise<void> { return Promise.resolve(); }
 
 TEST_F(FixRemoveIllegalAwaitTests, TestFixMethodIllegalAwait)
 {
-    std::vector<std::string> fileNames = {"TestFixMethodIllegalAwait.ets"};
+    std::vector<std::string> fileNames = {"TestFixMethodIllegalAwait.ats"};
     std::vector<std::string> fileContents = {R"(
 class A {
     foo(): void {
@@ -338,7 +338,7 @@ class A {
 
 TEST_F(FixRemoveIllegalAwaitTests, TestFixStaticMethodWithModifierIllegalAwait)
 {
-    std::vector<std::string> fileNames = {"TestFixStaticMethodWithModifierIllegalAwait.ets"};
+    std::vector<std::string> fileNames = {"TestFixStaticMethodWithModifierIllegalAwait.ats"};
     std::vector<std::string> fileContents = {R"(
 class A {
     public static foo(): void {
@@ -374,7 +374,7 @@ class A {
 
 TEST_F(FixRemoveIllegalAwaitTests, TestRemoveAwaitFromConstructor)
 {
-    std::vector<std::string> fileNames = {"TestNoFixForConstructorIllegalAwait.ets"};
+    std::vector<std::string> fileNames = {"TestNoFixForConstructorIllegalAwait.ats"};
     std::vector<std::string> fileContents = {R"(
 class A {
     constructor() {
@@ -409,7 +409,7 @@ class A {
 
 TEST_F(FixRemoveIllegalAwaitTests, TestRemoveAwaitFromArrowFunctionParameter)
 {
-    std::vector<std::string> fileNames = {"TestRemoveAwaitFromArrowFunctionParameter.ets"};
+    std::vector<std::string> fileNames = {"TestRemoveAwaitFromArrowFunctionParameter.ats"};
     std::vector<std::string> fileContents = {R"(
 function foo(): Promise<int> {
     return Promise.resolve(1);
@@ -439,7 +439,7 @@ let fn = async (value: int = foo()): int => value;
 
 TEST_F(FixRemoveIllegalAwaitTests, TestRemoveCorrectAwaitFromMultipleArrowParameters)
 {
-    std::vector<std::string> fileNames = {"TestRemoveCorrectAwaitFromMultipleArrowParameters.ets"};
+    std::vector<std::string> fileNames = {"TestRemoveCorrectAwaitFromMultipleArrowParameters.ats"};
     std::vector<std::string> fileContents = {R"(
 function foo(): Promise<int> {
     return Promise.resolve(1);
@@ -470,7 +470,7 @@ let fn = async (first: int = await foo(), second: int = foo()): Promise<int> => 
 
 TEST_F(FixRemoveIllegalAwaitTests, TestFixArrowFunctionIllegalAwait)
 {
-    std::vector<std::string> fileNames = {"TestFixArrowFunctionIllegalAwait.ets"};
+    std::vector<std::string> fileNames = {"TestFixArrowFunctionIllegalAwait.ats"};
     std::vector<std::string> fileContents = {R"(
 let foo = (): void => {
     let p = new Promise<void>(() => {});
@@ -504,7 +504,7 @@ let foo = async (): Promise<void> => {
 
 TEST_F(FixRemoveIllegalAwaitTests, TestFixFunctionWithFunctionKeywordInParameterInitializer)
 {
-    std::vector<std::string> fileNames = {"TestFixFunctionWithFunctionKeywordInParameterInitializer.ets"};
+    std::vector<std::string> fileNames = {"TestFixFunctionWithFunctionKeywordInParameterInitializer.ats"};
     std::vector<std::string> fileContents = {R"(
 function foo(name: string = "function "): void {
     await Promise.resolve();
@@ -536,7 +536,7 @@ async function foo(name: string = "function "): Promise<void> {
 
 TEST_F(FixRemoveIllegalAwaitTests, TestFixFunctionWithCommentBeforeName)
 {
-    std::vector<std::string> fileNames = {"TestFixFunctionWithCommentBeforeName.ets"};
+    std::vector<std::string> fileNames = {"TestFixFunctionWithCommentBeforeName.ats"};
     std::vector<std::string> fileContents = {R"(
 function /* keep */ foo(): void {
     await Promise.resolve();
@@ -568,7 +568,7 @@ async function /* keep */ foo(): Promise<void> {
 
 TEST_F(FixRemoveIllegalAwaitTests, TestFixExportFunction)
 {
-    std::vector<std::string> fileNames = {"TestFixExportFunction.ets"};
+    std::vector<std::string> fileNames = {"TestFixExportFunction.ats"};
     std::vector<std::string> fileContents = {R"(
 export function foo(): void {
     await Promise.resolve();
@@ -600,7 +600,7 @@ export async function foo(): Promise<void> {
 
 TEST_F(FixRemoveIllegalAwaitTests, TestFixExportDefaultFunction)
 {
-    std::vector<std::string> fileNames = {"TestFixExportDefaultFunction.ets"};
+    std::vector<std::string> fileNames = {"TestFixExportDefaultFunction.ats"};
     std::vector<std::string> fileContents = {R"(
 export default function foo(): void {
     await Promise.resolve();
@@ -632,7 +632,7 @@ export default async function foo(): Promise<void> {
 
 TEST_F(FixRemoveIllegalAwaitTests, TestFixDoesNotWrapPromiseReturnType)
 {
-    std::vector<std::string> fileNames = {"TestFixDoesNotWrapPromiseReturnType.ets"};
+    std::vector<std::string> fileNames = {"TestFixDoesNotWrapPromiseReturnType.ats"};
     std::vector<std::string> fileContents = {R"(
 function foo(): Promise<void> {
     await Promise.resolve();
@@ -664,7 +664,7 @@ async function foo(): Promise<void> {
 
 TEST_F(FixRemoveIllegalAwaitTests, TestFixDoesNotWrapPromiseTypeAliasReturnType)
 {
-    std::vector<std::string> fileNames = {"TestFixDoesNotWrapPromiseTypeAliasReturnType.ets"};
+    std::vector<std::string> fileNames = {"TestFixDoesNotWrapPromiseTypeAliasReturnType.ats"};
     std::vector<std::string> fileContents = {R"(
 type P<T> = Promise<T>;
 function foo(): P<void> {
@@ -698,7 +698,7 @@ async function foo(): P<void> {
 
 TEST_F(FixRemoveIllegalAwaitTests, TestFixGenericFunction)
 {
-    std::vector<std::string> fileNames = {"TestFixGenericFunction.ets"};
+    std::vector<std::string> fileNames = {"TestFixGenericFunction.ats"};
     std::vector<std::string> fileContents = {R"(
 function foo<T>(value: T): T {
     await Promise.resolve();
@@ -732,7 +732,7 @@ async function foo<T>(value: T): Promise<T> {
 
 TEST_F(FixRemoveIllegalAwaitTests, TestFixNoExplicitReturnTypeOnlyAddsAsync)
 {
-    std::vector<std::string> fileNames = {"TestFixNoExplicitReturnTypeOnlyAddsAsync.ets"};
+    std::vector<std::string> fileNames = {"TestFixNoExplicitReturnTypeOnlyAddsAsync.ats"};
     std::vector<std::string> fileContents = {R"(
 function foo() {
     await Promise.resolve();
@@ -764,7 +764,7 @@ async function foo() {
 
 TEST_F(FixRemoveIllegalAwaitTests, TestFixWrapsUnionReturnType)
 {
-    std::vector<std::string> fileNames = {"TestFixWrapsUnionReturnType.ets"};
+    std::vector<std::string> fileNames = {"TestFixWrapsUnionReturnType.ats"};
     std::vector<std::string> fileContents = {R"(
 function foo(): string | null {
     await Promise.resolve();
@@ -798,7 +798,7 @@ async function foo(): Promise<string | null> {
 
 TEST_F(FixRemoveIllegalAwaitTests, TestFixWrapsComplexReturnType)
 {
-    std::vector<std::string> fileNames = {"TestFixWrapsComplexReturnType.ets"};
+    std::vector<std::string> fileNames = {"TestFixWrapsComplexReturnType.ats"};
     std::vector<std::string> fileContents = {R"(
 function foo(): Array<string> {
     await Promise.resolve();
@@ -832,7 +832,7 @@ async function foo(): Promise<Array<string>> {
 
 TEST_F(FixRemoveIllegalAwaitTests, TestRemoveAwaitFromGetter)
 {
-    std::vector<std::string> fileNames = {"TestNoFixForGetterIllegalAwait.ets"};
+    std::vector<std::string> fileNames = {"TestNoFixForGetterIllegalAwait.ats"};
     std::vector<std::string> fileContents = {R"(
 class A {
     get value(): int {
@@ -869,7 +869,7 @@ class A {
 
 TEST_F(FixRemoveIllegalAwaitTests, TestRemoveAwaitFromSetter)
 {
-    std::vector<std::string> fileNames = {"TestNoFixForSetterIllegalAwait.ets"};
+    std::vector<std::string> fileNames = {"TestNoFixForSetterIllegalAwait.ats"};
     std::vector<std::string> fileContents = {R"(
 class A {
     set value(v: int) {
@@ -904,7 +904,7 @@ class A {
 
 TEST_F(FixRemoveIllegalAwaitTests, TestFixWhenCursorInsideAwaitKeyword)
 {
-    std::vector<std::string> fileNames = {"TestFixWhenCursorInsideAwaitKeyword.ets"};
+    std::vector<std::string> fileNames = {"TestFixWhenCursorInsideAwaitKeyword.ats"};
     std::vector<std::string> fileContents = {R"(
 function foo(): void {
     await Promise.resolve();
@@ -942,7 +942,7 @@ function foo(): void {
 
 TEST_F(FixRemoveIllegalAwaitTests, TestRemoveAwaitAndFollowingSpaces)
 {
-    std::vector<std::string> fileNames = {"TestRemoveAwaitAndFollowingSpaces.ets"};
+    std::vector<std::string> fileNames = {"TestRemoveAwaitAndFollowingSpaces.ats"};
     std::vector<std::string> fileContents = {R"(
 function foo(): void {
     await   Promise.resolve();
@@ -970,7 +970,7 @@ function foo(): void {
 
 TEST_F(FixRemoveIllegalAwaitTests, TestRemoveAwaitWithoutFollowingSpace)
 {
-    std::vector<std::string> fileNames = {"TestRemoveAwaitWithoutFollowingSpace.ets"};
+    std::vector<std::string> fileNames = {"TestRemoveAwaitWithoutFollowingSpace.ats"};
     std::vector<std::string> fileContents = {R"(
 function foo(): void {
     await(Promise.resolve());
@@ -998,7 +998,7 @@ function foo(): void {
 
 TEST_F(FixRemoveIllegalAwaitTests, TestNoFixOutsideAwaitExpression)
 {
-    std::vector<std::string> fileNames = {"TestNoFixOutsideAwaitExpression.ets"};
+    std::vector<std::string> fileNames = {"TestNoFixOutsideAwaitExpression.ats"};
     std::vector<std::string> fileContents = {"function foo(): void { await Promise.resolve(); }"};
     auto filePaths = CreateTempFile(fileNames, fileContents);
     ASSERT_EQ(fileNames.size(), filePaths.size());
@@ -1017,7 +1017,7 @@ TEST_F(FixRemoveIllegalAwaitTests, TestNoFixOutsideAwaitExpression)
 
 TEST_F(FixRemoveIllegalAwaitTests, TestNoFixForAwaitTextInCommentOrString)
 {
-    std::vector<std::string> fileNames = {"TestNoFixForAwaitTextInCommentOrString.ets"};
+    std::vector<std::string> fileNames = {"TestNoFixForAwaitTextInCommentOrString.ats"};
     std::vector<std::string> fileContents = {R"(
 function foo(): void {
     // await Promise.resolve();
@@ -1046,7 +1046,7 @@ function foo(): void {
 
 TEST_F(FixRemoveIllegalAwaitTests, TestFixNestedArrowInsideAsyncFunction)
 {
-    std::vector<std::string> fileNames = {"TestFixNestedArrowInsideAsyncFunction.ets"};
+    std::vector<std::string> fileNames = {"TestFixNestedArrowInsideAsyncFunction.ats"};
     std::vector<std::string> fileContents = {R"(
 async function outer(): Promise<void> {
     let inner = (): void => {
@@ -1082,7 +1082,7 @@ async function outer(): Promise<void> {
 
 TEST_F(FixRemoveIllegalAwaitTests, TestFixAllRemovesOnlyDiagnosedIllegalAwaitsAcrossContexts)
 {
-    std::vector<std::string> fileNames = {"TestFixAllRemovesIllegalAwaitsAcrossContexts.ets"};
+    std::vector<std::string> fileNames = {"TestFixAllRemovesIllegalAwaitsAcrossContexts.ats"};
     std::vector<std::string> fileContents = {R"(
 function foo(): void {
     await Promise.resolve();
@@ -1123,7 +1123,7 @@ let fn = (value: Promise<void> = await Promise.resolve()): Promise<void> => valu
 
 TEST_F(FixRemoveIllegalAwaitTests, TestFixAllAddsAsyncOncePerFunction)
 {
-    std::vector<std::string> fileNames = {"TestFixAllAddsAsyncOncePerFunction.ets"};
+    std::vector<std::string> fileNames = {"TestFixAllAddsAsyncOncePerFunction.ats"};
     std::vector<std::string> fileContents = {R"(
 function foo(): void {
     let p = new Promise<void>(() => {});
@@ -1163,7 +1163,7 @@ async function bar(): Promise<void> {
 
 TEST_F(FixRemoveIllegalAwaitTests, TestFixAllSkipsConstructorAndFixesValidFunctions)
 {
-    std::vector<std::string> fileNames = {"TestFixAllSkipsConstructorAndFixesValidFunctions.ets"};
+    std::vector<std::string> fileNames = {"TestFixAllSkipsConstructorAndFixesValidFunctions.ats"};
     std::vector<std::string> fileContents = {R"(
 class A {
     constructor() {
@@ -1203,7 +1203,7 @@ async function foo(): Promise<void> {
 
 TEST_F(FixRemoveIllegalAwaitTests, TestFixAllMixedFunctionKinds)
 {
-    std::vector<std::string> fileNames = {"TestFixAllMixedFunctionKinds.ets"};
+    std::vector<std::string> fileNames = {"TestFixAllMixedFunctionKinds.ats"};
     std::vector<std::string> fileContents = {std::string(MIXED_FUNCTION_KINDS_SOURCE)};
     auto filePaths = CreateTempFile(fileNames, fileContents);
     ASSERT_EQ(fileNames.size(), filePaths.size());

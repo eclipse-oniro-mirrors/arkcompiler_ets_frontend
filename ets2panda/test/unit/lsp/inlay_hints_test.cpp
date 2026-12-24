@@ -30,7 +30,7 @@ class LSPInlayHintsTests : public LSPAPITests {};
 
 TEST_F(LSPInlayHintsTests, VisitCallOrNewExpressionTest)
 {
-    std::vector<std::string> files = {"call_file_test.ets"};
+    std::vector<std::string> files = {"call_file_test.ats"};
 
     std::vector<std::string> fileContent = {R"(
         function foo(param1: number, param2: number) {
@@ -89,7 +89,7 @@ TEST_F(LSPInlayHintsTests, VisitCallOrNewExpressionTest)
 
 TEST_F(LSPInlayHintsTests, VisitEnumMemberTest)
 {
-    const std::vector<std::string> files = {"enum_file.ets"};
+    const std::vector<std::string> files = {"enum_file.ats"};
 
     const std::vector<std::string> fileContent = {R"(
 enum Color {
@@ -146,7 +146,7 @@ let classText = text.className;
 
 TEST_F(LSPInlayHintsTests, GetIndexForEnumReturnsMinusOneForClassPropertyWithoutValue)
 {
-    const std::vector<std::string> files = {"enum_index_no_value.ets"};
+    const std::vector<std::string> files = {"enum_index_no_value.ats"};
     const std::vector<std::string> fileContent = {R"(
 class TestClass {
     field: number;
@@ -177,7 +177,7 @@ class TestClass {
 
 TEST_F(LSPInlayHintsTests, GetIndexForEnumReturnsMinusOneForNonArrayClassPropertyValue)
 {
-    const std::vector<std::string> files = {"enum_index_non_array_value.ets"};
+    const std::vector<std::string> files = {"enum_index_non_array_value.ats"};
     const std::vector<std::string> fileContent = {R"(
 class TestClass {
     field: number = 1;
@@ -208,7 +208,7 @@ class TestClass {
 
 TEST_F(LSPInlayHintsTests, GetIndexForEnumSkipsNonMemberExpressionArrayElement)
 {
-    const std::vector<std::string> files = {"enum_index_non_member_expression_array_element.ets"};
+    const std::vector<std::string> files = {"enum_index_non_member_expression_array_element.ats"};
     const std::vector<std::string> fileContent = {R"(
 class TestClass {
     field = [1];
@@ -245,7 +245,7 @@ class TestClass {
 
 TEST_F(LSPInlayHintsTests, VisitFunctionLikeForParameterTypeTest)
 {
-    const std::vector<std::string> files = {"function_test.ets"};
+    const std::vector<std::string> files = {"function_test.ats"};
     const std::vector<std::string> fileContent = {R"(
         function add(a: number, b: number): number {
             return a + b;
@@ -304,7 +304,7 @@ TEST_F(LSPInlayHintsTests, VisitFunctionLikeForParameterTypeTest)
 
 TEST_F(LSPInlayHintsTests, VisitFunctionDeclarationLikeForReturnTypeTest1)
 {
-    const std::vector<std::string> files = {"function_return_type_test1.ets"};
+    const std::vector<std::string> files = {"function_return_type_test1.ats"};
     const std::vector<std::string> fileContent = {R"(
         function add(a: number, b: number): number {
             return a + b;
@@ -345,7 +345,7 @@ TEST_F(LSPInlayHintsTests, VisitFunctionDeclarationLikeForReturnTypeTest1)
 
 TEST_F(LSPInlayHintsTests, VisitFunctionDeclarationLikeForReturnTypeTest2)
 {
-    const std::vector<std::string> files = {"function_return_type_test.ets"};
+    const std::vector<std::string> files = {"function_return_type_test.ats"};
     const std::vector<std::string> fileContent = {R"(
         function greet(name: string): string {
             return `Hello, ${name}!`;
@@ -389,7 +389,7 @@ TEST_F(LSPInlayHintsTests, VisitFunctionDeclarationLikeForReturnTypeTest2)
 
 TEST_F(LSPInlayHintsTests, VisitVariableLikeDeclarationTest)
 {
-    const std::vector<std::string> files = {"variable_test.ets"};
+    const std::vector<std::string> files = {"variable_test.ats"};
     const std::vector<std::string> fileContent = {R"(
         let x: number = 10;
         let y = "Hello";
@@ -437,7 +437,7 @@ TEST_F(LSPInlayHintsTests, VisitVariableLikeDeclarationTest)
 
 TEST_F(LSPInlayHintsTests, StdLibMapGet)
 {
-    std::vector<std::string> files = {"LSPInlayHintsTests_StdLibMapGet.ets"};
+    std::vector<std::string> files = {"LSPInlayHintsTests_StdLibMapGet.ats"};
     std::vector<std::string> texts = {R"(let map = new Map<string, number>();
 map.set("a", 1);
 let a = map.get("a");

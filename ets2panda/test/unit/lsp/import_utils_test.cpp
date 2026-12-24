@@ -136,7 +136,7 @@ TEST_F(LspImportUtilsTests, GetImportDeclarationShape_ExtractsNamedImports)
 {
     const char *source = R"(import {foo, bar as b} from "./mod";)";
     Initializer initializer;
-    auto *context = initializer.CreateContext("import_shape.ets", ES2PANDA_STATE_PARSED, source);
+    auto *context = initializer.CreateContext("import_shape.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_NE(context, nullptr);
 
     auto *ast = GetAstFromContext<ark::es2panda::ir::AstNode>(context);

@@ -138,7 +138,7 @@ function updateValue(): void {
     SetCurrentSource(source);
     Initializer initializer = Initializer();
     auto *context =
-        initializer.CreateContext("convert_const_to_let_shadowing.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("convert_const_to_let_shadowing.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(context, nullptr);
 
     const size_t globalConstPos = source.find("const value = 0");
@@ -175,7 +175,7 @@ first = 3;
 )";
     SetCurrentSource(source);
     Initializer initializer = Initializer();
-    auto *context = initializer.CreateContext("convert_const_to_let_array_destructuring.ets", ES2PANDA_STATE_CHECKED,
+    auto *context = initializer.CreateContext("convert_const_to_let_array_destructuring.ats", ES2PANDA_STATE_CHECKED,
                                               source.c_str());
     ASSERT_NE(context, nullptr);
 
@@ -214,7 +214,7 @@ class Dog extends Animal {
     SetCurrentSource(source);
     Initializer initializer = Initializer();
     auto *context =
-        initializer.CreateContext("remove_override_modifier_spacing.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("remove_override_modifier_spacing.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(context, nullptr);
 
     auto errorCodes = ToErrorCodeVector(OVERRIDE_ERROR_CODES);
@@ -263,7 +263,7 @@ class Dog extends Animal {
     SetCurrentSource(source);
     Initializer initializer = Initializer();
     auto *context =
-        initializer.CreateContext("remove_override_modifier_keep_others.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("remove_override_modifier_keep_others.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(context, nullptr);
 
     auto errorCodes = ToErrorCodeVector(OVERRIDE_ERROR_CODES);
@@ -310,7 +310,7 @@ class Dog extends Animal {
     SetCurrentSource(source);
     Initializer initializer = Initializer();
     auto *context =
-        initializer.CreateContext("remove_override_modifier_fix_all.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("remove_override_modifier_fix_all.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(context, nullptr);
 
     CodeFixOptions options = CreateCodeFixOptions();
@@ -362,7 +362,7 @@ const result = identity(box.value());
 )";
     SetCurrentSource(source);
     Initializer initializer = Initializer();
-    auto *context = initializer.CreateContext("remove_accidental_call_parentheses_nested.ets", ES2PANDA_STATE_CHECKED,
+    auto *context = initializer.CreateContext("remove_accidental_call_parentheses_nested.ats", ES2PANDA_STATE_CHECKED,
                                               source.c_str());
     ASSERT_NE(context, nullptr);
 
@@ -412,7 +412,7 @@ const result = (box.value()) + 1;
 )";
     SetCurrentSource(source);
     Initializer initializer = Initializer();
-    auto *context = initializer.CreateContext("remove_accidental_call_parentheses_outer.ets", ES2PANDA_STATE_CHECKED,
+    auto *context = initializer.CreateContext("remove_accidental_call_parentheses_outer.ats", ES2PANDA_STATE_CHECKED,
                                               source.c_str());
     ASSERT_NE(context, nullptr);
 
@@ -461,7 +461,7 @@ class Dog extends Animal {
     SetCurrentSource(source);
     Initializer initializer = Initializer();
     auto *context =
-        initializer.CreateContext("add_super_call_nested_expression.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("add_super_call_nested_expression.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(context, nullptr);
 
     auto errorCodes = ToErrorCodeVector(SUPER_ERROR_CODES);
@@ -499,7 +499,7 @@ function second(): void {
 )";
     SetCurrentSource(source);
     Initializer initializer = Initializer();
-    auto *context = initializer.CreateContext("unreachable_code_fix_all.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *context = initializer.CreateContext("unreachable_code_fix_all.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(context, nullptr);
 
     ASSERT_EQ(UNREACHABLE_ERROR_CODES.size(), 1U);

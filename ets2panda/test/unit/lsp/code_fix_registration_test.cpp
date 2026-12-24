@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at*
@@ -83,7 +83,7 @@ TEST_F(CodeFixProviderTest, CreatesCodeFixActionWithoutFixAll)
 {
     std::string fixName = "testFix";
     std::vector<FileTextChanges> changes = {
-        ark::es2panda::lsp::CodeFixProvider::Instance().CreateFileTextChanges("CodeFixProviderTest.ets", {})};
+        ark::es2panda::lsp::CodeFixProvider::Instance().CreateFileTextChanges("CodeFixProviderTest.ats", {})};
 
     ark::es2panda::lsp::codefixes::DiagnosticCode diag(ark::es2panda::util::DiagnosticType::SEMANTIC,
                                                        ERROR_CODE_EXAMPLE, "Test message without arguments");
@@ -96,7 +96,7 @@ TEST_F(CodeFixProviderTest, CreatesCodeFixActionWithoutFixAll)
     EXPECT_EQ(action.fixId, "");
     EXPECT_EQ(action.description, "Test message without arguments");
     EXPECT_EQ(action.changes.size(), 1);
-    EXPECT_EQ(action.changes[0].fileName, "CodeFixProviderTest.ets");
+    EXPECT_EQ(action.changes[0].fileName, "CodeFixProviderTest.ats");
 }
 
 TEST_F(CodeFixProviderTest, CreatesCodeFixActionWithFixAll)
@@ -107,7 +107,7 @@ TEST_F(CodeFixProviderTest, CreatesCodeFixActionWithFixAll)
                                                        ERROR_CODE_EXAMPLE, "Message");
 
     std::vector<FileTextChanges> changes = {
-        ark::es2panda::lsp::CodeFixProvider::Instance().CreateFileTextChanges("CodeFixProviderFile.ets", {})};
+        ark::es2panda::lsp::CodeFixProvider::Instance().CreateFileTextChanges("CodeFixProviderFile.ats", {})};
 
     ark::es2panda::lsp::CodeActionCommand cmd;
     cmd.type = "commandName";
@@ -121,7 +121,7 @@ TEST_F(CodeFixProviderTest, CreatesCodeFixActionWithFixAll)
     EXPECT_EQ(action.description, "Message");
     EXPECT_EQ(action.fixAllDescription, "Fix all: Message");
     EXPECT_EQ(action.changes.size(), 1);
-    EXPECT_EQ(action.changes[0].fileName, "CodeFixProviderFile.ets");
+    EXPECT_EQ(action.changes[0].fileName, "CodeFixProviderFile.ats");
     EXPECT_FALSE(action.commands.empty());
     EXPECT_EQ(action.commands[0].type, "commandName");
 }
@@ -167,7 +167,7 @@ TEST_F(CodeFixProviderTest, ShouldIncludeFixAllBehavior)
 
 TEST_F(CodeFixProviderTest, TestFixExample)
 {
-    std::vector<std::string> fileNames = {"TestFixExample.ets"};
+    std::vector<std::string> fileNames = {"TestFixExample.ats"};
     std::vector<std::string> fileContents = {R"(
 const a:Int = 0;
 a = 1;

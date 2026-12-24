@@ -126,6 +126,7 @@
 #include "compiler/lowering/util.h"
 #include "lsp/include/internal_api.h"
 #include "util/helpers.h"
+#include "util/importPathManager.h"
 #include "util/ustring.h"
 #include "lexer/token/sourceLocation.h"
 #include "public/es2panda_lib.h"
@@ -1667,6 +1668,11 @@ bool HasUseStaticDirective(std::string_view source)
     constexpr std::string_view doubleQuoteDirective = "\"use static\"";
     return source.substr(pos, singleQuoteDirective.size()) == singleQuoteDirective ||
            source.substr(pos, doubleQuoteDirective.size()) == doubleQuoteDirective;
+}
+
+bool IsStaticSourceFile(std::string_view filePath, std::string_view source)
+{
+    return util::Helpers::EndsWith(filePath, util::ImportPathManager::ATS_SUFFIX) || HasUseStaticDirective(source);
 }
 
 bool ContainsIdentifierToken(std::string_view text, std::string_view token)

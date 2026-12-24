@@ -101,7 +101,7 @@ private:
 
 TEST_F(AddLocalVariableTests, TestAddLocalVariableInFunction)
 {
-    std::vector<std::string> fileNames = {"TestAddLocalVariableInFunction.ets"};
+    std::vector<std::string> fileNames = {"TestAddLocalVariableInFunction.ats"};
     std::vector<std::string> fileContents = {R"(
 function calculate() {
     result = 10 + 5;
@@ -134,7 +134,7 @@ function calculate() {
 
 TEST_F(AddLocalVariableTests, TestAddLocalVariableInEmptyClass)
 {
-    std::vector<std::string> fileNames = {"TestAddLocalVariableInEmptyClass.ets"};
+    std::vector<std::string> fileNames = {"TestAddLocalVariableInEmptyClass.ats"};
     std::vector<std::string> fileContents = {R"(
 class MyComponent {
    build() {
@@ -169,7 +169,7 @@ class MyComponent {
 
 TEST_F(AddLocalVariableTests, TestAddLocalVariableInClassWithMembers)
 {
-    std::vector<std::string> fileNames = {"TestAddLocalVariableInClassWithMembers.ets"};
+    std::vector<std::string> fileNames = {"TestAddLocalVariableInClassWithMembers.ats"};
     std::vector<std::string> fileContents = {R"(
 class MyComponent {
     name: String = "test";
@@ -210,7 +210,7 @@ class MyComponent {
 
 TEST_F(AddLocalVariableTests, TestAddMultipleLocalVariables)
 {
-    std::vector<std::string> fileNames = {"TestAddMultipleLocalVariables.ets"};
+    std::vector<std::string> fileNames = {"TestAddMultipleLocalVariables.ats"};
     std::vector<std::string> fileContents = {R"(
 function process() {
     count = 5;
@@ -244,7 +244,7 @@ function process() {
 
 TEST_F(AddLocalVariableTests, TestAddLocalForSpecialCharacters)
 {
-    std::vector<std::string> fileNames = {"TestAddLocalForSpecialCharacters.ets"};
+    std::vector<std::string> fileNames = {"TestAddLocalForSpecialCharacters.ats"};
     std::vector<std::string> fileContents = {R"(
 //中文测试
 class MyComponent {
@@ -288,7 +288,7 @@ class MyComponent {
 
 TEST_F(AddLocalVariableTests, TestAddClassFieldForNonThisPropertyAssignment)
 {
-    std::vector<std::string> fileNames = {"TestAddClassFieldForNonThisPropertyAssignment.ets"};
+    std::vector<std::string> fileNames = {"TestAddClassFieldForNonThisPropertyAssignment.ats"};
     std::vector<std::string> fileContents = {R"(
 class MyClass {
     myField: number = 0;
@@ -322,7 +322,7 @@ obj.xyzabc = 1;
 
 TEST_F(AddLocalVariableTests, TestNoClassFieldForNonThisPropertyWithoutAssignmentType)
 {
-    std::vector<std::string> fileNames = {"TestNoClassFieldForNonThisPropertyWithoutAssignmentType.ets"};
+    std::vector<std::string> fileNames = {"TestNoClassFieldForNonThisPropertyWithoutAssignmentType.ats"};
     std::vector<std::string> fileContents = {R"(
 class MyClass {
     myField: number = 0;

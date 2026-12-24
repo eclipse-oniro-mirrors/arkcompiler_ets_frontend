@@ -24,21 +24,21 @@ describe('importDynamicSdkTest', () => {
   const DIAGNOSTICS_001 = [
     {
       message: `Expected 3 arguments, got 0.`,
-      range: { start: { line: 56, character: 1 }, end: { line: 56, character: 6 } }
+      range: { start: { line: 55, character: 1 }, end: { line: 55, character: 6 } }
     },
     {
       message: `No matching call signature for info()`,
-      range: { start: { line: 56, character: 1 }, end: { line: 56, character: 6 } }
+      range: { start: { line: 55, character: 1 }, end: { line: 55, character: 6 } }
     }
   ];
   const DIAGNOSTICS_DYNAMIC_IMPORT = [
     {
       message: `Cannot find imported element 'hilogdynamic'`,
-      range: { start: { line: 17, character: 9 }, end: { line: 17, character: 21 } }
+      range: { start: { line: 16, character: 9 }, end: { line: 16, character: 21 } }
     },
     {
       message: `Cannot find imported element 'hilog123'`,
-      range: { start: { line: 18, character: 9 }, end: { line: 18, character: 17 } }
+      range: { start: { line: 17, character: 9 }, end: { line: 17, character: 17 } }
     }
   ];
   const NODE_INFOS_INTEROP_DEFINITION = [
@@ -352,7 +352,7 @@ describe('importDynamicSdkTest', () => {
       return lsp;
     };
     (process.env.SKIP_UI_PLUGINS ? test.skip : test)('importDynamicSdk_007', () => {
-      const res = getSdkLsp().getCompletionAtPosition(getRealPath(moduleName, 'importDynamicSdkDynamicAutoImport.ets'), 627);
+      const res = getSdkLsp().getCompletionAtPosition(getRealPath(moduleName, 'importDynamicSdkDynamicAutoImport.ats'), 613);
       const entries = (res?.entries ?? []).filter((entry) => entry.name === 'hilog');
       const importDeclarations = entries.map((entry) => String(entry.data?.importDeclaration ?? ''));
       // hilog is suggested once per import form: the dynamic and static canonical roots
@@ -363,7 +363,7 @@ describe('importDynamicSdkTest', () => {
       );
     });
     (process.env.SKIP_UI_PLUGINS ? test.skip : test)('importDynamicSdk_008', () => {
-      const fileName = getRealPath(moduleName, 'importDynamicSdkAdditionalMessage.ets');
+      const fileName = getRealPath(moduleName, 'importDynamicSdkAdditionalMessage.ats');
       const source = fs.readFileSync(path.resolve(fileName.valueOf()), 'utf-8');
       const offset = source.indexOf('hilog');
       const res = getSdkLsp().getCodeFixesAtPosition(fileName, offset, offset + 'hilog'.length, [1005]);
@@ -389,7 +389,7 @@ describe('importDynamicSdkTest', () => {
     });
 
     (process.env.SKIP_UI_PLUGINS ? test.skip : test)('importDynamicSdk_009', () => {
-      const fileName = getRealPath(moduleName, 'importDynamicSdkAdditionalMessage.ets');
+      const fileName = getRealPath(moduleName, 'importDynamicSdkAdditionalMessage.ats');
       const source = fs.readFileSync(path.resolve(fileName.valueOf()), 'utf8');
       const offset = source.indexOf('hilog');
       const res = getSdkLsp().getCodeFixesAtPosition(fileName, offset, offset + 'hilog'.length, [1005]);
@@ -407,7 +407,7 @@ describe('importDynamicSdkTest', () => {
       ]);
     });
     (process.env.SKIP_UI_PLUGINS ? test.skip : test)('importDynamicSdk_dynamic_sdk_decl_in_rename_locations', () => {
-      const fileName = getRealPath(moduleName, 'importDynamicSdkDefinitions.ets');
+      const fileName = getRealPath(moduleName, 'importDynamicSdkDefinitions.ats');
       const source = fs.readFileSync(path.resolve(fileName.valueOf()), 'utf8');
       const offset = source.indexOf('hilog.info') + 2;
       // The interop declaration of 'dynamic@ohos.hilog' is indexed under the importers'
@@ -454,35 +454,37 @@ describe('importDynamicSdkTest', () => {
       return files;
     };
     (process.env.SKIP_UI_PLUGINS ? test.skip : test)('importDynamicSdk_001', () => {
-      const res = getUiLspInstance().getSemanticDiagnostics(getRealPath(moduleName, 'importDynamicSdkDiagnostics.ets'));
+      const res = getUiLspInstance().getSemanticDiagnostics(getRealPath(moduleName, 'importDynamicSdkDiagnostics.ats'));
       expectEntriesContainUnorderedWithDiagnostics(DIAGNOSTICS_001, res);
     });
     (process.env.SKIP_UI_PLUGINS ? test.skip : test)('importDynamicSdk_002', () => {
-      const res = getUiLspInstance().getDefinitionAtPosition(getRealPath(moduleName, 'importDynamicSdkDefinitions.ets'), 856);
+      const res = getUiLspInstance().getDefinitionAtPosition(getRealPath(moduleName, 'importDynamicSdkDefinitions.ats'), 842);
       expect(res?.fileName.valueOf().endsWith('@ohos.batteryInfo.d.ets')).toBe(true);
       expect(res?.start).toBe(986);
       expect(res?.length).toBe(11);
     });
     (process.env.SKIP_UI_PLUGINS ? test.skip : test)('importDynamicSdk_003', () => {
-      const res = getUiLspInstance().getDefinitionAtPosition(getRealPath(moduleName, 'importDynamicSdkDefinitions.ets'), 876);
+      const res = getUiLspInstance().getDefinitionAtPosition(getRealPath(moduleName, 'importDynamicSdkDefinitions.ats'), 862);
       expect(res?.fileName.valueOf().endsWith('@ohos.batteryInfo.d.ets')).toBe(true);
       expect(res?.start).toBe(0);
       expect(res?.length).toBe(0);
     });
     (process.env.SKIP_UI_PLUGINS ? test.skip : test)('importDynamicSdk_004', () => {
-      const res = getUiLspInstance().getCompletionAtPosition(getRealPath(moduleName, 'importDynamicSdkCompletions.ets'), 1535);
+      const res = getUiLspInstance().getCompletionAtPosition(getRealPath(moduleName, 'importDynamicSdkCompletions.ats'), 1521);
       expectEntriesContainUnorderedWithCompletions(res, COMPLETIONS_002);
     });
     (process.env.SKIP_UI_PLUGINS ? test.skip : test)('importDynamicSdk_005', () => {
       const res = getUiLspInstance().getSemanticDiagnostics(
-        getRealPath(moduleName, 'importDynamicSdkDynamicImportDiagnostics.ets')
+        getRealPath(moduleName, 'importDynamicSdkDynamicImportDiagnostics.ats')
       );
       expectEntriesContainUnorderedWithDiagnostics(DIAGNOSTICS_DYNAMIC_IMPORT, res);
     });
     (process.env.SKIP_UI_PLUGINS ? test.skip : test)('importDynamicSdk_006', () => {
       const res = getUiLspInstance().getDefinitionAtPosition(
-        getRealPath(moduleName, 'importDynamicSdkInteropDefinition.ets'),
-        677
+        getRealPath(moduleName, 'importDynamicSdkInteropDefinition.ats'),
+        // The .ats fixture drops the 'use static'; line, so the query offset shifts
+        // 14 bytes down from the legacy .ets value: it anchors inside 'getOutputDir'.
+        663
       );
       expect(res?.fileName.valueOf().endsWith('@ohos.hilog.d.ets')).toBe(true);
       expect(res?.start).toBe(13905);

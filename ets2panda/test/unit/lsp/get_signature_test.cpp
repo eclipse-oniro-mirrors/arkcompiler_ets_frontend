@@ -28,7 +28,7 @@ class LspGetSignatureTests : public LSPAPITests {};
 TEST_F(LspGetSignatureTests, LspTests)
 {
     Initializer initializer = Initializer();
-    auto ctx = initializer.CreateContext("get_signature_test1.ets", ES2PANDA_STATE_CHECKED,
+    auto ctx = initializer.CreateContext("get_signature_test1.ats", ES2PANDA_STATE_CHECKED,
                                          R"(function add(a:number, b:Double): double {
   return a + b;
 }
@@ -61,7 +61,7 @@ add())");
 TEST_F(LspGetSignatureTests, LspTests2)
 {
     Initializer initializer = Initializer();
-    auto ctx = initializer.CreateContext("get_signature_test2.ets", ES2PANDA_STATE_CHECKED,
+    auto ctx = initializer.CreateContext("get_signature_test2.ats", ES2PANDA_STATE_CHECKED,
                                          R"(function add(a:number, b:number): number {
   return a + b;
 }
@@ -84,7 +84,7 @@ add(11,))");
 TEST_F(LspGetSignatureTests, LspTests3)
 {
     Initializer initializer = Initializer();
-    auto ctx = initializer.CreateContext("get_signature_test3.ets", ES2PANDA_STATE_CHECKED,
+    auto ctx = initializer.CreateContext("get_signature_test3.ats", ES2PANDA_STATE_CHECKED,
                                          R"(function add(a, b) {
   return a + b;
 }
@@ -112,7 +112,7 @@ add(11,))");
 TEST_F(LspGetSignatureTests, LspTests4)
 {
     Initializer initializer = Initializer();
-    auto ctx = initializer.CreateContext("get_signature_test4.ets", ES2PANDA_STATE_CHECKED,
+    auto ctx = initializer.CreateContext("get_signature_test4.ats", ES2PANDA_STATE_CHECKED,
                                          R"(declare function Foo(a: number, b:string):void;
 declare function Foo(a: number):void;
 Foo())");
@@ -138,7 +138,7 @@ Foo())");
 TEST_F(LspGetSignatureTests, LspTests5)
 {
     Initializer initializer = Initializer();
-    auto ctx = initializer.CreateContext("get_signature_test5.ets", ES2PANDA_STATE_CHECKED,
+    auto ctx = initializer.CreateContext("get_signature_test5.ats", ES2PANDA_STATE_CHECKED,
                                          R"(class A{
     Foo(a: number) {}
 }
@@ -164,7 +164,7 @@ a.Foo())");
 TEST_F(LspGetSignatureTests, LspTests6)
 {
     Initializer initializer = Initializer();
-    auto ctx = initializer.CreateContext("get_signature_test4.ets", ES2PANDA_STATE_CHECKED,
+    auto ctx = initializer.CreateContext("get_signature_test4.ats", ES2PANDA_STATE_CHECKED,
                                          R"(declare function Foo(a: number, b:string):void;
 declare function Foo(a: number):void;
 Foo(1,))");
@@ -190,7 +190,7 @@ Foo(1,))");
 TEST_F(LspGetSignatureTests, LspTests7)
 {
     Initializer initializer = Initializer();
-    auto ctx = initializer.CreateContext("get_signature_test4.ets", ES2PANDA_STATE_CHECKED,
+    auto ctx = initializer.CreateContext("get_signature_test4.ats", ES2PANDA_STATE_CHECKED,
                                          R"(class Person {
   name: string = '';
   age: name = 0;

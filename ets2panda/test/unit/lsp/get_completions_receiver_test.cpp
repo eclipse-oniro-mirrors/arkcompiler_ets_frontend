@@ -36,7 +36,7 @@ public:
             ADD_FAILURE() << "Marker not found: " << marker;
             return {};
         }
-        std::vector<std::string> files = {"receiver_query.ets"};
+        std::vector<std::string> files = {"receiver_query.ats"};
         auto filePaths = CreateTempFile(files, {queryText});
         LSPAPI const *lspApi = GetImpl();
         ark::es2panda::lsp::Initializer initializer;
@@ -81,8 +81,7 @@ using ark::es2panda::lsp::CompletionEntryKind;
 // interface: GetDefinitionOfThisExpression returns nullptr and no entry may leak.
 TEST_F(LSPCompletionsReceiverTests, ThisCompletionOutsideClassYieldsNoEntries)
 {
-    const std::string text = R"('use static'
-function standaloneFn(): void {
+    const std::string text = R"(function standaloneFn(): void {
     return this.
 }
 )";
@@ -95,8 +94,7 @@ function standaloneFn(): void {
 // GetEntriesForTSInterfaceDeclaration, including the property display form.
 TEST_F(LSPCompletionsReceiverTests, InterfaceTypedReceiverListsPropertyAndMethodMembers)
 {
-    const std::string text = R"('use static'
-interface WorkerInterface {
+    const std::string text = R"(interface WorkerInterface {
     workload: number;
     perform(action: string): boolean;
 }
@@ -114,8 +112,7 @@ worker.
 // receiver but offers no member: FilterFromInterfaceBody produces an empty set.
 TEST_F(LSPCompletionsReceiverTests, InterfaceReceiverWithNonMatchingTriggerIsEmpty)
 {
-    const std::string text = R"('use static'
-interface TinyInterface {
+    const std::string text = R"(interface TinyInterface {
     only: number;
 }
 let tiny: TinyInterface;
@@ -129,8 +126,7 @@ tiny.zzz
 // instead of crashing or duplicating members.
 TEST_F(LSPCompletionsReceiverTests, InterfaceExtendingUnknownBaseSkipsBaseMembers)
 {
-    const std::string text = R"('use static'
-interface DerivedUnknownInterface extends NoSuchBaseInterface {
+    const std::string text = R"(interface DerivedUnknownInterface extends NoSuchBaseInterface {
     own: number;
 }
 let derivedUnknown: DerivedUnknownInterface;
@@ -145,8 +141,7 @@ derivedUnknown.
 // grandchild: IsSameOrDerivedClass walks two base hops.
 TEST_F(LSPCompletionsReceiverTests, ProtectedMemberVisibleThroughTwoLevelInheritance)
 {
-    const std::string text = R"('use static'
-class GuardBase {
+    const std::string text = R"(class GuardBase {
     protected shield(): number {
         return 1;
     }
@@ -167,8 +162,7 @@ class GuardLeaf extends GuardMiddle {
 // member entries (the filtered member list is empty).
 TEST_F(LSPCompletionsReceiverTests, EnumReceiverWithNonMatchingTriggerIsEmpty)
 {
-    const std::string text = R"('use static'
-enum PaintColor {
+    const std::string text = R"(enum PaintColor {
     Red,
     Green,
 }
@@ -182,8 +176,7 @@ let picked = PaintColor.Zzz
 // with an empty signature (GetTypeSig falls through to the empty string).
 TEST_F(LSPCompletionsReceiverTests, UntypedClassPropertyCompletesWithoutSignature)
 {
-    const std::string text = R"('use static'
-class LooseHolder {
+    const std::string text = R"(class LooseHolder {
     looseValue = 1;
 }
 let holderInstance = new LooseHolder();
@@ -206,8 +199,7 @@ holderInstance.
 // detection and surfaces interface declarations whose name ends with "Interface".
 TEST_F(LSPCompletionsReceiverTests, TypeAnnotationPositionSuggestsInterfaceSuffixDeclarations)
 {
-    const std::string text = R"('use static'
-interface RenderInterface {
+    const std::string text = R"(interface RenderInterface {
     frame: number;
 }
 interface PlainStruct {
@@ -225,8 +217,7 @@ function render(target: Rend, mode: number): void {}
 // their completion entries render the full parameter list with types.
 TEST_F(LSPCompletionsReceiverTests, AbstractMethodSignatureUsesParameterTypes)
 {
-    const std::string text = R"('use static'
-abstract class AbstractPainter {
+    const std::string text = R"(abstract class AbstractPainter {
     abstract stroke(color: string): boolean;
 }
 let painterRef: AbstractPainter;
@@ -251,8 +242,7 @@ painterRef.
 // keeps the raw key as display name without inventing parentheses content.
 TEST_F(LSPCompletionsReceiverTests, LiteralKeyedInterfaceMethodKeepsRawKeyName)
 {
-    const std::string text = R"('use static'
-interface OddInterface {
+    const std::string text = R"(interface OddInterface {
     "odd-key"(v: number): void;
 }
 let odd: OddInterface;
@@ -273,8 +263,7 @@ odd.
 // context (ETSParameterExpression arm).
 TEST_F(LSPCompletionsReceiverTests, MethodParameterTypeAnnotationIsTypeContext)
 {
-    const std::string text = R"('use static'
-class ParamHolder {
+    const std::string text = R"(class ParamHolder {
     run(v: Num): void {}
 }
 )";
@@ -292,8 +281,7 @@ class ParamHolder {
 // (TSTypeAliasDeclaration arm).
 TEST_F(LSPCompletionsReceiverTests, TypeAliasRightHandSideIsTypeContext)
 {
-    const std::string text = R"('use static'
-type AliasTarget = Num;
+    const std::string text = R"(type AliasTarget = Num;
 )";
     auto entries = CompletionsAfterMarker(text, "= Num", ES2PANDA_STATE_CHECKED);
     bool sawNumber = false;
@@ -308,8 +296,7 @@ type AliasTarget = Num;
 // Completing inside a type parameter's default type is a type context.
 TEST_F(LSPCompletionsReceiverTests, TypeParameterDefaultTypeIsTypeContext)
 {
-    const std::string text = R"('use static'
-class GenericBox<T = Num> {
+    const std::string text = R"(class GenericBox<T = Num> {
     val: T;
 }
 )";
@@ -327,8 +314,7 @@ class GenericBox<T = Num> {
 // its pattern bindings must not leak empty-named entries.
 TEST_F(LSPCompletionsReceiverTests, GlobalDestructuringDeclarationCompletesSiblings)
 {
-    const std::string text = R"('use static'
-let [destrA, destrB] = [1, 2];
+    const std::string text = R"(let [destrA, destrB] = [1, 2];
 let pick = destr
 )";
     auto entries = CompletionsAfterMarker(text, "\nlet pick = destr", ES2PANDA_STATE_CHECKED);
@@ -344,8 +330,7 @@ let pick = destr
 // a paren-only display entry (CURRENT BEHAVIOR pinned).
 TEST_F(LSPCompletionsReceiverTests, LiteralKeyedClassMethodYieldsParenOnlyEntry)
 {
-    const std::string text = R"('use static'
-class OddHolder {
+    const std::string text = R"(class OddHolder {
     real(): void {}
     "lit-key"(): void {}
 }
@@ -364,8 +349,7 @@ oddHolder.
 // node, which offers no member completions.
 TEST_F(LSPCompletionsReceiverTests, AliasTypedReceiverYieldsNoEntries)
 {
-    const std::string text = R"('use static'
-type SpeedAlias = number;
+    const std::string text = R"(type SpeedAlias = number;
 let speed: SpeedAlias;
 speed.
 )";
@@ -381,8 +365,7 @@ speed.
 // referenced elsewhere in the current scope.
 TEST_F(LSPCompletionsReceiverTests, SuffixInterfaceSuggestionForInScopeDeclaration)
 {
-    const std::string text = R"('use static'
-interface BadgeInterface {
+    const std::string text = R"(interface BadgeInterface {
     icon: number;
 }
 let badgeRef: BadgeInterface;
@@ -396,9 +379,8 @@ function draw(target: Bad): void {}
 // enums, namespaces, classes and functions by their declaration kind.
 TEST_F(LSPCompletionsReceiverTests, SymbolIndexedApiSuggestionsCarryDeclarationKinds)
 {
-    std::vector<std::string> files = {"rc_index_defs.ets", "rc_index_query.ets"};
-    std::vector<std::string> texts = {R"('use static'
-export enum IdxColor {
+    std::vector<std::string> files = {"rc_index_defs.ats", "rc_index_query.ats"};
+    std::vector<std::string> texts = {R"(export enum IdxColor {
     Red,
 }
 export namespace IdxSpace {
@@ -407,8 +389,7 @@ export namespace IdxSpace {
 export class IdxMachine {}
 export function idxRun(a: number): void {}
 )",
-                                      R"('use static'
-import { IdxColor } from './rc_index_defs';
+                                      R"(import { IdxColor } from './rc_index_defs';
 export enum IdxLocal {
     Green,
 }

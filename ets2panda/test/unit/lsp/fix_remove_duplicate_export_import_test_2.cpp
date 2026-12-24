@@ -109,7 +109,7 @@ private:
 // specifier token, so the rest of the statement (including the "from ..." clause) stays intact.
 TEST_F(FixRemoveDuplicateExportImportTests2, RemovesDuplicateSpecifierInsideSingleImport)
 {
-    std::vector<std::string> fileNames = {"RemovesDuplicateSpecifierInsideSingleImport.ets", "same_import_module.ets"};
+    std::vector<std::string> fileNames = {"RemovesDuplicateSpecifierInsideSingleImport.ats", "same_import_module.ats"};
     std::vector<std::string> fileContents = {R"(import { A, A } from './same_import_module';
 let a = new A();
 a.value;)",
@@ -146,7 +146,7 @@ a.value;)",
 // repeated specifier token, so the rest of the multi-line import statement stays intact.
 TEST_F(FixRemoveDuplicateExportImportTests2, RemovesWholeLineOfMultiLineImportDuplicate)
 {
-    std::vector<std::string> fileNames = {"RemovesWholeLineOfMultiLineImportDuplicate.ets", "ml_import_module.ets"};
+    std::vector<std::string> fileNames = {"RemovesWholeLineOfMultiLineImportDuplicate.ats", "ml_import_module.ats"};
     std::vector<std::string> fileContents = {R"(import {
     A,
     A
@@ -186,7 +186,7 @@ a.value;)",
 // leave a residual "from ..." clause or an empty line behind.
 TEST_F(FixRemoveDuplicateExportImportTests2, RemovesWholeDuplicateImportLine)
 {
-    std::vector<std::string> fileNames = {"RemovesWholeDuplicateImportLine.ets", "whole_import_module.ets"};
+    std::vector<std::string> fileNames = {"RemovesWholeDuplicateImportLine.ats", "whole_import_module.ats"};
     std::vector<std::string> fileContents = {R"(import { A } from './whole_import_module';
 import { A } from './whole_import_module';
 let a = new A();
@@ -226,7 +226,7 @@ a.value;)",
 // A duplicate import statement without a semicolon is removed up to the end of its line, newline included.
 TEST_F(FixRemoveDuplicateExportImportTests2, RemovesDuplicateImportWithoutSemicolonToLineEnd)
 {
-    std::vector<std::string> fileNames = {"RemovesDuplicateImportWithoutSemicolonToLineEnd.ets", "no_semi_import.ets"};
+    std::vector<std::string> fileNames = {"RemovesDuplicateImportWithoutSemicolonToLineEnd.ats", "no_semi_import.ats"};
     std::vector<std::string> fileContents = {R"(import { A } from './no_semi_import'
 import { A } from './no_semi_import'
 let a = new A();
@@ -267,7 +267,7 @@ a.value;)",
 // export statement without touching the preceding export on the same line.
 TEST_F(FixRemoveDuplicateExportImportTests2, RemovesSameLineConsecutiveExportSpan)
 {
-    std::vector<std::string> fileNames = {"RemovesSameLineConsecutiveExportSpan.ets"};
+    std::vector<std::string> fileNames = {"RemovesSameLineConsecutiveExportSpan.ats"};
     std::vector<std::string> fileContents = {R"(let a = 1;
 let b = 2;
 export { a };export { a };
@@ -309,7 +309,7 @@ export { b };
 // the end of the statement line (the closing quote of the module path), not beyond the line.
 TEST_F(FixRemoveDuplicateExportImportTests2, RemovesReExportWithoutSemicolonDiagnosticSpan)
 {
-    std::vector<std::string> fileNames = {"RemovesReExportWithoutSemicolonDiagnosticSpan.ets", "no_semi_reexport.ets"};
+    std::vector<std::string> fileNames = {"RemovesReExportWithoutSemicolonDiagnosticSpan.ats", "no_semi_reexport.ats"};
     std::vector<std::string> fileContents = {R"(export { Foo } from './no_semi_reexport';
 export { Foo } from './no_semi_reexport'
 )",
@@ -350,7 +350,7 @@ export { Foo } from './no_semi_reexport'
 // are reported in ascending offset order so they can be applied sequentially.
 TEST_F(FixRemoveDuplicateExportImportTests2, FixAllRemovesDuplicateImportsInAscendingOrder)
 {
-    std::vector<std::string> fileNames = {"FixAllRemovesDuplicateImportsInAscendingOrder.ets", "fix_all_import.ets"};
+    std::vector<std::string> fileNames = {"FixAllRemovesDuplicateImportsInAscendingOrder.ats", "fix_all_import.ats"};
     std::vector<std::string> fileContents = {R"(import { A } from './fix_all_import';
 import { B } from './fix_all_import';
 import { A } from './fix_all_import';
@@ -394,7 +394,7 @@ export class B { value: number = 2; })"};
 // the whole duplicate import line.
 TEST_F(FixRemoveDuplicateExportImportTests2, FixAllRemovesMixedDuplicatesInAscendingOrder)
 {
-    std::vector<std::string> fileNames = {"FixAllRemovesMixedDuplicatesInAscendingOrder.ets", "fix_all_mixed.ets"};
+    std::vector<std::string> fileNames = {"FixAllRemovesMixedDuplicatesInAscendingOrder.ats", "fix_all_mixed.ats"};
     std::vector<std::string> fileContents = {R"(import { B } from './fix_all_mixed';
 import { B } from './fix_all_mixed';
 let a = 1;

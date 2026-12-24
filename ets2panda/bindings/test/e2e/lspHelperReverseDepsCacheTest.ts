@@ -173,7 +173,7 @@ describe('Lsp reverse dependency cache', () => {
 
   test('query miss creates one reusable file cache', () => {
     const lsp = createLspForTest(new Map());
-    const fileName = path.resolve('test/testcases/getQuickInfoAtPosition/getQuickInfoAtPosition1.ets');
+    const fileName = path.resolve('test/testcases/getQuickInfoAtPosition/getQuickInfoAtPosition1.ats');
     const fileContext = {};
     const fileCache = {
       fileContent: 'source',

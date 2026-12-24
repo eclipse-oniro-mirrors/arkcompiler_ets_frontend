@@ -85,7 +85,7 @@ export const A = 1;
 import { A } from "./ehb_circular_a";
 export const B = 2;
 )";
-    auto filePaths = CreateTempFile({"ehb_circular_a.ets", "ehb_circular_b.ets"}, {sourceA, sourceB});
+    auto filePaths = CreateTempFile({"ehb_circular_a.ats", "ehb_circular_b.ats"}, {sourceA, sourceB});
     ASSERT_EQ(filePaths.size(), 2U);
     LSPAPI const *lspApi = GetImpl();
     Initializer init;
@@ -120,7 +120,7 @@ function test(): void {
     }
 }
 )";
-    auto filePaths = CreateTempFile({"ehb_finally.ets"}, {source});
+    auto filePaths = CreateTempFile({"ehb_finally.ats"}, {source});
     ASSERT_EQ(filePaths.size(), 1U);
     LSPAPI const *lspApi = GetImpl();
     Initializer init;
@@ -172,7 +172,7 @@ class C {
     }
 }
 )";
-    auto filePaths = CreateTempFile({"ehb_rename_this.ets"}, {source});
+    auto filePaths = CreateTempFile({"ehb_rename_this.ats"}, {source});
     ASSERT_EQ(filePaths.size(), 1U);
     LSPAPI const *lspApi = GetImpl();
     Initializer init;
@@ -204,7 +204,7 @@ class Derived extends Base {
     }
 }
 )";
-    auto filePaths = CreateTempFile({"ehb_rename_super.ets"}, {source});
+    auto filePaths = CreateTempFile({"ehb_rename_super.ats"}, {source});
     ASSERT_EQ(filePaths.size(), 1U);
     LSPAPI const *lspApi = GetImpl();
     Initializer init;
@@ -227,7 +227,7 @@ TEST_F(LspErrorHandlingBranchTests, Rename_ModuleName_FailsGracefully)
     std::string source = R"(
 import { foo } from "./my_module";
 )";
-    auto filePaths = CreateTempFile({"ehb_rename_mod.ets"}, {source});
+    auto filePaths = CreateTempFile({"ehb_rename_mod.ats"}, {source});
     ASSERT_EQ(filePaths.size(), 1U);
     LSPAPI const *lspApi = GetImpl();
     Initializer init;
@@ -256,7 +256,7 @@ function test(): void {
     let x = 1;
 }
 )";
-    auto filePaths = CreateTempFile({"ehb_format_idem.ets"}, {source});
+    auto filePaths = CreateTempFile({"ehb_format_idem.ats"}, {source});
     ASSERT_EQ(filePaths.size(), 1U);
     LSPAPI const *lspApi = GetImpl();
     Initializer init;
@@ -284,7 +284,7 @@ function test(): void {
     let x = [1, 2, 3;
 }
 )";
-    auto filePaths = CreateTempFile({"ehb_brace.ets"}, {source});
+    auto filePaths = CreateTempFile({"ehb_brace.ats"}, {source});
     ASSERT_EQ(filePaths.size(), 1U);
     LSPAPI const *lspApi = GetImpl();
     Initializer init;
@@ -314,7 +314,7 @@ function test(): void {
     foo(true);
 }
 )";
-    auto filePaths = CreateTempFile({"ehb_sighelp.ets"}, {source});
+    auto filePaths = CreateTempFile({"ehb_sighelp.ats"}, {source});
     ASSERT_EQ(filePaths.size(), 1U);
     LSPAPI const *lspApi = GetImpl();
     Initializer init;
@@ -342,7 +342,7 @@ TEST_F(LspErrorHandlingBranchTests, InlayHints_EmptyFunction_ReturnsEmptyHints)
     std::string source = R"(
 function empty(): void {}
 )";
-    auto filePaths = CreateTempFile({"ehb_inlay.ets"}, {source});
+    auto filePaths = CreateTempFile({"ehb_inlay.ats"}, {source});
     ASSERT_EQ(filePaths.size(), 1U);
     LSPAPI const *lspApi = GetImpl();
     Initializer init;

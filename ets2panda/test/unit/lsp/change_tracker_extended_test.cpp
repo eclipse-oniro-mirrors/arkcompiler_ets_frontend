@@ -73,7 +73,7 @@ function test() {
 }
 )";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("insertNodeAfter.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("insertNodeAfter.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = context->parserProgram->Ast();
@@ -125,7 +125,7 @@ class MyClass {
 )";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx =
-        initializer.CreateContext("insertNodeAtConstructorEnd.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("insertNodeAtConstructorEnd.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = context->parserProgram->Ast();
@@ -218,7 +218,7 @@ let obj = {
 )";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx =
-        initializer.CreateContext("insertNodeAfterComma.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("insertNodeAfterComma.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = context->parserProgram->Ast();
@@ -265,7 +265,7 @@ function foo() {}
 )";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx =
-        initializer.CreateContext("insertNodeAtTopOfFile.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("insertNodeAtTopOfFile.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = context->parserProgram->Ast();
@@ -311,7 +311,7 @@ TEST_F(LspChangeTrackerExtendedTests, InsertModifierAt)
 function foo() {}
 )";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("insertModifierAt.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("insertModifierAt.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = context->parserProgram->Ast();
@@ -360,7 +360,7 @@ function foo() {}
 )";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx =
-        initializer.CreateContext("insertModifierBefore.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("insertModifierBefore.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = context->parserProgram->Ast();
@@ -405,7 +405,7 @@ function test() {
 )";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx =
-        initializer.CreateContext("replaceNodeRangeWithNodes.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("replaceNodeRangeWithNodes.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = context->parserProgram->Ast();
@@ -452,7 +452,7 @@ function test() {
 )";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx =
-        initializer.CreateContext("replaceNodeWithNodes.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("replaceNodeWithNodes.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = context->parserProgram->Ast();
@@ -492,7 +492,7 @@ TEST_F(LspChangeTrackerExtendedTests, ReplaceRangeWithText)
     const std::string source = "function test() { let a = 1; }";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx =
-        initializer.CreateContext("replaceRangeWithText.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("replaceRangeWithText.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *sourceFile = context->sourceFile;
@@ -545,7 +545,7 @@ function test() {
 )";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx =
-        initializer.CreateContext("deleteNodeRangeExcludingEnd.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("deleteNodeRangeExcludingEnd.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = context->parserProgram->Ast();

@@ -52,7 +52,7 @@ TEST_F(LspGetAdjustedLocationEts, SingleModifierPropertyPinsToSelfSpan)
 {
     const char *source = "\nclass A {\n    private x: number = 1;\n    protected p: number = 2;\n}\n";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("pj001_single.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("pj001_single.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     std::string src(source);
     AstNode *ast = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx)->parserProgram->Ast();
@@ -105,7 +105,7 @@ TEST_F(LspGetAdjustedLocationEts, CombinedModifierWordsFallToDefaultArm)
         "\nclass Base {\n    public static m(): void {}\n}\n"
         "class Derived extends Base {\n    override m(): void {}\n}\n";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("pj001_combined.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("pj001_combined.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     AstNode *ast = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx)->parserProgram->Ast();
     ASSERT_NE(ast, nullptr);
@@ -146,7 +146,7 @@ TEST_F(LspGetAdjustedLocationEts, AbstractFlagCarriedByClassDefinition)
 {
     const char *source = "\nabstract class Shape {\n    abstract area(): number;\n}\n";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("pj001_abstract.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("pj001_abstract.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     AstNode *ast = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx)->parserProgram->Ast();
     ASSERT_NE(ast, nullptr);
@@ -168,7 +168,7 @@ TEST_F(LspGetAdjustedLocationEts, FinalClassFlagNotRecognizedAsModifier)
 {
     const char *source = "\nfinal class Sealed {}\n";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("pj001_final.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("pj001_final.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     AstNode *ast = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx)->parserProgram->Ast();
     ASSERT_NE(ast, nullptr);
@@ -192,7 +192,7 @@ TEST_F(LspGetAdjustedLocationEts, ImplementsClausePredicateAndFlowPins)
 {
     const char *source = "\ninterface I {}\nclass B implements I {}\n";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("pj002_impl.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("pj002_impl.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     std::string src(source);
     AstNode *ast = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx)->parserProgram->Ast();
@@ -232,7 +232,7 @@ TEST_F(LspGetAdjustedLocationEts, InterfaceHeritageResolvesTypeReference)
 {
     const char *source = "\ninterface I {}\ninterface J extends I {}\n";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("pj002_ext.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("pj002_ext.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     std::string src(source);
     AstNode *ast = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx)->parserProgram->Ast();
@@ -268,7 +268,7 @@ TEST_F(LspGetAdjustedLocationEts, NestedNamespaceUsesEtsModuleKind)
 {
     const char *source = "\nnamespace Outer.Inner {\n    const q = 1;\n}\n";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("pj001_ns.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("pj001_ns.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     std::string src(source);
     AstNode *ast = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx)->parserProgram->Ast();
@@ -309,7 +309,7 @@ TEST_F(LspGetAdjustedLocationEts, NestedTypeofMirroredPairResolvesParentExpressi
 {
     const char *source = "\nlet t = typeof typeof 1;\n";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("pj003_typeof.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("pj003_typeof.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     AstNode *ast = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx)->parserProgram->Ast();
     ASSERT_NE(ast, nullptr);
@@ -343,7 +343,7 @@ TEST_F(LspGetAdjustedLocationEts, NestedAwaitMirroredPairResolvesOuterExpression
 {
     const char *source = "\nasync function f(p: Promise<number>): Promise<number> {\n    return await await p;\n}\n";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("pj003_await.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("pj003_await.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     AstNode *ast = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx)->parserProgram->Ast();
     ASSERT_NE(ast, nullptr);
@@ -375,7 +375,7 @@ TEST_F(LspGetAdjustedLocationEts, NewExpressionUsesEtsClassInstanceKindAndPinsTo
 {
     const char *source = "\nclass C {}\nlet v = new C();\n";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("pj003_new.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("pj003_new.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     std::string src(source);
     AstNode *ast = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx)->parserProgram->Ast();
@@ -398,7 +398,7 @@ TEST_F(LspGetAdjustedLocationEts, BracelessForOfPairResolvesOuterFirstExpression
 {
     const char *source = "\nlet a: number[] = [1];\nfor (let x of a) for (let y of a) {};\n";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("pj003_forof.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("pj003_forof.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     AstNode *ast = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx)->parserProgram->Ast();
     ASSERT_NE(ast, nullptr);
@@ -421,7 +421,7 @@ TEST_F(LspGetAdjustedLocationEts, AsExpressionPinsToSelfThroughFallback)
 {
     const char *source = "\nclass C {}\nlet c = new C() as C;\n";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("pj004_as.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("pj004_as.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     AstNode *ast = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx)->parserProgram->Ast();
     ASSERT_NE(ast, nullptr);
@@ -442,7 +442,7 @@ TEST_F(LspGetAdjustedLocationEts, EtsImportAndReExportHelpersReturnNullopt)
 {
     const char *importSource = "import { Named } from './mod';\nlet u = Named;\n";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("pj004_import.ets", ES2PANDA_STATE_PARSED, importSource);
+    es2panda_Context *ctx = initializer.CreateContext("pj004_import.ats", ES2PANDA_STATE_PARSED, importSource);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     AstNode *ast = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx)->parserProgram->Ast();
     ASSERT_NE(ast, nullptr);
@@ -461,7 +461,7 @@ TEST_F(LspGetAdjustedLocationEts, EtsImportAndReExportHelpersReturnNullopt)
     initializer.DestroyContext(ctx);
 
     const char *reExportSource = "export * from './stars';\n";
-    es2panda_Context *ctxRe = initializer.CreateContext("pj004_exportall.ets", ES2PANDA_STATE_PARSED, reExportSource);
+    es2panda_Context *ctxRe = initializer.CreateContext("pj004_exportall.ats", ES2PANDA_STATE_PARSED, reExportSource);
     ASSERT_EQ(ContextState(ctxRe), ES2PANDA_STATE_PARSED);
     AstNode *astRe = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctxRe)->parserProgram->Ast();
     ASSERT_NE(astRe, nullptr);
@@ -481,7 +481,7 @@ TEST_F(LspGetAdjustedLocationEts, TouchingIdentifierNameArmsExact)
 {
     const char *source = "\nclass C {\n    prop = 1;\n}\nfunction main() {\n    let c = new C();\n    c.prop;\n}\n";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("pj003_touch.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("pj003_touch.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     std::string src(source);
     const size_t propPos = src.find("prop");

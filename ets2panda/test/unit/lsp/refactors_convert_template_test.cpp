@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -38,7 +38,7 @@ public:
 
 TEST_F(LspTemplateRefTests, ConvertTemplateRefactor1)
 {
-    std::vector<std::string> files = {"ConvertTemplateRefactor1.ets"};
+    std::vector<std::string> files = {"ConvertTemplateRefactor1.ats"};
     std::vector<std::string> texts = {R"(let a = /*1*/"\\0\\b\\f\\t\\r\\n" +text + "\\n"/*2*/;)"};
     auto filePaths = CreateTempFile(files, texts);
     size_t const expectedFileCount = 1;
@@ -69,7 +69,7 @@ TEST_F(LspTemplateRefTests, ConvertTemplateRefactor1)
 
 TEST_F(LspTemplateRefTests, ConvertTemplateRefactor2)
 {
-    std::vector<std::string> files = {"ConvertTemplateRefactor2.ets"};
+    std::vector<std::string> files = {"ConvertTemplateRefactor2.ats"};
     std::vector<std::string> texts = {R"(let b = /*3*/"" + text + ""/*4*/;)"};
     auto filePaths = CreateTempFile(files, texts);
     size_t const expectedFileCount = 1;
@@ -100,7 +100,7 @@ TEST_F(LspTemplateRefTests, ConvertTemplateRefactor2)
 
 TEST_F(LspTemplateRefTests, ConvertTemplateRefactor3)
 {
-    std::vector<std::string> files = {"ConvertTemplateRefactor3.ets"};
+    std::vector<std::string> files = {"ConvertTemplateRefactor3.ats"};
     std::vector<std::string> texts = {R"(let c = /*5*/'\$' + text + "\\\\/*6*/";)"};
     auto filePaths = CreateTempFile(files, texts);
     size_t const expectedFileCount = 1;
@@ -131,7 +131,7 @@ TEST_F(LspTemplateRefTests, ConvertTemplateRefactor3)
 
 TEST_F(LspTemplateRefTests, ConvertTemplateRefactor4)
 {
-    std::vector<std::string> files = {"ConvertTemplateRefactor4.ets"};
+    std::vector<std::string> files = {"ConvertTemplateRefactor4.ats"};
     std::vector<std::string> texts = {R"(let d = /*7*/\'\$\' + text + \'\\\\\'/*8*/;)"};
     auto filePaths = CreateTempFile(files, texts);
     size_t const expectedFileCount = 1;
@@ -161,7 +161,7 @@ TEST_F(LspTemplateRefTests, ConvertTemplateRefactor4)
 
 TEST_F(LspTemplateRefTests, ConvertTemplateRefactor5)
 {
-    std::vector<std::string> files = {"ConvertTemplateRefactor5.ets"};
+    std::vector<std::string> files = {"ConvertTemplateRefactor5.ats"};
     std::vector<std::string> texts = {R"(let e = /*9*/'\$\{' + text + "\}"/*10*/;)"};
     auto filePaths = CreateTempFile(files, texts);
     size_t const expectedFileCount = 1;
@@ -193,7 +193,7 @@ TEST_F(LspTemplateRefTests, ConvertTemplateRefactor5)
 
 TEST_F(LspTemplateRefTests, ConvertTemplateRefactor6)
 {
-    std::vector<std::string> files = {"ConvertTemplateRefactor6.ets"};
+    std::vector<std::string> files = {"ConvertTemplateRefactor6.ats"};
     std::vector<std::string> texts = {R"(let f = /*11*/ \'\\\$\{\' + text + \'\}\'/*12*/;)"};
     auto filePaths = CreateTempFile(files, texts);
     size_t const expectedFileCount = 1;
@@ -222,7 +222,7 @@ TEST_F(LspTemplateRefTests, ConvertTemplateRefactor6)
 
 TEST_F(LspTemplateRefTests, ConvertTemplateRefactor7)
 {
-    std::vector<std::string> files = {"ConvertTemplateRefactor7.ets"};
+    std::vector<std::string> files = {"ConvertTemplateRefactor7.ats"};
     std::vector<std::string> texts = {R"(let g = /*13*/'\\\\$ + text + "\\\\"/*14*/;)"};
     auto filePaths = CreateTempFile(files, texts);
     size_t const expectedFileCount = 1;
@@ -251,7 +251,7 @@ TEST_F(LspTemplateRefTests, ConvertTemplateRefactor7)
 
 TEST_F(LspTemplateRefTests, ConvertTemplateRefactor8)
 {
-    std::vector<std::string> files = {"ConvertTemplateRefactor8.ets"};
+    std::vector<std::string> files = {"ConvertTemplateRefactor8.ats"};
     std::vector<std::string> texts = {R"(let h = /*15*/"\\u0041\\u0061" + text + "\\0\\u0000"/*16*/;)"};
     auto filePaths = CreateTempFile(files, texts);
     size_t const expectedFileCount = 1;
@@ -282,7 +282,7 @@ TEST_F(LspTemplateRefTests, ConvertTemplateRefactor8)
 
 TEST_F(LspTemplateRefTests, ConvertTemplateRefactor9)
 {
-    std::vector<std::string> files = {"ConvertTemplateRefactor9.ets"};
+    std::vector<std::string> files = {"ConvertTemplateRefactor9.ats"};
     std::vector<std::string> texts = {R"(let i = /*17*/'\$\`' + text + "\`\\\\"/*18*/;)"};
     auto filePaths = CreateTempFile(files, texts);
     size_t const expectedFileCount = 1;

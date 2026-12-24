@@ -32,7 +32,7 @@ class OrganizeImportsTests2 : public LSPAPITests {};
 // is left without any specifier produces no text changes, i.e. nothing is spuriously deleted.
 TEST_F(OrganizeImportsTests2, EmptyImportBlockProducesNoChanges)
 {
-    std::vector<std::string> files = {"oi2_empty_block.ets"};
+    std::vector<std::string> files = {"oi2_empty_block.ats"};
     std::vector<std::string> texts = {R"(let value: number = 1;
 value;)"};
     auto filePaths = CreateTempFile(files, texts);
@@ -48,7 +48,7 @@ value;)"};
 
 TEST_F(OrganizeImportsTests2, RemovesUnusedImportAndKeepsComment)
 {
-    std::vector<std::string> files = {"oi2_unused_comment.ets", "oi2_used_mod.ets", "oi2_unused_mod.ets"};
+    std::vector<std::string> files = {"oi2_unused_comment.ats", "oi2_used_mod.ats", "oi2_unused_mod.ats"};
     std::vector<std::string> texts = {R"(import { Used } from './oi2_used_mod';
 // keep this comment
 import { Unused } from './oi2_unused_mod';
@@ -78,7 +78,7 @@ Used;)",
 
 TEST_F(OrganizeImportsTests2, MultiLineImportSortedOutput)
 {
-    std::vector<std::string> files = {"oi2_mls.ets", "oi2_ml_mod.ets"};
+    std::vector<std::string> files = {"oi2_mls.ats", "oi2_ml_mod.ats"};
     std::vector<std::string> texts = {R"(import {
     Beta,
     Alpha
@@ -107,7 +107,7 @@ export class Beta { b: number = 2; })"};
 
 TEST_F(OrganizeImportsTests2, RemovesUnusedSpecifiersFromNamedImport)
 {
-    std::vector<std::string> files = {"oi2_usk.ets", "oi2_usk_mod.ets"};
+    std::vector<std::string> files = {"oi2_usk.ats", "oi2_usk_mod.ats"};
     std::vector<std::string> texts = {R"(import { Used, Unused } from './oi2_usk_mod';
 Used;)",
                                       R"(export class Used { a: number = 1; }
@@ -132,7 +132,7 @@ export class Unused { b: number = 2; })"};
 
 TEST_F(OrganizeImportsTests2, MultiLineImportNormalizedToSingleLine)
 {
-    std::vector<std::string> files = {"probe_ml.ets", "probe_ml_mod.ets"};
+    std::vector<std::string> files = {"probe_ml.ats", "probe_ml_mod.ats"};
     std::vector<std::string> texts = {R"(import {
     Alpha,
     Beta
@@ -159,7 +159,7 @@ export class Beta { b: number = 2; })"};
 
 TEST_F(OrganizeImportsTests2, DefaultPlusNamedImportCombined)
 {
-    std::vector<std::string> files = {"probe_dn.ets", "probe_dn_mod.ets"};
+    std::vector<std::string> files = {"probe_dn.ats", "probe_dn_mod.ats"};
     std::vector<std::string> texts = {R"(import Def, { Named } from './probe_dn_mod';
 Def;
 Named;)",
@@ -184,7 +184,7 @@ export class Named { n: number = 2; })"};
 
 TEST_F(OrganizeImportsTests2, AliasImportPreserved)
 {
-    std::vector<std::string> files = {"probe_alias.ets", "probe_alias_mod.ets"};
+    std::vector<std::string> files = {"probe_alias.ats", "probe_alias_mod.ats"};
     std::vector<std::string> texts = {R"(import { Alpha as A1, Beta } from './probe_alias_mod';
 A1;
 Beta;)",
@@ -209,7 +209,7 @@ export class Beta { b: number = 2; })"};
 
 TEST_F(OrganizeImportsTests2, ExportFromNotRemoved)
 {
-    std::vector<std::string> files = {"probe_ef.ets", "probe_ef_mod.ets"};
+    std::vector<std::string> files = {"probe_ef.ats", "probe_ef_mod.ats"};
     std::vector<std::string> texts = {R"(import { Foo } from './probe_ef_mod';
 export { Bar } from './probe_ef_mod';
 )",
@@ -237,7 +237,7 @@ export class Bar { b: number = 2; })"};
 
 TEST_F(OrganizeImportsTests2, DISABLED_SameSourceImportsAreMerged)
 {
-    std::vector<std::string> files = {"probe_ss.ets", "probe_ss_mod.ets"};
+    std::vector<std::string> files = {"probe_ss.ats", "probe_ss_mod.ats"};
     std::vector<std::string> texts = {R"(import { Alpha } from './probe_ss_mod';
 import { Beta } from './probe_ss_mod';
 Alpha;

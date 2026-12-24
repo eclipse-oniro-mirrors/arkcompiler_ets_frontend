@@ -136,7 +136,7 @@ private:
 // Test: duplicate import with different sources should suggest removal
 TEST_F(FixRemoveDuplicateExportImportTests, TestFixRemoveDuplicateExport01)
 {
-    std::vector<std::string> fileNames = {"TestFixRemoveDuplicateExport02.ets"};
+    std::vector<std::string> fileNames = {"TestFixRemoveDuplicateExport02.ats"};
     std::vector<std::string> fileContents = {R"(
 import { A } from './module1';
 import { B } from './module1';
@@ -178,7 +178,7 @@ import { A } from './module2';
 // Test: duplicate import should suggest removal
 TEST_F(FixRemoveDuplicateExportImportTests, TestFixRemoveDuplicateImport01)
 {
-    std::vector<std::string> fileNames = {"TestFixRemoveDuplicateImport01.ets"};
+    std::vector<std::string> fileNames = {"TestFixRemoveDuplicateImport01.ats"};
     std::vector<std::string> fileContents = {R"(
 import { A } from './module1';
 import { A } from './module1';
@@ -216,7 +216,7 @@ import { A } from './module1';
 
 TEST_F(FixRemoveDuplicateExportImportTests, TestDuplicateImportErrorCodeAndCodeFixResult)
 {
-    std::vector<std::string> fileNames = {"TestDuplicateImportErrorCodeAndCodeFixResult.ets"};
+    std::vector<std::string> fileNames = {"TestDuplicateImportErrorCodeAndCodeFixResult.ats"};
     std::vector<std::string> fileContents = {R"(
 import { A, A } from './module1';
 )"};
@@ -250,7 +250,7 @@ import { A, A } from './module1';
 // Test: duplicate export with same name should suggest removal
 TEST_F(FixRemoveDuplicateExportImportTests, TestFixRemoveDuplicateExportName)
 {
-    std::vector<std::string> fileNames = {"TestFixRemoveDuplicateExportName.ets"};
+    std::vector<std::string> fileNames = {"TestFixRemoveDuplicateExportName.ats"};
     std::vector<std::string> fileContents = {R"(
 let a = 1;
 export { a };
@@ -282,7 +282,7 @@ export { a };
 // Test: duplicate export aliases should suggest removal
 TEST_F(FixRemoveDuplicateExportImportTests, TestFixRemoveDuplicateExportAliases)
 {
-    std::vector<std::string> fileNames = {"TestFixRemoveDuplicateExportAliases.ets"};
+    std::vector<std::string> fileNames = {"TestFixRemoveDuplicateExportAliases.ats"};
     std::vector<std::string> fileContents = {R"(
 let x = 1;
 let y = 2;
@@ -314,7 +314,7 @@ export { y as a };
 
 TEST_F(FixRemoveDuplicateExportImportTests, TestDuplicateExportFromRemovesWholeStatement)
 {
-    std::vector<std::string> fileNames = {"TestDuplicateExportFromRemovesWholeStatement.ets"};
+    std::vector<std::string> fileNames = {"TestDuplicateExportFromRemovesWholeStatement.ats"};
     std::vector<std::string> fileContents = {R"(
 export { Foo } from './filename';
 export { Foo } from './filename';
@@ -351,7 +351,7 @@ export { Foo } from './filename';
 
 TEST_F(FixRemoveDuplicateExportImportTests, TestDuplicateMultilineExportRemovesWholeStatement)
 {
-    std::vector<std::string> fileNames = {"TestDuplicateMultilineExportRemovesWholeStatement.ets"};
+    std::vector<std::string> fileNames = {"TestDuplicateMultilineExportRemovesWholeStatement.ats"};
     std::vector<std::string> fileContents = {R"(
 let a = 1;
 export { a };
@@ -394,7 +394,7 @@ export {
 
 TEST_F(FixRemoveDuplicateExportImportTests, TestDuplicateMultilineExportWithoutSemicolonRemovesWholeStatement)
 {
-    std::vector<std::string> fileNames = {"TestDuplicateMultilineExportWithoutSemicolonRemovesWholeStatement.ets"};
+    std::vector<std::string> fileNames = {"TestDuplicateMultilineExportWithoutSemicolonRemovesWholeStatement.ats"};
     std::vector<std::string> fileContents = {R"(
 let a = 1;
 export { a };
@@ -437,7 +437,7 @@ export {
 
 TEST_F(FixRemoveDuplicateExportImportTests, TestDuplicateMultilineExportFromRemovesWholeStatement)
 {
-    std::vector<std::string> fileNames = {"TestDuplicateMultilineExportFromRemovesWholeStatement.ets"};
+    std::vector<std::string> fileNames = {"TestDuplicateMultilineExportFromRemovesWholeStatement.ats"};
     std::vector<std::string> fileContents = {R"(
 export {
     Foo
@@ -481,7 +481,7 @@ export {
 
 TEST_F(FixRemoveDuplicateExportImportTests, TestDuplicateExportWithTrailingLineCommentRemovesOnlyStatement)
 {
-    std::vector<std::string> fileNames = {"TestDuplicateExportWithTrailingLineCommentRemovesOnlyStatement.ets"};
+    std::vector<std::string> fileNames = {"TestDuplicateExportWithTrailingLineCommentRemovesOnlyStatement.ats"};
     std::vector<std::string> fileContents = {R"(
 let a = 1;
 export { a };
@@ -519,7 +519,7 @@ export { a } // keep comment with ; and }
 
 TEST_F(FixRemoveDuplicateExportImportTests, TestDuplicateExportWithTrailingBlockCommentRemovesOnlyStatement)
 {
-    std::vector<std::string> fileNames = {"TestDuplicateExportWithTrailingBlockCommentRemovesOnlyStatement.ets"};
+    std::vector<std::string> fileNames = {"TestDuplicateExportWithTrailingBlockCommentRemovesOnlyStatement.ats"};
     std::vector<std::string> fileContents = {R"(
 let a = 1;
 export { a };
@@ -558,7 +558,7 @@ export { a } /* keep comment with ; and } */
 // Test: duplicate export on same line separated by semicolons
 TEST_F(FixRemoveDuplicateExportImportTests, TestFixRemoveDuplicateExportSameLineSemicolon)
 {
-    std::vector<std::string> fileNames = {"TestFixRemoveDuplicateExportSameLineSemicolon.ets"};
+    std::vector<std::string> fileNames = {"TestFixRemoveDuplicateExportSameLineSemicolon.ats"};
     std::vector<std::string> fileContents = {R"(
 let a = 1;
 export { a };export { a };
@@ -589,7 +589,7 @@ export { a };export { a };
 // Test: duplicate export on separate lines (normal case)
 TEST_F(FixRemoveDuplicateExportImportTests, TestFixRemoveDuplicateExportSeparateLines)
 {
-    std::vector<std::string> fileNames = {"TestFixRemoveDuplicateExportSeparateLines.ets"};
+    std::vector<std::string> fileNames = {"TestFixRemoveDuplicateExportSeparateLines.ats"};
     std::vector<std::string> fileContents = {R"(
 let a = 1;
 export { a };

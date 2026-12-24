@@ -197,6 +197,10 @@ bool HasNamespacePrivateSymbolDependencyForGlobalExtraction(const RefactorContex
 bool HasLocalValueDependencyInSelection(const RefactorContext &context, TextRange range);
 bool HasExternalLocalWriteDependencyInSelection(const RefactorContext &context, TextRange range);
 bool HasUseStaticDirective(std::string_view source);
+// A source file is a static (ArkTS-Sta) program when it uses the '.ats' file
+// extension or - as a transition fallback - when the source still starts with
+// the 'use static' directive (legacy '.ets' files).
+bool IsStaticSourceFile(std::string_view filePath, std::string_view source);
 bool IsActionNameOrKind(std::string_view actionName, const RefactorActionView &action);
 bool IsVariableExtractionAction(const std::string &actionName);
 bool IsNamespaceAction(std::string_view actionName, std::string_view encloseName, std::string_view prefix);

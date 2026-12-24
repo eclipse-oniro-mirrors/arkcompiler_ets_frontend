@@ -55,7 +55,7 @@ let z = x;
 )";
 
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("test.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("test.ats", ES2PANDA_STATE_CHECKED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     auto *varNode = ark::es2panda::lsp::GetTouchingPropertyName(ctx, VARIABLE_POS);
     ASSERT_NE(varNode, nullptr);
@@ -75,7 +75,7 @@ class Example {
 )";
 
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("test.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("test.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto *node = ark::es2panda::lsp::GetTouchingPropertyName(ctx, PROPERTY_POS);
     ASSERT_NE(node, nullptr);
@@ -96,7 +96,7 @@ class MyClass {
 let instance = new MyClass();
 )";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("test.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("test.ats", ES2PANDA_STATE_CHECKED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     AstNode *classNode = ark::es2panda::lsp::GetTouchingToken(ctx, CLASS_POS, false);
     ASSERT_NE(classNode, nullptr);
@@ -118,7 +118,7 @@ function testFunc(param: number) {
 let result = testFunc(21);
 )";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("test.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("test.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto *funcNode = ark::es2panda::lsp::GetTouchingPropertyName(ctx, FUNCTION_POS);
     ASSERT_NE(funcNode, nullptr);
@@ -144,7 +144,7 @@ class Test {
 }
 )";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("test.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("test.ats", ES2PANDA_STATE_CHECKED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     AstNode *classNode = ark::es2panda::lsp::GetTouchingToken(ctx, CLASS_POS, false);
     ASSERT_NE(classNode, nullptr);
@@ -183,7 +183,7 @@ class Test {
 }
 )";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("test.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("test.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto *privateNode = ark::es2panda::lsp::GetTouchingPropertyName(ctx, PRIVATE_POS);
     auto *publicNode = ark::es2panda::lsp::GetTouchingPropertyName(ctx, PUBLIC_POS);
@@ -224,7 +224,7 @@ TEST_F(LspGetAdjustedLocation, GetAdjustedLocationForNestedScopeTest)
         "    }\n"
         "}\n";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("test.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("test.ats", ES2PANDA_STATE_CHECKED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     auto *globalVar = ark::es2panda::lsp::GetTouchingPropertyName(ctx, VARIABLE_POS);
     if (globalVar != nullptr) {
@@ -254,7 +254,7 @@ class MyClass {
 let instance = new MyClass();
 )";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("test.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("test.ats", ES2PANDA_STATE_CHECKED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     auto *node = ark::es2panda::lsp::GetTouchingPropertyName(ctx, IMPORT_POS);
     ASSERT_NE(node, nullptr);
@@ -274,7 +274,7 @@ class MyClass {
 let instance = new MyClass();
 )";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("test.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("test.ats", ES2PANDA_STATE_CHECKED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     auto *node = ark::es2panda::lsp::GetTouchingPropertyName(ctx, EXPORT_POS);
     ASSERT_NE(node, nullptr);
@@ -292,7 +292,7 @@ class BaseClass {}
 class ChildClass extends BaseClass {}
 )";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("test.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("test.ats", ES2PANDA_STATE_CHECKED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     auto *node = ark::es2panda::lsp::GetTouchingPropertyName(ctx, HERITAGE_POS);
     ASSERT_NE(node, nullptr);
@@ -310,7 +310,7 @@ class MyType {}
 let variable: MyType;
 )";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("test.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("test.ats", ES2PANDA_STATE_CHECKED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     auto *node = ark::es2panda::lsp::GetTouchingPropertyName(ctx, TYPE_PARAM_POS);
     ASSERT_NE(node, nullptr);
@@ -328,7 +328,7 @@ type NumArray = number[];
 let numbers: NumArray;
 )";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("test.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("test.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto *node = ark::es2panda::lsp::GetTouchingToken(ctx, ARRAY_TYPE_POS, true);
     ASSERT_NE(node, nullptr);
@@ -345,7 +345,7 @@ TEST_F(LspGetAdjustedLocation, SkipOuterExpressionsTest)
 let x = (((42)));
 )";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("test.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("test.ats", ES2PANDA_STATE_CHECKED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     auto *node = ark::es2panda::lsp::GetTouchingPropertyName(ctx, VARIABLE_POS);
     ASSERT_NE(node, nullptr);
@@ -362,7 +362,7 @@ TEST_F(LspGetAdjustedLocation, FindFirstExpressionTest)
 let x = 42 + (5 * 3);
 )";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("test.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("test.ats", ES2PANDA_STATE_CHECKED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     auto *node = ark::es2panda::lsp::GetTouchingPropertyName(ctx, VARIABLE_POS);
     ASSERT_NE(node, nullptr);
@@ -377,7 +377,7 @@ TEST_F(LspGetAdjustedLocation, FindFirstExpressionAfterTest)
 {
     const char *source = R"(let x = 1 + 2 + 3;)";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("test.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("test.ats", ES2PANDA_STATE_CHECKED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     auto *node = ark::es2panda::lsp::GetTouchingToken(ctx, EXPRESSION_POS, true);
     ASSERT_NE(node, nullptr);
@@ -400,7 +400,7 @@ class TestClass {
 }
 )";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("test.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("test.ats", ES2PANDA_STATE_CHECKED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     auto *node = ark::es2panda::lsp::GetTouchingToken(ctx, METHOD_POS, true);
     ASSERT_NE(node, nullptr);
@@ -422,7 +422,7 @@ class Container<T> {
 }
 )";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("test.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("test.ats", ES2PANDA_STATE_CHECKED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     auto *node = ark::es2panda::lsp::GetTouchingToken(ctx, TYPE_PARAM_POS, true);
     ASSERT_NE(node, nullptr);

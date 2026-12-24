@@ -25,7 +25,7 @@ using ark::es2panda::lsp::Initializer;
 using ark::es2panda::lsp::RenameLocation;
 
 // NOLINTBEGIN
-std::vector<std::string> fileNames = {"findRenameLocsOne.ets", "findRenameLocsTwo.ets"};
+std::vector<std::string> fileNames = {"findRenameLocsOne.ats", "findRenameLocsTwo.ats"};
 std::vector<std::string> fileContents = {
     R"(
         export function abc(x: number): void {
@@ -67,7 +67,7 @@ std::vector<std::string> fileContents = {
         abc(4);
         )",
     R"(
-        import { dummy, abc, Foo  } from "./findRenameLocsOne.ets";
+        import { dummy, abc, Foo  } from "./findRenameLocsOne.ats";
 
         dummy(4);
         dummy(44);
@@ -83,7 +83,7 @@ std::vector<std::string> fileContents = {
         console.log(myfoo.name)
     )"};
 
-std::vector<std::string> fileNamesForSpecialCharacters = {"findRenameLocsThree.ets", "findRenameLocsFour.ets"};
+std::vector<std::string> fileNamesForSpecialCharacters = {"findRenameLocsThree.ats", "findRenameLocsFour.ats"};
 std::vector<std::string> fileContentsForSpecialCharacters = {
     R"(
         //中文测试
@@ -131,7 +131,7 @@ std::vector<std::string> fileContentsForSpecialCharacters = {
         )",
     R"(
         //中文测试
-        import { dummy, abc, Foo  } from "./findRenameLocsThree.ets";
+        import { dummy, abc, Foo  } from "./findRenameLocsThree.ats";
 
         dummy(4);
         dummy(44);
@@ -202,49 +202,49 @@ public:
 const std::string tempDir = "/tmp/lsp_api_test_find_rename_locations/";
 
 std::set<RenameLocation> expected_Foo = {
-    {tempDir + "findRenameLocsTwo.ets", 30, 33, 1, "Foo as "},
-    {tempDir + "findRenameLocsTwo.ets", 183, 186, 9},
-    {tempDir + "findRenameLocsTwo.ets", 234, 237, 10},
+    {tempDir + "findRenameLocsTwo.ats", 30, 33, 1, "Foo as "},
+    {tempDir + "findRenameLocsTwo.ats", 183, 186, 9},
+    {tempDir + "findRenameLocsTwo.ats", 234, 237, 10},
 };
 std::set<RenameLocation> expected_abc = {
-    {tempDir + "findRenameLocsOne.ets", 25, 28, 1},    {tempDir + "findRenameLocsOne.ets", 899, 902, 35},
-    {tempDir + "findRenameLocsOne.ets", 915, 918, 36}, {tempDir + "findRenameLocsOne.ets", 931, 934, 37},
-    {tempDir + "findRenameLocsTwo.ets", 25, 28, 1},    {tempDir + "findRenameLocsTwo.ets", 115, 118, 5},
-    {tempDir + "findRenameLocsTwo.ets", 131, 134, 6},  {tempDir + "findRenameLocsTwo.ets", 148, 151, 7},
+    {tempDir + "findRenameLocsOne.ats", 25, 28, 1},    {tempDir + "findRenameLocsOne.ats", 899, 902, 35},
+    {tempDir + "findRenameLocsOne.ats", 915, 918, 36}, {tempDir + "findRenameLocsOne.ats", 931, 934, 37},
+    {tempDir + "findRenameLocsTwo.ats", 25, 28, 1},    {tempDir + "findRenameLocsTwo.ats", 115, 118, 5},
+    {tempDir + "findRenameLocsTwo.ats", 131, 134, 6},  {tempDir + "findRenameLocsTwo.ats", 148, 151, 7},
 };
 std::set<RenameLocation> expected_dummy = {
-    {tempDir + "findRenameLocsOne.ets", 83, 88, 4},    {tempDir + "findRenameLocsOne.ets", 863, 868, 33},
-    {tempDir + "findRenameLocsOne.ets", 881, 886, 34}, {tempDir + "findRenameLocsTwo.ets", 18, 23, 1},
-    {tempDir + "findRenameLocsTwo.ets", 78, 83, 3},    {tempDir + "findRenameLocsTwo.ets", 96, 101, 4},
+    {tempDir + "findRenameLocsOne.ats", 83, 88, 4},    {tempDir + "findRenameLocsOne.ats", 863, 868, 33},
+    {tempDir + "findRenameLocsOne.ats", 881, 886, 34}, {tempDir + "findRenameLocsTwo.ats", 18, 23, 1},
+    {tempDir + "findRenameLocsTwo.ats", 78, 83, 3},    {tempDir + "findRenameLocsTwo.ats", 96, 101, 4},
 };
 std::set<RenameLocation> expected_name = {
-    {tempDir + "findRenameLocsOne.ets", 158, 162, 8},
-    {tempDir + "findRenameLocsOne.ets", 362, 366, 13},
-    {tempDir + "findRenameLocsTwo.ets", 343, 347, 14},
+    {tempDir + "findRenameLocsOne.ats", 158, 162, 8},
+    {tempDir + "findRenameLocsOne.ats", 362, 366, 13},
+    {tempDir + "findRenameLocsTwo.ats", 343, 347, 14},
 };
 std::set<RenameLocation> expected_Foo_ForSpecialCharacters = {
-    {tempDir + "findRenameLocsFour.ets", 45, 48, 2},
-    {tempDir + "findRenameLocsFour.ets", 220, 223, 10},
-    {tempDir + "findRenameLocsFour.ets", 284, 287, 12},
-    {tempDir + "findRenameLocsThree.ets", 170, 173, 9},
+    {tempDir + "findRenameLocsFour.ats", 45, 48, 2},
+    {tempDir + "findRenameLocsFour.ats", 220, 223, 10},
+    {tempDir + "findRenameLocsFour.ats", 284, 287, 12},
+    {tempDir + "findRenameLocsThree.ats", 170, 173, 9},
 };
 std::set<RenameLocation> expected_abc_ForSpecialCharacters = {
-    {tempDir + "findRenameLocsThree.ets", 40, 43, 2},
-    {tempDir + "findRenameLocsThree.ets", 938, 941, 38},
-    {tempDir + "findRenameLocsThree.ets", 974, 977, 40},
-    {tempDir + "findRenameLocsThree.ets", 1010, 1013, 42},
+    {tempDir + "findRenameLocsThree.ats", 40, 43, 2},
+    {tempDir + "findRenameLocsThree.ats", 938, 941, 38},
+    {tempDir + "findRenameLocsThree.ats", 974, 977, 40},
+    {tempDir + "findRenameLocsThree.ats", 1010, 1013, 42},
 };
 std::set<RenameLocation> expected_abc_WithCancellation_ForSpecialCharacters = {
-    {tempDir + "findRenameLocsThree.ets", 40, 43, 2},    {tempDir + "findRenameLocsThree.ets", 938, 941, 38},
-    {tempDir + "findRenameLocsThree.ets", 974, 977, 40}, {tempDir + "findRenameLocsThree.ets", 1010, 1013, 42},
-    {tempDir + "findRenameLocsFour.ets", 40, 43, 2},     {tempDir + "findRenameLocsFour.ets", 132, 135, 6},
-    {tempDir + "findRenameLocsFour.ets", 150, 153, 7},   {tempDir + "findRenameLocsFour.ets", 169, 172, 8},
+    {tempDir + "findRenameLocsThree.ats", 40, 43, 2},    {tempDir + "findRenameLocsThree.ats", 938, 941, 38},
+    {tempDir + "findRenameLocsThree.ats", 974, 977, 40}, {tempDir + "findRenameLocsThree.ats", 1010, 1013, 42},
+    {tempDir + "findRenameLocsFour.ats", 40, 43, 2},     {tempDir + "findRenameLocsFour.ats", 132, 135, 6},
+    {tempDir + "findRenameLocsFour.ats", 150, 153, 7},   {tempDir + "findRenameLocsFour.ats", 169, 172, 8},
 };
 
 TEST_F(LspFindRenameLocationsTests1, FindRenameLocationsConstantName)
 {
     // Create the files
-    std::vector<std::string> files = {"getCompletionsAtPositionMemberKeyWord.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPositionMemberKeyWord.ats"};
     std::vector<std::string> texts = {R"delimiter(
 const newLocal = 1 + 1;
 class test {

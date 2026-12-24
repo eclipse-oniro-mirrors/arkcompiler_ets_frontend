@@ -59,7 +59,7 @@ TEST_F(LspRenameRemainingTests, GetRenameInfo_DirectCall_ReturnsInfo)
 let x = 1;
 )";
     Initializer initializer;
-    std::vector<std::string> files = {"rename01.ets"};
+    std::vector<std::string> files = {"rename01.ats"};
     std::vector<std::string> texts = {source};
     auto filePaths = CreateTempFile(files, texts);
     es2panda_Context *ctx = initializer.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
@@ -102,7 +102,7 @@ TEST_F(LspRenameRemainingTests, GetContextualTypeFromParentOrAncestorTypeNode_Re
 function foo(x: number): void {}
 )";
     Initializer initializer;
-    std::vector<std::string> files = {"rename02.ets"};
+    std::vector<std::string> files = {"rename02.ats"};
     std::vector<std::string> texts = {source};
     auto filePaths = CreateTempFile(files, texts);
     es2panda_Context *ctx = initializer.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
@@ -136,7 +136,7 @@ TEST_F(LspRenameRemainingTests, IsImportOrExportSpecifierName_True)
 let x = 1;
 )";
     Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("rename03.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("rename03.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -161,7 +161,7 @@ TEST_F(LspRenameRemainingTests, IsImportOrExportSpecifierName_False)
     // IsImportOrExportSpecifierName returns false for non-Identifier, non-specifier nodes
     const std::string source = "let x = 42;";
     Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("rename04.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("rename04.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -201,7 +201,7 @@ TEST_F(LspRenameRemainingTests, IsLiteralNameOfPropertyDeclarationOrIndexAccess_
     // For a NumberLiteral whose parent is not in the recognized set, returns false.
     const std::string source = "let x = 42;";
     Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("rename06.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("rename06.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -230,7 +230,7 @@ TEST_F(LspRenameRemainingTests, GetNameOfDeclaration_ReturnsName)
 function foo(): void {}
 )";
     Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("rename07.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("rename07.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -259,7 +259,7 @@ TEST_F(LspRenameRemainingTests, GetNonAssignedNameOfDeclaration_ReturnsName)
 let x = 1;
 )";
     Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("rename08.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("rename08.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -292,7 +292,7 @@ TEST_F(LspRenameRemainingTests, GetAssignedName_ReturnsName)
 let o = { handler: (): void => {} };
 )";
     Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("rename09.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("rename09.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -332,7 +332,7 @@ let x = 1;
 let y = x;
 )";
     Initializer initializer;
-    std::vector<std::string> files = {"rename10.ets"};
+    std::vector<std::string> files = {"rename10.ats"};
     std::vector<std::string> texts = {source};
     auto filePaths = CreateTempFile(files, texts);
     es2panda_Context *ctx = initializer.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);

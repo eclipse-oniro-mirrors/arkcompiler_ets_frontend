@@ -49,7 +49,7 @@ ark::es2panda::ir::AstNode *FindTokenOnLeftOfPosition(es2panda_Context *context,
 
 TEST_F(LSPSignatureHelpItemsTests, StdLibMapGet)
 {
-    std::vector<std::string> files = {"getSignatureHelpItemsTest_map.ets"};
+    std::vector<std::string> files = {"getSignatureHelpItemsTest_map.ats"};
     std::vector<std::string> texts = {R"(let map = new Map<string, number>();
 map.set("a", 1);
 let a = map.get("a");
@@ -97,7 +97,7 @@ let a = map.get("a");
 
 TEST_F(LSPSignatureHelpItemsTests, GetSignatureHelpItemsTest)
 {
-    const auto fileName = "getSignatureHelpItemsTest.ets";
+    const auto fileName = "getSignatureHelpItemsTest.ats";
     const auto fileText = R"(
     function test(a: number, b: string): void {
         console.log(a);
@@ -128,7 +128,7 @@ TEST_F(LSPSignatureHelpItemsTests, GetSignatureHelpItemsTest)
 }
 TEST_F(LSPSignatureHelpItemsTests, GetResolvedSignatureForSignatureHelp)
 {
-    const auto fileName = "testSignature.ets";
+    const auto fileName = "testSignature.ats";
     const auto fileText = R"(
 function add(x: number, y: number): number {
 return x + y;
@@ -163,7 +163,7 @@ let result = add(1, 2);
 }
 TEST_F(LSPSignatureHelpItemsTests, GetCandidateOrTypeInfo)
 {
-    const auto fileName = "candidateOrTypeInfo.ets";
+    const auto fileName = "candidateOrTypeInfo.ats";
     const auto fileText = R"(
 function multiply(a: number, b: number): number {
 return a * b;
@@ -203,7 +203,7 @@ let result = multiply(10, 20);
 
 TEST_F(LSPSignatureHelpItemsTests, CreateSignatureHelpItemTest)
 {
-    const auto fileName = "createSignatureHelpItemTest.ets";
+    const auto fileName = "createSignatureHelpItemTest.ats";
     const auto fileText = R"(
  function testFunction<T, U>(param1: T, param2: U): number {
  return 0;
@@ -252,7 +252,7 @@ TEST_F(LSPSignatureHelpItemsTests, CreateSignatureHelpItemTest)
 
 TEST_F(LSPSignatureHelpItemsTests, CreateSignatureHelpItemParamsTest)
 {
-    const auto fileName = "CreateSignatureHelpItemParamsTest.ets";
+    const auto fileName = "CreateSignatureHelpItemParamsTest.ats";
     const auto fileText = R"(
  function testFunction<T, U>(param1: T, param2: U): number {
  return 0;

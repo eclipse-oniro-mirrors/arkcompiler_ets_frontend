@@ -29,7 +29,7 @@ class LSPIsolatedDeclarationBoundaryTests : public LSPAPITests {};
 // Expected: newText = ": T" inserted after ')', span.length = 0.
 TEST_F(LSPIsolatedDeclarationBoundaryTests, GenericFunctionReturnType)
 {
-    std::vector<std::string> files = {"GenericFunctionReturnType.ets"};
+    std::vector<std::string> files = {"GenericFunctionReturnType.ats"};
     std::vector<std::string> texts = {R"(export function foo<T>(x: T) {
   return x;
 }
@@ -64,7 +64,7 @@ TEST_F(LSPIsolatedDeclarationBoundaryTests, GenericFunctionReturnType)
 // Expected: newText = ": Promise" inserted after ')', span.length = 0.
 TEST_F(LSPIsolatedDeclarationBoundaryTests, AsyncFunctionReturnType)
 {
-    std::vector<std::string> files = {"AsyncFunctionReturnType.ets"};
+    std::vector<std::string> files = {"AsyncFunctionReturnType.ats"};
     std::vector<std::string> texts = {R"(export async function foo() {
   return 1;
 }
@@ -98,7 +98,7 @@ TEST_F(LSPIsolatedDeclarationBoundaryTests, AsyncFunctionReturnType)
 // Expected: newText = ": Inner" inserted after ')', span.length = 0.
 TEST_F(LSPIsolatedDeclarationBoundaryTests, NestedClassReturnType)
 {
-    std::vector<std::string> files = {"NestedClassReturnType.ets"};
+    std::vector<std::string> files = {"NestedClassReturnType.ats"};
     std::vector<std::string> texts = {R"(class Outer {
   class Inner {}
 }
@@ -135,7 +135,7 @@ function foo() {
 // Expected: newText = ": undefined" inserted after ')', span.length = 0.
 TEST_F(LSPIsolatedDeclarationBoundaryTests, NoReturnType_VoidOrNullopt)
 {
-    std::vector<std::string> files = {"NoReturnType_VoidOrNullopt.ets"};
+    std::vector<std::string> files = {"NoReturnType_VoidOrNullopt.ats"};
     std::vector<std::string> texts = {R"(function foo() {
 }
 )"};

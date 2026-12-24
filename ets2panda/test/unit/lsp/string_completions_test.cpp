@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -28,7 +28,7 @@ class SLCTests : public LSPAPITests {};
 TEST_F(SLCTests, SLCInterfaceTest)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *context = initializer.CreateContext("not-found-node.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *context = initializer.CreateContext("not-found-node.ats", ES2PANDA_STATE_CHECKED,
                                                           "interface X { name: string}; let variable: X = { name: '");
 
     const size_t declarationPosition = 8;
@@ -50,7 +50,7 @@ TEST_F(SLCTests, SLCInterfaceTest)
 TEST_F(SLCTests, SLCClassDeclarationTest)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *context = initializer.CreateContext("not-found-node.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *context = initializer.CreateContext("not-found-node.ats", ES2PANDA_STATE_CHECKED,
                                                           "class C { name: string}; let variable: C = { name: '");
 
     const size_t declarationPosition = 4;

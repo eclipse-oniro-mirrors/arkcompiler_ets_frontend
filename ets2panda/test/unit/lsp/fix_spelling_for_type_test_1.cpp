@@ -128,7 +128,7 @@ enum ColorMode {
 let user: UserProfle;
 let mode: ColorMod;
 )";
-    auto filePaths = CreateTempFile({"suggest_interface_enum.ets"}, {source});
+    auto filePaths = CreateTempFile({"suggest_interface_enum.ats"}, {source});
     ASSERT_EQ(filePaths.size(), 1U);
 
     Initializer initializer;
@@ -164,7 +164,7 @@ interface ID {
 }
 let item: id;
 )";
-    auto filePaths = CreateTempFile({"suggest_case_only.ets"}, {source});
+    auto filePaths = CreateTempFile({"suggest_case_only.ats"}, {source});
     ASSERT_EQ(filePaths.size(), 1U);
 
     Initializer initializer;
@@ -194,7 +194,7 @@ class ProjectSettings {
 let account: AcountDetails;
 let settings: ProjectSetings;
 )";
-    auto filePaths = CreateTempFile({"fix_all_type_spelling.ets"}, {source});
+    auto filePaths = CreateTempFile({"fix_all_type_spelling.ats"}, {source});
     ASSERT_EQ(filePaths.size(), 1U);
 
     Initializer initializer;

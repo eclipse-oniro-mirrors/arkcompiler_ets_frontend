@@ -69,10 +69,11 @@ std::string ApplyEdits(const std::string &original, const std::vector<::TextChan
 
 class LspExtrSymblGetEditsTestsConstant : public LSPAPITests {
 public:
-    ark::es2panda::lsp::RefactorContext *CreateExtractContext(Initializer *initializer, const std::string &code,
-                                                              size_t start, size_t end)
+    ark::es2panda::lsp::RefactorContext *CreateExtractContext(
+        Initializer *initializer, const std::string &code, size_t start, size_t end,
+        const std::string &fileName = "ExtractSymbolRefactorConstantTest.ats")
     {
-        std::vector<std::string> files = {"ExtractSymbolRefactorConstantTest.ets"};
+        std::vector<std::string> files = {fileName};
         std::vector<std::string> texts = {code};
         auto filePaths = CreateTempFile(files, texts);
         auto ctx = initializer->CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
@@ -971,13 +972,11 @@ class C {
 TEST_F(LspExtrSymblGetEditsTestsConstant, ExtractConstant18)
 {
     const std::string code = R"(
-'use static'
 let a = "123";
 let ChinaStr1: string = "他看她";
 let b = "123";
 )";
     const std::string expected = R"(
-'use static'
 let a = "123";
 const newLocal: String = "他看她";
 let ChinaStr1: string = newLocal;
@@ -1348,14 +1347,14 @@ for (let i = 0; i < 20; i++) {
 TEST_F(LspExtrSymblGetEditsTestsConstant, ExtractConstant26)
 {
     const std::string code = R"(
-'use static'
 interface I {a:int};
 let i: I = {a:1};
 )";
+    // '.ats' static files anchor the global-constant insertion at the top of the file
+    // (no 'use static' header statement shifts the anchor).
     const std::string expected = R"(
-'use static'
-interface I {a:int};
 const newLocal: I = {a:1};
+interface I {a:int};
 let i: I = newLocal;
 )";
     const std::string target = "{a:1}";
@@ -1526,12 +1525,10 @@ namespace N {
 TEST_F(LspExtrSymblGetEditsTestsConstant, ExtractConstant30)
 {
     const std::string code = R"(
-'use static'
 class A {}
 let a = 1 + 1;
 )";
     const std::string expected = R"(
-'use static'
 class A {}
 const newLocal: Int = 1 + 1;
 
@@ -1624,6 +1621,8 @@ class C {
     initializer->DestroyContext(refactorContext->context);
 }
 
+// Legacy dynamic-path coverage: a '.ets' file without the 'use static' directive keeps
+// the dynamic class-member insertion behaviour.
 TEST_F(LspExtrSymblGetEditsTestsConstant, ExtractConstant32)
 {
     const std::string code = R"(
@@ -1657,7 +1656,7 @@ class C {
     const size_t spanEnd = spanStart + 1U;
 
     auto initializer = std::make_unique<Initializer>();
-    auto *refactorContext = CreateExtractContext(initializer.get(), code, spanStart, spanEnd);
+    auto *refactorContext = CreateExtractContext(initializer.get(), code, spanStart, spanEnd, "ExtractConstant32.ets");
 
     auto applicable = GetApplicableRefactorsImpl(refactorContext);
     EXPECT_FALSE(applicable.empty());
@@ -1778,7 +1777,6 @@ function F() {
 TEST_F(LspExtrSymblGetEditsTestsConstant, ExtractConstant35)
 {
     const std::string code = R"(
-'use static'
 class C {
   a = 1;
   M1() { }
@@ -1790,7 +1788,6 @@ class C {
 }
 )";
     const std::string expected = R"(
-'use static'
 const newLocal: Int = 1;
 class C {
   a = newLocal;

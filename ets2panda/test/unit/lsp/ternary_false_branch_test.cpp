@@ -60,7 +60,7 @@ TEST_F(LspTernaryFalseBranchTests, SignatureHelp_NonCallExpression_TernaryFalseB
 function foo(x: number): void {}
 let y = 1;
 )";
-    es2panda_Context *ctx = initializer.CreateContext("tfb03.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("tfb03.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     // Position on 'y' (not inside a call expression)

@@ -21,72 +21,72 @@ describe('getDefinitionAtPositionTest', () => {
   const moduleName: string = 'getDefinitionAtPosition';
   const lsp = getLsp(moduleName);
   test('getDefinitionAtPosition_000', () => {
-    const res = lsp.getDefinitionAtPosition(getRealPath(moduleName, 'getDefinitionAtPosition2.ets'), 669);
-    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionAtPosition1.ets');
-    expect(res?.start).toBe(639);
+    const res = lsp.getDefinitionAtPosition(getRealPath(moduleName, 'getDefinitionAtPosition2.ats'), 655);
+    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionAtPosition1.ats');
+    expect(res?.start).toBe(625);
     expect(res?.length).toBe(1);
   });
   test('getDefinitionAtPosition_001', () => {
-    const res = lsp.getDefinitionAtPosition(getRealPath(moduleName, 'getDefinitionAtPosition3.ets'), 676);
-    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionAtPosition3.ets');
-    expect(res?.start).toBe(632);
+    const res = lsp.getDefinitionAtPosition(getRealPath(moduleName, 'getDefinitionAtPosition3.ats'), 662);
+    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionAtPosition3.ats');
+    expect(res?.start).toBe(618);
     expect(res?.length).toBe(1);
   });
   test('getDefinitionAtPosition_002', () => {
-    const res = lsp.getDefinitionAtPosition(getRealPath(moduleName, 'getDefinitionAtPosition5.ets'), 678);
-    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionAtPosition4.ets');
-    expect(res?.start).toBe(639);
+    const res = lsp.getDefinitionAtPosition(getRealPath(moduleName, 'getDefinitionAtPosition5.ats'), 664);
+    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionAtPosition4.ats');
+    expect(res?.start).toBe(625);
     expect(res?.length).toBe(1);
   });
   test('getDefinitionAtPosition_003', () => {
-    const res = lsp.getDefinitionAtPosition(getRealPath(moduleName, 'getDefinitionAtPosition7.ets'), 697);
-    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionAtPosition6.ets');
-    expect(res?.start).toBe(640);
+    const res = lsp.getDefinitionAtPosition(getRealPath(moduleName, 'getDefinitionAtPosition7.ats'), 683);
+    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionAtPosition6.ats');
+    expect(res?.start).toBe(626);
     expect(res?.length).toBe(3);
   });
   test('getDefinitionAtPosition_004', () => {
-    const res = lsp.getDefinitionAtPosition(getRealPath(moduleName, 'getDefinitionAtPosition9.ets'), 680);
-    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionAtPosition8.ets');
-    expect(res?.start).toBe(639);
+    const res = lsp.getDefinitionAtPosition(getRealPath(moduleName, 'getDefinitionAtPosition9.ats'), 666);
+    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionAtPosition8.ats');
+    expect(res?.start).toBe(625);
     expect(res?.length).toBe(1);
   });
   test('getDefinitionAtPosition_005', () => {
-    const res = lsp.getDefinitionAtPosition(getRealPath(moduleName, 'getDefinitionAtPosition11.ets'), 689);
-    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionAtPosition10.ets');
-    expect(res?.start).toBe(640);
+    const res = lsp.getDefinitionAtPosition(getRealPath(moduleName, 'getDefinitionAtPosition11.ats'), 675);
+    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionAtPosition10.ats');
+    expect(res?.start).toBe(626);
     expect(res?.length).toBe(3);
   });
   test('getDefinitionAtPosition_006', () => {
-    const res = lsp.getDefinitionAtPosition(getRealPath(moduleName, 'getDefinitionAtPosition13.ets'), 678);
-    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionAtPosition12.ets');
-    expect(res?.start).toBe(634);
+    const res = lsp.getDefinitionAtPosition(getRealPath(moduleName, 'getDefinitionAtPosition13.ats'), 664);
+    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionAtPosition12.ats');
+    expect(res?.start).toBe(620);
     expect(res?.length).toBe(1);
   });
   test('getDefinitionAtPosition_007', () => {
-    const res = lsp.getDefinitionAtPosition(getRealPath(moduleName, 'getDefinitionAtPosition15.ets'), 631);
-    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionAtPosition14.ets');
-    expect(res?.start).toBe(640);
+    const res = lsp.getDefinitionAtPosition(getRealPath(moduleName, 'getDefinitionAtPosition15.ats'), 617);
+    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionAtPosition14.ats');
+    expect(res?.start).toBe(626);
     expect(res?.length).toBe(1);
   });
   test('getDefinitionAtPosition_008', () => {
-    const res = lsp.getDefinitionAtPosition(getRealPath(moduleName, 'getDefinitionAtPosition17.ets'), 691);
-    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionAtPosition16.ets');
-    expect(res?.start).toBe(636);
+    const res = lsp.getDefinitionAtPosition(getRealPath(moduleName, 'getDefinitionAtPosition17.ats'), 677);
+    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionAtPosition16.ats');
+    expect(res?.start).toBe(622);
     expect(res?.length).toBe(3);
   });
   test('getDefinitionAtPosition_009', () => {
-    const res = lsp.getDefinitionAtPosition(getRealPath(moduleName, 'getDefinitionAtPosition19.ets'), 648);
+    const res = lsp.getDefinitionAtPosition(getRealPath(moduleName, 'getDefinitionAtPosition19.ats'), 634);
     expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('taskpool.ats');
     expect(res?.length).toBe(4);
   });
   test('getDefinitionAtPosition_010', () => {
-    const res = lsp.getDefinitionAtPosition(getRealPath(moduleName, 'getDefinitionAtPosition2.ets'), 651);
-    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionAtPosition1.ets');
+    const res = lsp.getDefinitionAtPosition(getRealPath(moduleName, 'getDefinitionAtPosition2.ats'), 637);
+    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionAtPosition1.ats');
     expect(res?.start).toBe(0);
     expect(res?.length).toBe(0);
   });
   test('getDefinitionAtPosition_011_uses_utf16_offsets', () => {
-    const fileName = getRealPath(moduleName, 'getDefinitionAtPosition44.ets');
+    const fileName = getRealPath(moduleName, 'getDefinitionAtPosition44.ats');
     const source = fs.readFileSync(fileName, 'utf8');
     const targetUse = source.lastIndexOf('target + other');
     const expectedDefinition = source.indexOf('target: number');
@@ -98,10 +98,10 @@ describe('getDefinitionAtPositionTest', () => {
 
     expect(res?.start).toBe(expectedDefinition);
     expect(res?.length).toBe('target'.length);
-    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionAtPosition44.ets');
+    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionAtPosition44.ats');
   });
   test('getDefinitionAtPosition_012_uses_matching_offsets_without_emoji', () => {
-    const fileName = getRealPath(moduleName, 'getDefinitionAtPosition45.ets');
+    const fileName = getRealPath(moduleName, 'getDefinitionAtPosition45.ats');
     const source = fs.readFileSync(fileName, 'utf8');
     const targetUse = source.lastIndexOf('target + other');
     const expectedDefinition = source.indexOf('target: number');
@@ -113,10 +113,10 @@ describe('getDefinitionAtPositionTest', () => {
 
     expect(res?.start).toBe(expectedDefinition);
     expect(res?.length).toBe('target'.length);
-    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionAtPosition45.ets');
+    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionAtPosition45.ats');
   });
   test('getImplementationAtPosition_013_uses_utf16_offsets', () => {
-    const fileName = getRealPath(moduleName, 'getDefinitionAtPosition44.ets');
+    const fileName = getRealPath(moduleName, 'getDefinitionAtPosition44.ats');
     const source = fs.readFileSync(fileName, 'utf8');
     const targetUse = source.lastIndexOf('target + other');
     const expectedDefinition = source.indexOf('target: number');
@@ -128,6 +128,6 @@ describe('getDefinitionAtPositionTest', () => {
 
     expect(res?.start).toBe(expectedDefinition);
     expect(res?.length).toBe('target'.length);
-    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionAtPosition44.ets');
+    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionAtPosition44.ats');
   });
 });

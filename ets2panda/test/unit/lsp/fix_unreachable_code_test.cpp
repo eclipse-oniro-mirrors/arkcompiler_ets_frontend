@@ -153,7 +153,7 @@ private:
 
 TEST_F(FixUnreachableCodeTests, TestFixRemoveUnreachableAfterReturn1)
 {
-    std::vector<std::string> fileNames = {"FixUnreachableCodeAfterReturn1.ets"};
+    std::vector<std::string> fileNames = {"FixUnreachableCodeAfterReturn1.ats"};
     std::vector<std::string> fileContents = {
         R"(
 function func(): boolean {
@@ -197,7 +197,7 @@ function case3(): void {
   }
 }
 )";
-    std::vector<std::string> fileNames = {"FixUnreachableCodeIfFalseBlock.ets"};
+    std::vector<std::string> fileNames = {"FixUnreachableCodeIfFalseBlock.ats"};
     std::vector<std::string> fileContents = {source};
     auto filePaths = CreateTempFile(fileNames, fileContents);
     ASSERT_EQ(fileNames.size(), filePaths.size());
@@ -219,7 +219,7 @@ function caseUndefined(): void {
   }
 }
 )";
-    std::vector<std::string> fileNames = {"FixUnreachableCodeIfUndefinedBlock.ets"};
+    std::vector<std::string> fileNames = {"FixUnreachableCodeIfUndefinedBlock.ats"};
     std::vector<std::string> fileContents = {source};
     auto filePaths = CreateTempFile(fileNames, fileContents);
     ASSERT_EQ(fileNames.size(), filePaths.size());
@@ -242,7 +242,7 @@ function case3(): void {
   }
 }
 )";
-    std::vector<std::string> fileNames = {"FixUnreachableCodeVariableConditionBlock.ets"};
+    std::vector<std::string> fileNames = {"FixUnreachableCodeVariableConditionBlock.ats"};
     std::vector<std::string> fileContents = {source};
     auto filePaths = CreateTempFile(fileNames, fileContents);
     ASSERT_EQ(fileNames.size(), filePaths.size());
@@ -265,7 +265,7 @@ function case3(): void {
   }
 }
 )";
-    std::vector<std::string> fileNames = {"FixUnreachableCodeBooleanVariableConditionBlock.ets"};
+    std::vector<std::string> fileNames = {"FixUnreachableCodeBooleanVariableConditionBlock.ats"};
     std::vector<std::string> fileContents = {source};
     auto filePaths = CreateTempFile(fileNames, fileContents);
     ASSERT_EQ(fileNames.size(), filePaths.size());
@@ -286,7 +286,7 @@ function case3(): void {
   let reachable: number = 10;
 }
 )";
-    std::vector<std::string> fileNames = {"FixUnreachableCodeBracelessIfFalse.ets"};
+    std::vector<std::string> fileNames = {"FixUnreachableCodeBracelessIfFalse.ats"};
     std::vector<std::string> fileContents = {source};
     auto filePaths = CreateTempFile(fileNames, fileContents);
     ASSERT_EQ(fileNames.size(), filePaths.size());
@@ -307,7 +307,7 @@ function case3(): void {
   else bar();
 }
 )";
-    std::vector<std::string> fileNames = {"FixUnreachableCodeBracelessIfFalseWithElse.ets"};
+    std::vector<std::string> fileNames = {"FixUnreachableCodeBracelessIfFalseWithElse.ats"};
     std::vector<std::string> fileContents = {source};
     auto filePaths = CreateTempFile(fileNames, fileContents);
     ASSERT_EQ(fileNames.size(), filePaths.size());
@@ -339,7 +339,7 @@ function case3(): void {
   }
 }
 )";
-    std::vector<std::string> fileNames = {"FixUnreachableCodeShadowedBooleanCondition.ets"};
+    std::vector<std::string> fileNames = {"FixUnreachableCodeShadowedBooleanCondition.ats"};
     std::vector<std::string> fileContents = {source};
     auto filePaths = CreateTempFile(fileNames, fileContents);
     ASSERT_EQ(fileNames.size(), filePaths.size());
@@ -364,7 +364,7 @@ function case3(): void {
   let reachable: number = 10;
 }
 )";
-    std::vector<std::string> fileNames = {"FixUnreachableCodeIncrementedNumericCondition.ets"};
+    std::vector<std::string> fileNames = {"FixUnreachableCodeIncrementedNumericCondition.ats"};
     std::vector<std::string> fileContents = {source};
     auto filePaths = CreateTempFile(fileNames, fileContents);
     ASSERT_EQ(fileNames.size(), filePaths.size());
@@ -388,7 +388,7 @@ function case3(): void {
   }
 }
 )";
-    std::vector<std::string> fileNames = {"FixUnreachableCodeDecrementedNumericCondition.ets"};
+    std::vector<std::string> fileNames = {"FixUnreachableCodeDecrementedNumericCondition.ats"};
     std::vector<std::string> fileContents = {source};
     auto filePaths = CreateTempFile(fileNames, fileContents);
     ASSERT_EQ(fileNames.size(), filePaths.size());
@@ -414,7 +414,7 @@ function case3(flag: boolean): void {
   }
 }
 )";
-    std::vector<std::string> fileNames = {"FixUnreachableCodeAssignmentInTrueCondition.ets"};
+    std::vector<std::string> fileNames = {"FixUnreachableCodeAssignmentInTrueCondition.ats"};
     std::vector<std::string> fileContents = {source};
     auto filePaths = CreateTempFile(fileNames, fileContents);
     ASSERT_EQ(fileNames.size(), filePaths.size());
@@ -439,7 +439,7 @@ function case3(flag: boolean): void {
   }
 }
 )";
-    std::vector<std::string> fileNames = {"FixUnreachableCodeNestedConditionalReturn.ets"};
+    std::vector<std::string> fileNames = {"FixUnreachableCodeNestedConditionalReturn.ats"};
     std::vector<std::string> fileContents = {source};
     auto filePaths = CreateTempFile(fileNames, fileContents);
     ASSERT_EQ(fileNames.size(), filePaths.size());
@@ -454,7 +454,7 @@ function case3(flag: boolean): void {
 
 TEST_F(FixUnreachableCodeTests, TestFixRemoveUnreachableAfterReturn2)
 {
-    std::vector<std::string> fileNames = {"FixUnreachableCodeAfterReturn2.ets"};
+    std::vector<std::string> fileNames = {"FixUnreachableCodeAfterReturn2.ats"};
     std::vector<std::string> fileContents = {
         R"(
 function func(): boolean {
@@ -490,7 +490,7 @@ console.log("log");
 
 TEST_F(FixUnreachableCodeTests, TestFixRemoveUnreachableAfterReturn3)
 {
-    std::vector<std::string> fileNames = {"FixUnreachableCodeAfterReturn3.ets"};
+    std::vector<std::string> fileNames = {"FixUnreachableCodeAfterReturn3.ats"};
     std::vector<std::string> fileContents = {
         R"(
 function func(): void{
@@ -526,7 +526,7 @@ console.log("log");
 
 TEST_F(FixUnreachableCodeTests, TestFixRemoveUnreachableAfterReturn4)
 {
-    std::vector<std::string> fileNames = {"FixUnreachableCodeAfterReturn4.ets"};
+    std::vector<std::string> fileNames = {"FixUnreachableCodeAfterReturn4.ats"};
     std::vector<std::string> fileContents = {
         R"(
 function test() : void {
@@ -562,7 +562,7 @@ function test() : void {
 
 TEST_F(FixUnreachableCodeTests, TestFixRemoveUnreachableAfterReturn5)
 {
-    std::vector<std::string> fileNames = {"FixUnreachableCodeAfterReturn5.ets"};
+    std::vector<std::string> fileNames = {"FixUnreachableCodeAfterReturn5.ats"};
     std::vector<std::string> fileContents = {
         R"(
 function test() : void {
@@ -600,7 +600,7 @@ console.log("log2");
 
 TEST_F(FixUnreachableCodeTests, TestFixRemoveUnreachableAfterReturn6)
 {
-    std::vector<std::string> fileNames = {"FixUnreachableCodeAfterReturn6.ets"};
+    std::vector<std::string> fileNames = {"FixUnreachableCodeAfterReturn6.ats"};
     std::vector<std::string> fileContents = {
         R"(
 function test() : void {
@@ -635,7 +635,7 @@ console.log("log");
 
 TEST_F(FixUnreachableCodeTests, TestFixRemoveUnreachableAfterReturn7)
 {
-    std::vector<std::string> fileNames = {"FixUnreachableCodeAfterReturn7.ets"};
+    std::vector<std::string> fileNames = {"FixUnreachableCodeAfterReturn7.ats"};
     std::vector<std::string> fileContents = {
         R"(
 function test() : void {
@@ -677,7 +677,7 @@ console.log("log");
 }
 }
 )";
-    std::vector<std::string> fileNames = {"FixUnreachableCodeWhileFalse1.ets"};
+    std::vector<std::string> fileNames = {"FixUnreachableCodeWhileFalse1.ats"};
     std::vector<std::string> fileContents = {source};
 
     auto filePaths = CreateTempFile(fileNames, fileContents);
@@ -699,7 +699,7 @@ function case3(): void {
   let reachable: number = 10;
 }
 )";
-    std::vector<std::string> fileNames = {"FixUnreachableCodeBracelessWhileFalse.ets"};
+    std::vector<std::string> fileNames = {"FixUnreachableCodeBracelessWhileFalse.ats"};
     std::vector<std::string> fileContents = {source};
     auto filePaths = CreateTempFile(fileNames, fileContents);
     ASSERT_EQ(fileNames.size(), filePaths.size());
@@ -722,7 +722,7 @@ function case3(): void {
   }
 }
 )";
-    std::vector<std::string> fileNames = {"FixUnreachableCodeBooleanVariableWhileBlock.ets"};
+    std::vector<std::string> fileNames = {"FixUnreachableCodeBooleanVariableWhileBlock.ats"};
     std::vector<std::string> fileContents = {source};
 
     auto filePaths = CreateTempFile(fileNames, fileContents);
@@ -738,7 +738,7 @@ function case3(): void {
 
 TEST_F(FixUnreachableCodeTests, TestFixRemoveUnreachableAfterWhileFalse2)
 {
-    std::vector<std::string> fileNames = {"FixUnreachableCodeWhileFalse2.ets"};
+    std::vector<std::string> fileNames = {"FixUnreachableCodeWhileFalse2.ats"};
     std::vector<std::string> fileContents = {
         R"(
 function test(): void{
@@ -774,7 +774,7 @@ console.log("log");
 
 TEST_F(FixUnreachableCodeTests, TestFixRemoveUnreachableAfterWhileFalse3)
 {
-    std::vector<std::string> fileNames = {"FixUnreachableCodeWhileFalse4.ets"};
+    std::vector<std::string> fileNames = {"FixUnreachableCodeWhileFalse4.ats"};
     std::vector<std::string> fileContents = {
         R"(
 function test():void {
@@ -810,7 +810,7 @@ console.log("log");
 
 TEST_F(FixUnreachableCodeTests, TestFixRemoveUnreachableAfterWhileFalse4)
 {
-    std::vector<std::string> fileNames = {"FixUnreachableCodeWhileFalse5.ets"};
+    std::vector<std::string> fileNames = {"FixUnreachableCodeWhileFalse5.ats"};
     std::vector<std::string> fileContents = {
         R"(
 function test():void {
@@ -852,7 +852,7 @@ for (; false ;) {
 }
 }
 )";
-    std::vector<std::string> fileNames = {"FixUnreachableCodeIfFalse.ets"};
+    std::vector<std::string> fileNames = {"FixUnreachableCodeIfFalse.ats"};
     std::vector<std::string> fileContents = {source};
 
     auto filePaths = CreateTempFile(fileNames, fileContents);
@@ -874,7 +874,7 @@ function case3(): void {
   let reachable: number = 10;
 }
 )";
-    std::vector<std::string> fileNames = {"FixUnreachableCodeBracelessForFalse.ets"};
+    std::vector<std::string> fileNames = {"FixUnreachableCodeBracelessForFalse.ats"};
     std::vector<std::string> fileContents = {source};
     auto filePaths = CreateTempFile(fileNames, fileContents);
     ASSERT_EQ(fileNames.size(), filePaths.size());
@@ -897,7 +897,7 @@ function case3(): void {
   }
 }
 )";
-    std::vector<std::string> fileNames = {"FixUnreachableCodeBooleanVariableForBlock.ets"};
+    std::vector<std::string> fileNames = {"FixUnreachableCodeBooleanVariableForBlock.ats"};
     std::vector<std::string> fileContents = {source};
 
     auto filePaths = CreateTempFile(fileNames, fileContents);
@@ -924,7 +924,7 @@ function case3(): void {
   }
 }
 )";
-    std::vector<std::string> fileNames = {"FixUnreachableCodeShadowedNumericCondition.ets"};
+    std::vector<std::string> fileNames = {"FixUnreachableCodeShadowedNumericCondition.ats"};
     std::vector<std::string> fileContents = {source};
     auto filePaths = CreateTempFile(fileNames, fileContents);
     ASSERT_EQ(fileNames.size(), filePaths.size());
@@ -939,7 +939,7 @@ function case3(): void {
 
 TEST_F(FixUnreachableCodeTests, TestFixRemoveUnreachableAfterIfFalse)
 {
-    std::vector<std::string> fileNames = {"FixUnreachableCodeIfFalse.ets"};
+    std::vector<std::string> fileNames = {"FixUnreachableCodeIfFalse.ats"};
     std::vector<std::string> fileContents = {
         R"(
 function nested(): void {
@@ -974,7 +974,7 @@ return;
 
 TEST_F(FixUnreachableCodeTests, TestNoFixReachableStatement)
 {
-    std::vector<std::string> fileNames = {"NoFixReachableStatement.ets"};
+    std::vector<std::string> fileNames = {"NoFixReachableStatement.ats"};
     std::vector<std::string> fileContents = {
         R"(
 function func() : void {
@@ -1002,7 +1002,7 @@ console.log("log");
 
 TEST_F(FixUnreachableCodeTests, TestCaseLetUsage)
 {
-    std::vector<std::string> fileNames = {"FixUnreachableCodeLetUsage.ets"};
+    std::vector<std::string> fileNames = {"FixUnreachableCodeLetUsage.ats"};
     std::vector<std::string> fileContents = {
         R"(
 let x = false;
@@ -1033,7 +1033,7 @@ console.log("no unreachable error");
 
 TEST_F(FixUnreachableCodeTests, TestFixRemoveUnreachableAfterThrowStmnt)
 {
-    std::vector<std::string> fileNames = {"FixUnreachableCodeAfterReturn6.ets"};
+    std::vector<std::string> fileNames = {"FixUnreachableCodeAfterReturn6.ats"};
     std::vector<std::string> fileContents = {
         R"(
 function test() : void {

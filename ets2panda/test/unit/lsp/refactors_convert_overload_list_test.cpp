@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -31,7 +31,7 @@ class LspConvertOverloadListTests : public LSPAPITests {};
 
 TEST_F(LspConvertOverloadListTests, BasicFunctionOverloads)
 {
-    std::vector<std::string> files = {"refactorBasicFunction.ets"};
+    std::vector<std::string> files = {"refactorBasicFunction.ats"};
     std::vector<std::string> texts = {R"(
  export function formatInput(input: string): string;
  export function formatInput(input: number): number;
@@ -74,7 +74,7 @@ TEST_F(LspConvertOverloadListTests, BasicFunctionOverloads)
 
 TEST_F(LspConvertOverloadListTests, ClassMethodOverloads)
 {
-    std::vector<std::string> files = {"refactorClassMethod.ets"};
+    std::vector<std::string> files = {"refactorClassMethod.ats"};
     std::vector<std::string> texts = {R"(
  class Calculator {
      add(x: number): number {
@@ -116,7 +116,7 @@ TEST_F(LspConvertOverloadListTests, ClassMethodOverloads)
 
 TEST_F(LspConvertOverloadListTests, OptionalParameterOverloads)
 {
-    std::vector<std::string> files = {"refactorOptionalParams.ets"};
+    std::vector<std::string> files = {"refactorOptionalParams.ats"};
     std::vector<std::string> texts = {R"(
  function format(value: string): string {
      return value.toUpperCase();
@@ -160,7 +160,7 @@ TEST_F(LspConvertOverloadListTests, OptionalParameterOverloads)
 
 TEST_F(LspConvertOverloadListTests, InterfaceMethodOverloads)
 {
-    std::vector<std::string> files = {"refactorInterfaceMethod.ets"};
+    std::vector<std::string> files = {"refactorInterfaceMethod.ats"};
     std::vector<std::string> texts = {R"(
  interface IDataService {
      fetch(id: string): Promise<Data>;
@@ -206,7 +206,7 @@ TEST_F(LspConvertOverloadListTests, InterfaceMethodOverloads)
 
 TEST_F(LspConvertOverloadListTests, NoOverloadsAvailable)
 {
-    std::vector<std::string> files = {"refactorNoOverloads.ets"};
+    std::vector<std::string> files = {"refactorNoOverloads.ats"};
     std::vector<std::string> texts = {R"(
  function singleFunction(x: number): number {
      return x * 2;
@@ -237,7 +237,7 @@ TEST_F(LspConvertOverloadListTests, NoOverloadsAvailable)
 
 TEST_F(LspConvertOverloadListTests, InvalidRefactorKind)
 {
-    std::vector<std::string> files = {"refactorInvalidKind.ets"};
+    std::vector<std::string> files = {"refactorInvalidKind.ats"};
     std::vector<std::string> texts = {R"(
  function test(a: string): string {
      return a;
@@ -272,7 +272,7 @@ TEST_F(LspConvertOverloadListTests, InvalidRefactorKind)
 
 TEST_F(LspConvertOverloadListTests, AbstractClassMethodOverloads)
 {
-    std::vector<std::string> files = {"refactorAbstractClass.ets"};
+    std::vector<std::string> files = {"refactorAbstractClass.ats"};
     std::vector<std::string> texts = {R"(
  abstract class BaseProcessor {
      abstract process(data: string): string;
@@ -319,7 +319,7 @@ TEST_F(LspConvertOverloadListTests, AbstractClassMethodOverloads)
 
 TEST_F(LspConvertOverloadListTests, StaticMethodOverloads)
 {
-    std::vector<std::string> files = {"refactorStaticMethod.ets"};
+    std::vector<std::string> files = {"refactorStaticMethod.ats"};
     std::vector<std::string> texts = {R"(
  class MathUtils {
      static calculate(x: number): number {

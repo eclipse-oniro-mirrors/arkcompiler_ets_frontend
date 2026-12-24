@@ -82,7 +82,7 @@ TEST_F(LspExtremeCombinationTests, LargeFile_DeepNesting_Completion_Simultaneous
     oss << "}\n";
     std::string source = oss.str();
 
-    auto filePaths = CreateTempFile({"ext_deep_nest.ets"}, {source});
+    auto filePaths = CreateTempFile({"ext_deep_nest.ats"}, {source});
     ASSERT_EQ(filePaths.size(), 1U);
     LSPAPI const *lspApi = GetImpl();
     Initializer init;
@@ -113,7 +113,7 @@ TEST_F(LspExtremeCombinationTests, ManyReferences_ConcurrentRename_Simultaneous)
 {
     // ~1000 references to a single symbol
     std::string source = GenerateManyReferencesSource(1000);
-    auto filePaths = CreateTempFile({"ext_many_refs.ets"}, {source});
+    auto filePaths = CreateTempFile({"ext_many_refs.ats"}, {source});
     ASSERT_EQ(filePaths.size(), 1U);
     LSPAPI const *lspApi = GetImpl();
 
@@ -165,7 +165,7 @@ TEST_F(LspExtremeCombinationTests, DeepImportChain_CircularDependency_FindRefere
     std::vector<std::string> files;
     std::vector<std::string> texts;
     for (int i = 0; i < chainLen; i++) {
-        std::string fileName = "ext_chain_" + std::to_string(i) + ".ets";
+        std::string fileName = "ext_chain_" + std::to_string(i) + ".ats";
         std::string prev = (i > 0) ? "ext_chain_" + std::to_string(i - 1) : "ext_chain_" + std::to_string(chainLen - 1);
         std::string text = "import { foo } from \"./" + prev + "\";\n";
         text += "export const foo = " + std::to_string(i) + ";\n";

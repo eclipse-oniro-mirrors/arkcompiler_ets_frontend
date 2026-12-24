@@ -49,7 +49,7 @@ struct Foo{x:number=0;}
 struct Foo { x: number = 0; }
 )";
     const int index0 = 0;
-    auto tempFiles = CreateTempFile({"format_ets_struct_decl.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"format_ets_struct_decl.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
@@ -84,7 +84,7 @@ method2(): void {}
 }
 )";
     const int index0 = 0;
-    auto tempFiles = CreateTempFile({"format_ets_struct_methods.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"format_ets_struct_methods.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
@@ -115,7 +115,7 @@ struct Foo{x:number=0;}
 struct Foo { x: number = 0; }
 )";
     const int index0 = 0;
-    auto tempFiles = CreateTempFile({"format_decorator_spacing.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"format_decorator_spacing.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
@@ -147,7 +147,7 @@ struct Foo{x:number=0;}
 struct Foo { x: number = 0; }
 )";
     const int index0 = 0;
-    auto tempFiles = CreateTempFile({"format_decorator_args.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"format_decorator_args.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
@@ -176,7 +176,7 @@ function foo(...args:number[]):void{}
 function foo(...args: number[]): void {}
 )";
     const int index0 = 0;
-    auto tempFiles = CreateTempFile({"format_ets_param_expr.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"format_ets_param_expr.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
@@ -208,7 +208,7 @@ class A { }
 type K = keyof A
 )";
     const int index0 = 0;
-    auto tempFiles = CreateTempFile({"format_ets_keyof.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"format_ets_keyof.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
@@ -240,7 +240,7 @@ class Foo{x:number=0;}
 class Foo { x: number = 0; }
 )";
     const int index0 = 0;
-    auto tempFiles = CreateTempFile({"format_sendable_class.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"format_sendable_class.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
@@ -274,7 +274,7 @@ TEST_F(LspFormattingArkTSTests, FormatDocument_AnnotationArray)
 class Foo { }
 )";
     const int index0 = 0;
-    auto tempFiles = CreateTempFile({"format_annotation_array.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"format_annotation_array.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
@@ -306,7 +306,7 @@ class Foo{x:number=0;}
 class Foo { x: number = 0; }
 )";
     const int index0 = 0;
-    auto tempFiles = CreateTempFile({"format_multi_decorator.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"format_multi_decorator.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
@@ -337,7 +337,7 @@ interface I { }
 struct Foo implements I { x: number = 0; }
 )";
     const int index0 = 0;
-    auto tempFiles = CreateTempFile({"format_struct_implements.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"format_struct_implements.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();

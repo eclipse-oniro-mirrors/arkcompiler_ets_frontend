@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -106,7 +106,7 @@ class Point {
         "    }\n";
 
     const size_t cursorPosition = 42;
-    this->VerifyGeneratedConstructorEqualsExpected("GenerateConstructor_ForSimpleClass.ets", sourceCode, cursorPosition,
+    this->VerifyGeneratedConstructorEqualsExpected("GenerateConstructor_ForSimpleClass.ats", sourceCode, cursorPosition,
                                                    EXPECTED);
 }
 
@@ -135,7 +135,7 @@ class ColoredPoint extends Point {
         "    }\n";
 
     const size_t cursorPosition = 242;
-    this->VerifyGeneratedConstructorEqualsExpected("GenerateConstructor_ForDerivedWithBaseConstructor.ets", sourceCode,
+    this->VerifyGeneratedConstructorEqualsExpected("GenerateConstructor_ForDerivedWithBaseConstructor.ats", sourceCode,
                                                    cursorPosition, EXPECTED);
 }
 
@@ -160,7 +160,7 @@ class ColoredPoint extends Point {
         "    }\n";
 
     const size_t cursorPosition = 158;
-    this->VerifyGeneratedConstructorEqualsExpected("GenerateConstructor_ForDerivedWithoutBaseConstructor.ets",
+    this->VerifyGeneratedConstructorEqualsExpected("GenerateConstructor_ForDerivedWithoutBaseConstructor.ats",
                                                    sourceCode, cursorPosition, EXPECTED);
 }
 
@@ -182,7 +182,7 @@ class ColoredPoint extends Point {
 
     const size_t cursorPosition = 102;
     this->VerifyGeneratedConstructorEqualsExpected(
-        "GenerateConstructor_TrimsUnderscorePrefixFromFieldAndParameterNames.ets", sourceCode, cursorPosition,
+        "GenerateConstructor_TrimsUnderscorePrefixFromFieldAndParameterNames.ats", sourceCode, cursorPosition,
         EXPECTED);
 }
 
@@ -203,7 +203,7 @@ class ColoredPoint extends Point {
         "    }\n";
 
     const size_t cursorPosition = 134;
-    this->VerifyGeneratedConstructorEqualsExpected("GenerateConstructor_ForDerivedClassWithOnlyStaticMembers.ets",
+    this->VerifyGeneratedConstructorEqualsExpected("GenerateConstructor_ForDerivedClassWithOnlyStaticMembers.ats",
                                                    sourceCode, cursorPosition, EXPECTED);
 }
 
@@ -225,7 +225,7 @@ class ColoredPoint extends Point {
         "    }\n";
 
     const size_t cursorPosition = 148;
-    this->VerifyGeneratedConstructorEqualsExpected("GenerateConstructor_IgnoresAccessors_UsesOnlyInstanceFields.ets",
+    this->VerifyGeneratedConstructorEqualsExpected("GenerateConstructor_IgnoresAccessors_UsesOnlyInstanceFields.ats",
                                                    sourceCode, cursorPosition, EXPECTED);
 }
 
@@ -248,7 +248,7 @@ class B extends A {
 
     const size_t cursorPosition = 59;
     this->VerifyGeneratedConstructorEqualsExpected(
-        "GenerateConstructor_ForBaseWithoutConstructor_AndMultipleInstanceFields.ets", sourceCode, cursorPosition,
+        "GenerateConstructor_ForBaseWithoutConstructor_AndMultipleInstanceFields.ats", sourceCode, cursorPosition,
         EXPECTED);
 }
 
@@ -268,7 +268,7 @@ class P {
         "    }\n";
 
     const size_t cursorPosition = 56;
-    this->VerifyGeneratedConstructorEqualsExpected("GenerateConstructor_IncludesPrivateAndProtectedInstanceFields.ets",
+    this->VerifyGeneratedConstructorEqualsExpected("GenerateConstructor_IncludesPrivateAndProtectedInstanceFields.ats",
                                                    sourceCode, cursorPosition, EXPECTED);
 }
 

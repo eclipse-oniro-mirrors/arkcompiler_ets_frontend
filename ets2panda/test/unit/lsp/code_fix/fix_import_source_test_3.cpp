@@ -74,7 +74,7 @@ private:
 // Test: barrel file re-exporting a function should be discoverable as an import source
 TEST_F(FixImportSourceTest1, BarrelReExportFunctionAsImportSource)
 {
-    std::vector<std::string> fileNames = {"func_origin.ets", "func_barrel.ets", "func_consumer.ets"};
+    std::vector<std::string> fileNames = {"func_origin.ats", "func_barrel.ats", "func_consumer.ats"};
     std::vector<std::string> fileContents = {
         R"(export function compute(x: number): number {
     return x * 2;

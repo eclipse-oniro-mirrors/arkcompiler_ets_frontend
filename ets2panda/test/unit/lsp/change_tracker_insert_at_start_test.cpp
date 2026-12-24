@@ -83,7 +83,7 @@ class K {
 }
 )";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("objectStartMethod.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("objectStartMethod.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = context->parserProgram->Ast();
@@ -125,7 +125,7 @@ let base = { x: 1 };
 let ext = { ...base, y: 2 };
 )";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("objectStartSpread.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("objectStartSpread.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = context->parserProgram->Ast();
@@ -158,7 +158,7 @@ let base = { x: 1, y: 2 };
 )";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx =
-        initializer.CreateContext("objectStartUnsupported.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("objectStartUnsupported.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = context->parserProgram->Ast();
@@ -196,7 +196,7 @@ TEST_F(LspChangeTrackerInsertAtStartTests, ObjectStart_NullElement_SilentNoOp)
 let base = { x: 1, y: 2 };
 )";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("objectStartNull.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("objectStartNull.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = context->parserProgram->Ast();
@@ -230,7 +230,7 @@ class C {
 }
 )";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("memberAtStartClass.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("memberAtStartClass.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = context->parserProgram->Ast();
@@ -264,7 +264,7 @@ class C {
 )";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx =
-        initializer.CreateContext("memberAtStartMemberExpr.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("memberAtStartMemberExpr.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = context->parserProgram->Ast();
@@ -313,7 +313,7 @@ class K {
 )";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx =
-        initializer.CreateContext("memberAtStartInterface.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("memberAtStartInterface.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = context->parserProgram->Ast();
@@ -369,7 +369,7 @@ class K {
 )";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx =
-        initializer.CreateContext("memberAtStartNonClass.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("memberAtStartNonClass.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = context->parserProgram->Ast();
@@ -404,7 +404,7 @@ TEST_F(LspChangeTrackerInsertAtStartTests, RfindNearestKeyword_AbsentKeyword_Ran
 {
     const std::string source = "function test() { let a = 1; }";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("rfindAbsent.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("rfindAbsent.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     auto tracker = MakeTracker();
@@ -435,7 +435,7 @@ import { foo, bar } from './mod';
 )";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx =
-        initializer.CreateContext("insertBeforeSpecifier.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("insertBeforeSpecifier.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *sourceFile = context->sourceFile;
@@ -509,7 +509,7 @@ function test() {
 }
 )";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("insertAfterNull.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("insertAfterNull.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *sourceFile = context->sourceFile;
@@ -563,7 +563,7 @@ export { C } from "./m";
 )";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx =
-        initializer.CreateContext("reExportStringLiteral.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+        initializer.CreateContext("reExportStringLiteral.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *sourceFile = context->sourceFile;
@@ -616,7 +616,7 @@ class C {
 }
 )";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("ctorStartEmpty.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("ctorStartEmpty.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *sourceFile = context->sourceFile;

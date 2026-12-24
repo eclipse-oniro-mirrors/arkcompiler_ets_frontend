@@ -91,7 +91,7 @@ public:
 
     void ExpectOutsideClassExcludesPrivates()
     {
-        std::vector<std::string> files = {"stmt_kind_class_flags.ets"};
+        std::vector<std::string> files = {"stmt_kind_class_flags.ats"};
         std::vector<std::string> texts = {R"(
 class StmtKindBase {
     public pubProp: number = 1;
@@ -140,7 +140,7 @@ let a = 1;
 
     void ExpectDerivedClassCompletions()
     {
-        std::vector<std::string> derivedFiles = {"stmt_kind_class_flags_derived.ets"};
+        std::vector<std::string> derivedFiles = {"stmt_kind_class_flags_derived.ats"};
         std::vector<std::string> derivedTexts = {R"(
 class StmtKindBase {
     public pubProp: number = 1;
@@ -215,9 +215,8 @@ let a = 1;
     {
         // An anonymous default-exported function has no name to offer: GetDeclarationEntry
         // drops it and no empty-named entry may leak into the suggestions.
-        std::vector<std::string> anonFiles = {"@pa16_anon.d.ets", "pa16_anon_query.ets"};
-        std::vector<std::string> anonTexts = {R"('use static'
-export default function(): void {}
+        std::vector<std::string> anonFiles = {"@pa16_anon.d.ets", "pa16_anon_query.ats"};
+        std::vector<std::string> anonTexts = {R"(export default function(): void {}
 )",
                                               R"(
 import { Pa16Anon } from './@pa16_anon'
@@ -305,7 +304,7 @@ export const pa16AnonUsed: number = 1;
     {
         // A completion position inside a leading comment has no preceding token at all,
         // so global completion returns nothing.
-        std::vector<std::string> headFiles = {"pa24_head.ets"};
+        std::vector<std::string> headFiles = {"pa24_head.ats"};
         std::vector<std::string> headTexts = {R"(// pa24 lead comment
 function pa24Solo(): void {
 }
@@ -332,7 +331,7 @@ let ab = new TokenMatrix();
 let a_bc = ab.cd;
 )";
     Initializer initializer;
-    auto *ctx = initializer.CreateContext("completion_token_positions.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *ctx = initializer.CreateContext("completion_token_positions.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
     LSPAPI const *lspApi = GetImpl();
 
@@ -357,7 +356,7 @@ let a_bc = ab.cd;
 
     const std::string separatorOnly = "//.\n";
     auto *separatorCtx =
-        initializer.CreateContext("completion_separator_only.ets", ES2PANDA_STATE_CHECKED, separatorOnly.c_str());
+        initializer.CreateContext("completion_separator_only.ats", ES2PANDA_STATE_CHECKED, separatorOnly.c_str());
     ASSERT_NE(separatorCtx, nullptr);
     ASSERT_TRUE(lspApi->getCompletionsAtPosition(separatorCtx, separatorOnly.size()).GetEntries().empty());
     initializer.DestroyContext(separatorCtx);
@@ -368,7 +367,7 @@ let a_bc = ab.cd;
 // explicitly declared get/set accessors (METHOD entries without "()" suffix).
 TEST_F(LSPCompletionsStmtKindEntriesTests, InterfaceGetterSetterAndPropertyArms)
 {
-    std::vector<std::string> files = {"stmt_kind_interface.ets"};
+    std::vector<std::string> files = {"stmt_kind_interface.ats"};
     std::vector<std::string> texts = {R"(
 interface StmtKindIf {
     kindProp: number;
@@ -429,7 +428,7 @@ TEST_F(LSPCompletionsStmtKindEntriesTests, ClassPrivateProtectedFlagArms)
 // class-declaration completion arms for transformed declarations.
 TEST_F(LSPCompletionsStmtKindEntriesTests, EnumAndNamespaceTransformedKindArms)
 {
-    std::vector<std::string> files = {"stmt_kind_ns_kinds.ets"};
+    std::vector<std::string> files = {"stmt_kind_ns_kinds.ats"};
     std::vector<std::string> texts = {R"(
 namespace StmtNs {
     export enum StmtColor { Red = 1 }
@@ -468,9 +467,8 @@ let a = 1;
 // (METHOD with "()" insert text) of the struct through an instance receiver.
 TEST_F(LSPCompletionsStmtKindEntriesTests, StructMemberKindArms)
 {
-    std::vector<std::string> files = {"stmt_kind_struct.ets"};
-    std::vector<std::string> texts = {R"('use static'
-
+    std::vector<std::string> files = {"stmt_kind_struct.ats"};
+    std::vector<std::string> texts = {R"(
 struct StmtStruct {
     sid: int = 1;
     sname: string = "a";
@@ -509,7 +507,7 @@ export function stmtFunc(arg1: StmtStruct): void {
 // entries (class/interface/function/const) come from the class member path.
 TEST_F(LSPCompletionsStmtKindEntriesTests, NamespaceMemberChainCompletion)
 {
-    std::vector<std::string> files = {"stmt_kind_ns_chain.ets"};
+    std::vector<std::string> files = {"stmt_kind_ns_chain.ats"};
     std::vector<std::string> texts = {R"(
 namespace StmtChainNs {
     export class ChainCls {
@@ -554,7 +552,7 @@ let a = 1;
 // follows the same transformed-class path and offers the declared members.
 TEST_F(LSPCompletionsStmtKindEntriesTests, AmbientNamespaceCompletion)
 {
-    std::vector<std::string> files = {"stmt_kind_ambient_ns.ets"};
+    std::vector<std::string> files = {"stmt_kind_ambient_ns.ats"};
     std::vector<std::string> texts = {R"(
 declare namespace StmtAmbientNs {
     export class AmbCls {
@@ -590,7 +588,7 @@ let a = 1;
 // for "let" is decided inside the global static-block assignment lookup.
 TEST_F(LSPCompletionsStmtKindEntriesTests, GlobalVarCompletionInitEntryKinds)
 {
-    std::vector<std::string> files = {"stmt_kind_global_vars.ets"};
+    std::vector<std::string> files = {"stmt_kind_global_vars.ats"};
     std::vector<std::string> texts = {R"(
 let stmtGlobalVar: number = 1;
 const stmtGlobalConst: number = 2;
@@ -624,9 +622,8 @@ function stmtGUser(): number {
 // text carries no "()" suffix because the cursor sits inside the import statement.
 TEST_F(LSPCompletionsStmtKindEntriesTests, ExportedStructAndFallbackArms)
 {
-    std::vector<std::string> files = {"@pa16_defs.d.ets", "pa16_query.ets"};
-    std::vector<std::string> texts = {R"('use static'
-export struct Pa16Struct {
+    std::vector<std::string> files = {"@pa16_defs.d.ets", "pa16_query.ats"};
+    std::vector<std::string> texts = {R"(export struct Pa16Struct {
     pa16Field: number = 1;
 }
 export interface Pa16Iface {
@@ -657,9 +654,8 @@ export const pa16Used: number = 1;
 // name (no "()" suffix). Explicit, void, unannotated and generic returns are pinned.
 TEST_F(LSPCompletionsStmtKindEntriesTests, CallableEntryImportAndReturnArms)
 {
-    std::vector<std::string> files = {"@pa17_defs.d.ets", "pa17_query.ets"};
-    std::vector<std::string> texts = {R"('use static'
-export function pa17Typed(a: number): string {
+    std::vector<std::string> files = {"@pa17_defs.d.ets", "pa17_query.ats"};
+    std::vector<std::string> texts = {R"(export function pa17Typed(a: number): string {
     return "";
 }
 export function pa17Void(): void {
@@ -704,9 +700,8 @@ export const pa17Used: number = 1;
 // public completion API.
 TEST_F(LSPCompletionsStmtKindEntriesTests, InterfaceEntryRemainingArms)
 {
-    std::vector<std::string> files = {"pa18_iface.ets"};
-    std::vector<std::string> texts = {R"('use static'
-interface Pa18If {
+    std::vector<std::string> files = {"pa18_iface.ats"};
+    std::vector<std::string> texts = {R"(interface Pa18If {
     pa18Prop: number;
     pa18Meth(v: string): boolean;
 }
@@ -742,9 +737,8 @@ let pa18Use = pa18Inst.
 // insert text and GLOBALS_OR_KEYWORDS sort text.
 TEST_F(LSPCompletionsStmtKindEntriesTests, InterfaceDeclEntryFallbackArms)
 {
-    std::vector<std::string> files = {"@pa19_defs.d.ets", "pa19_query.ets"};
-    std::vector<std::string> texts = {R"('use static'
-export interface Pa19Iface {
+    std::vector<std::string> files = {"@pa19_defs.d.ets", "pa19_query.ats"};
+    std::vector<std::string> texts = {R"(export interface Pa19Iface {
     pa19Field: number;
 }
 )",
@@ -775,9 +769,8 @@ export const pa19Used: number = 1;
 // indexed suggestion whose name already completes from scope.
 TEST_F(LSPCompletionsStmtKindEntriesTests, SymbolIndexedApiArms)
 {
-    std::vector<std::string> files = {"pa20_defs.ets", "pa20_query.ets"};
-    std::vector<std::string> texts = {R"('use static'
-export enum PaIdxColor {
+    std::vector<std::string> files = {"pa20_defs.ats", "pa20_query.ats"};
+    std::vector<std::string> texts = {R"(export enum PaIdxColor {
     Red,
 }
 export namespace PaIdxSpace {
@@ -794,8 +787,7 @@ export function paIdxRun(a: number): number {
     return a;
 }
 )",
-                                      R"('use static'
-class PaIdxMachine {
+                                      R"(class PaIdxMachine {
 }
 let paIdxUse = PaIdx
 export const pa20Used: number = 1;
@@ -828,9 +820,8 @@ export const pa20Used: number = 1;
 // VARIABLE/CONSTANT kinds.
 TEST_F(LSPCompletionsStmtKindEntriesTests, InitEntryRemainingLiveArms)
 {
-    std::vector<std::string> paramFiles = {"pa21_param.ets"};
-    std::vector<std::string> paramTexts = {R"('use static'
-function pa21Fn(pa21Param: number): void {
+    std::vector<std::string> paramFiles = {"pa21_param.ats"};
+    std::vector<std::string> paramTexts = {R"(function pa21Fn(pa21Param: number): void {
     let pa21Use = pa21Par
 }
 )"};
@@ -854,9 +845,8 @@ function pa21Fn(pa21Param: number): void {
     AssertStmtKindEntries(paramEntries, expectedParamEntries, {});
     initializer.DestroyContext(paramCtx);
 
-    std::vector<std::string> varFiles = {"pa21_vars.ets"};
-    std::vector<std::string> varTexts = {R"('use static'
-let pa21LetVar: number = 1;
+    std::vector<std::string> varFiles = {"pa21_vars.ats"};
+    std::vector<std::string> varTexts = {R"(let pa21LetVar: number = 1;
 const pa21ConstVar: number = 2;
 let [pa21DestrA, pa21DestrB] = [1, 2];
 let pa21Probe = pa21
@@ -887,9 +877,8 @@ let pa21Probe = pa21
 // the compact type signature; a method signature renders parameter and return types.
 TEST_F(LSPCompletionsStmtKindEntriesTests, TypeSigMatrix)
 {
-    std::vector<std::string> files = {"pa22_sig.ets"};
-    std::vector<std::string> texts = {R"('use static'
-namespace Pa22Ns {
+    std::vector<std::string> files = {"pa22_sig.ats"};
+    std::vector<std::string> texts = {R"(namespace Pa22Ns {
     export class Pa22In {
     }
 }
@@ -931,9 +920,8 @@ let pa22Use = pa22Inst.
 // collected-API path, by contrast, attaches auto-import data to its suggestions.
 TEST_F(LSPCompletionsStmtKindEntriesTests, AutoImportArms)
 {
-    std::vector<std::string> files = {"pa23_scope.ets"};
-    std::vector<std::string> texts = {R"('use static'
-let pa23Local: number = 1;
+    std::vector<std::string> files = {"pa23_scope.ats"};
+    std::vector<std::string> texts = {R"(let pa23Local: number = 1;
 function pa23User(): number {
     return pa23Loc
 }
@@ -953,9 +941,8 @@ function pa23User(): number {
     EXPECT_FALSE(localCopy.GetCompletionEntryData().has_value()) << "scope-decl entry must not gain auto-import data";
     initializer.DestroyContext(ctx);
 
-    std::vector<std::string> sdkFiles = {"@pa23_sdk.d.ets", "pa23_query.ets"};
-    std::vector<std::string> sdkTexts = {R"('use static'
-export function pa23SdkFn(): void {
+    std::vector<std::string> sdkFiles = {"@pa23_sdk.d.ets", "pa23_query.ats"};
+    std::vector<std::string> sdkTexts = {R"(export function pa23SdkFn(): void {
 }
 )",
                                          R"(
@@ -982,9 +969,8 @@ let pa23Q = Pa23Sdk
 // path), while a value position skips interface declarations entirely.
 TEST_F(LSPCompletionsStmtKindEntriesTests, GlobalCompletionArms)
 {
-    std::vector<std::string> files = {"pa24_global.ets"};
-    std::vector<std::string> texts = {R"('use static'
-interface Pa24ShapeInterface {
+    std::vector<std::string> files = {"pa24_global.ats"};
+    std::vector<std::string> texts = {R"(interface Pa24ShapeInterface {
     pa24Side: number;
 }
 function pa24Draw(target: Pa24Sh): void {
@@ -1008,9 +994,8 @@ let pa24Val = Pa24Sh
 // yields no members.
 TEST_F(LSPCompletionsStmtKindEntriesTests, ReceiverNormalizationArms)
 {
-    std::vector<std::string> files = {"pa25_recv.ets"};
-    std::vector<std::string> texts = {R"('use static'
-class Pa25Cls {
+    std::vector<std::string> files = {"pa25_recv.ats"};
+    std::vector<std::string> texts = {R"(class Pa25Cls {
     pa25Member: number = 1;
     static pa25Create(): Pa25Cls {
         return new Pa25Cls();

@@ -58,16 +58,16 @@ protected:
 TEST_F(FixImportNonExportedMemberTest, TestImportNonExportedMemberFix)
 {
     // Create test files and their contents
-    std::vector<std::string> fileNames = {"MainModuleDone.ets", "TestImportNonExportedMember.ets"};
+    std::vector<std::string> fileNames = {"MainModuleDone.ats", "TestImportNonExportedMember.ats"};
     std::vector<std::string> fileContents = {
         R"(
-        // MainModuleDone.ets
+        // MainModuleDone.ats
         function myFunction() {
             console.log("Hello World!");
         }
         )",
         R"(
-        // TestImportNonExportedMember.ets
+        // TestImportNonExportedMember.ats
         import { myFunction } from './MainModuleDone';  // Error: `myFunction` is not exported
 
         myFunction();
@@ -105,16 +105,16 @@ TEST_F(FixImportNonExportedMemberTest, TestImportNonExportedMemberFix)
 
 TEST_F(FixImportNonExportedMemberTest, TestImportNonExportedMemberFixNotOnSpecifierSingle)
 {
-    std::vector<std::string> fileNames = {"MainModuleSingle.ets", "TestImportNonExportedMemberSingle.ets"};
+    std::vector<std::string> fileNames = {"MainModuleSingle.ats", "TestImportNonExportedMemberSingle.ats"};
     std::vector<std::string> fileContents = {
         R"(
-        // MainModuleSingle.ets
+        // MainModuleSingle.ats
         function myFunction() {
             console.log("Hello World!");
         }
         )",
         R"(
-        // TestImportNonExportedMemberSingle.ets
+        // TestImportNonExportedMemberSingle.ats
         import { myFunction } from './MainModuleSingle';
 
         myFunction();
@@ -150,16 +150,16 @@ TEST_F(FixImportNonExportedMemberTest, TestImportNonExportedMemberFixNotOnSpecif
 
 TEST_F(FixImportNonExportedMemberTest, TestImportNonExportedMemberFixWithAlias)
 {
-    std::vector<std::string> fileNames = {"MainModuleAlias.ets", "TestImportNonExportedMemberAlias.ets"};
+    std::vector<std::string> fileNames = {"MainModuleAlias.ats", "TestImportNonExportedMemberAlias.ats"};
     std::vector<std::string> fileContents = {
         R"(
-        // MainModuleAlias.ets
+        // MainModuleAlias.ats
         function myFunction() {
             console.log("Hello Alias!");
         }
         )",
         R"(
-        // TestImportNonExportedMemberAlias.ets
+        // TestImportNonExportedMemberAlias.ats
         import { myFunction as myAlias } from './MainModuleAlias';
 
         myAlias();
@@ -196,10 +196,10 @@ TEST_F(FixImportNonExportedMemberTest, TestImportNonExportedMemberFixWithAlias)
 
 TEST_F(FixImportNonExportedMemberTest, TestImportNonExportedMemberFixWithAliasClass)
 {
-    std::vector<std::string> fileNames = {"MainModuleClassAlias.ets", "TestImportNonExportedMemberClassAlias.ets"};
+    std::vector<std::string> fileNames = {"MainModuleClassAlias.ats", "TestImportNonExportedMemberClassAlias.ats"};
     std::vector<std::string> fileContents = {
         R"(
-        // MainModuleClassAlias.ets
+        // MainModuleClassAlias.ats
         class MyClass {
             Print(): void {
                 console.log("Hello Alias Class!");
@@ -207,7 +207,7 @@ TEST_F(FixImportNonExportedMemberTest, TestImportNonExportedMemberFixWithAliasCl
         }
         )",
         R"(
-        // TestImportNonExportedMemberClassAlias.ets
+        // TestImportNonExportedMemberClassAlias.ats
         import { MyClass as MyAlias } from './MainModuleClassAlias';
 
         let instance = new MyAlias();
@@ -245,10 +245,10 @@ TEST_F(FixImportNonExportedMemberTest, TestImportNonExportedMemberFixWithAliasCl
 
 TEST_F(FixImportNonExportedMemberTest, TestImportNonExportedMemberFixForClass)
 {
-    std::vector<std::string> fileNames = {"MainModuleClass.ets", "TestImportNonExportedMemberClass.ets"};
+    std::vector<std::string> fileNames = {"MainModuleClass.ats", "TestImportNonExportedMemberClass.ats"};
     std::vector<std::string> fileContents = {
         R"(
-        // MainModuleClass.ets
+        // MainModuleClass.ats
         class MyClass {
             Print(): void {
                 console.log("Hello Class!");
@@ -256,7 +256,7 @@ TEST_F(FixImportNonExportedMemberTest, TestImportNonExportedMemberFixForClass)
         }
         )",
         R"(
-        // TestImportNonExportedMemberClass.ets
+        // TestImportNonExportedMemberClass.ats
         import { MyClass } from './MainModuleClass';
 
         let instance = new MyClass();
@@ -294,10 +294,10 @@ TEST_F(FixImportNonExportedMemberTest, TestImportNonExportedMemberFixForClass)
 
 TEST_F(FixImportNonExportedMemberTest, TestImportNonExportedMemberFixMultipleSpecifiers)
 {
-    std::vector<std::string> fileNames = {"MainModuleMulti.ets", "TestImportNonExportedMemberMulti.ets"};
+    std::vector<std::string> fileNames = {"MainModuleMulti.ats", "TestImportNonExportedMemberMulti.ats"};
     std::vector<std::string> fileContents = {
         R"(
-        // MainModuleMulti.ets
+        // MainModuleMulti.ats
         function foo() {
             console.log("Hello Foo!");
         }
@@ -307,7 +307,7 @@ TEST_F(FixImportNonExportedMemberTest, TestImportNonExportedMemberFixMultipleSpe
         }
         )",
         R"(
-        // TestImportNonExportedMemberMulti.ets
+        // TestImportNonExportedMemberMulti.ats
         import { foo, bar } from './MainModuleMulti';
 
         bar();
@@ -344,10 +344,10 @@ TEST_F(FixImportNonExportedMemberTest, TestImportNonExportedMemberFixMultipleSpe
 
 TEST_F(FixImportNonExportedMemberTest, TestImportNonExportedMemberFixNotOnSpecifierMultiple)
 {
-    std::vector<std::string> fileNames = {"MainModuleMultiAll.ets", "TestImportNonExportedMemberMultiAll.ets"};
+    std::vector<std::string> fileNames = {"MainModuleMultiAll.ats", "TestImportNonExportedMemberMultiAll.ats"};
     std::vector<std::string> fileContents = {
         R"(
-        // MainModuleMultiAll.ets
+        // MainModuleMultiAll.ats
         function foo() {
             console.log("Hello Foo!");
         }
@@ -357,7 +357,7 @@ TEST_F(FixImportNonExportedMemberTest, TestImportNonExportedMemberFixNotOnSpecif
         }
         )",
         R"(
-        // TestImportNonExportedMemberMultiAll.ets
+        // TestImportNonExportedMemberMultiAll.ats
         import { foo, bar } from './MainModuleMultiAll';
 
         bar();
@@ -401,10 +401,10 @@ TEST_F(FixImportNonExportedMemberTest, TestImportNonExportedMemberFixNotOnSpecif
 
 TEST_F(FixImportNonExportedMemberTest, TestImportNonExportedMemberFixNotApplicableWhenNotOnSpecifier)
 {
-    std::vector<std::string> fileNames = {"MainModuleNotOn.ets", "TestImportNonExportedMemberNotOn.ets"};
+    std::vector<std::string> fileNames = {"MainModuleNotOn.ats", "TestImportNonExportedMemberNotOn.ats"};
     std::vector<std::string> fileContents = {
         R"(
-        // MainModuleNotOn.ets
+        // MainModuleNotOn.ats
         export function foo(): void {
             console.log("Hello Foo!");
         }
@@ -414,7 +414,7 @@ TEST_F(FixImportNonExportedMemberTest, TestImportNonExportedMemberFixNotApplicab
         }
         )",
         R"(
-        // TestImportNonExportedMemberNotOn.ets
+        // TestImportNonExportedMemberNotOn.ats
         import { foo, bar } from './MainModuleNotOn';
 
         bar();
@@ -447,14 +447,14 @@ TEST_F(FixImportNonExportedMemberTest, TestImportNonExportedMemberFixNotApplicab
 
 TEST_F(FixImportNonExportedMemberTest, TestImportNonExportedMemberFixImportType)
 {
-    std::vector<std::string> fileNames = {"MainModuleType.ets", "TestImportNonExportedMemberType.ets"};
+    std::vector<std::string> fileNames = {"MainModuleType.ats", "TestImportNonExportedMemberType.ats"};
     std::vector<std::string> fileContents = {
         R"(
-        // MainModuleType.ets
+        // MainModuleType.ats
         type MyType = number;
         )",
         R"(
-        // TestImportNonExportedMemberType.ets
+        // TestImportNonExportedMemberType.ats
         import type { MyType } from './MainModuleType';
 
         let value: MyType;
@@ -491,10 +491,10 @@ TEST_F(FixImportNonExportedMemberTest, TestImportNonExportedMemberFixImportType)
 
 TEST_F(FixImportNonExportedMemberTest, TestImportNonExportedMemberFixNotApplicableForDefaultImport)
 {
-    std::vector<std::string> fileNames = {"MainModuleDefault.ets", "TestImportNonExportedMemberDefault.ets"};
+    std::vector<std::string> fileNames = {"MainModuleDefault.ats", "TestImportNonExportedMemberDefault.ats"};
     std::vector<std::string> fileContents = {
         R"(
-        // MainModuleDefault.ets
+        // MainModuleDefault.ats
         class DefaultClass {
             Name(): string {
                 return "Default";
@@ -502,7 +502,7 @@ TEST_F(FixImportNonExportedMemberTest, TestImportNonExportedMemberFixNotApplicab
         }
         )",
         R"(
-        // TestImportNonExportedMemberDefault.ets
+        // TestImportNonExportedMemberDefault.ats
         import DefaultClass from './MainModuleDefault';
 
         let instance = new DefaultClass();
@@ -536,16 +536,16 @@ TEST_F(FixImportNonExportedMemberTest, TestImportNonExportedMemberFixNotApplicab
 
 TEST_F(FixImportNonExportedMemberTest, TestImportNonExportedMemberFixNotApplicableForReExport)
 {
-    std::vector<std::string> fileNames = {"MainModuleReExport.ets", "TestImportNonExportedMemberReExport.ets"};
+    std::vector<std::string> fileNames = {"MainModuleReExport.ats", "TestImportNonExportedMemberReExport.ats"};
     std::vector<std::string> fileContents = {
         R"(
-        // MainModuleReExport.ets
+        // MainModuleReExport.ats
         function reExported(): void {
             console.log("Hello ReExport!");
         }
         )",
         R"(
-        // TestImportNonExportedMemberReExport.ets
+        // TestImportNonExportedMemberReExport.ats
         export { reExported } from './MainModuleReExport';
         )"};
     auto filePaths = CreateTempFile(fileNames, fileContents);
@@ -577,16 +577,16 @@ TEST_F(FixImportNonExportedMemberTest, TestImportNonExportedMemberFixNotApplicab
 
 TEST_F(FixImportNonExportedMemberTest, TestImportNonExportedMemberFixNotFoundInTargetFile)
 {
-    std::vector<std::string> fileNames = {"MainModuleDone_NotFound.ets", "TestImportNonExportedMember_NotFound.ets"};
+    std::vector<std::string> fileNames = {"MainModuleDone_NotFound.ats", "TestImportNonExportedMember_NotFound.ats"};
     std::vector<std::string> fileContents = {
         R"(
-        // MainModuleDone_NotFound.ets
+        // MainModuleDone_NotFound.ats
         function anotherFunction() {
             console.log("Hello World!");
         }
         )",
         R"(
-        // TestImportNonExportedMember_NotFound.ets
+        // TestImportNonExportedMember_NotFound.ats
         import { myFunction } from './MainModuleDone_NotFound';
 
         myFunction();

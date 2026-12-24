@@ -40,7 +40,7 @@ let v: MyType;
 let a = v as MyType;
 )";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("test.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("test.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = context->parserProgram->Ast();
@@ -64,7 +64,7 @@ class MyType {
 let v: MyType;
 )";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("test.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("test.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = context->parserProgram->Ast();
@@ -90,7 +90,7 @@ class MyType {
 }
 )";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("test.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("test.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = context->parserProgram->Ast();
@@ -117,7 +117,7 @@ class MyType {
 }
 )";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("test.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("test.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = context->parserProgram->Ast();
@@ -145,7 +145,7 @@ interface I2 extends Iface {
 }
 )";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("test.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("test.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = context->parserProgram->Ast();

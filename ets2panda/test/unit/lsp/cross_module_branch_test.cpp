@@ -74,7 +74,7 @@ function test(): void {
     let x = target + 1;
 }
 )";
-    auto filePaths = CreateTempFile({"cmb_def_rename.ets"}, {source});
+    auto filePaths = CreateTempFile({"cmb_def_rename.ats"}, {source});
     ASSERT_EQ(filePaths.size(), 1U);
     LSPAPI const *lspApi = GetImpl();
     Initializer init;
@@ -113,7 +113,7 @@ TEST_F(LspCrossModuleBranchTests, FormattingPreservesDiagnosticRanges)
 let x: number = "string";
 }
 )";
-    auto filePaths = CreateTempFile({"cmb_format_diag.ets"}, {source});
+    auto filePaths = CreateTempFile({"cmb_format_diag.ats"}, {source});
     ASSERT_EQ(filePaths.size(), 1U);
     LSPAPI const *lspApi = GetImpl();
     Initializer init;

@@ -51,7 +51,7 @@ TEST_F(LspRenameInfoTests, RenameInfoCreateTriggerSpanForNodeNumberLiteral)
 {
     Initializer initializer = Initializer();
 
-    es2panda_Context *ctx = initializer.CreateContext("trigger-span-literal.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("trigger-span-literal.ats", ES2PANDA_STATE_CHECKED,
                                                       "let number_literal: number = 1234\n");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
@@ -73,7 +73,7 @@ TEST_F(LspRenameInfoTests, RenameInfoCreateTriggerSpanForNodeStringLiteral)
 {
     Initializer initializer = Initializer();
 
-    es2panda_Context *ctx = initializer.CreateContext("trigger-span-string-literal.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("trigger-span-string-literal.ats", ES2PANDA_STATE_CHECKED,
                                                       "let string_literal: string = \"hello\";\n");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
@@ -96,7 +96,7 @@ TEST_F(LspRenameInfoTests, RenameInfoCreateTriggerSpanForNodeEmptyStringLiteral)
     Initializer initializer = Initializer();
 
     es2panda_Context *ctx =
-        initializer.CreateContext("trigger-span-empty-string.ets", ES2PANDA_STATE_CHECKED, "let emptyStr = \"\";");
+        initializer.CreateContext("trigger-span-empty-string.ats", ES2PANDA_STATE_CHECKED, "let emptyStr = \"\";");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
     auto ast = GetAstFromContext<ark::es2panda::ir::AstNode>(ctx);
@@ -124,7 +124,7 @@ TEST_F(LspRenameInfoTests, RenameInfoNodeReturnTrueIfStartEqualEnd)
 {
     Initializer initializer = Initializer();
 
-    es2panda_Context *ctx = initializer.CreateContext("StartEqualEnd.ets", ES2PANDA_STATE_CHECKED, "");
+    es2panda_Context *ctx = initializer.CreateContext("StartEqualEnd.ats", ES2PANDA_STATE_CHECKED, "");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
     auto ast = GetAstFromContext<ark::es2panda::ir::AstNode>(ctx);
@@ -146,7 +146,7 @@ TEST_F(LspRenameInfoTests, RenameInfoNodeReturnFalseIfStartNotEqualEnd)
 {
     Initializer initializer = Initializer();
 
-    es2panda_Context *ctx = initializer.CreateContext("StartNotEqualEnd.ets", ES2PANDA_STATE_CHECKED, "");
+    es2panda_Context *ctx = initializer.CreateContext("StartNotEqualEnd.ats", ES2PANDA_STATE_CHECKED, "");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
     auto ast = GetAstFromContext<ark::es2panda::ir::AstNode>(ctx);
@@ -169,7 +169,7 @@ TEST_F(LspRenameInfoTests, RenameInfoNodeGetSourceTextOfNodeFromSourceFile)
     Initializer initializer = Initializer();
 
     auto sourceView = ark::es2panda::util::StringView("function A(a:number, b:number) {\n  return a + b;\n}\nA(1, 2);");
-    es2panda_Context *ctx = initializer.CreateContext("GetTextOfNodeFromSourceFile.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("GetTextOfNodeFromSourceFile.ats", ES2PANDA_STATE_CHECKED,
                                                       "function A(a:number, b:number) {\n  return a + b;\n}\nA(1, 2);");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
@@ -235,7 +235,7 @@ TEST_F(LspRenameInfoTests, RenameInfoIsStringOrNumericLiteralLike)
 {
     Initializer initializer = Initializer();
 
-    es2panda_Context *ctx = initializer.CreateContext("trigger-span-string-literal.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("trigger-span-string-literal.ats", ES2PANDA_STATE_CHECKED,
                                                       "let string_literal: string = \"hello\";\n");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
@@ -258,7 +258,7 @@ TEST_F(LspRenameInfoTests, RenameInfoGetNodeKindForRenameInfo)
 {
     Initializer initializer = Initializer();
 
-    es2panda_Context *ctx = initializer.CreateContext("token-pos-identifier.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("token-pos-identifier.ats", ES2PANDA_STATE_CHECKED,
                                                       "function A(a:number, b:number) {\n  return a + b;\n}\nA(1, 2);");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
@@ -271,7 +271,7 @@ TEST_F(LspRenameInfoTests, RenameInfoGetTextOfNode)
 {
     Initializer initializer = Initializer();
 
-    std::vector<std::string> files = {"reanme_export1.ets"};
+    std::vector<std::string> files = {"reanme_export1.ats"};
     std::vector<std::string> texts = {
         R"(export function A(a:number, b:number): number {return a + b;}
         export function B(a:number, b:number): number {return a + b;})"};
@@ -313,7 +313,7 @@ TEST_F(LspRenameInfoTests, RenameInfoGetRenameInfoSuccess)
 {
     Initializer initializer = Initializer();
 
-    es2panda_Context *ctx = initializer.CreateContext("token-pos-identifier.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("token-pos-identifier.ats", ES2PANDA_STATE_CHECKED,
                                                       "function A(a:number, b:number) {\n  return a + b;\n}\nA(1, 2);");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
@@ -338,7 +338,7 @@ TEST_F(LspRenameInfoTests, RenameInfoTryGetImportFromModuleSpecifier)
 {
     Initializer initializer = Initializer();
 
-    std::vector<std::string> files = {"rename-module.ets"};
+    std::vector<std::string> files = {"rename-module.ats"};
     std::vector<std::string> texts = {R"(import { PI } from "std/math/consts";
     console.log(PI);)"};
 
@@ -367,7 +367,7 @@ TEST_F(LspRenameInfoTests, RenameInfoGetRenameInfoForModuleCaseModule1)
 {
     Initializer initializer = Initializer();
 
-    std::vector<std::string> files = {"rename-module.ets"};
+    std::vector<std::string> files = {"rename-module.ats"};
     std::vector<std::string> texts = {R"(const s = "std/math/index";)"};
     auto filePaths = CreateTempFile(files, texts);
     size_t const expectedSize = 1;
@@ -394,8 +394,8 @@ TEST_F(LspRenameInfoTests, RenameInfoGetRenameInfoForModuleCaseModule2)
 {
     Initializer initializer = Initializer();
 
-    std::vector<std::string> files = {"rename-module.ets"};
-    std::vector<std::string> texts = {R"(const s = "std/math.ets";)"};
+    std::vector<std::string> files = {"rename-module.ats"};
+    std::vector<std::string> texts = {R"(const s = "std/math.ats";)"};
     auto filePaths = CreateTempFile(files, texts);
     size_t const expectedSize = 1;
     ASSERT_EQ(filePaths.size(), expectedSize);
@@ -407,7 +407,7 @@ TEST_F(LspRenameInfoTests, RenameInfoGetRenameInfoForModuleCaseModule2)
 
     auto ast = GetAstFromContext<ark::es2panda::ir::AstNode>(ctx);
     auto targetNode = ast->FindChild([](ark::es2panda::ir::AstNode *node) {
-        return node->IsStringLiteral() && node->AsStringLiteral()->ToString() == "std/math.ets";
+        return node->IsStringLiteral() && node->AsStringLiteral()->ToString() == "std/math.ats";
     });
     ASSERT_NE(targetNode, nullptr);
 
@@ -421,8 +421,8 @@ TEST_F(LspRenameInfoTests, RenameInfoGetRenameInfoForModuleCaseDirectory)
 {
     Initializer initializer = Initializer();
 
-    std::vector<std::string> files = {"rename-directory.ets"};
-    std::vector<std::string> texts = {R"(const s = "std/math/index.ets";)"};
+    std::vector<std::string> files = {"rename-directory.ats"};
+    std::vector<std::string> texts = {R"(const s = "std/math/index.ats";)"};
     auto filePaths = CreateTempFile(files, texts);
     size_t const expectedSize = 1;
     ASSERT_EQ(filePaths.size(), expectedSize);
@@ -434,7 +434,7 @@ TEST_F(LspRenameInfoTests, RenameInfoGetRenameInfoForModuleCaseDirectory)
 
     auto ast = GetAstFromContext<ark::es2panda::ir::AstNode>(ctx);
     auto targetNode = ast->FindChild([](ark::es2panda::ir::AstNode *node) {
-        return node->IsStringLiteral() && node->AsStringLiteral()->ToString() == "std/math/index.ets";
+        return node->IsStringLiteral() && node->AsStringLiteral()->ToString() == "std/math/index.ats";
     });
     ASSERT_NE(targetNode, nullptr);
 
@@ -448,7 +448,7 @@ TEST_F(LspRenameInfoTests, RenameInfoGetRenameInfoForNode1)
 {
     Initializer initializer = Initializer();
 
-    std::vector<std::string> files = {"rename.ets"};
+    std::vector<std::string> files = {"rename.ats"};
     std::vector<std::string> texts = {R"(import { PI } from "std/math/consts"; console.log(PI);)"};
 
     auto filePaths = CreateTempFile(files, texts);
@@ -479,7 +479,7 @@ TEST_F(LspRenameInfoTests, RenameInfoGetRenameInfoForNode1)
 TEST_F(LspRenameInfoTests, RenameInfoNodeIsEligibleForRenameStringLiteral)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("trigger-span-string-literal.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("trigger-span-string-literal.ats", ES2PANDA_STATE_CHECKED,
                                                       "let string_literal: string = \"hello\";\n");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
@@ -496,7 +496,7 @@ TEST_F(LspRenameInfoTests, RenameInfoNodeIsEligibleForRenameStringLiteral)
 TEST_F(LspRenameInfoTests, RenameInfoNodeIsEligibleForRenameNumberLiteralEnumMember)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("trigger-span-literal.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("trigger-span-literal.ats", ES2PANDA_STATE_CHECKED,
                                                       "enum MyEnum { FixedValue = 42 }");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
@@ -517,7 +517,7 @@ TEST_F(LspRenameInfoTests, RenameInfoNodeIsEligibleForRenameNumberLiteralEnumMem
 TEST_F(LspRenameInfoTests, GetRenameInfo1)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("GetRenameInfo1.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("GetRenameInfo1.ats", ES2PANDA_STATE_CHECKED,
                                                       "let aaa = 123;let bbb = aaa + 123;console.log(\"456\")");
     auto ast = GetAstFromContext<ark::es2panda::ir::AstNode>(ctx);
     auto consoleNode = ast->FindChild([](ark::es2panda::ir::AstNode *childNode) {
@@ -563,7 +563,7 @@ console.log(p1.age);
 )";
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("GetInterfaceRenameInfo1.ets", ES2PANDA_STATE_CHECKED, fileContent.c_str());
+        initializer.CreateContext("GetInterfaceRenameInfo1.ats", ES2PANDA_STATE_CHECKED, fileContent.c_str());
     auto ast = GetAstFromContext<ark::es2panda::ir::AstNode>(ctx);
     auto consoleNode = ast->FindChild([](ark::es2panda::ir::AstNode *childNode) {
         return childNode->IsIdentifier() && childNode->AsIdentifier()->Name() == "console";
@@ -587,7 +587,7 @@ console.log(demo1);
 )";
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("GetConstVariableRenameInfo.ets", ES2PANDA_STATE_CHECKED, fileContent.c_str());
+        initializer.CreateContext("GetConstVariableRenameInfo.ats", ES2PANDA_STATE_CHECKED, fileContent.c_str());
     auto ast = GetAstFromContext<ark::es2panda::ir::AstNode>(ctx);
     auto consoleNode = ast->FindChild([](ark::es2panda::ir::AstNode *childNode) {
         return childNode->IsIdentifier() && childNode->AsIdentifier()->Name() == "console";
@@ -604,7 +604,7 @@ console.log(demo1);
 TEST_F(LspRenameInfoTests, RenameInfoGetRenameInfoForSpecialCharacters)
 {
     Initializer initializer = Initializer();
-    std::vector<std::string> files = {"rename.ets"};
+    std::vector<std::string> files = {"rename.ats"};
     std::vector<std::string> texts = {R"(
     //中文测试
     let aaa = "123";

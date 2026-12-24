@@ -87,11 +87,11 @@ import { NativePtrDecoder } from '../common/Platform';
 import { Worker as ThreadWorker } from 'worker_threads';
 import { ensurePathExists, getFileLanguageVersion } from '../common/utils';
 import * as child_process from 'child_process';
-import { DECL_ETS_SUFFIX, DEFAULT_CACHE_DIR, LANGUAGE_VERSION, TS_SUFFIX } from '../common/preDefine';
+import { ATS_SUFFIX, DECL_ATS_SUFFIX, DECL_ETS_SUFFIX, DEFAULT_CACHE_DIR, LANGUAGE_VERSION, TS_SUFFIX } from '../common/preDefine';
 import * as crypto from 'crypto';
 import * as os from 'os';
 import * as JSON5 from 'json5';
-import { changeDeclgenFileExtension } from '../common/utils';
+import { changeDeclgenFileExtension, matchDeclSuffix } from '../common/utils';
 import { logger } from './logger';
 import { TextPositionUtils, formEts2pandaCmd } from './utils';
 import { ArkTSConfigGenerator } from '../common/arkTSConfigGenerator'
@@ -1713,9 +1713,12 @@ export class Lsp {
   private generateDeclFileByContext(ctx: KNativePointer, filePath: string): void {
     const moduleInfo = this.moduleInfos[filePath];
     const modulePath: string = path.relative(moduleInfo.moduleRootPath, filePath);
+    // A '.ats' static source declares under the current '.d.ats' naming; legacy '.ets'
+    // sources keep '.d.ets' so existing consumers and manifests stay resolvable.
+    const declSuffix = filePath.endsWith(ATS_SUFFIX) ? DECL_ATS_SUFFIX : DECL_ETS_SUFFIX;
     const declEtsOutputPath: string = changeDeclgenFileExtension(
       path.join(moduleInfo.declgenV1OutPath!, modulePath),
-      DECL_ETS_SUFFIX
+      declSuffix
     );
     this.declFileMap[declEtsOutputPath] = filePath;
     ensurePathExists(declEtsOutputPath);
@@ -1738,7 +1741,7 @@ export class Lsp {
 
   private generateDeclFile(filePath: string): void {
     const fileSource = this.getFileSource(filePath);
-    if (getFileLanguageVersion(fileSource) === LANGUAGE_VERSION.ARKTS_1_2) {
+    if (getFileLanguageVersion(filePath, fileSource) === LANGUAGE_VERSION.ARKTS_1_2) {
       const fileCache = this.filesMap.get(this.normalizeDriveLetter(filePath));
       if (fileCache) {
         this.generateDeclFileByContext(fileCache.fileContext, filePath);
@@ -2765,7 +2768,7 @@ export class Lsp {
     if (this.isPathUnderDirectory(directory, fileName)) {
       return true;
     }
-    if (!fileName.endsWith(DECL_ETS_SUFFIX)) {
+    if (matchDeclSuffix(fileName) === undefined) {
       return false;
     }
     try {
@@ -2785,7 +2788,7 @@ export class Lsp {
     }
     // The module's interopApiPath can point to the dynamic SDK even for static Kit imports.
     const staticRoot = this.pathConfig.buildSdkPath;
-    if (staticRoot && fileName.endsWith(DECL_ETS_SUFFIX) &&
+    if (staticRoot && matchDeclSuffix(fileName.valueOf()) !== undefined &&
         this.isPathUnderDirectory(path.join(staticRoot, 'build-tools', 'interop', 'declaration'), fileName.valueOf())) {
       return true;
     }
@@ -2797,7 +2800,7 @@ export class Lsp {
       : Object.values(this.buildConfigs ?? {});
     return buildConfigs.some((buildConfig) => {
       const matchesDeclgenOutDir =
-        targetPath.endsWith(DECL_ETS_SUFFIX) &&
+        matchDeclSuffix(targetPath) !== undefined &&
         this.isDeclNodeInfoPathUnderDirectory(buildConfig?.declgenOutDir, targetPath);
       return matchesDeclgenOutDir || this.isDeclNodeInfoPathUnderDirectory(buildConfig?.interopApiPath, targetPath);
     });
@@ -2922,7 +2925,7 @@ export class Lsp {
   private getSdkNodeSource(declFilePath: string, allowOriginal: boolean): string | undefined {
     const file = path.normalize(declFilePath.replace(/\\/g, '/'));
     const staticRoot = this.pathConfig.buildSdkPath;
-    if (allowOriginal && staticRoot && file.endsWith('.d.ets') &&
+    if (allowOriginal && staticRoot && matchDeclSuffix(file) !== undefined &&
         /^api[\\/]/.test(path.relative(staticRoot, file))) {
       return this.normalizeDriveLetter(path.resolve(file));
     }
@@ -4044,7 +4047,7 @@ export class Lsp {
   private getJobDependants(fileDeps: string[], cycleFiles: Map<string, string[]>): Set<string> {
     let depJobList: Set<string> = new Set<string>();
     fileDeps.forEach((file) => {
-      if (!file.endsWith(DECL_ETS_SUFFIX)) {
+      if (matchDeclSuffix(file) === undefined) {
         depJobList.add('1' + file);
       }
       if (cycleFiles.has(file)) {
@@ -4065,7 +4068,7 @@ export class Lsp {
         return true;
       } else if (this.moduleInfos[file].language === LANGUAGE_VERSION.ARKTS_HYBRID) {
         const fileSource = this.getFileSource(file);
-        return getFileLanguageVersion(fileSource) === LANGUAGE_VERSION.ARKTS_1_2;
+        return getFileLanguageVersion(file, fileSource) === LANGUAGE_VERSION.ARKTS_1_2;
       }
     });
     this.getFileDependencies(entryFileList, this.fileDependencies);

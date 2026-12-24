@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -34,7 +34,7 @@ TEST_F(LSPAPITests, GetPrecedingToken1)
     Initializer initializer = Initializer();
     es2panda_Context *context = initializer.CreateContext(
 
-        "precedingtoken_literal.ets", ES2PANDA_STATE_CHECKED,
+        "precedingtoken_literal.ats", ES2PANDA_STATE_CHECKED,
         "let number_literal: number = 1234;\nlet string_literal: string = \"hello\";\nconst str_property = "
         "\"foo\";\n");
     ASSERT_EQ(ContextState(context), ES2PANDA_STATE_CHECKED);
@@ -68,7 +68,7 @@ TEST_F(LSPAPITests, GetPrecedingToken2)
     LSPAPI const *lspApi = GetImpl();
     Initializer initializer = Initializer();
     es2panda_Context *context = initializer.CreateContext(
-        "precedingtoken_function.ets", ES2PANDA_STATE_CHECKED,
+        "precedingtoken_function.ats", ES2PANDA_STATE_CHECKED,
         "    \n\n\n\nfunction f() {\n    le\n    let a = 123;\n}\n\n\n\nconst s = \"hello\";\n\n\n");
     auto ast = GetAstFromContext<AstNode>(context);
 

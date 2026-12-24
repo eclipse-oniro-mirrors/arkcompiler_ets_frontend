@@ -31,20 +31,20 @@ using ark::es2panda::lsp::Initializer;
 TEST_F(LSPCompletionsEntryDetailsTests, GetCompletionEntryDetails0)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("completion_entry_details.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("completion_entry_details.ats", ES2PANDA_STATE_CHECKED,
                                                       R"(enum MyStrings { A = 'hello' };)");
     size_t const offset = 17;
     LSPAPI const *lspApi = GetImpl();
     const char *entryName = "MyStrings";
     auto completionEntryDetails =
-        lspApi->getCompletionEntryDetails(entryName, "completion_entry_details.ets", ctx, offset);
+        lspApi->getCompletionEntryDetails(entryName, "completion_entry_details.ats", ctx, offset);
     ASSERT_NE(completionEntryDetails, CompletionEntryDetails());
     std::vector<SymbolDisplayPart> source {};
     std::vector<SymbolDisplayPart> sourceDisplay {};
     std::vector<SymbolDisplayPart> document {};
     const std::string kind = "enum";
     const std::string kindModifiers = "final";
-    const std::string expectedFileName = "completion_entry_details.ets";
+    const std::string expectedFileName = "completion_entry_details.ats";
 
     std::vector<SymbolDisplayPart> expected;
     expected.emplace_back("enum", "keyword");
@@ -60,22 +60,22 @@ TEST_F(LSPCompletionsEntryDetailsTests, GetCompletionEntryDetails0)
 TEST_F(LSPCompletionsEntryDetailsTests, GetCompletionEntryDetails1)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("completion_entry_details1.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("completion_entry_details1.ats", ES2PANDA_STATE_CHECKED,
                                                       "class MyClass {\n  public myProp: number = 0;\n}");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     size_t const offset = 9;
     LSPAPI const *lspApi = GetImpl();
     const char *entryName = "MyClass";
-    const std::string fileName = "completion_entry_details1.ets";
+    const std::string fileName = "completion_entry_details1.ats";
     auto completionEntryDetails =
-        lspApi->getCompletionEntryDetails(entryName, "completion_entry_details1.ets", ctx, offset);
+        lspApi->getCompletionEntryDetails(entryName, "completion_entry_details1.ats", ctx, offset);
     ASSERT_NE(completionEntryDetails, CompletionEntryDetails());
     std::vector<SymbolDisplayPart> source {};
     std::vector<SymbolDisplayPart> sourceDisplay {};
     std::vector<SymbolDisplayPart> document {};
     const std::string kind = "class";
     const std::string kindModifiers;
-    const std::string expectedFileName = "completion_entry_details1.ets";
+    const std::string expectedFileName = "completion_entry_details1.ats";
 
     std::vector<SymbolDisplayPart> expected;
     expected.emplace_back("class", "keyword");
@@ -93,22 +93,22 @@ TEST_F(LSPCompletionsEntryDetailsTests, GetCompletionEntryDetails2)
 {
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("completion_entry_details2.ets", ES2PANDA_STATE_CHECKED,
+        initializer.CreateContext("completion_entry_details2.ats", ES2PANDA_STATE_CHECKED,
                                   "interface objI { key : string; }\nlet obj : objI = { key:\"valueaaaaaaaaa,\" }");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     size_t const offset = 7;
     LSPAPI const *lspApi = GetImpl();
     const char *entryName = "objI";
-    const std::string fileName = "completion_entry_details2.ets";
+    const std::string fileName = "completion_entry_details2.ats";
     auto completionEntryDetails =
-        lspApi->getCompletionEntryDetails(entryName, "completion_entry_details2.ets", ctx, offset);
+        lspApi->getCompletionEntryDetails(entryName, "completion_entry_details2.ats", ctx, offset);
     ASSERT_NE(completionEntryDetails, CompletionEntryDetails());
     std::vector<SymbolDisplayPart> source {};
     std::vector<SymbolDisplayPart> sourceDisplay {};
     std::vector<SymbolDisplayPart> document {};
     const std::string kind = "interface";
     const std::string kindModifiers = "static public";
-    const std::string expectedFileName = "completion_entry_details2.ets";
+    const std::string expectedFileName = "completion_entry_details2.ats";
     std::vector<SymbolDisplayPart> expected;
 
     expected.emplace_back("interface", "keyword");
@@ -125,7 +125,7 @@ TEST_F(LSPCompletionsEntryDetailsTests, GetCompletionEntryDetails2)
 TEST_F(LSPCompletionsEntryDetailsTests, GetCompletionEntryDetails3)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("completion_entry_details9.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("completion_entry_details9.ats", ES2PANDA_STATE_CHECKED,
                                                       R"(function name (params: string) {
   new CC().getName()
 }
@@ -138,14 +138,14 @@ class CC {
     LSPAPI const *lspApi = GetImpl();
     const char *entryName = "getName";
     auto completionEntryDetails =
-        lspApi->getCompletionEntryDetails(entryName, "completion_entry_details9.ets", ctx, offset);
+        lspApi->getCompletionEntryDetails(entryName, "completion_entry_details9.ats", ctx, offset);
     ASSERT_NE(completionEntryDetails, CompletionEntryDetails());
     std::vector<SymbolDisplayPart> source {};
     std::vector<SymbolDisplayPart> sourceDisplay {};
     std::vector<SymbolDisplayPart> document {};
     const std::string kind = "method";
     const std::string kindModifiers = "public";
-    const std::string expectedFileName = "completion_entry_details9.ets";
+    const std::string expectedFileName = "completion_entry_details9.ats";
 
     std::vector<SymbolDisplayPart> expected;
     expected.emplace_back("CC", "className");
@@ -166,7 +166,7 @@ class CC {
 TEST_F(LSPCompletionsEntryDetailsTests, GetCompletionEntryDetails4)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("completion_entry_details10.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("completion_entry_details10.ats", ES2PANDA_STATE_CHECKED,
                                                       R"(interface DuttonInterface {
   ff(): number;
 }
@@ -176,14 +176,14 @@ declare const Dutton: DuttonInterface;)");
     LSPAPI const *lspApi = GetImpl();
     const char *entryName = "Dutton";
     auto completionEntryDetails =
-        lspApi->getCompletionEntryDetails(entryName, "completion_entry_details10.ets", ctx, offset);
+        lspApi->getCompletionEntryDetails(entryName, "completion_entry_details10.ats", ctx, offset);
     ASSERT_NE(completionEntryDetails, CompletionEntryDetails());
     std::vector<SymbolDisplayPart> source {};
     std::vector<SymbolDisplayPart> sourceDisplay {};
     std::vector<SymbolDisplayPart> document {};
     const std::string kind = "property";
     const std::string kindModifiers = "static public declare const";
-    const std::string expectedFileName = "completion_entry_details10.ets";
+    const std::string expectedFileName = "completion_entry_details10.ats";
 
     std::vector<SymbolDisplayPart> expected;
     expected.emplace_back("const", "keyword");
@@ -202,7 +202,7 @@ declare const Dutton: DuttonInterface;)");
 TEST_F(LSPCompletionsEntryDetailsTests, GetCompletionEntryDetails5)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("completion_entry_details11.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("completion_entry_details11.ats", ES2PANDA_STATE_CHECKED,
                                                       R"(class DuttonInterface {
   ff : number;
   constructor(ff:number) {
@@ -221,14 +221,14 @@ TEST_F(LSPCompletionsEntryDetailsTests, GetCompletionEntryDetails5)
     LSPAPI const *lspApi = GetImpl();
     const char *entryName = "buttonRun";
     auto completionEntryDetails =
-        lspApi->getCompletionEntryDetails(entryName, "completion_entry_details11.ets", ctx, offset);
+        lspApi->getCompletionEntryDetails(entryName, "completion_entry_details11.ats", ctx, offset);
     ASSERT_NE(completionEntryDetails, CompletionEntryDetails());
     std::vector<SymbolDisplayPart> source {};
     std::vector<SymbolDisplayPart> sourceDisplay {};
     std::vector<SymbolDisplayPart> document {};
     const std::string kind = "method";
     const std::string kindModifiers = "static public";
-    const std::string expectedFileName = "completion_entry_details11.ets";
+    const std::string expectedFileName = "completion_entry_details11.ats";
 
     std::vector<SymbolDisplayPart> expected;
     expected.emplace_back("DuttonInterface", "className");
@@ -253,7 +253,7 @@ TEST_F(LSPCompletionsEntryDetailsTests, GetCompletionEntryDetails5)
 TEST_F(LSPCompletionsEntryDetailsTests, GetCompletionEntryDetails6)
 {
     Initializer initializer = Initializer();
-    std::string expectedFileName = "completion_entry_details12.ets";
+    std::string expectedFileName = "completion_entry_details12.ats";
     es2panda_Context *ctx =
         initializer.CreateContext(expectedFileName.c_str(), ES2PANDA_STATE_CHECKED,
                                   R"(export const mqw1: [string, number, number] = ['Alice', 30, 10];)");
@@ -282,7 +282,7 @@ TEST_F(LSPCompletionsEntryDetailsTests, GetCompletionEntryDetails6)
 TEST_F(LSPCompletionsEntryDetailsTests, GetCompletionEntryDetailsForSpecialCharacters)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("completion_entry_details13.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("completion_entry_details13.ats", ES2PANDA_STATE_CHECKED,
                                                       R"(class DuttonInterface {
   ff : number;
   constructor(ff:number) {
@@ -303,14 +303,14 @@ TEST_F(LSPCompletionsEntryDetailsTests, GetCompletionEntryDetailsForSpecialChara
     LSPAPI const *lspApi = GetImpl();
     const char *entryName = "buttonRun";
     auto completionEntryDetails =
-        lspApi->getCompletionEntryDetails(entryName, "completion_entry_details13.ets", ctx, offset);
+        lspApi->getCompletionEntryDetails(entryName, "completion_entry_details13.ats", ctx, offset);
     ASSERT_NE(completionEntryDetails, CompletionEntryDetails());
     std::vector<SymbolDisplayPart> source {};
     std::vector<SymbolDisplayPart> sourceDisplay {};
     std::vector<SymbolDisplayPart> document {};
     const std::string kind = "method";
     const std::string kindModifiers = "static public";
-    const std::string expectedFileName = "completion_entry_details13.ets";
+    const std::string expectedFileName = "completion_entry_details13.ats";
 
     std::vector<SymbolDisplayPart> expected;
     expected.emplace_back("DuttonInterface", "className");
@@ -336,7 +336,7 @@ TEST_F(LSPCompletionsEntryDetailsTests, CreateDisplayForClass)
 {
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("completion_entry_details3.ets", ES2PANDA_STATE_CHECKED,
+        initializer.CreateContext("completion_entry_details3.ats", ES2PANDA_STATE_CHECKED,
                                   "class Test {\n  private _a: number = 1;\n  public get a(): number {\n    "
                                   "return this._a;\n  }\n  public static ccc:number = 1\n\n  constructor(a : "
                                   "number) {\n  }\n}\n\nlet a = 1\nlet test: Test = new Test(a)\nlet t_a = test.a");
@@ -364,7 +364,7 @@ TEST_F(LSPCompletionsEntryDetailsTests, CreateDisplayForClass)
 TEST_F(LSPCompletionsEntryDetailsTests, CreateDisplayForClassDeclarationTypeParameter)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("completion_entry_details4.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("completion_entry_details4.ats", ES2PANDA_STATE_CHECKED,
                                                       "class Queue<T> { private items: T[] = []; }");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     const char *entryName = "T";
@@ -392,7 +392,7 @@ TEST_F(LSPCompletionsEntryDetailsTests, CreateDisplayForClassDeclarationTypePara
 TEST_F(LSPCompletionsEntryDetailsTests, CreateDisplayForUnionTypeAlias)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("completion_entry_details5.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("completion_entry_details5.ats", ES2PANDA_STATE_CHECKED,
                                                       "type TestUnion = string | number;");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     const char *entryName = "TestUnion";
@@ -420,7 +420,7 @@ TEST_F(LSPCompletionsEntryDetailsTests, CreateDisplayForTypeAlias)
 {
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("completion_entry_details6.ets", ES2PANDA_STATE_CHECKED, "type TestType = string;");
+        initializer.CreateContext("completion_entry_details6.ats", ES2PANDA_STATE_CHECKED, "type TestType = string;");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     const char *entryName = "TestType";
     auto context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -447,7 +447,7 @@ TEST_F(LSPCompletionsEntryDetailsTests, CreateDisplayForInterface)
 {
     Initializer initializer = Initializer();
     es2panda_Context *ctx = initializer.CreateContext(
-        "completion_entry_details7.ets", ES2PANDA_STATE_CHECKED,
+        "completion_entry_details7.ats", ES2PANDA_STATE_CHECKED,
         "interface Inner { key : string; }\ninterface Outer { inner : Inner; keyValue : number; }");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     const char *entryName = "Inner";
@@ -474,7 +474,7 @@ TEST_F(LSPCompletionsEntryDetailsTests, CreateDisplayForTypeAliasTypeParameter)
 {
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("completion_entry_details8.ets", ES2PANDA_STATE_CHECKED, "type list<T> = T[]");
+        initializer.CreateContext("completion_entry_details8.ats", ES2PANDA_STATE_CHECKED, "type list<T> = T[]");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     const char *entryName = "T";
     auto context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -503,7 +503,7 @@ TEST_F(LSPCompletionsEntryDetailsTests, CreateDisplayForTypeAliasTypeParameter)
 TEST_F(LSPCompletionsEntryDetailsTests, GetCompletionEntryDetailsForParameter)
 {
     Initializer initializer = Initializer();
-    std::string fileName = "completion_entry_details_param.ets";
+    std::string fileName = "completion_entry_details_param.ats";
     std::string sourceText = "function stmtGreet(stmtName: string): string {\n    return stmtName;\n}\n";
     es2panda_Context *ctx = initializer.CreateContext(fileName.c_str(), ES2PANDA_STATE_CHECKED, sourceText.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
@@ -532,7 +532,7 @@ TEST_F(LSPCompletionsEntryDetailsTests, GetCompletionEntryDetailsForParameter)
 TEST_F(LSPCompletionsEntryDetailsTests, GetCompletionEntryDetailsForEnumMember)
 {
     Initializer initializer = Initializer();
-    std::string fileName = "completion_entry_details_enum_member.ets";
+    std::string fileName = "completion_entry_details_enum_member.ats";
     std::string sourceText = "enum StmtColor { Red = 1 }\nlet c1: StmtColor = StmtColor.Red;\n";
     es2panda_Context *ctx = initializer.CreateContext(fileName.c_str(), ES2PANDA_STATE_CHECKED, sourceText.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
@@ -562,7 +562,7 @@ TEST_F(LSPCompletionsEntryDetailsTests, GetCompletionEntryDetailsForEnumMember)
 TEST_F(LSPCompletionsEntryDetailsTests, GetCompletionEntryDetailsForTypeAliasDeclaration)
 {
     Initializer initializer = Initializer();
-    std::string fileName = "completion_entry_details_alias.ets";
+    std::string fileName = "completion_entry_details_alias.ats";
     std::string sourceText = "type StmtAlias = string;\nlet a1: StmtAlias = \"x\";\n";
     es2panda_Context *ctx = initializer.CreateContext(fileName.c_str(), ES2PANDA_STATE_CHECKED, sourceText.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
@@ -592,7 +592,7 @@ TEST_F(LSPCompletionsEntryDetailsTests, GetCompletionEntryDetailsForTypeAliasDec
 TEST_F(LSPCompletionsEntryDetailsTests, GetCompletionEntryDetailsForEnumName)
 {
     Initializer initializer = Initializer();
-    std::string fileName = "completion_entry_details_enum_name.ets";
+    std::string fileName = "completion_entry_details_enum_name.ats";
     std::string sourceText = "enum StmtWeek { Mon = 1, Tue = 2 }\nlet d1: StmtWeek = StmtWeek.Tue;\n";
     es2panda_Context *ctx = initializer.CreateContext(fileName.c_str(), ES2PANDA_STATE_CHECKED, sourceText.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
@@ -618,7 +618,7 @@ TEST_F(LSPCompletionsEntryDetailsTests, GetCompletionEntryDetailsForEnumName)
 TEST_F(LSPCompletionsEntryDetailsTests, GetCompletionEntryDetailsForTypeParameter)
 {
     Initializer initializer = Initializer();
-    std::string fileName = "completion_entry_details_type_param.ets";
+    std::string fileName = "completion_entry_details_type_param.ats";
     std::string sourceText = "class StmtBox<StmtT> {\n    items: StmtT[] = [];\n}\n";
     es2panda_Context *ctx = initializer.CreateContext(fileName.c_str(), ES2PANDA_STATE_CHECKED, sourceText.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
@@ -650,11 +650,11 @@ TEST_F(LSPCompletionsEntryDetailsTests, GetCompletionEntryDetailsNegativeFallbac
 {
     // Null context must yield the exact empty details value.
     auto nullCtxDetails = ark::es2panda::lsp::details::GetCompletionEntryDetailsImpl(
-        nullptr, 0, "completion_entry_details_neg.ets", "StmtNope");
+        nullptr, 0, "completion_entry_details_neg.ats", "StmtNope");
     ASSERT_EQ(nullCtxDetails, CompletionEntryDetails());
 
     Initializer initializer = Initializer();
-    std::string fileName = "completion_entry_details_neg.ets";
+    std::string fileName = "completion_entry_details_neg.ats";
     std::string sourceText = "class StmtNegHost {\n    negValue: number = 1;\n}\nlet negUse = 1;\n";
     es2panda_Context *ctx = initializer.CreateContext(fileName.c_str(), ES2PANDA_STATE_CHECKED, sourceText.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
@@ -671,7 +671,7 @@ TEST_F(LSPCompletionsEntryDetailsTests, GetCompletionEntryDetailsNegativeFallbac
 
     // An identifier without a resolvable declaration cannot produce details.
     Initializer errInitializer = Initializer();
-    std::string errFile = "completion_entry_details_unresolved.ets";
+    std::string errFile = "completion_entry_details_unresolved.ats";
     std::string errSourceText = "class StmtNegHost2 {\n    negValue2: number = 1;\n}\nlet negVal = negGhostIdent;\n";
     es2panda_Context *errCtx =
         errInitializer.CreateContext(errFile.c_str(), ES2PANDA_STATE_CHECKED, errSourceText.c_str());

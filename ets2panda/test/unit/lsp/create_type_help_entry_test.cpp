@@ -68,7 +68,7 @@ TEST_F(LSPCreateTypeHelpEntryTests, CreateTypeHelpItemsNullNodeReturnsEmpty)
 // GetTypeHelpItem appends at create_type_help_items.cpp:106-109: T then U.
 TEST_F(LSPCreateTypeHelpEntryTests, CreateTypeHelpItemsFullPipelineOnGenericClass)
 {
-    const auto fileName = "typeHelpEntryGenericClass.ets";
+    const auto fileName = "typeHelpEntryGenericClass.ats";
     const auto source =
         "\nclass Client<T, U extends object> {\n"
         "    make(a: T, b: U): void {}\n"
@@ -122,7 +122,7 @@ TEST_F(LSPCreateTypeHelpEntryTests, CreateTypeHelpItemsFullPipelineOnGenericClas
 // prefix/suffix punctuation pair with an empty parameter list.
 TEST_F(LSPCreateTypeHelpEntryTests, CreateTypeHelpItemsNonGenericClassHasNoParameters)
 {
-    const auto fileName = "typeHelpEntryPlainClass.ets";
+    const auto fileName = "typeHelpEntryPlainClass.ats";
     const auto source = "\nclass Plain {}\n";
     std::vector<std::string> files = {fileName};
     std::vector<std::string> texts = {source};
@@ -154,7 +154,7 @@ TEST_F(LSPCreateTypeHelpEntryTests, CreateTypeHelpItemsNonGenericClassHasNoParam
 // the " extends " keyword arm.
 TEST_F(LSPCreateTypeHelpEntryTests, GetTypeHelpItemInterfaceKind)
 {
-    const auto fileName = "typeHelpEntryInterface.ets";
+    const auto fileName = "typeHelpEntryInterface.ats";
     const auto source = "\ninterface Provider<T extends object> {\n    provide(p: T): void;\n}\n";
     std::vector<std::string> files = {fileName};
     std::vector<std::string> texts = {source};
@@ -195,7 +195,7 @@ TEST_F(LSPCreateTypeHelpEntryTests, GetTypeHelpItemInterfaceKind)
 // through the struct-name prefix arm.
 TEST_F(LSPCreateTypeHelpEntryTests, GetTypeHelpItemStructKind)
 {
-    const auto fileName = "typeHelpEntryStruct.ets";
+    const auto fileName = "typeHelpEntryStruct.ats";
     const auto source = "\nstruct Store<T> {\n    value: T;\n}\n";
     std::vector<std::string> files = {fileName};
     std::vector<std::string> texts = {source};
@@ -230,7 +230,7 @@ TEST_F(LSPCreateTypeHelpEntryTests, GetTypeHelpItemStructKind)
 // parameters.
 TEST_F(LSPCreateTypeHelpEntryTests, GetTypeHelpItemFallbackForNonDeclarationKind)
 {
-    const auto fileName = "typeHelpEntryFallback.ets";
+    const auto fileName = "typeHelpEntryFallback.ats";
     const auto source = "\nfunction serve(p: number): void {}\n";
     std::vector<std::string> files = {fileName};
     std::vector<std::string> texts = {source};
@@ -270,7 +270,7 @@ TEST_F(LSPCreateTypeHelpEntryTests, GetTypeHelpItemFallbackForNonDeclarationKind
 // GetTypeHelpItem is deliberately not invoked on the enum node.
 TEST_F(LSPCreateTypeHelpEntryTests, EnumKindReachabilityAndEffectiveParameters)
 {
-    const auto fileName = "typeHelpEntryEnum.ets";
+    const auto fileName = "typeHelpEntryEnum.ats";
     const auto source = "\nenum Mode { ON, OFF }\n";
     std::vector<std::string> files = {fileName};
     std::vector<std::string> texts = {source};
@@ -304,7 +304,7 @@ TEST_F(LSPCreateTypeHelpEntryTests, EnumKindReachabilityAndEffectiveParameters)
 // on a PARSED context.)
 TEST_F(LSPCreateTypeHelpEntryTests, EffectiveTypeParameterDeclarationsStructNull)
 {
-    const auto fileName = "typeHelpEntryEffective.ets";
+    const auto fileName = "typeHelpEntryEffective.ats";
     const auto source = "\nstruct PairBox<T> {\n    first: T;\n}\n";
     std::vector<std::string> files = {fileName};
     std::vector<std::string> texts = {source};
@@ -337,7 +337,7 @@ TEST_F(LSPCreateTypeHelpEntryTests, EffectiveTypeParameterDeclarationsStructNull
 // without touching the list.
 TEST_F(LSPCreateTypeHelpEntryTests, LocalTypeParametersGateNullAndSkippedKinds)
 {
-    const auto fileName = "typeHelpEntryGate.ets";
+    const auto fileName = "typeHelpEntryGate.ats";
     const auto source = "\nfunction plain(p: number): void {}\n";
     std::vector<std::string> files = {fileName};
     std::vector<std::string> texts = {source};
@@ -367,7 +367,7 @@ TEST_F(LSPCreateTypeHelpEntryTests, LocalTypeParametersGateNullAndSkippedKinds)
 // GetTypeHelpItem has no type-alias arm.
 TEST_F(LSPCreateTypeHelpEntryTests, TypeAliasLocalScopeThroughEntry)
 {
-    const auto fileName = "typeHelpEntryAlias.ets";
+    const auto fileName = "typeHelpEntryAlias.ats";
     const auto source = "\ntype Pair<T, U> = {\n    first: T;\n    second: U;\n};\n";
     std::vector<std::string> files = {fileName};
     std::vector<std::string> texts = {source};

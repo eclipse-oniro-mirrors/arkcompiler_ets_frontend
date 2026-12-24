@@ -77,10 +77,10 @@ describe('findRenameLocationsCrossModuleTest', () => {
     { name: 'har', moduleType: 'har', srcPath: 'har' }
   ];
   const lsp = getMultiModuleLsp(projectName, modules, []);
-  const entryFile1 = getRealPath(projectName, 'entry/EntryRename1.ets');
-  const harAliasIndex = getRealPath(projectName, 'har/AliasIndex.ets');
-  const harIndex = getRealPath(projectName, 'har/Index.ets');
-  const harSymbols = getRealPath(projectName, 'har/Symbols.ets');
+  const entryFile1 = getRealPath(projectName, 'entry/EntryRename1.ats');
+  const harAliasIndex = getRealPath(projectName, 'har/AliasIndex.ats');
+  const harIndex = getRealPath(projectName, 'har/Index.ats');
+  const harSymbols = getRealPath(projectName, 'har/Symbols.ats');
   const EXPECT_CLASS = sortRenameLocations([
     ...getWordOccurrences(entryFile1, 'Foo'),
     ...getWordOccurrences(harIndex, 'Foo'),

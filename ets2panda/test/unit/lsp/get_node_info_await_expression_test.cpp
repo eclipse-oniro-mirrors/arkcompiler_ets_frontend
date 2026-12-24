@@ -40,8 +40,8 @@ protected:
     }
     static void GenerateContexts(Initializer &initializer)
     {
-        contexts_ = initializer.CreateContext("GetNodeInfoAwaitExpression.ets", ES2PANDA_STATE_PARSED, R"('use static'
-async function foo1(p: Promise<Promise<string>>): Promise<void> {
+        contexts_ = initializer.CreateContext("GetNodeInfoAwaitExpression.ats", ES2PANDA_STATE_PARSED,
+                                              R"(async function foo1(p: Promise<Promise<string>>): Promise<void> {
     let result: string = await p;
 }
 
@@ -75,7 +75,7 @@ TEST_F(LspGetNodeInfoAwaitExpressionTests, GetNodeInfoAwaitExpressionTest2)
 TEST_F(LspGetNodeInfoAwaitExpressionTests, GetNodeInfoAwaitExpressionTest3)
 {
     LSPAPI const *lspApi = GetImpl();
-    const size_t offset = 106;
+    const size_t offset = 93;
     auto result = lspApi->getNodeInfosByDefinitionData(contexts_, nullptr, offset);
     const size_t expectedSize = 3;
     std::vector<NodeInfo> expectedResult = {{"foo1", ark::es2panda::ir::AstNodeType::FUNCTION_DECLARATION},
@@ -91,7 +91,7 @@ TEST_F(LspGetNodeInfoAwaitExpressionTests, GetNodeInfoAwaitExpressionTest3)
 TEST_F(LspGetNodeInfoAwaitExpressionTests, GetNodeInfoAwaitExpressionTest4)
 {
     LSPAPI const *lspApi = GetImpl();
-    const size_t offset = 239;
+    const size_t offset = 226;
     auto result = lspApi->getNodeInfosByDefinitionData(contexts_, nullptr, offset);
     const size_t expectedSize = 3;
     std::vector<NodeInfo> expectedResult = {{"foo2", ark::es2panda::ir::AstNodeType::FUNCTION_DECLARATION},

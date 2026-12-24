@@ -24,7 +24,7 @@ class FindSafeDeleteLocationTests : public LSPAPITests {};
 
 TEST_F(FindSafeDeleteLocationTests, FindSafeDeleteLocationBasic)
 {
-    std::vector<std::string> files = {"safe_delete_test_basic.ets"};
+    std::vector<std::string> files = {"safe_delete_test_basic.ats"};
     std::vector<std::string> texts = {R"(function foo() {} foo(); foo();)"};
 
     auto filePaths = CreateTempFile(files, texts);
@@ -45,7 +45,7 @@ TEST_F(FindSafeDeleteLocationTests, FindSafeDeleteLocationBasic)
 
 TEST_F(FindSafeDeleteLocationTests, FindSafeDeleteLocationNoResult)
 {
-    std::vector<std::string> files = {"safe_delete_test_no_result.ets"};
+    std::vector<std::string> files = {"safe_delete_test_no_result.ats"};
     std::vector<std::string> texts = {R"(let x = 1;)"};
 
     auto filePaths = CreateTempFile(files, texts);
@@ -66,7 +66,7 @@ TEST_F(FindSafeDeleteLocationTests, FindSafeDeleteLocationNoResult)
 
 TEST_F(FindSafeDeleteLocationTests, FindSafeDeleteLocationNoSymbol)
 {
-    std::vector<std::string> files = {"safe_delete_test_empty.ets"};
+    std::vector<std::string> files = {"safe_delete_test_empty.ats"};
     std::vector<std::string> texts = {R"(let x: number = 1;)"};
     auto filePaths = CreateTempFile(files, texts);
     Initializer initializer;

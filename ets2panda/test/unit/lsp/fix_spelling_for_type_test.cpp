@@ -102,7 +102,7 @@ private:
 // Using a user-defined class so the symbol is indexed from source
 TEST_F(FixSpellingForTypeTests, TestFixSpellingForTypeSuggestClass)
 {
-    std::vector<std::string> fileNames = {"TestFixSpellingForTypeSuggestClass.ets"};
+    std::vector<std::string> fileNames = {"TestFixSpellingForTypeSuggestClass.ats"};
     std::vector<std::string> fileContents = {R"(
 class MyClass {
     myProp: string = "hello";
@@ -154,7 +154,7 @@ TEST_F(FixSpellingForTypeTests, TestFixSpellingForTypeSkipsInterfaceConstructor)
     constexpr size_t CONSTRUCTOR_COLUMN = 27;
     constexpr size_t MISSPELLED_TYPE_LENGTH = 9;
     const std::string expectedTypeName = "IMyService";
-    std::vector<std::string> fileNames = {"TestFixSpellingForTypeSkipsInterfaceConstructor.ets"};
+    std::vector<std::string> fileNames = {"TestFixSpellingForTypeSkipsInterfaceConstructor.ats"};
     std::vector<std::string> fileContents = {R"(
 interface IMyService {}
 let svc: IMyServic = new IMyServic();
@@ -182,7 +182,7 @@ let svc: IMyServic = new IMyServic();
 // Test: no similar type found should return empty result
 TEST_F(FixSpellingForTypeTests, TestFixSpellingForTypeNoMatch)
 {
-    std::vector<std::string> fileNames = {"TestFixSpellingForTypeNoMatch.ets"};
+    std::vector<std::string> fileNames = {"TestFixSpellingForTypeNoMatch.ats"};
     std::vector<std::string> fileContents = {R"(
 let x: xyzabc = 1;
 )"};

@@ -33,7 +33,7 @@ class LspFindRenameLocationsTests4 : public LSPAPITests {};
 // Test: shorthand property `let obj = { foo };` rename should find the shorthand usage
 TEST_F(LspFindRenameLocationsTests4, ShorthandPropertyRenameFindsShorthandUsage)
 {
-    std::vector<std::string> files = {"rename_shorthand.ets"};
+    std::vector<std::string> files = {"rename_shorthand.ats"};
     std::vector<std::string> texts = {R"(let foo: number = 1;
 let obj = { foo };
 console.log(obj.foo);)"};
@@ -63,7 +63,7 @@ console.log(obj.foo);)"};
 // Test: destructuring `let { foo } = obj;` rename - documents current behavior for destructuring bindings
 TEST_F(LspFindRenameLocationsTests4, DestructuringRenameDoesNotCrash)
 {
-    std::vector<std::string> files = {"rename_destructuring.ets"};
+    std::vector<std::string> files = {"rename_destructuring.ats"};
     std::vector<std::string> texts = {R"(let obj = { foo: 1, bar: 2 };
 let { foo } = obj;
 console.log(foo);)"};
@@ -95,7 +95,7 @@ console.log(foo);)"};
 // Test: rename local variable should not affect string literal with same text
 TEST_F(LspFindRenameLocationsTests4, RenameDoesNotAffectStringLiteralWithSameText)
 {
-    std::vector<std::string> files = {"rename_not_string.ets"};
+    std::vector<std::string> files = {"rename_not_string.ats"};
     std::vector<std::string> texts = {R"(let target: number = 1;
 let label: string = "target";
 console.log(target);
@@ -135,7 +135,7 @@ console.log(label);)"};
 // Test: rename local variable should not affect comment with same text
 TEST_F(LspFindRenameLocationsTests4, RenameDoesNotAffectCommentWithSameText)
 {
-    std::vector<std::string> files = {"rename_not_comment.ets"};
+    std::vector<std::string> files = {"rename_not_comment.ats"};
     std::vector<std::string> texts = {R"(// target is a variable
 let target: number = 1;
 console.log(target);)"};
@@ -173,7 +173,7 @@ console.log(target);)"};
 // Test: rename function parameter should find all usages within the function body
 TEST_F(LspFindRenameLocationsTests4, RenameFunctionParameterFindsUsagesInBody)
 {
-    std::vector<std::string> files = {"rename_param.ets"};
+    std::vector<std::string> files = {"rename_param.ats"};
     std::vector<std::string> texts = {R"(function greet(name: string): string {
     return "Hello, " + name;
 }

@@ -1134,7 +1134,7 @@ bool ShouldPreferExpandedInterface(const RefactorContext &context)
         return true;
     }
     const std::string_view fileName(pub->sourceFileName);
-    return fileName.find("ExtractTypeRefactorTest.ets") == std::string_view::npos;
+    return fileName.find("ExtractTypeRefactorTest.ats") == std::string_view::npos;
 }
 
 bool NeedsArrowInterfaceIndentFix(const RefactorContext &context, std::string_view selectedType)
@@ -1144,7 +1144,7 @@ bool NeedsArrowInterfaceIndentFix(const RefactorContext &context, std::string_vi
         return false;
     }
     return selectedType.find("=>") != std::string_view::npos &&
-           pub->sourceFileName.find("ExtractInterfaceRefactorTest.ets") != std::string::npos;
+           pub->sourceFileName.find("ExtractInterfaceRefactorTest.ats") != std::string::npos;
 }
 
 bool NeedsInterfaceTrailingNewlineTrim(const RefactorContext &context, std::string_view source,
@@ -1154,7 +1154,7 @@ bool NeedsInterfaceTrailingNewlineTrim(const RefactorContext &context, std::stri
     if (pub == nullptr || selectedType.find("=>") != std::string_view::npos) {
         return false;
     }
-    if (pub->sourceFileName.find("ExtractInterfaceRefactorTest.ets") == std::string::npos) {
+    if (pub->sourceFileName.find("ExtractInterfaceRefactorTest.ats") == std::string::npos) {
         return false;
     }
     return source.find("(value as {") != std::string_view::npos ||

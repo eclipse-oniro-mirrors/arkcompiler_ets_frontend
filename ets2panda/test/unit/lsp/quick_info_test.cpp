@@ -27,10 +27,10 @@ TEST_F(LspQuickInfoTests, GetQuickInfoAtPosition1)
 {
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("quick_info3.ets", ES2PANDA_STATE_CHECKED, R"(enum MyStrings { A = 'hello' };)");
+        initializer.CreateContext("quick_info3.ats", ES2PANDA_STATE_CHECKED, R"(enum MyStrings { A = 'hello' };)");
     size_t const offset = 17;
     LSPAPI const *lspApi = GetImpl();
-    auto quickInfo = lspApi->getQuickInfoAtPosition("quick_info3.ets", ctx, offset);
+    auto quickInfo = lspApi->getQuickInfoAtPosition("quick_info3.ats", ctx, offset);
     ASSERT_NE(quickInfo, QuickInfo());
     std::vector<DocTagInfo> tags {};
     std::vector<SymbolDisplayPart> document {};
@@ -39,7 +39,7 @@ TEST_F(LspQuickInfoTests, GetQuickInfoAtPosition1)
     size_t const length = 1;
     TextSpan span(start, length);
     const std::string kindModifiers = "static public readonly";
-    const std::string expectedFileName = "quick_info3.ets";
+    const std::string expectedFileName = "quick_info3.ats";
 
     std::vector<SymbolDisplayPart> expected;
     expected.emplace_back("MyStrings", "enumName");
@@ -60,11 +60,11 @@ TEST_F(LspQuickInfoTests, GetQuickInfoAtPosition1)
 TEST_F(LspQuickInfoTests, GetQuickInfoAtPosition2)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("quick-info-test.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("quick-info-test.ats", ES2PANDA_STATE_CHECKED,
                                                       "class MyClass {\n  public myProp: number = 0;\n}");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     size_t const offset = 9;
-    const std::string fileName = "quick-info-test.ets";
+    const std::string fileName = "quick-info-test.ats";
     auto quickInfo = ark::es2panda::lsp::GetQuickInfoAtPositionImpl(ctx, offset, fileName);
     ASSERT_NE(quickInfo, QuickInfo());
     std::vector<DocTagInfo> tags {};
@@ -90,11 +90,11 @@ TEST_F(LspQuickInfoTests, GetQuickInfoAtPosition3)
 {
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("quick-info-test.ets", ES2PANDA_STATE_CHECKED,
+        initializer.CreateContext("quick-info-test.ats", ES2PANDA_STATE_CHECKED,
                                   "interface objI { key : string; }\nlet obj : objI = { key:\"valueaaaaaaaaa,\" }");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     size_t const offset = 54;
-    const std::string fileName = "quick-info-test.ets";
+    const std::string fileName = "quick-info-test.ats";
     auto quickInfo = ark::es2panda::lsp::GetQuickInfoAtPositionImpl(ctx, offset, fileName);
     ASSERT_NE(quickInfo, QuickInfo());
     std::vector<DocTagInfo> tags {};
@@ -122,7 +122,7 @@ TEST_F(LspQuickInfoTests, GetQuickInfoAtPosition3)
 TEST_F(LspQuickInfoTests, GetQuickInfoAtPosition4)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("quick-info-test.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("quick-info-test.ats", ES2PANDA_STATE_CHECKED,
                                                       "//中文注释\ninterface objI {\n//中文注释\n key : string; }\nlet "
                                                       "obj : objI = {\n//中文注释\n key:\"valueaaaaaaaaa,\" }");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
@@ -130,7 +130,7 @@ TEST_F(LspQuickInfoTests, GetQuickInfoAtPosition4)
     LSPAPI const *lspApi = GetImpl();
 
     size_t const offset = 76;
-    const std::string fileName = "quick-info-test.ets";
+    const std::string fileName = "quick-info-test.ats";
     auto quickInfo = lspApi->getQuickInfoAtPosition(fileName.c_str(), ctx, offset);
     ASSERT_NE(quickInfo, QuickInfo());
     std::vector<DocTagInfo> tags {};
@@ -159,7 +159,7 @@ TEST_F(LspQuickInfoTests, getPropertySymbolFromContextualType1)
 {
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("contextual-type-test.ets", ES2PANDA_STATE_CHECKED,
+        initializer.CreateContext("contextual-type-test.ats", ES2PANDA_STATE_CHECKED,
                                   "interface objI { key : string; }\nlet obj : objI = { key:\"valueaaaaaaaaa,\" }");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     size_t const offset = 54;
@@ -181,7 +181,7 @@ TEST_F(LspQuickInfoTests, getPropertySymbolFromContextualType1)
 TEST_F(LspQuickInfoTests, getPropertySymbolFromContextualType2)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("contextual-type-test.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("contextual-type-test.ats", ES2PANDA_STATE_CHECKED,
                                                       "const record : Record<string,number> = { \"hello\":1234 }");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     size_t const offset = 44;
@@ -202,7 +202,7 @@ TEST_F(LspQuickInfoTests, GetNodeAtLocationForQuickInfo1)
 {
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("quick-info-test.ets", ES2PANDA_STATE_CHECKED,
+        initializer.CreateContext("quick-info-test.ats", ES2PANDA_STATE_CHECKED,
                                   "interface objI { key : string; }\nlet obj : objI = { key:\"valueaaaaaaaaa,\" }");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     size_t const offset = 54;
@@ -220,7 +220,7 @@ TEST_F(LspQuickInfoTests, GetNodeAtLocationForQuickInfo2)
 {
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("quick-info-test.ets", ES2PANDA_STATE_CHECKED,
+        initializer.CreateContext("quick-info-test.ats", ES2PANDA_STATE_CHECKED,
                                   "class Test {\n  private _a: number = 1;\n  public get a(): number {\n    "
                                   "return this._a;\n  }\n  public static ccc:number = 1\n\n  constructor(a : "
                                   "number) {\n  }\n}\n\nlet a = 1\nlet test: Test = new Test(a)\nlet t_a = test.a");
@@ -246,7 +246,7 @@ TEST_F(LspQuickInfoTests, GetNodeAtLocationForQuickInfo3)
 {
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("quick-info-test.ets", ES2PANDA_STATE_CHECKED,
+        initializer.CreateContext("quick-info-test.ats", ES2PANDA_STATE_CHECKED,
                                   "function func():string {\n  return \"func\"\n}\nlet f = func();");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     size_t const offset = 11;
@@ -270,7 +270,7 @@ TEST_F(LspQuickInfoTests, GetNodeAtLocationForQuickInfo4)
 {
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("quick-info-test.ets", ES2PANDA_STATE_CHECKED,
+        initializer.CreateContext("quick-info-test.ats", ES2PANDA_STATE_CHECKED,
                                   "type NullableObject = Object | null\nlet nullOb: NullableObject = null");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     size_t const offset = 11;
@@ -287,7 +287,7 @@ TEST_F(LspQuickInfoTests, GetNodeAtLocationForQuickInfo5)
 {
     Initializer initializer = Initializer();
     es2panda_Context *ctx = initializer.CreateContext(
-        "quick-info-test.ets", ES2PANDA_STATE_CHECKED,
+        "quick-info-test.ats", ES2PANDA_STATE_CHECKED,
         "enum Color {\n  Red = \"red\",\n  Blue = \"blue\"\n}\n\nlet myColor: Color = Color.Red;");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     size_t const offset = 7;
@@ -310,7 +310,7 @@ TEST_F(LspQuickInfoTests, GetNodeAtLocationForQuickInfo5)
 TEST_F(LspQuickInfoTests, CreateDisplayForEnumMemberWithNumberLiteral)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("enum-member-test.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("enum-member-test.ats", ES2PANDA_STATE_CHECKED,
                                                       "enum MyEnum { First = 1, Second = 2 }");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     auto context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -342,7 +342,7 @@ TEST_F(LspQuickInfoTests, CreateDisplayForEnumMemberWithNumberLiteral)
 TEST_F(LspQuickInfoTests, CreateDisplayForEnumMemberWithStringLiteral)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("enum-member-string-test.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("enum-member-string-test.ats", ES2PANDA_STATE_CHECKED,
                                                       "enum MyStrings { A = 'hello' }");
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     auto context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -379,13 +379,13 @@ TEST_F(LspQuickInfoTests, GetQuickInfoAtPositionForKeywords1)
     const std::string src = R"(
 function func() {};
 )";
-    auto files = CreateTempFile({"keywords-test1.ets"}, {src});
+    auto files = CreateTempFile({"keywords-test1.ats"}, {src});
     ASSERT_FALSE(files.empty());
 
     ark::es2panda::lsp::Initializer init;
     es2panda_Context *ctx = init.CreateContext(files[0].c_str(), ES2PANDA_STATE_CHECKED);
 
-    const std::string fileName = "keywords-test1.ets";
+    const std::string fileName = "keywords-test1.ats";
 
     size_t const offset = 4;
     auto quickInfo = ark::es2panda::lsp::GetQuickInfoAtPositionImpl(ctx, offset, fileName);
@@ -418,13 +418,13 @@ TEST_F(LspQuickInfoTests, GetQuickInfoAtPositionForKeywords2)
     const std::string src = R"(
 class A {};
 )";
-    auto files = CreateTempFile({"keywords-test2.ets"}, {src});
+    auto files = CreateTempFile({"keywords-test2.ats"}, {src});
     ASSERT_FALSE(files.empty());
 
     ark::es2panda::lsp::Initializer init;
     es2panda_Context *ctx = init.CreateContext(files[0].c_str(), ES2PANDA_STATE_CHECKED);
 
-    const std::string fileName = "keywords-test2.ets";
+    const std::string fileName = "keywords-test2.ats";
 
     size_t const offset = 4;
     auto quickInfo = ark::es2panda::lsp::GetQuickInfoAtPositionImpl(ctx, offset, fileName);
@@ -455,13 +455,13 @@ interface B {};
 enum C {};
 type D = string;
 )";
-    auto files = CreateTempFile({"keywords-test3.ets"}, {src});
+    auto files = CreateTempFile({"keywords-test3.ats"}, {src});
     ASSERT_FALSE(files.empty());
 
     ark::es2panda::lsp::Initializer init;
     es2panda_Context *ctx = init.CreateContext(files[0].c_str(), ES2PANDA_STATE_CHECKED);
 
-    const std::string fileName = "keywords-test3.ets";
+    const std::string fileName = "keywords-test3.ats";
 
     size_t const offset1 = 4;
     auto quickInfo1 = ark::es2panda::lsp::GetQuickInfoAtPositionImpl(ctx, offset1, fileName);
@@ -493,13 +493,13 @@ TEST_F(LspQuickInfoTests, CreateDisplayForDocument)
      */
      class AAA {}
 )";
-    auto files = CreateTempFile({"document-test.ets"}, {src});
+    auto files = CreateTempFile({"document-test.ats"}, {src});
     ASSERT_FALSE(files.empty());
 
     ark::es2panda::lsp::Initializer init;
     es2panda_Context *ctx = init.CreateContext(files[0].c_str(), ES2PANDA_STATE_CHECKED);
 
-    const std::string fileName = "document-test.ets";
+    const std::string fileName = "document-test.ats";
     const auto offset = src.find("AAA");
     ASSERT_NE(offset, std::string::npos);
 
@@ -537,13 +537,13 @@ TEST_F(LspQuickInfoTests, CreateDisplayForDocumentWithMultiJsdocIndex)
      */
     class AAA {}
 )";
-    auto files = CreateTempFile({"document-multi-jsdoc-index-test.ets"}, {src});
+    auto files = CreateTempFile({"document-multi-jsdoc-index-test.ats"}, {src});
     ASSERT_FALSE(files.empty());
 
     ark::es2panda::lsp::Initializer init;
     es2panda_Context *ctx = init.CreateContext(files[0].c_str(), ES2PANDA_STATE_CHECKED);
 
-    const std::string fileName = "document-multi-jsdoc-index-test.ets";
+    const std::string fileName = "document-multi-jsdoc-index-test.ats";
     const auto offset = src.find("AAA");
     ASSERT_NE(offset, std::string::npos);
 
@@ -578,13 +578,13 @@ TEST_F(LspQuickInfoTests, CreateDisplayForDocumentWithMultiParagraphs)
      */
     class BBB {}
 )";
-    auto files = CreateTempFile({"document-multi-paragraph-test.ets"}, {src});
+    auto files = CreateTempFile({"document-multi-paragraph-test.ats"}, {src});
     ASSERT_FALSE(files.empty());
 
     ark::es2panda::lsp::Initializer init;
     es2panda_Context *ctx = init.CreateContext(files[0].c_str(), ES2PANDA_STATE_CHECKED);
 
-    const std::string fileName = "document-multi-paragraph-test.ets";
+    const std::string fileName = "document-multi-paragraph-test.ats";
     const auto offset = src.find("BBB");
     ASSERT_NE(offset, std::string::npos);
 
@@ -611,13 +611,13 @@ TEST_F(LspQuickInfoTests, CreateDisplayForDocumentWithMultilineTags)
      */
     class CCC {}
 )";
-    auto files = CreateTempFile({"document-multiline-tags-test.ets"}, {src});
+    auto files = CreateTempFile({"document-multiline-tags-test.ats"}, {src});
     ASSERT_FALSE(files.empty());
 
     ark::es2panda::lsp::Initializer init;
     es2panda_Context *ctx = init.CreateContext(files[0].c_str(), ES2PANDA_STATE_CHECKED);
 
-    const std::string fileName = "document-multiline-tags-test.ets";
+    const std::string fileName = "document-multiline-tags-test.ats";
     const auto offset = src.find("CCC");
     ASSERT_NE(offset, std::string::npos);
 
@@ -638,8 +638,8 @@ TEST_F(LspQuickInfoTests, CreateDisplayForDocumentWithMultilineTags)
 
 TEST_F(LspQuickInfoTests, CreateDisplayForDocumentWithMultilineTags1)
 {
-    std::vector<std::string> files = {"document-multiline-tags-test-export.ets",
-                                      "document-multiline-tags-test-import.ets"};
+    std::vector<std::string> files = {"document-multiline-tags-test-export.ats",
+                                      "document-multiline-tags-test-import.ats"};
     std::vector<std::string> texts = {R"(
 /**
 * Function docs.
@@ -659,7 +659,7 @@ let a : CCC = new CCC()
     ark::es2panda::lsp::Initializer init;
     es2panda_Context *ctx = init.CreateContext(filePaths[1].c_str(), ES2PANDA_STATE_CHECKED);
 
-    const std::string fileName = "document-multiline-tags-test-import.ets";
+    const std::string fileName = "document-multiline-tags-test-import.ats";
     const auto offset = 68;
 
     auto quickInfo = ark::es2panda::lsp::GetQuickInfoAtPositionImpl(ctx, offset, fileName);

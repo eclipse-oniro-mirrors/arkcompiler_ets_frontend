@@ -43,7 +43,7 @@ public:
 
     TestResult RunIndentationTest(const std::string &code, size_t position,
                                   const FormatCodeSettings &settings = FormatCodeSettings(),
-                                  const std::string &fileName = "smart_indenter_test.ets")
+                                  const std::string &fileName = "smart_indenter_test.ats")
     {
         std::vector<std::string> files = {fileName};
         std::vector<std::string> texts = {code};
@@ -73,7 +73,7 @@ public:
 TEST_F(SmartIndenterTests, EmptyFileIndentation)
 {
     const std::string code;
-    auto result = RunIndentationTest(code, ZERO, FormatCodeSettings(), "smart_indenter_empty.ets");
+    auto result = RunIndentationTest(code, ZERO, FormatCodeSettings(), "smart_indenter_empty.ats");
     EXPECT_TRUE(result.isValid);
     EXPECT_EQ(result.indentation, GetExpectedBaseIndent());
 }
@@ -85,7 +85,7 @@ world";
 )";
     constexpr std::string_view HELLO_MARKER = "hello";
     size_t position = code.find(HELLO_MARKER.data()) + HELLO_MARKER.length();
-    auto result = RunIndentationTest(code, position, FormatCodeSettings(), "smart_indenter_string.ets");
+    auto result = RunIndentationTest(code, position, FormatCodeSettings(), "smart_indenter_string.ats");
     EXPECT_FALSE(result.isValid);
     EXPECT_EQ(result.indentation, ZERO);
 }
@@ -96,7 +96,7 @@ TEST_F(SmartIndenterTests, IndentStyleNone)
     FormatCodeSettings settings = ark::es2panda::lsp::GetDefaultFormatCodeSettings("\n");
     settings.SetIndentStyle(IndentStyle::NONE);
 
-    auto result = RunIndentationTest(code, code.find('{') + ONE, settings, "smart_indenter_none.ets");
+    auto result = RunIndentationTest(code, code.find('{') + ONE, settings, "smart_indenter_none.ats");
     EXPECT_TRUE(result.isValid);
     EXPECT_EQ(result.indentation, ZERO);
 }
@@ -113,13 +113,13 @@ return x * -1;
 )";
     constexpr std::string_view IF_MARKER = "if (x > 0) {";
     size_t positionAfterIf = code.find(IF_MARKER.data()) + IF_MARKER.length();
-    auto result = RunIndentationTest(code, positionAfterIf, FormatCodeSettings(), "smart_indenter_fix_if.ets");
+    auto result = RunIndentationTest(code, positionAfterIf, FormatCodeSettings(), "smart_indenter_fix_if.ats");
     EXPECT_TRUE(result.isValid);
     EXPECT_EQ(result.indentation, GetExpectedBaseIndent());
 
     constexpr std::string_view ELSE_MARKER = "} else {";
     size_t positionAfterElse = code.find(ELSE_MARKER.data()) + ELSE_MARKER.length();
-    result = RunIndentationTest(code, positionAfterElse, FormatCodeSettings(), "smart_indenter_fix_else.ets");
+    result = RunIndentationTest(code, positionAfterElse, FormatCodeSettings(), "smart_indenter_fix_else.ats");
     EXPECT_TRUE(result.isValid);
     EXPECT_EQ(result.indentation, GetExpectedBaseIndent());
 }
@@ -139,7 +139,7 @@ return "other";
 )";
     constexpr std::string_view SWITCH_MARKER = "switch (val) {";
     size_t positionAfterSwitch = code.find(SWITCH_MARKER.data()) + SWITCH_MARKER.length();
-    auto result = RunIndentationTest(code, positionAfterSwitch, FormatCodeSettings(), "smart_indenter_fix_switch.ets");
+    auto result = RunIndentationTest(code, positionAfterSwitch, FormatCodeSettings(), "smart_indenter_fix_switch.ats");
     EXPECT_TRUE(result.isValid);
     EXPECT_EQ(result.indentation, GetExpectedBaseIndent());
 }
@@ -156,7 +156,7 @@ return sum;
 )";
     constexpr std::string_view FOR_MARKER = "for (let i = 0; i < arr.length; i++) {";
     size_t positionInsideFor = code.find(FOR_MARKER.data()) + FOR_MARKER.length();
-    auto result = RunIndentationTest(code, positionInsideFor, FormatCodeSettings(), "smart_indenter_fix_for.ets");
+    auto result = RunIndentationTest(code, positionInsideFor, FormatCodeSettings(), "smart_indenter_fix_for.ats");
     EXPECT_TRUE(result.isValid);
     EXPECT_EQ(result.indentation, GetExpectedBaseIndent());
 }
@@ -172,7 +172,7 @@ n--;
 )";
     constexpr std::string_view WHILE_MARKER = "while (n > 0) {";
     size_t positionInsideWhile = code.find(WHILE_MARKER.data()) + WHILE_MARKER.length();
-    auto result = RunIndentationTest(code, positionInsideWhile, FormatCodeSettings(), "smart_indenter_fix_while.ets");
+    auto result = RunIndentationTest(code, positionInsideWhile, FormatCodeSettings(), "smart_indenter_fix_while.ats");
     EXPECT_TRUE(result.isValid);
     EXPECT_EQ(result.indentation, GetExpectedBaseIndent());
 }
@@ -192,7 +192,7 @@ return x;
 )";
     constexpr std::string_view INNER_IF_MARKER = "if (i % 2 == 0) {";
     size_t positionInnerIf = code.find(INNER_IF_MARKER.data()) + INNER_IF_MARKER.length();
-    auto result = RunIndentationTest(code, positionInnerIf, FormatCodeSettings(), "smart_indenter_fix_nested.ets");
+    auto result = RunIndentationTest(code, positionInnerIf, FormatCodeSettings(), "smart_indenter_fix_nested.ats");
     EXPECT_TRUE(result.isValid);
     EXPECT_EQ(result.indentation, GetExpectedBaseIndent());
 }
@@ -218,13 +218,13 @@ return this.value;
     constexpr std::string_view CONSTRUCTOR_MARKER = "constructor(initial: number) {";
     size_t positionAfterConstructor = code.find(CONSTRUCTOR_MARKER.data()) + CONSTRUCTOR_MARKER.length();
     auto result =
-        RunIndentationTest(code, positionAfterConstructor, FormatCodeSettings(), "smart_indenter_fix_class1.ets");
+        RunIndentationTest(code, positionAfterConstructor, FormatCodeSettings(), "smart_indenter_fix_class1.ats");
     EXPECT_TRUE(result.isValid);
     EXPECT_EQ(result.indentation, GetExpectedBaseIndent());
 
     constexpr std::string_view ADD_MARKER = "add(x: number): void {";
     size_t positionAfterAdd = code.find(ADD_MARKER.data()) + ADD_MARKER.length();
-    result = RunIndentationTest(code, positionAfterAdd, FormatCodeSettings(), "smart_indenter_fix_class2.ets");
+    result = RunIndentationTest(code, positionAfterAdd, FormatCodeSettings(), "smart_indenter_fix_class2.ats");
     EXPECT_TRUE(result.isValid);
     EXPECT_EQ(result.indentation, GetExpectedBaseIndent());
 }
@@ -243,13 +243,13 @@ return 0;
 )";
     constexpr std::string_view TRY_MARKER = "try {";
     size_t positionInsideTry = code.find(TRY_MARKER.data()) + TRY_MARKER.length();
-    auto result = RunIndentationTest(code, positionInsideTry, FormatCodeSettings(), "smart_indenter_fix_try.ets");
+    auto result = RunIndentationTest(code, positionInsideTry, FormatCodeSettings(), "smart_indenter_fix_try.ats");
     EXPECT_TRUE(result.isValid);
     EXPECT_EQ(result.indentation, GetExpectedBaseIndent());
 
     constexpr std::string_view CATCH_MARKER = "} catch (e) {";
     size_t positionInsideCatch = code.find(CATCH_MARKER.data()) + CATCH_MARKER.length();
-    result = RunIndentationTest(code, positionInsideCatch, FormatCodeSettings(), "smart_indenter_fix_catch.ets");
+    result = RunIndentationTest(code, positionInsideCatch, FormatCodeSettings(), "smart_indenter_fix_catch.ats");
     EXPECT_TRUE(result.isValid);
     EXPECT_EQ(result.indentation, GetExpectedBaseIndent());
 }
@@ -268,7 +268,7 @@ console.log(data);
 )";
     constexpr std::string_view FETCH_MARKER = "fetchData(): void {";
     size_t positionInsideFetch = code.find(FETCH_MARKER.data()) + FETCH_MARKER.length();
-    auto result = RunIndentationTest(code, positionInsideFetch, FormatCodeSettings(), "smart_indenter_fix_obj1.ets");
+    auto result = RunIndentationTest(code, positionInsideFetch, FormatCodeSettings(), "smart_indenter_fix_obj1.ats");
     EXPECT_TRUE(result.isValid);
     EXPECT_EQ(result.indentation, GetExpectedBaseIndent());
 }
@@ -282,7 +282,7 @@ Pending
 }
 )";
     size_t positionInActive = code.find("Pending");
-    auto result = RunIndentationTest(code, positionInActive + ONE, FormatCodeSettings(), "smart_indenter_fix_enum.ets");
+    auto result = RunIndentationTest(code, positionInActive + ONE, FormatCodeSettings(), "smart_indenter_fix_enum.ats");
     EXPECT_TRUE(result.isValid);
     EXPECT_EQ(result.indentation, GetExpectedBaseIndent());
 }
@@ -299,7 +299,7 @@ return y - x;
 )";
     constexpr std::string_view ARROW_MARKER = "if (x > y) {";
     size_t positionInsideArrow = code.find(ARROW_MARKER.data()) + ARROW_MARKER.length();
-    auto result = RunIndentationTest(code, positionInsideArrow, FormatCodeSettings(), "smart_indenter_fix_arrow.ets");
+    auto result = RunIndentationTest(code, positionInsideArrow, FormatCodeSettings(), "smart_indenter_fix_arrow.ats");
     EXPECT_TRUE(result.isValid);
     EXPECT_EQ(result.indentation, GetExpectedBaseIndent());
 }
@@ -316,7 +316,7 @@ return x * 2;
 )";
     constexpr std::string_view FILTER_MARKER = "return items.filter(x => {";
     size_t positionInsideFilter = code.find(FILTER_MARKER.data()) + FILTER_MARKER.length();
-    auto result = RunIndentationTest(code, positionInsideFilter, FormatCodeSettings(), "smart_indenter_fix_array.ets");
+    auto result = RunIndentationTest(code, positionInsideFilter, FormatCodeSettings(), "smart_indenter_fix_array.ats");
     EXPECT_TRUE(result.isValid);
     EXPECT_EQ(result.indentation, GetExpectedBaseIndent());
 }
@@ -326,7 +326,7 @@ TEST_F(SmartIndenterTests, BasicFunctionIndentation)
     const std::string code = R"(function test() {
 }
 )";
-    auto result = RunIndentationTest(code, code.find('{') + ONE, FormatCodeSettings(), "smart_indenter_basic.ets");
+    auto result = RunIndentationTest(code, code.find('{') + ONE, FormatCodeSettings(), "smart_indenter_basic.ats");
     EXPECT_TRUE(result.isValid);
     EXPECT_EQ(result.indentation, GetExpectedBaseIndent());
 }
@@ -336,7 +336,7 @@ TEST_F(SmartIndenterTests, ObjectLiteralIndentation)
     const std::string code = R"(const obj = {
 }
 )";
-    auto result = RunIndentationTest(code, code.find('{') + ONE, FormatCodeSettings(), "smart_indenter_object.ets");
+    auto result = RunIndentationTest(code, code.find('{') + ONE, FormatCodeSettings(), "smart_indenter_object.ats");
     EXPECT_TRUE(result.isValid);
     EXPECT_EQ(result.indentation, GetExpectedBaseIndent());
 }

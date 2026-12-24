@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at*
@@ -91,7 +91,7 @@ protected:
 TEST_F(LSPConvertFunctionToClass, DoesNotOfferAction_WhenCursorOutsideIdentifier)
 {
     const std::string source = R"(   const Foo = () => 42;)";
-    auto tempFiles = CreateTempFile({"convert_to_class_no_avail_outside.ets"}, {source});
+    auto tempFiles = CreateTempFile({"convert_to_class_no_avail_outside.ats"}, {source});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -117,7 +117,7 @@ TEST_F(LSPConvertFunctionToClass, DoesNotOfferAction_WhenCursorOutsideIdentifier
 TEST_F(LSPConvertFunctionToClass, AppliesEdits_AndContainsClassSkeleton)
 {
     const std::string source = R"(const Foo = (a, b) => a + b;)";
-    auto tempFiles = CreateTempFile({"convert_to_class_apply_arrow.ets"}, {source});
+    auto tempFiles = CreateTempFile({"convert_to_class_apply_arrow.ats"}, {source});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -146,7 +146,7 @@ TEST_F(LSPConvertFunctionToClass, AppliesEdits_AndContainsClassSkeleton)
 TEST_F(LSPConvertFunctionToClass, OffersAction_OnArrowWithParams_WhenSelectingIdentifier)
 {
     const std::string source = R"(const Foo = (x: number, y: number) => x + y;)";
-    auto tempFiles = CreateTempFile({"convert_to_class_avail_arrow_params.ets"}, {source});
+    auto tempFiles = CreateTempFile({"convert_to_class_avail_arrow_params.ats"}, {source});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -171,7 +171,7 @@ TEST_F(LSPConvertFunctionToClass, OffersAction_OnArrowWithParams_WhenSelectingId
 TEST_F(LSPConvertFunctionToClass, OffersAction_WithRangeSelectionCoveringIdentifier)
 {
     const std::string source = R"(const Foo = () => 42;)";
-    auto tempFiles = CreateTempFile({"convert_to_class_avail_range.ets"}, {source});
+    auto tempFiles = CreateTempFile({"convert_to_class_avail_range.ats"}, {source});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -200,7 +200,7 @@ TEST_F(LSPConvertFunctionToClass, OffersAction_WithRangeSelectionCoveringIdentif
 TEST_F(LSPConvertFunctionToClass, DoesNotOfferAction_OnNonFunctionVariable)
 {
     const std::string source = R"(const Foo = 123;)";
-    auto tempFiles = CreateTempFile({"convert_to_class_no_avail_nonfunc.ets"}, {source});
+    auto tempFiles = CreateTempFile({"convert_to_class_no_avail_nonfunc.ats"}, {source});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -224,7 +224,7 @@ TEST_F(LSPConvertFunctionToClass, DoesNotOfferAction_OnNonFunctionVariable)
 TEST_F(LSPConvertFunctionToClass, DoesNotOfferAction_WhenSelectingInsideInitializerBody)
 {
     const std::string source = R"(const Foo = () => 42;)";
-    auto tempFiles = CreateTempFile({"convert_to_class_no_avail_inside_initializer.ets"}, {source});
+    auto tempFiles = CreateTempFile({"convert_to_class_no_avail_inside_initializer.ats"}, {source});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -249,7 +249,7 @@ TEST_F(LSPConvertFunctionToClass, DoesNotOfferAction_WhenSelectingInsideInitiali
 TEST_F(LSPConvertFunctionToClass, OffersAction_OnTypedFunctionDeclaration_WhenSelectingName)
 {
     const std::string source = R"(function greet(x: number) { return x + 1; })";
-    auto tempFiles = CreateTempFile({"convert_to_class_avail_funcdecl_typed.ets"}, {source});
+    auto tempFiles = CreateTempFile({"convert_to_class_avail_funcdecl_typed.ats"}, {source});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -274,7 +274,7 @@ TEST_F(LSPConvertFunctionToClass, OffersAction_OnTypedFunctionDeclaration_WhenSe
 TEST_F(LSPConvertFunctionToClass, OffersAction_OnArrowVar_WhenSelectingIdent)
 {
     const std::string src = R"(const Foo = (a: number, b: number) => a + b;)";
-    auto files = CreateTempFile({"convert_to_class_avail_arrow.ets"}, {src});
+    auto files = CreateTempFile({"convert_to_class_avail_arrow.ats"}, {src});
     ASSERT_FALSE(files.empty());
 
     ark::es2panda::lsp::Initializer init;
@@ -296,7 +296,7 @@ TEST_F(LSPConvertFunctionToClass, OffersAction_OnArrowVar_WhenSelectingIdent)
 TEST_F(LSPConvertFunctionToClass, OffersAction_OnFunctionDecl_WhenSelectingName)
 {
     const std::string src = R"(function greet(x: number) { return x + 1; })";
-    auto files = CreateTempFile({"convert_to_class_avail_funcdecl.ets"}, {src});
+    auto files = CreateTempFile({"convert_to_class_avail_funcdecl.ats"}, {src});
     ASSERT_FALSE(files.empty());
 
     ark::es2panda::lsp::Initializer init;
@@ -318,7 +318,7 @@ TEST_F(LSPConvertFunctionToClass, OffersAction_OnFunctionDecl_WhenSelectingName)
 TEST_F(LSPConvertFunctionToClass, NoAction_WhenCursorNotOnIdentifier)
 {
     const std::string src = R"(   const Foo = (a: number) => a;)";
-    auto files = CreateTempFile({"convert_to_class_no_avail.ets"}, {src});
+    auto files = CreateTempFile({"convert_to_class_no_avail.ats"}, {src});
     ASSERT_FALSE(files.empty());
 
     ark::es2panda::lsp::Initializer init;
@@ -338,7 +338,7 @@ TEST_F(LSPConvertFunctionToClass, NoAction_WhenCursorNotOnIdentifier)
 TEST_F(LSPConvertFunctionToClass, Converts_ConciseArrow_ToClassConstructor_ReturnsExpression)
 {
     const std::string src = R"(const Foo = (a: number, b: number) => a + b;)";
-    auto files = CreateTempFile({"convert_to_class_arrow_concise.ets"}, {src});
+    auto files = CreateTempFile({"convert_to_class_arrow_concise.ats"}, {src});
     ASSERT_FALSE(files.empty());
 
     ark::es2panda::lsp::Initializer init;
@@ -367,7 +367,7 @@ TEST_F(LSPConvertFunctionToClass, Converts_ConciseArrow_ToClassConstructor_Retur
 TEST_F(LSPConvertFunctionToClass, Converts_BlockArrow_ToClassConstructor_CopiesBody)
 {
     const std::string src = R"(const Foo = (x: number) => { const y = x * 2; return y; };)";
-    auto files = CreateTempFile({"convert_to_class_arrow_block.ets"}, {src});
+    auto files = CreateTempFile({"convert_to_class_arrow_block.ats"}, {src});
     ASSERT_FALSE(files.empty());
 
     ark::es2panda::lsp::Initializer init;
@@ -396,7 +396,7 @@ TEST_F(LSPConvertFunctionToClass, Converts_BlockArrow_ToClassConstructor_CopiesB
 TEST_F(LSPConvertFunctionToClass, Converts_FunctionDeclaration_ToClass)
 {
     const std::string src = R"(function greet(x: number) { return x + 1; })";
-    auto files = CreateTempFile({"convert_to_class_funcdecl.ets"}, {src});
+    auto files = CreateTempFile({"convert_to_class_funcdecl.ats"}, {src});
     ASSERT_FALSE(files.empty());
 
     ark::es2panda::lsp::Initializer init;

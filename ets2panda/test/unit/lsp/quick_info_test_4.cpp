@@ -59,17 +59,17 @@ TEST_F(LspQuickInfo4Tests, WidePrimitiveUnionVariableDisplay)
 }
 let wpu4: boolean | byte | short | int | long | float | double | char = wpuSrc4();)";
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qi4_wide_union.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *ctx = initializer.CreateContext("qi4_wide_union.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     LSPAPI const *lspApi = GetImpl();
     auto markerPos = source.find("wpu4");
     ASSERT_NE(markerPos, std::string::npos);
-    auto info = lspApi->getQuickInfoAtPosition("qi4_wide_union.ets", ctx, markerPos);
+    auto info = lspApi->getQuickInfoAtPosition("qi4_wide_union.ats", ctx, markerPos);
     initializer.DestroyContext(ctx);
 
     EXPECT_EQ(info.GetKind(), "property");
     EXPECT_EQ(info.GetKindModifiers(), "static public");
-    EXPECT_EQ(info.GetFileName(), "qi4_wide_union.ets");
+    EXPECT_EQ(info.GetFileName(), "qi4_wide_union.ats");
     EXPECT_EQ(info.GetTextSpan().start, markerPos);
     EXPECT_EQ(info.GetTextSpan().length, std::string("wpu4").size());
     std::vector<SymbolDisplayPart> expected =
@@ -88,12 +88,12 @@ TEST_F(LspQuickInfo4Tests, StringLiteralUnionVariableDisplay)
 {
     const std::string source = R"(let slu4: "on4" | "off4" = "on4";)";
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qi4_str_lit_union.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *ctx = initializer.CreateContext("qi4_str_lit_union.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     LSPAPI const *lspApi = GetImpl();
     auto markerPos = source.find("slu4");
     ASSERT_NE(markerPos, std::string::npos);
-    auto info = lspApi->getQuickInfoAtPosition("qi4_str_lit_union.ets", ctx, markerPos);
+    auto info = lspApi->getQuickInfoAtPosition("qi4_str_lit_union.ats", ctx, markerPos);
     initializer.DestroyContext(ctx);
 
     EXPECT_EQ(info.GetKind(), "property");
@@ -119,7 +119,7 @@ const cvt4 = `tpl4`;
 const cnn4 = NaN;
 const cbg4 = 1n;)";
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qi4_scalar_consts.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *ctx = initializer.CreateContext("qi4_scalar_consts.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     LSPAPI const *lspApi = GetImpl();
 
@@ -136,12 +136,12 @@ const cbg4 = 1n;)";
     ASSERT_NE(mNan, std::string::npos);
     ASSERT_NE(mBig, std::string::npos);
 
-    auto boolInfo = lspApi->getQuickInfoAtPosition("qi4_scalar_consts.ets", ctx, mBool);
-    auto nullInfo = lspApi->getQuickInfoAtPosition("qi4_scalar_consts.ets", ctx, mNull);
-    auto undefInfo = lspApi->getQuickInfoAtPosition("qi4_scalar_consts.ets", ctx, mUndef);
-    auto tplInfo = lspApi->getQuickInfoAtPosition("qi4_scalar_consts.ets", ctx, mTpl);
-    auto nanInfo = lspApi->getQuickInfoAtPosition("qi4_scalar_consts.ets", ctx, mNan);
-    auto bigInfo = lspApi->getQuickInfoAtPosition("qi4_scalar_consts.ets", ctx, mBig);
+    auto boolInfo = lspApi->getQuickInfoAtPosition("qi4_scalar_consts.ats", ctx, mBool);
+    auto nullInfo = lspApi->getQuickInfoAtPosition("qi4_scalar_consts.ats", ctx, mNull);
+    auto undefInfo = lspApi->getQuickInfoAtPosition("qi4_scalar_consts.ats", ctx, mUndef);
+    auto tplInfo = lspApi->getQuickInfoAtPosition("qi4_scalar_consts.ats", ctx, mTpl);
+    auto nanInfo = lspApi->getQuickInfoAtPosition("qi4_scalar_consts.ats", ctx, mNan);
+    auto bigInfo = lspApi->getQuickInfoAtPosition("qi4_scalar_consts.ats", ctx, mBig);
     initializer.DestroyContext(ctx);
 
     auto expectedBool = MakeParts({{"const", "keyword"},
@@ -176,12 +176,12 @@ TEST_F(LspQuickInfo4Tests, JsonEscapeConstStringValue)
 {
     const std::string source = R"(const cej4 = "a4\"b4\\c4\nd4\re4\tf4";)";
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qi4_json_escape.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *ctx = initializer.CreateContext("qi4_json_escape.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     LSPAPI const *lspApi = GetImpl();
     auto markerPos = source.find("cej4");
     ASSERT_NE(markerPos, std::string::npos);
-    auto info = lspApi->getQuickInfoAtPosition("qi4_json_escape.ets", ctx, markerPos);
+    auto info = lspApi->getQuickInfoAtPosition("qi4_json_escape.ats", ctx, markerPos);
     initializer.DestroyContext(ctx);
 
     EXPECT_TRUE(DisplayHasText(info.GetDisplayParts(), "const"));
@@ -200,12 +200,12 @@ TEST_F(LspQuickInfo4Tests, BareDeprecatedTagWithoutTextIsCaptured)
  */
 function legacyFn4(): void {})";
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qi4_bare_tag.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *ctx = initializer.CreateContext("qi4_bare_tag.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     LSPAPI const *lspApi = GetImpl();
     auto markerPos = source.find("legacyFn4");
     ASSERT_NE(markerPos, std::string::npos);
-    auto info = lspApi->getQuickInfoAtPosition("qi4_bare_tag.ets", ctx, markerPos);
+    auto info = lspApi->getQuickInfoAtPosition("qi4_bare_tag.ats", ctx, markerPos);
     initializer.DestroyContext(ctx);
 
     std::vector<DocTagInfo> expectedTags;
@@ -229,12 +229,12 @@ TEST_F(LspQuickInfo4Tests, JsdocSlashOnlyLineActsAsSeparator)
  */
 function slashFn4(): void {})";
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qi4_slash_line.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *ctx = initializer.CreateContext("qi4_slash_line.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     LSPAPI const *lspApi = GetImpl();
     auto markerPos = source.find("slashFn4");
     ASSERT_NE(markerPos, std::string::npos);
-    auto info = lspApi->getQuickInfoAtPosition("qi4_slash_line.ets", ctx, markerPos);
+    auto info = lspApi->getQuickInfoAtPosition("qi4_slash_line.ats", ctx, markerPos);
     initializer.DestroyContext(ctx);
 
     ASSERT_FALSE(info.GetDocument().empty());
@@ -251,12 +251,12 @@ TEST_F(LspQuickInfo4Tests, PlainBlockCommentYieldsNoDocumentation)
     const std::string source = R"(/* Plain block note. */
 function pbcFn4(): void {})";
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qi4_plain_block.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *ctx = initializer.CreateContext("qi4_plain_block.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     LSPAPI const *lspApi = GetImpl();
     auto markerPos = source.find("pbcFn4");
     ASSERT_NE(markerPos, std::string::npos);
-    auto info = lspApi->getQuickInfoAtPosition("qi4_plain_block.ets", ctx, markerPos);
+    auto info = lspApi->getQuickInfoAtPosition("qi4_plain_block.ats", ctx, markerPos);
     initializer.DestroyContext(ctx);
 
     EXPECT_TRUE(info.GetDocument().empty());
@@ -273,12 +273,12 @@ TEST_F(LspQuickInfo4Tests, AliasDeclSiteShowsExpandedAliasDisplay)
     const std::string source = R"(type tnum4 = number;
 let tn4v: tnum4 = 1;)";
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qi4_alias_decl.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *ctx = initializer.CreateContext("qi4_alias_decl.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     LSPAPI const *lspApi = GetImpl();
     auto declPos = source.find("tnum4");
     ASSERT_NE(declPos, std::string::npos);
-    auto info = lspApi->getQuickInfoAtPosition("qi4_alias_decl.ets", ctx, declPos);
+    auto info = lspApi->getQuickInfoAtPosition("qi4_alias_decl.ats", ctx, declPos);
     initializer.DestroyContext(ctx);
 
     EXPECT_EQ(info.GetTextSpan().start, declPos);
@@ -302,7 +302,7 @@ TEST_F(LspQuickInfo4Tests, EnumDeclSiteShowsEnumDisplay)
 }
 let color4: Color4 = Color4.RED4;)";
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qi4_enum_decl.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *ctx = initializer.CreateContext("qi4_enum_decl.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     LSPAPI const *lspApi = GetImpl();
 
@@ -313,9 +313,9 @@ let color4: Color4 = Color4.RED4;)";
     ASSERT_NE(typeUsePos, std::string::npos);
     ASSERT_NE(valueUsePos, std::string::npos);
 
-    auto declInfo = lspApi->getQuickInfoAtPosition("qi4_enum_decl.ets", ctx, declPos);
-    auto typeUseInfo = lspApi->getQuickInfoAtPosition("qi4_enum_decl.ets", ctx, typeUsePos + 2);
-    auto valueUseInfo = lspApi->getQuickInfoAtPosition("qi4_enum_decl.ets", ctx, valueUsePos + 2);
+    auto declInfo = lspApi->getQuickInfoAtPosition("qi4_enum_decl.ats", ctx, declPos);
+    auto typeUseInfo = lspApi->getQuickInfoAtPosition("qi4_enum_decl.ats", ctx, typeUsePos + 2);
+    auto valueUseInfo = lspApi->getQuickInfoAtPosition("qi4_enum_decl.ats", ctx, valueUsePos + 2);
     initializer.DestroyContext(ctx);
 
     // The ': ' / '= ' prefixes precede the enum name at both use sites.
@@ -335,9 +335,9 @@ let color4: Color4 = Color4.RED4;)";
     // quick-info target (pinned current behavior): the identifier-to-
     // declaration mapping used by hover only becomes available after checking,
     // where the enum has been transformed into its class definition form.
-    auto *parsedCtx = initializer.CreateContext("qi4_enum_decl_parsed.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    auto *parsedCtx = initializer.CreateContext("qi4_enum_decl_parsed.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(parsedCtx), ES2PANDA_STATE_PARSED);
-    auto parsedInfo = lspApi->getQuickInfoAtPosition("qi4_enum_decl_parsed.ets", parsedCtx, declPos);
+    auto parsedInfo = lspApi->getQuickInfoAtPosition("qi4_enum_decl_parsed.ats", parsedCtx, declPos);
     initializer.DestroyContext(parsedCtx);
     EXPECT_EQ(parsedInfo, QuickInfo());
 }
@@ -351,12 +351,12 @@ TEST_F(LspQuickInfo4Tests, EnumMemberCharLiteralInitDisplay)
 }
 let level4 = Level4.TAG4;)";
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qi4_enum_char.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *ctx = initializer.CreateContext("qi4_enum_char.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     LSPAPI const *lspApi = GetImpl();
     auto memberPos = source.find("TAG4");
     ASSERT_NE(memberPos, std::string::npos);
-    auto info = lspApi->getQuickInfoAtPosition("qi4_enum_char.ets", ctx, memberPos);
+    auto info = lspApi->getQuickInfoAtPosition("qi4_enum_char.ats", ctx, memberPos);
     initializer.DestroyContext(ctx);
 
     EXPECT_EQ(info.GetKind(), "enum member");
@@ -384,12 +384,12 @@ TEST_F(LspQuickInfo4Tests, AbstractMethodHoverSkipsSignature)
     abstract area4(): number;
 })";
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qi4_abstract.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *ctx = initializer.CreateContext("qi4_abstract.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     LSPAPI const *lspApi = GetImpl();
     auto methodPos = source.find("area4");
     ASSERT_NE(methodPos, std::string::npos);
-    auto info = lspApi->getQuickInfoAtPosition("qi4_abstract.ets", ctx, methodPos);
+    auto info = lspApi->getQuickInfoAtPosition("qi4_abstract.ats", ctx, methodPos);
     initializer.DestroyContext(ctx);
 
     EXPECT_EQ(info.GetKind(), "method");
@@ -414,7 +414,7 @@ TEST_F(LspQuickInfo4Tests, GenericTypeParamAndParamHover)
     return x4;
 })";
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qi4_generic_parts.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *ctx = initializer.CreateContext("qi4_generic_parts.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     LSPAPI const *lspApi = GetImpl();
 
@@ -424,9 +424,9 @@ TEST_F(LspQuickInfo4Tests, GenericTypeParamAndParamHover)
     ASSERT_NE(typeParamPos, std::string::npos);
     ASSERT_NE(paramPos, std::string::npos);
     ASSERT_NE(paramUsePos, std::string::npos);
-    auto typeParamInfo = lspApi->getQuickInfoAtPosition("qi4_generic_parts.ets", ctx, typeParamPos + 1);
-    auto paramInfo = lspApi->getQuickInfoAtPosition("qi4_generic_parts.ets", ctx, paramPos + 1);
-    auto paramUseInfo = lspApi->getQuickInfoAtPosition("qi4_generic_parts.ets", ctx, paramUsePos + 7);
+    auto typeParamInfo = lspApi->getQuickInfoAtPosition("qi4_generic_parts.ats", ctx, typeParamPos + 1);
+    auto paramInfo = lspApi->getQuickInfoAtPosition("qi4_generic_parts.ats", ctx, paramPos + 1);
+    auto paramUseInfo = lspApi->getQuickInfoAtPosition("qi4_generic_parts.ats", ctx, paramUsePos + 7);
     initializer.DestroyContext(ctx);
 
     // Hovering the type-parameter declaration resolves to its TSTypeParameter
@@ -474,12 +474,12 @@ TEST_F(LspQuickInfo4Tests, GenericInterfaceMethodShowsTypeParams)
     gidm4<T>(gx4: T): number;
 })";
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qi4_generic_iface.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *ctx = initializer.CreateContext("qi4_generic_iface.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     LSPAPI const *lspApi = GetImpl();
     auto methodPos = source.find("gidm4");
     ASSERT_NE(methodPos, std::string::npos);
-    auto info = lspApi->getQuickInfoAtPosition("qi4_generic_iface.ets", ctx, methodPos);
+    auto info = lspApi->getQuickInfoAtPosition("qi4_generic_iface.ats", ctx, methodPos);
     initializer.DestroyContext(ctx);
 
     EXPECT_EQ(info.GetTextSpan().start, methodPos);
@@ -508,12 +508,12 @@ class CIMH4 {
     h4: CIM4 = { fld4: 1, cim4: (x4: number): number => { return 1; } };
 })";
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qi4_ctx_iface.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *ctx = initializer.CreateContext("qi4_ctx_iface.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     LSPAPI const *lspApi = GetImpl();
     auto litKeyPos = source.rfind("cim4");
     ASSERT_NE(litKeyPos, std::string::npos);
-    auto info = lspApi->getQuickInfoAtPosition("qi4_ctx_iface.ets", ctx, litKeyPos);
+    auto info = lspApi->getQuickInfoAtPosition("qi4_ctx_iface.ats", ctx, litKeyPos);
     initializer.DestroyContext(ctx);
 
     EXPECT_EQ(info.GetTextSpan().start, litKeyPos);
@@ -539,19 +539,19 @@ class CTCH4 {
     tc4: CTI4 = { tpl4: `tv${1}` };
 })";
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qi4_tpl_value.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    auto *ctx = initializer.CreateContext("qi4_tpl_value.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     LSPAPI const *lspApi = GetImpl();
     auto contentPos = source.find("tv${");
     ASSERT_NE(contentPos, std::string::npos);
-    auto info = lspApi->getQuickInfoAtPosition("qi4_tpl_value.ets", ctx, contentPos);
+    auto info = lspApi->getQuickInfoAtPosition("qi4_tpl_value.ats", ctx, contentPos);
     initializer.DestroyContext(ctx);
 
     // The touched token is the template element whose span starts at the
     // backtick and covers the whole literal; the contextual interface resolves
     // the containing property to its accessor display.
     EXPECT_EQ(info.GetKind(), "get");
-    EXPECT_EQ(info.GetFileName(), "qi4_tpl_value.ets");
+    EXPECT_EQ(info.GetFileName(), "qi4_tpl_value.ats");
     EXPECT_EQ(info.GetTextSpan().start, contentPos - 1);
     EXPECT_EQ(info.GetTextSpan().length, std::string("`tv${1}`").size());
     auto expected = MakeParts({{"CTI4", "interface"},
@@ -568,7 +568,7 @@ class CTCH4 {
 // Impl call, so this guard is only exercisable at the helper seam.
 TEST_F(LspQuickInfo4Tests, NullContextImplReturnsEmptyQuickInfo)
 {
-    auto info = ark::es2panda::lsp::GetQuickInfoAtPositionImpl(nullptr, 0, "qi4_null_ctx.ets");
+    auto info = ark::es2panda::lsp::GetQuickInfoAtPositionImpl(nullptr, 0, "qi4_null_ctx.ats");
     EXPECT_EQ(info, QuickInfo());
 }
 

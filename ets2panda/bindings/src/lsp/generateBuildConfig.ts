@@ -18,12 +18,14 @@ import * as path from 'path';
 import * as JSON5 from 'json5';
 import { BuildConfig, PathConfig } from '../common/types';
 import {
+  ATS_SUFFIX,
   DEFAULT_CACHE_DIR,
+  ETS_SUFFIX,
   EXTERNAL_API_PATH_FROM_SDK,
   INTEROP_DYNAMIC_API_PATH_FROM_SDK,
   LANGUAGE_VERSION
 } from '../common/preDefine';
-import { getFileLanguageVersion } from '../common/utils';
+import { getFileLanguageVersion, matchDeclSuffix } from '../common/utils';
 import { logger } from './logger';
 
 export interface ModuleDescriptor {
@@ -101,7 +103,9 @@ function getEtsFiles(modulePath: string): string[] {
       return;
     }
 
-    if (entry.isFile() && entry.name.endsWith('.ets')) {
+    // Compile files carry either the current '.ats' static suffix or the legacy '.ets'
+    // one (dynamic sources and transition-era static files); both are collected.
+    if (entry.isFile() && (entry.name.endsWith(ATS_SUFFIX) || entry.name.endsWith(ETS_SUFFIX))) {
       files.push(fullPath);
     }
   };
@@ -262,18 +266,6 @@ function declManifestRoot(manifest: DeclManifest, manifestPath: string, moduleRo
     return undefined;
   }
   return root;
-}
-
-// Matches the declaration file suffix of a directory entry: the legacy interop '.d.ets'
-// or the '.ats' static naming ('.d.ats').
-function matchDeclSuffix(fileName: string): string | undefined {
-  const declSuffixes = ['.d.ets', '.d.ats'];
-  for (const suffix of declSuffixes) {
-    if (fileName.endsWith(suffix)) {
-      return suffix;
-    }
-  }
-  return undefined;
 }
 
 // Scans a declaration directory: declaration file path by module relative key (extension
@@ -583,7 +575,7 @@ function getModuleLanguageVersion(compileFiles: Set<string>): string {
 
   for (const file of compileFiles) {
     const sourceFile = fs.readFileSync(file, 'utf8');
-    const languageVersion = getFileLanguageVersion(sourceFile);
+    const languageVersion = getFileLanguageVersion(file, sourceFile);
 
     if (languageVersion === LANGUAGE_VERSION.ARKTS_1_2) {
       found1_2 = true;

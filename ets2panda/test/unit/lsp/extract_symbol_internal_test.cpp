@@ -71,6 +71,7 @@ using ark::es2panda::lsp::IsLineBreakChar;
 using ark::es2panda::lsp::IsLineStartAtPosition;
 using ark::es2panda::lsp::IsNamespaceAction;
 using ark::es2panda::lsp::IsObjectLiteralConstantExtraction;
+using ark::es2panda::lsp::IsStaticSourceFile;
 using ark::es2panda::lsp::IsVariableExtractionAction;
 using ark::es2panda::lsp::JoinWithComma;
 using ark::es2panda::lsp::NormalizeInsertPos;
@@ -90,7 +91,7 @@ public:
     // Helper: create a PARSED context from source string.
     es2panda_Context *CreateParsedContext(Initializer *init, const std::string &code)
     {
-        std::vector<std::string> files = {"ExtractSymbolInternalTest.ets"};
+        std::vector<std::string> files = {"ExtractSymbolInternalTest.ats"};
         std::vector<std::string> texts = {code};
         auto filePaths = CreateTempFile(files, texts);
         return init->CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_PARSED);
@@ -354,6 +355,22 @@ TEST_F(LspExtractSymbolInternalTests, HasUseStaticDirective_DetectsDirective)
     EXPECT_FALSE(HasUseStaticDirective(""));
     // leading whitespace before directive
     EXPECT_TRUE(HasUseStaticDirective("  'use static'\n"));
+}
+
+// Dual-track static detection: the '.ats' file extension denotes a static program on its
+// own; a legacy file is static through the 'use static' directive (mirroring the build
+// system's 'isStaticSource', the directive applies regardless of the legacy suffix).
+TEST_F(LspExtractSymbolInternalTests, IsStaticSourceFile_DualTrackDetection)
+{
+    EXPECT_TRUE(IsStaticSourceFile("main.ats", ""));
+    EXPECT_TRUE(IsStaticSourceFile("/path/lib.d.ats", ""));
+    EXPECT_TRUE(IsStaticSourceFile("main.ets", "'use static'\nlet x = 1;\n"));
+    EXPECT_TRUE(IsStaticSourceFile("main.ets", "  'use static';\nlet x = 1;\n"));
+    EXPECT_FALSE(IsStaticSourceFile("main.ets", "let x = 1;\n"));
+    // The directive also marks a static program for other legacy suffixes.
+    EXPECT_TRUE(IsStaticSourceFile("main.ts", "'use static'\n"));
+    // The extension wins even without the directive.
+    EXPECT_TRUE(IsStaticSourceFile("main.ats", "let x = 1;\n"));
 }
 
 // P2A-ESI-75: FindVariableDeclKeywordStart_FindsKeyword
@@ -631,7 +648,7 @@ class MyClass {
 }
 let y = 2;
 )";
-    std::vector<std::string> files = {"ExtractSymbolInternalTest.ets"};
+    std::vector<std::string> files = {"ExtractSymbolInternalTest.ats"};
     std::vector<std::string> texts = {code};
     auto filePaths = CreateTempFile(files, texts);
     // CHECKED state is required so the synthesized ETSGLOBAL class carries the global flag.
@@ -939,7 +956,7 @@ TEST_F(LspExtractSymbolInternalTests, InferTypeFromChecker_InfersType)
     std::string code = R"(
 let x: number = 1;
 )";
-    std::vector<std::string> files = {"ExtractSymbolInternalTest.ets"};
+    std::vector<std::string> files = {"ExtractSymbolInternalTest.ats"};
     std::vector<std::string> texts = {code};
     auto filePaths = CreateTempFile(files, texts);
     auto *ctx = init.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
@@ -997,7 +1014,7 @@ let x: number = 1;
     }
     // Untyped variable
     std::string code2 = "let y = 1;";
-    std::vector<std::string> files2 = {"ExtractSymbolInternalTest2.ets"};
+    std::vector<std::string> files2 = {"ExtractSymbolInternalTest2.ats"};
     std::vector<std::string> texts2 = {code2};
     auto filePaths2 = CreateTempFile(files2, texts2);
     auto *ctx2 = init.CreateContext(filePaths2[0].c_str(), ES2PANDA_STATE_PARSED);
@@ -1031,7 +1048,7 @@ let x: number = 1;
     auto *ast = GetAstFromContext<AstNode>(ctx);
     ASSERT_NE(ast, nullptr);
     // Need a RefactorContext for ResolveVariableTypeAnnotation
-    std::vector<std::string> files = {"ExtractSymbolInternalTest.ets"};
+    std::vector<std::string> files = {"ExtractSymbolInternalTest.ats"};
     std::vector<std::string> texts = {code};
     auto filePaths = CreateTempFile(files, texts);
     auto *ctx2 = init.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_PARSED);
@@ -1117,7 +1134,7 @@ TEST_F(LspExtractSymbolInternalTests, IsArrowFunctionSelection_ChecksSelection)
     std::string code = R"(
 let f = (x: number): number => x + 1;
 )";
-    std::vector<std::string> files = {"ExtractSymbolInternalTest.ets"};
+    std::vector<std::string> files = {"ExtractSymbolInternalTest.ats"};
     std::vector<std::string> texts = {code};
     auto filePaths = CreateTempFile(files, texts);
     auto *ctx = init.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_PARSED);
@@ -1235,7 +1252,7 @@ TEST_F(LspExtractSymbolInternalTests, InferReturnTypeAnnotationFromSelectionFall
     std::string code = R"(
 let x = 42;
 )";
-    std::vector<std::string> files = {"ExtractSymbolInternalTest.ets"};
+    std::vector<std::string> files = {"ExtractSymbolInternalTest.ats"};
     std::vector<std::string> texts = {code};
     auto filePaths = CreateTempFile(files, texts);
     // CHECKED state: Context::GetChecker() indexes checkers_ by the current major phase
@@ -1276,7 +1293,7 @@ TEST_F(LspExtractSymbolInternalTests, InferExtractedReturnTypeAnnotationImpl_Inf
     std::string code = R"(
 let x = 42;
 )";
-    std::vector<std::string> files = {"ExtractSymbolInternalTest.ets"};
+    std::vector<std::string> files = {"ExtractSymbolInternalTest.ats"};
     std::vector<std::string> texts = {code};
     auto filePaths = CreateTempFile(files, texts);
     // CHECKED state: PARSED-state Context::GetChecker() indexes an empty checkers_ vector

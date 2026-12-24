@@ -133,7 +133,7 @@ function foo(): void {
     obj.secretMetho;
 }
 )";
-    std::vector<std::string> fileNames = {"FixSpellingAccessKinds.ets"};
+    std::vector<std::string> fileNames = {"FixSpellingAccessKinds.ats"};
     std::vector<std::string> fileContents = {source};
     auto filePaths = CreateTempFile(fileNames, fileContents);
     ASSERT_EQ(fileNames.size(), filePaths.size());
@@ -174,7 +174,7 @@ function foo(): void {
     obj.secretMetho;
 }
 )";
-    std::vector<std::string> fileNames = {"FixSpellingAccessKinds.ets"};
+    std::vector<std::string> fileNames = {"FixSpellingAccessKinds.ats"};
     std::vector<std::string> fileContents = {source};
     auto filePaths = CreateTempFile(fileNames, fileContents);
     ASSERT_EQ(fileNames.size(), filePaths.size());
@@ -216,7 +216,7 @@ function foo(): void {
     obj.secretMetho;
 }
 )";
-    std::vector<std::string> fileNames = {"FixSpellingAccessKinds.ets"};
+    std::vector<std::string> fileNames = {"FixSpellingAccessKinds.ats"};
     std::vector<std::string> fileContents = {source};
     auto filePaths = CreateTempFile(fileNames, fileContents);
     ASSERT_EQ(fileNames.size(), filePaths.size());
@@ -256,7 +256,7 @@ function foo(): void {
     obj.secretMetho;
 }
 )";
-    std::vector<std::string> fileNames = {"FixSpellingAccessKinds.ets"};
+    std::vector<std::string> fileNames = {"FixSpellingAccessKinds.ats"};
     std::vector<std::string> fileContents = {source};
     auto filePaths = CreateTempFile(fileNames, fileContents);
     ASSERT_EQ(fileNames.size(), filePaths.size());
@@ -298,7 +298,7 @@ function foo(): void {
     obj.secretMetho;
 }
 )";
-    std::vector<std::string> fileNames = {"FixSpellingAccessKinds.ets"};
+    std::vector<std::string> fileNames = {"FixSpellingAccessKinds.ats"};
     std::vector<std::string> fileContents = {source};
     auto filePaths = CreateTempFile(fileNames, fileContents);
     ASSERT_EQ(fileNames.size(), filePaths.size());
@@ -333,7 +333,7 @@ function foo(): void {
     obj.namx;
 }
 )";
-    std::vector<std::string> fileNames = {"FixSpellingSimilarityBoundary.ets"};
+    std::vector<std::string> fileNames = {"FixSpellingSimilarityBoundary.ats"};
     std::vector<std::string> fileContents = {source};
     auto filePaths = CreateTempFile(fileNames, fileContents);
     ASSERT_EQ(fileNames.size(), filePaths.size());
@@ -367,7 +367,7 @@ function foo(): void {
     obj.namx;
 }
 )";
-    std::vector<std::string> fileNames = {"FixSpellingSimilarityBoundary.ets"};
+    std::vector<std::string> fileNames = {"FixSpellingSimilarityBoundary.ats"};
     std::vector<std::string> fileContents = {source};
     auto filePaths = CreateTempFile(fileNames, fileContents);
     ASSERT_EQ(fileNames.size(), filePaths.size());
@@ -402,7 +402,7 @@ function foo(): void {
     obj.nams;
 }
 )";
-    std::vector<std::string> fileNames = {"FixSpellingMultipleCandidates.ets"};
+    std::vector<std::string> fileNames = {"FixSpellingMultipleCandidates.ats"};
     std::vector<std::string> fileContents = {source};
     auto filePaths = CreateTempFile(fileNames, fileContents);
     ASSERT_EQ(fileNames.size(), filePaths.size());
@@ -436,7 +436,7 @@ function foo(): void {
     obj.unknown = 1;
 }
 )";
-    std::vector<std::string> fileNames = {"FixSpellingAssignUnknown.ets"};
+    std::vector<std::string> fileNames = {"FixSpellingAssignUnknown.ats"};
     std::vector<std::string> fileContents = {source};
     auto filePaths = CreateTempFile(fileNames, fileContents);
     ASSERT_EQ(fileNames.size(), filePaths.size());
@@ -471,7 +471,7 @@ let obj = new MyClass();
 obj.nam = "x";
 obj.unknown = 1;
 )";
-    std::vector<std::string> fileNames = {"FixSpellingSharedErrorCode.ets"};
+    std::vector<std::string> fileNames = {"FixSpellingSharedErrorCode.ats"};
     std::vector<std::string> fileContents = {source};
     auto filePaths = CreateTempFile(fileNames, fileContents);
     ASSERT_EQ(fileNames.size(), filePaths.size());
@@ -508,7 +508,7 @@ function foo(): void {
     obj.nam;
 }
 )";
-    std::vector<std::string> fileNames = {"FixSpellingForPropertyFixAll.ets"};
+    std::vector<std::string> fileNames = {"FixSpellingForPropertyFixAll.ats"};
     std::vector<std::string> fileContents = {source};
     auto filePaths = CreateTempFile(fileNames, fileContents);
     ASSERT_EQ(fileNames.size(), filePaths.size());
@@ -544,7 +544,7 @@ function foo(): void {
     obj.xyzabc;
 }
 )";
-    std::vector<std::string> fileNames = {"FixSpellingForPropertyFixAllNoCandidate.ets"};
+    std::vector<std::string> fileNames = {"FixSpellingForPropertyFixAllNoCandidate.ats"};
     std::vector<std::string> fileContents = {source};
     auto filePaths = CreateTempFile(fileNames, fileContents);
     ASSERT_EQ(fileNames.size(), filePaths.size());
@@ -572,7 +572,7 @@ let obj = new MyClass();
 obj.nam = "x";
 obj.unknown = 1;
 )";
-    std::vector<std::string> fileNames = {"FixSpellingSharedErrorCode.ets"};
+    std::vector<std::string> fileNames = {"FixSpellingSharedErrorCode.ats"};
     std::vector<std::string> fileContents = {source};
     auto filePaths = CreateTempFile(fileNames, fileContents);
     ASSERT_EQ(fileNames.size(), filePaths.size());

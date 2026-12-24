@@ -108,8 +108,8 @@ static const std::string TEMP_DIR = "/tmp/lsp_api_test_refactors_move_to_new_fil
 
 TEST_F(LSPMoveToNewFileTests, ExportCase1)
 {
-    std::string strNewFilePath = TEMP_DIR + "MoveToNewFile_sum.ets";
-    std::vector<std::string> files = {"MoveToNewFileTests_export_case1.ets"};
+    std::string strNewFilePath = TEMP_DIR + "MoveToNewFile_sum.ats";
+    std::vector<std::string> files = {"MoveToNewFileTests_export_case1.ats"};
     std::vector<std::string> texts = {R"(
 function MoveToNewFile_sum(a: number, b: number): number {
     return a + b;
@@ -153,8 +153,8 @@ let result = sum(1, 2);
 
 TEST_F(LSPMoveToNewFileTests, ExportCase2)
 {
-    std::string strNewFilePath = TEMP_DIR + "MoveToNewFile_PI.ets";
-    std::vector<std::string> files = {"MoveToNewFileTests_export_case2.ets"};
+    std::string strNewFilePath = TEMP_DIR + "MoveToNewFile_PI.ats";
+    std::vector<std::string> files = {"MoveToNewFileTests_export_case2.ats"};
     std::vector<std::string> texts = {R"(const MoveToNewFile_PI: number = 3.14;
 let version: number = "1.0";
 console.log(MoveToNewFile_PI, version, debug);
@@ -194,7 +194,7 @@ export let version: number = "1.0";
 
 TEST_F(LSPMoveToNewFileTests, ImportCase5)
 {
-    std::vector<std::string> files = {"MoveToNewFileTests_import_case5.ets"};
+    std::vector<std::string> files = {"MoveToNewFileTests_import_case5.ats"};
     std::vector<std::string> texts = {
         R"(
             export function foo(): void {}
@@ -223,7 +223,7 @@ constexpr size_t INTERFACE_DERIVED_LENGTH = 53;
 
 TEST_F(LSPMoveToNewFileTests, MoveToNewFile1)
 {
-    std::string strNewFilePath = TEMP_DIR + "MoveToNewFile_Base.ets";
+    std::string strNewFilePath = TEMP_DIR + "MoveToNewFile_Base.ats";
     DeleteFile(strNewFilePath);
     const std::string src = R"(
 interface MoveToNewFile_Base {
@@ -233,7 +233,7 @@ ret(): MoveToNewFile_Base
 interface Derived extends MoveToNewFile_Base {/*2*/
 }
 )";
-    auto files = CreateTempFile({"MoveToNewFileTests_case1.ets"}, {src});
+    auto files = CreateTempFile({"MoveToNewFileTests_case1.ats"}, {src});
     ASSERT_FALSE(files.empty());
     Initializer init;
     es2panda_Context *ctx = init.CreateContext(files[0].c_str(), ES2PANDA_STATE_PARSED);
@@ -272,7 +272,7 @@ interface Derived extends MoveToNewFile_Base {/*2*/
 
 TEST_F(LSPMoveToNewFileTests, MoveToNewFile2)
 {
-    std::string strNewFilePath = TEMP_DIR + "MoveToNewFile_Derived.ets";
+    std::string strNewFilePath = TEMP_DIR + "MoveToNewFile_Derived.ats";
     DeleteFile(strNewFilePath);
     const std::string src = R"(
 interface Base {
@@ -284,7 +284,7 @@ interface MoveToNewFile_Derived /*1*/extends Base {/*2*/
 )";
     const size_t interfaceDerivedStartIndex = 70;
     const size_t interfaceDerivedSize = 59;
-    auto files = CreateTempFile({"MoveToNewFileTests_case2.ets"}, {src});
+    auto files = CreateTempFile({"MoveToNewFileTests_case2.ats"}, {src});
     ASSERT_FALSE(files.empty());
 
     Initializer init;
@@ -317,9 +317,9 @@ interface MoveToNewFile_Derived /*1*/extends Base {/*2*/
 
 TEST_F(LSPMoveToNewFileTests, ImportCase1)
 {
-    DeleteFile(TEMP_DIR + "MoveToNewFile_Derived.ets");
-    std::vector<std::string> files = {"MoveToNewFileTests_import_case1.ets", "MoveToNewFileTests_import_11.ets",
-                                      "MoveToNewFileTests_import_12.ets"};
+    DeleteFile(TEMP_DIR + "MoveToNewFile_Derived.ats");
+    std::vector<std::string> files = {"MoveToNewFileTests_import_case1.ats", "MoveToNewFileTests_import_11.ats",
+                                      "MoveToNewFileTests_import_12.ats"};
     std::vector<std::string> texts = {
         R"(
 import {B, C, A} from "./MoveToNewFileTests_import_11";
@@ -363,7 +363,7 @@ interface MoveToNewFile_Derived extends Base {
 
 TEST_F(LSPMoveToNewFileTests, ImportCase2)
 {
-    DeleteFile(TEMP_DIR + "MoveToNewFileDerived.ets");
+    DeleteFile(TEMP_DIR + "MoveToNewFileDerived.ats");
     std::vector<std::string> texts = {R"(
 import {B, C, A, Test1} from "./MoveToNewFileTests_import_21";
 import { Base, X } from "./MoveToNewFileTests_import_22";
@@ -380,8 +380,8 @@ param(): void
 ret(): Base }
 export const X: int = 1;
 )"};
-    std::vector<std::string> files = {"MoveToNewFileTests_import_case2.ets", "MoveToNewFileTests_import_21.ets",
-                                      "MoveToNewFileTests_import_22.ets"};
+    std::vector<std::string> files = {"MoveToNewFileTests_import_case2.ats", "MoveToNewFileTests_import_21.ats",
+                                      "MoveToNewFileTests_import_22.ats"};
     auto filePaths = CreateTempFile(files, texts);
     Initializer init;
     es2panda_Context *ctx = init.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);

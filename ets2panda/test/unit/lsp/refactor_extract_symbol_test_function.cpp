@@ -72,7 +72,7 @@ public:
     ark::es2panda::lsp::RefactorContext *CreateExtractContext(Initializer *initializer, const std::string &code,
                                                               size_t start, size_t end)
     {
-        std::vector<std::string> files = {"ExtractSymbolRefactorFunctionTest.ets"};
+        std::vector<std::string> files = {"ExtractSymbolRefactorFunctionTest.ats"};
         std::vector<std::string> texts = {code};
         auto filePaths = CreateTempFile(files, texts);
         auto ctx = initializer->CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
@@ -452,8 +452,7 @@ function parsePrimaryExpression(): Error {
 
 ExtractionCaseData GetSimpleGlobalExtractFunctionCase()
 {
-    return {R"('use static'
-
+    return {R"(
 class MyClass {
 
   MyMethod(a: number, b: number) {
@@ -463,8 +462,7 @@ class MyClass {
   }
 }
 )",
-            R"('use static'
-
+            R"(
 function newFunction(a: number, b: number): number {
   return a + b;
 }
@@ -484,8 +482,7 @@ class MyClass {
 
 ExtractionCaseData GetSimpleClassExtractFunctionCase()
 {
-    return {R"('use static'
-
+    return {R"(
 class MyClass {
 
   MyMethod(a: number, b: number) {
@@ -495,8 +492,7 @@ class MyClass {
   }
 }
 )",
-            R"('use static'
-
+            R"(
 class MyClass {
 
   MyMethod(a: number, b: number) {
@@ -644,8 +640,7 @@ TEST_F(LspExtrSymblGetEditsTestsFunction, ExtractFunction1)
 
 TEST_F(LspExtrSymblGetEditsTestsFunction, ExtractFunction2)
 {
-    const std::string code = R"('use static'
-
+    const std::string code = R"(
 class MyClass {
 
   MyMethod(a: number, b: number) {
@@ -660,8 +655,7 @@ class MyClass {
   }
 }
 )";
-    const std::string expected = R"('use static'
-
+    const std::string expected = R"(
 class MyClass {
 
   MyMethod(a: number, b: number) {
@@ -2418,14 +2412,12 @@ namespace A {
 TEST_F(LspExtrSymblGetEditsTestsFunction, ExtractFunction47)
 {
     const std::string code = R"(
-'use static'
 
 /*123*/const x = 1;
 hello;
 x;
 )";
     const std::string expected = R"(
-'use static'
 
 function newFunction(): int {
   const x = 1;

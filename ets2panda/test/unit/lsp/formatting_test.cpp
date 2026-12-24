@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -58,7 +58,7 @@ return value > 0 ? value : -value;
 }
 )";
     const int index0 = 0;
-    auto tempFiles = CreateTempFile({"format_question_test.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"format_question_test.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
@@ -97,7 +97,7 @@ x++;
 }
 )";
 
-    auto tempFiles = CreateTempFile({"control_block_spacing.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"control_block_spacing.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -132,7 +132,7 @@ return x + y;
 }
 )";
 
-    auto tempFiles = CreateTempFile({"function_brace_spacing.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"function_brace_spacing.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -176,7 +176,7 @@ age: number;
 }
 )";
 
-    auto tempFiles = CreateTempFile({"ts_decl_brace_spacing.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"ts_decl_brace_spacing.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -206,7 +206,7 @@ function x() {  return 1; }
 function x() { return 1; }
 )";
 
-    auto tempFiles = CreateTempFile({"remove_space_after_brace.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"remove_space_after_brace.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -273,7 +273,7 @@ break;
 }
 )";
 
-    auto tempFiles = CreateTempFile({"paren_keyword_spacing.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"paren_keyword_spacing.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -306,7 +306,7 @@ constructor() {}
 }
 )";
 
-    auto tempFiles = CreateTempFile({"delete_space_after_ctor.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"delete_space_after_ctor.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -341,7 +341,7 @@ constructor() {}
 }
 )";
 
-    auto tempFiles = CreateTempFile({"delete_space_ctor_opt_false.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"delete_space_ctor_opt_false.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -378,7 +378,7 @@ constructor (a: number, b: number) {}
 }
 )";
 
-    auto tempFiles = CreateTempFile({"insert_space_after_comma_true.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"insert_space_after_comma_true.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -415,7 +415,7 @@ let array = [1, 2, 3];
 let fn = (a: number, b: number) => {};
 )";
 
-    auto tempFiles = CreateTempFile({"comma_delimiter_true.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"comma_delimiter_true.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -448,7 +448,7 @@ let arr = [1,2,3];
 let fn = (a: number,b: number) => {};
 )";
 
-    auto tempFiles = CreateTempFile({"delete_comma_space_false.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"delete_comma_space_false.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -489,7 +489,7 @@ method (y: number): void {}
 }
 )";
 
-    auto tempFiles = CreateTempFile({"space_before_open_paren_func.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"space_before_open_paren_func.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -530,7 +530,7 @@ method(y: number): void {}
 }
 )";
 
-    auto tempFiles = CreateTempFile({"no_space_before_open_paren_func.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"no_space_before_open_paren_func.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -575,7 +575,7 @@ for (let i = 0; i < 10; ++i) { process(); }
 switch (value) { case 1: break; }
 )";
 
-    auto tempFiles = CreateTempFile({"control_keyword_insert_space.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"control_keyword_insert_space.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -612,7 +612,7 @@ for(let i = 0; i < 10; ++i) { process(); }
 switch(value) { case 1: break; }
 )";
 
-    auto tempFiles = CreateTempFile({"control_keyword_delete_space.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"control_keyword_delete_space.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -657,7 +657,7 @@ continue;
 }
 )";
 
-    auto tempFiles = CreateTempFile({"space_before_closing_paren.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"space_before_closing_paren.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -692,7 +692,7 @@ let y = 5;
 }
 )";
 
-    auto tempFiles = CreateTempFile({"insert_space_before_right_paren.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"insert_space_before_right_paren.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -723,7 +723,7 @@ let fn = ( (x)) => x;
 let fn = ((x)) => x;
 )";
 
-    auto tempFiles = CreateTempFile({"double_left_paren_insert_space.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"double_left_paren_insert_space.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -760,7 +760,7 @@ doSomething();
 }
 )";
 
-    auto tempFiles = CreateTempFile({"control_decl_right_paren_space.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"control_decl_right_paren_space.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -791,7 +791,7 @@ let x = [1, 2];
 let x = [ 1, 2 ];
 )";
 
-    auto tempFiles = CreateTempFile({"insert_space_after_bracket.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"insert_space_after_bracket.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -826,7 +826,7 @@ doSomething();
 }
 )";
 
-    auto tempFiles = CreateTempFile({"insert_space_before_bracket.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"insert_space_before_bracket.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -857,7 +857,7 @@ let a = [ 1, 2 ];
 let a = [1, 2];
 )";
 
-    auto tempFiles = CreateTempFile({"delete_space_after_bracket.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"delete_space_after_bracket.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -892,7 +892,7 @@ doSomething();
 }
 )";
 
-    auto tempFiles = CreateTempFile({"delete_space_before_bracket.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"delete_space_before_bracket.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -929,7 +929,7 @@ doSomething();
 }
 )";
 
-    auto tempFiles = CreateTempFile({"insert_space_before_right_paren_control.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"insert_space_before_right_paren_control.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -966,7 +966,7 @@ print(x);
 }
 )";
 
-    auto tempFiles = CreateTempFile({"delete_space_before_right_paren_if.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"delete_space_before_right_paren_if.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -996,7 +996,7 @@ let arr = [1, 2, 3];
 let arr = [ 1, 2, 3 ];
 )";
 
-    auto tempFiles = CreateTempFile({"insert_space_after_left_bracket.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"insert_space_after_left_bracket.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -1031,7 +1031,7 @@ print(arr[ 1 ]);
 }
 )";
 
-    auto tempFiles = CreateTempFile({"insert_space_before_right_bracket_control.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"insert_space_before_right_bracket_control.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -1064,7 +1064,7 @@ let arr = [1, 2, 3];
 let x = arr[0];
 )";
 
-    auto tempFiles = CreateTempFile({"delete_space_after_left_bracket.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"delete_space_after_left_bracket.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -1099,7 +1099,7 @@ print("ok");
 }
 )";
 
-    auto tempFiles = CreateTempFile({"delete_space_before_right_bracket.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"delete_space_before_right_bracket.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -1130,7 +1130,7 @@ let list = [{ a: 1 }, { b: 2 }];
 let list = [{a: 1}, {b: 2}];
 )";
 
-    auto tempFiles = CreateTempFile({"insert_space_after_left_bracket_brace_context.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"insert_space_after_left_bracket_brace_context.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -1162,7 +1162,7 @@ let list = [{ a: 1}];
 let list = [{a: 1}];
 )";
 
-    auto tempFiles = CreateTempFile({"insert_space_before_right_bracket_brace_context.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"insert_space_before_right_bracket_brace_context.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -1194,7 +1194,7 @@ let obj = { };
 let obj = {};
 )";
 
-    auto tempFiles = CreateTempFile({"delete_space_between_braces_object_context.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"delete_space_between_braces_object_context.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -1234,7 +1234,7 @@ return {result: obj.a + obj2.x};
 }
 )";
 
-    auto tempFiles = CreateTempFile({"delete_space_inside_braces.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"delete_space_inside_braces.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;

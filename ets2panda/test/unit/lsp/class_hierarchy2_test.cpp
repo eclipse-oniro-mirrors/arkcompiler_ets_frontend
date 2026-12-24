@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -30,7 +30,7 @@ class LspClassHierarchyTests : public LSPAPITests {};
 
 TEST_F(LspClassHierarchyTests, GetTypeHierarchiesImpl_002)
 {
-    std::vector<std::string> fileNames = {"aa2.ets", "bb2.ets", "cc2.ets", "ii2.ets", "mm2.ets", "nn2.ets", "pp2.ets"};
+    std::vector<std::string> fileNames = {"aa2.ats", "bb2.ats", "cc2.ats", "ii2.ats", "mm2.ats", "nn2.ats", "pp2.ats"};
     std::vector<std::string> fileContents = {
         R"(
         export class AAA {}

@@ -37,7 +37,7 @@ public:
     ark::es2panda::lsp::RefactorContext *CreateExtractContext(Initializer *initializer, const std::string &code,
                                                               size_t start, size_t end)
     {
-        std::vector<std::string> files = {"ExtractTypeRefactorTest.ets"};
+        std::vector<std::string> files = {"ExtractTypeRefactorTest.ats"};
         std::vector<std::string> texts = {code};
         auto filePaths = CreateTempFile(files, texts);
         auto ctx = initializer->CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_PARSED);
@@ -498,8 +498,7 @@ TEST_F(LspExtrTypeGetEditsTests, ExtractInterfaceForTypeAssertionObject)
 
 TEST_F(LspExtrTypeGetEditsTests, ExtractInterfaceForClassMethodReturn)
 {
-    const std::string code = R"('use static'
-class Circle {
+    const std::string code = R"(class Circle {
     radius: number;
     constructor(radius: number) {
         this.radius = radius;
@@ -512,8 +511,8 @@ class Circle {
         }
     }
 })";
-    const size_t spanStart = 145;
-    const size_t spanEnd = 178;
+    const size_t spanStart = 132;
+    const size_t spanEnd = 165;
 
     auto *initializer = new Initializer();
     auto *refactorContext = CreateExtractContext(initializer, code, spanStart, spanEnd);

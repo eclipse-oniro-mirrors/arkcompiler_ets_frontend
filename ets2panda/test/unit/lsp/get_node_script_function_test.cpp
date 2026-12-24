@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -32,7 +32,7 @@ TEST_F(LspGetNodeScriptFunctionTests, GetScriptFunction_Simple_TEST)
 function test() {}
 )";
     es2panda_Context *contexts =
-        initializer.CreateContext("ScriptFunctionSimple.ets", ES2PANDA_STATE_PARSED, sourceCode.c_str());
+        initializer.CreateContext("ScriptFunctionSimple.ats", ES2PANDA_STATE_PARSED, sourceCode.c_str());
     LSPAPI const *lspApi = GetImpl();
     const std::string nodeName = "test";
     std::vector<NodeInfo> nodeInfos;
@@ -54,7 +54,7 @@ TEST_F(LspGetNodeScriptFunctionTests, GetScriptFunction_Arrow_TEST)
 function add(a: number, b: number): number { return a + b; }
 )";
     es2panda_Context *contexts =
-        initializer.CreateContext("ScriptFunctionArrow.ets", ES2PANDA_STATE_PARSED, sourceCode.c_str());
+        initializer.CreateContext("ScriptFunctionArrow.ats", ES2PANDA_STATE_PARSED, sourceCode.c_str());
     LSPAPI const *lspApi = GetImpl();
     const std::string nodeName = "add";
     std::vector<NodeInfo> nodeInfos;
@@ -78,7 +78,7 @@ async function fetchData(): Promise<string> {
 }
 )";
     es2panda_Context *contexts =
-        initializer.CreateContext("ScriptFunctionAsync.ets", ES2PANDA_STATE_PARSED, sourceCode.c_str());
+        initializer.CreateContext("ScriptFunctionAsync.ats", ES2PANDA_STATE_PARSED, sourceCode.c_str());
     LSPAPI const *lspApi = GetImpl();
     const std::string nodeName = "fetchData";
     std::vector<NodeInfo> nodeInfos;
@@ -104,7 +104,7 @@ class MyClass {
 }
 )";
     es2panda_Context *contexts =
-        initializer.CreateContext("ScriptFunctionClassMethod.ets", ES2PANDA_STATE_PARSED, sourceCode.c_str());
+        initializer.CreateContext("ScriptFunctionClassMethod.ats", ES2PANDA_STATE_PARSED, sourceCode.c_str());
     LSPAPI const *lspApi = GetImpl();
     const std::string nodeName = "myMethod";
     std::vector<NodeInfo> nodeInfos;
@@ -130,7 +130,7 @@ class MyClass {
 }
 )";
     es2panda_Context *contexts =
-        initializer.CreateContext("ScriptFunctionGetter.ets", ES2PANDA_STATE_PARSED, sourceCode.c_str());
+        initializer.CreateContext("ScriptFunctionGetter.ats", ES2PANDA_STATE_PARSED, sourceCode.c_str());
 
     LSPAPI const *lspApi = GetImpl();
     const std::string nodeName = "value";
@@ -159,7 +159,7 @@ class MyClass {
 }
 )";
     es2panda_Context *contexts =
-        initializer.CreateContext("ScriptFunctionSetter.ets", ES2PANDA_STATE_PARSED, sourceCode.c_str());
+        initializer.CreateContext("ScriptFunctionSetter.ats", ES2PANDA_STATE_PARSED, sourceCode.c_str());
     LSPAPI const *lspApi = GetImpl();
     const std::string nodeName = "value";
     std::vector<NodeInfo> nodeInfos;
@@ -185,7 +185,7 @@ class MyClass {
 }
 )";
     es2panda_Context *contexts =
-        initializer.CreateContext("ScriptFunctionStaticMethod.ets", ES2PANDA_STATE_PARSED, sourceCode.c_str());
+        initializer.CreateContext("ScriptFunctionStaticMethod.ats", ES2PANDA_STATE_PARSED, sourceCode.c_str());
     LSPAPI const *lspApi = GetImpl();
     const std::string nodeName = "staticMethod";
     std::vector<NodeInfo> nodeInfos;
@@ -211,7 +211,7 @@ class MyClass {
 }
 )";
     es2panda_Context *contexts =
-        initializer.CreateContext("ScriptFunctionNotFound.ets", ES2PANDA_STATE_PARSED, sourceCode.c_str());
+        initializer.CreateContext("ScriptFunctionNotFound.ats", ES2PANDA_STATE_PARSED, sourceCode.c_str());
     LSPAPI const *lspApi = GetImpl();
     const std::string nodeName = "nonexistent";
     std::vector<NodeInfo> nodeInfos;

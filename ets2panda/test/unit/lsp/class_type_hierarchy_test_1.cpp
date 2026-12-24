@@ -39,7 +39,7 @@ size_t DeclNamePos(const std::string &content, const std::string &keyword, const
 // querying the base class reports the derived class in subHierarchies. One context, two queries.
 TEST_F(LspClassTypeHierarchyTests, ClassExtendsClass)
 {
-    std::vector<std::string> fileNames = {"cth1_extends.ets"};
+    std::vector<std::string> fileNames = {"cth1_extends.ats"};
     std::vector<std::string> fileContents = {R"(class CthVehicle {
     speed: number = 0;
 }
@@ -92,7 +92,7 @@ class CthCar extends CthVehicle {
 // the root interface reports the whole sub-interface chain.
 TEST_F(LspClassTypeHierarchyTests, InterfaceExtendsInterface)
 {
-    std::vector<std::string> fileNames = {"cth1_iface.ets"};
+    std::vector<std::string> fileNames = {"cth1_iface.ats"};
     std::vector<std::string> fileContents = {R"(interface CthReadable {
     read(): string;
 }
@@ -179,7 +179,7 @@ void VerifyNamedInterfaceResult(const TypeHierarchiesInfo &namedRes, const std::
 // superHierarchies; the interface reports the implementing class in subHierarchies.
 TEST_F(LspClassTypeHierarchyTests, ClassImplementsInterface)
 {
-    std::vector<std::string> fileNames = {"cth1_implements.ets"};
+    std::vector<std::string> fileNames = {"cth1_implements.ats"};
     std::vector<std::string> fileContents = {R"(interface CthNamed {
     getName(): string;
 }
@@ -231,7 +231,7 @@ class CthPerson extends CthEntity implements CthNamed, CthAged {
 // sub hierarchy contains the concrete subclass.
 TEST_F(LspClassTypeHierarchyTests, AbstractClassExtendsAndImplements)
 {
-    std::vector<std::string> fileNames = {"cth1_abstract.ets"};
+    std::vector<std::string> fileNames = {"cth1_abstract.ats"};
     std::vector<std::string> fileContents = {R"(interface CthFlyable {
     fly(): void;
 }
@@ -339,7 +339,7 @@ void VerifyRootQueryResult(const TypeHierarchiesInfo &rootRes, size_t grandPos, 
 // the whole sub chain. Both queries reuse a single context.
 TEST_F(LspClassTypeHierarchyTests, MultiLevelInheritanceChain)
 {
-    std::vector<std::string> fileNames = {"cth1_multilevel.ets"};
+    std::vector<std::string> fileNames = {"cth1_multilevel.ats"};
     std::vector<std::string> fileContents = {R"(class CthGrandBase {
     a: number = 1;
 }
@@ -377,7 +377,7 @@ class CthLeaf extends CthMidBase {
 // (sub direction).
 TEST_F(LspClassTypeHierarchyTests, CrossFileParentAndChild)
 {
-    std::vector<std::string> fileNames = {"cth1_cross_base.ets", "cth1_cross_child.ets"};
+    std::vector<std::string> fileNames = {"cth1_cross_base.ats", "cth1_cross_child.ats"};
     std::vector<std::string> fileContents = {R"(export class CthCrossAnimal {
     leg: number = 4;
 }
@@ -433,7 +433,7 @@ export class CthCrossDog extends CthCrossAnimal {
 // to the same class declaration and produce identical hierarchies. One context, three positions.
 TEST_F(LspClassTypeHierarchyTests, CursorOnNameConstructorAndBodyBehavesConsistently)
 {
-    std::vector<std::string> fileNames = {"cth1_cursor.ets"};
+    std::vector<std::string> fileNames = {"cth1_cursor.ats"};
     std::vector<std::string> fileContents = {R"(export class CthWorker {
     id: number = 0;
     constructor() {
@@ -483,7 +483,7 @@ export class CthSpecialWorker extends CthWorker {
 // be reported as a child of file B's Twin, even though the names are identical.
 TEST_F(LspClassTypeHierarchyTests, SameNameClassesInDifferentFilesDoNotMix)
 {
-    std::vector<std::string> fileNames = {"cth1_twin_a.ets", "cth1_twin_b.ets", "cth1_twin_child.ets"};
+    std::vector<std::string> fileNames = {"cth1_twin_a.ats", "cth1_twin_b.ats", "cth1_twin_child.ats"};
     std::vector<std::string> fileContents = {R"(export class CthTwin {
     a: number = 1;
 }
@@ -546,7 +546,7 @@ export class CthTwinChild extends CthTwin {
 // to the child class declaration.
 TEST_F(LspClassTypeHierarchyTests, MissingParentAndInterfaceDoNotCrash)
 {
-    std::vector<std::string> fileNames = {"cth1_missing.ets"};
+    std::vector<std::string> fileNames = {"cth1_missing.ats"};
     std::vector<std::string> fileContents = {R"(class CthLonely extends CthMissingBase implements CthMissingIface {
     value: number = 1;
 }
@@ -580,7 +580,7 @@ TEST_F(LspClassTypeHierarchyTests, MissingParentAndInterfaceDoNotCrash)
 // declaration CthGMid and, transitively, CthGBase<T>.
 TEST_F(LspClassTypeHierarchyTests, GenericBaseClassChain)
 {
-    std::vector<std::string> fileNames = {"cth1_generic.ets"};
+    std::vector<std::string> fileNames = {"cth1_generic.ats"};
     std::vector<std::string> fileContents = {R"(class CthGBase<T> {
     item: T = null!;
 }
@@ -625,7 +625,7 @@ class CthGLeaf extends CthGMid<number> {
 // a code-point offset, matching the Impl behavior.
 TEST_F(LspClassTypeHierarchyTests, GetClassHierarchiesWrapper)
 {
-    std::vector<std::string> fileNames = {"cth1_hierarchies_wrapper.ets"};
+    std::vector<std::string> fileNames = {"cth1_hierarchies_wrapper.ats"};
     std::vector<std::string> fileContents = {R"(class CthWrapperBase {
     id: number = 0;
 }
@@ -656,7 +656,7 @@ class CthWrapperDerived extends CthWrapperBase {
 // or interface declaration returns no items.
 TEST_F(LspClassTypeHierarchyTests, GetClassHierarchiesWrapperInvalidPosition)
 {
-    std::vector<std::string> fileNames = {"cth1_hierarchies_wrapper_invalid.ets"};
+    std::vector<std::string> fileNames = {"cth1_hierarchies_wrapper_invalid.ats"};
     std::vector<std::string> fileContents = {R"(let wrapperPlainVar: number = 1;
 )"};
     auto filePaths = CreateTempFile(fileNames, fileContents);

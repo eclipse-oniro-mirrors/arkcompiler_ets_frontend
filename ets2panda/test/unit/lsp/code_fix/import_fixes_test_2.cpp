@@ -115,7 +115,7 @@ private:
 // through the end-position probe when the end offset lands inside the callee name.
 TEST_F(ImportFixesTest2, EndProbeResolvesNameWhenStartTouchesPunctuator)
 {
-    std::vector<std::string> fileNames = {"IfxProbeSrc.ets", "IfxProbeConsumer.ets"};
+    std::vector<std::string> fileNames = {"IfxProbeSrc.ats", "IfxProbeConsumer.ats"};
     std::vector<std::string> fileContents = {R"(export function probeTarget(): void {})",
                                              R"(function use(): void {
     probeTarget();
@@ -148,7 +148,7 @@ TEST_F(ImportFixesTest2, EndProbeResolvesNameWhenStartTouchesPunctuator)
 // any of the three probe positions, so no fix is offered.
 TEST_F(ImportFixesTest2, NonIdentifierSpanReturnsNoFix)
 {
-    std::vector<std::string> fileNames = {"IfxStrConsumer.ets"};
+    std::vector<std::string> fileNames = {"IfxStrConsumer.ats"};
     std::vector<std::string> fileContents = {
         R"(function use(): void {
     let msg = "ghostStr";
@@ -173,7 +173,7 @@ TEST_F(ImportFixesTest2, NonIdentifierSpanReturnsNoFix)
 // symbol: a longer prefix match (ItemBox for query "It") is skipped without producing a fix.
 TEST_F(ImportFixesTest2, ExactNameFilterSkipsLongerPrefixMatches)
 {
-    std::vector<std::string> fileNames = {"IfxPreA.ets", "IfxPreB.ets", "IfxPreConsumer.ets"};
+    std::vector<std::string> fileNames = {"IfxPreA.ats", "IfxPreB.ats", "IfxPreConsumer.ats"};
     std::vector<std::string> fileContents = {R"(export class It {})", R"(export class ItemBox {})",
                                              R"(function use(): void {
     let i = new It();
@@ -203,7 +203,7 @@ TEST_F(ImportFixesTest2, ExactNameFilterSkipsLongerPrefixMatches)
 // `import DefWidget, { existFn } from '...'` statement.
 TEST_F(ImportFixesTest2, MergesModuleDefaultIntoExistingNamedImport)
 {
-    std::vector<std::string> fileNames = {"IfxDmSrc.ets", "IfxDmConsumer.ets"};
+    std::vector<std::string> fileNames = {"IfxDmSrc.ats", "IfxDmConsumer.ats"};
     std::vector<std::string> fileContents = {
         R"(export default class DefWidget {}
 export function existFn(): void {}
@@ -248,7 +248,7 @@ function use(): void {
 // export: the import fix keeps the named import form.
 TEST_F(ImportFixesTest2, CommentedDefaultExportKeepsNamedImport)
 {
-    std::vector<std::string> fileNames = {"IfxCommentDefaultSrc.ets", "IfxCommentDefaultConsumer.ets"};
+    std::vector<std::string> fileNames = {"IfxCommentDefaultSrc.ats", "IfxCommentDefaultConsumer.ats"};
     std::vector<std::string> fileContents = {
         R"(// export default LayeredWidget;
 export class LayeredWidget {}
@@ -283,7 +283,7 @@ export class LayeredWidget {}
 // the class and cannot be imported by name, so no import fix is offered for it.
 TEST_F(ImportFixesTest2, ClassMemberIsNotOfferedAsImport)
 {
-    std::vector<std::string> fileNames = {"IfxClassMemberSrc.ets", "IfxClassMemberConsumer.ets"};
+    std::vector<std::string> fileNames = {"IfxClassMemberSrc.ats", "IfxClassMemberConsumer.ats"};
     std::vector<std::string> fileContents = {R"(export class Container {
     add(): number {
         return 1;

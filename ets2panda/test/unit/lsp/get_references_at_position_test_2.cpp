@@ -115,7 +115,7 @@ public:
 // The declaration occurrence itself is excluded by policy; the other 3 occurrences are references.
 TEST_F(LSPGetReferencesAtPositionTests2, DeclarationAndReadWriteReferences)
 {
-    std::vector<std::string> files = {"decl_rw_refs.ets"};
+    std::vector<std::string> files = {"decl_rw_refs.ats"};
     std::vector<std::string> texts = {R"(let num: number = 1;
 function foo(): number {
     return num;
@@ -144,7 +144,7 @@ num = num + 1;)"};
 // or at a usage of the same symbol.
 TEST_F(LSPGetReferencesAtPositionTests2, IncludeDefinitionPolicyIsFixed)
 {
-    std::vector<std::string> files = {"def_policy.ets"};
+    std::vector<std::string> files = {"def_policy.ats"};
     std::vector<std::string> texts = {R"(let num: number = 1;
 function foo(): number {
     return num;
@@ -174,7 +174,7 @@ console.log(num);)"};
 // Scenario: references to a class member through this.foo and obj.foo.
 TEST_F(LSPGetReferencesAtPositionTests2, ClassMemberViaThisAndObject)
 {
-    std::vector<std::string> files = {"member_this_obj.ets"};
+    std::vector<std::string> files = {"member_this_obj.ats"};
     std::vector<std::string> texts = {R"(class Counter {
     count: number = 0;
     bump(): void {
@@ -211,7 +211,7 @@ console.log(c.count);)"};
 // Scenario: references to a member of a struct type via variable access and struct literal.
 TEST_F(LSPGetReferencesAtPositionTests2, StructTypeMemberReferences)
 {
-    std::vector<std::string> files = {"struct_member_refs.ets"};
+    std::vector<std::string> files = {"struct_member_refs.ats"};
     std::vector<std::string> texts = {R"(struct Point {
     x: number = 0;
     y: number = 0;
@@ -243,7 +243,7 @@ console.log(p.x);)"};
 // resolve to different symbols, and each query returns exactly the references of its own symbol.
 TEST_F(LSPGetReferencesAtPositionTests2, MethodCallVsSameNamedPropertyAccess)
 {
-    std::vector<std::string> files = {"method_vs_property2.ets"};
+    std::vector<std::string> files = {"method_vs_property2.ats"};
     std::vector<std::string> texts = {R"(class Service {
     run(): void {
         this.run();
@@ -290,7 +290,7 @@ function start(s: Service, t: Task): void {
 // usage resolve to the alias declaration, the original name only appears inside the import.
 TEST_F(LSPGetReferencesAtPositionTests2, ImportAliasReferencesExact)
 {
-    std::vector<std::string> files = {"alias_exact_export.ets", "alias_exact_use.ets"};
+    std::vector<std::string> files = {"alias_exact_export.ats", "alias_exact_use.ats"};
     std::vector<std::string> texts = {R"(export function compute(): number {
     return 1;
 })",
@@ -332,7 +332,7 @@ console.log(calc);)"};
 // exactly the usages of the alias in the consuming file are reported.
 TEST_F(LSPGetReferencesAtPositionTests2, ExportAliasReferencesExact)
 {
-    std::vector<std::string> files = {"exp_alias_decl.ets", "exp_alias_consume.ets"};
+    std::vector<std::string> files = {"exp_alias_decl.ats", "exp_alias_consume.ats"};
     std::vector<std::string> texts = {R"(function alpha(): number {
     return 1;
 }
@@ -366,7 +366,7 @@ console.log(beta);)"};
 // source file, the middle re-export file, and the consuming file.
 TEST_F(LSPGetReferencesAtPositionTests2, ReExportChainReferences)
 {
-    std::vector<std::string> files = {"reexp_src.ets", "reexp_mid.ets", "reexp_use.ets"};
+    std::vector<std::string> files = {"reexp_src.ats", "reexp_mid.ats", "reexp_use.ats"};
     std::vector<std::string> texts = {R"(export function core(): number {
     return 42;
 })",
@@ -407,7 +407,7 @@ console.log(core);)"};
 // only the real usages are references (the declaration is excluded by policy).
 TEST_F(LSPGetReferencesAtPositionTests2, StringAndCommentNotCountedExactly)
 {
-    std::vector<std::string> files = {"str_comment_refs.ets"};
+    std::vector<std::string> files = {"str_comment_refs.ats"};
     std::vector<std::string> texts = {R"(// token appears here
 let token: number = 1;
 let label: string = "token";
@@ -444,7 +444,7 @@ token = 2;)"};
 // variable each keep their own exact reference sets.
 TEST_F(LSPGetReferencesAtPositionTests2, ShadowingDoesNotCrossScopes)
 {
-    std::vector<std::string> files = {"shadow_refs.ets"};
+    std::vector<std::string> files = {"shadow_refs.ats"};
     std::vector<std::string> texts = {R"(let val: number = 1;
 function outer(): void {
     let val: string = "inner";
@@ -475,7 +475,7 @@ console.log(val);)"};
 // Scenario: same-named symbols in unrelated files must not be cross-referenced.
 TEST_F(LSPGetReferencesAtPositionTests2, MultiFileSameNameSymbolsDoNotCross)
 {
-    std::vector<std::string> files = {"same_name_a.ets", "same_name_b.ets"};
+    std::vector<std::string> files = {"same_name_a.ats", "same_name_b.ats"};
     std::vector<std::string> texts = {R"(export let shared: number = 1;
 console.log(shared);)",
                                       R"(let shared: string = "local";
@@ -510,7 +510,7 @@ shared = "again";)"};
 // Scenario: references stay stable after the context is destroyed and recreated.
 TEST_F(LSPGetReferencesAtPositionTests2, ReferencesStableAfterContextRecreation)
 {
-    std::vector<std::string> files = {"stable_refs.ets"};
+    std::vector<std::string> files = {"stable_refs.ats"};
     std::vector<std::string> texts = {R"(let stable: number = 7;
 function readIt(): number {
     return stable;
@@ -545,7 +545,7 @@ stable = stable + 1;)"};
 // definitionInfo as well.
 TEST_F(LSPGetReferencesAtPositionTests2, IndexPathAndNonIndexPathAreConsistent)
 {
-    std::vector<std::string> files = {"index_path_refs.ets"};
+    std::vector<std::string> files = {"index_path_refs.ats"};
     std::vector<std::string> texts = {R"(let idx: number = 3;
 function useIdx(): number {
     return idx;
@@ -604,7 +604,7 @@ console.log(idx);)"};
 // the exact usages. The wrapper converts spans to code-point offsets.
 TEST_F(LSPGetReferencesAtPositionTests2, DeclInfoThenWrapperGetReferencesAtPosition)
 {
-    std::vector<std::string> files = {"decl_info_wrapper_refs.ets"};
+    std::vector<std::string> files = {"decl_info_wrapper_refs.ats"};
     std::vector<std::string> texts = {R"(let wrapperNum: number = 1;
 function readWrapper(): number {
     return wrapperNum;
@@ -645,7 +645,7 @@ wrapperNum = wrapperNum + 1;)"};
 // a DeclInfo that does not match any declaration in the file returns no references.
 TEST_F(LSPGetReferencesAtPositionTests2, DeclInfoUnmatchedReturnsEmptyReferences)
 {
-    std::vector<std::string> files = {"decl_info_unmatched_refs.ets"};
+    std::vector<std::string> files = {"decl_info_unmatched_refs.ats"};
     std::vector<std::string> texts = {R"(let unrelated: number = 1;
 console.log(unrelated);)"};
     auto filePaths = CreateTempFile(files, texts);
@@ -658,7 +658,7 @@ console.log(unrelated);)"};
 
     // A DeclInfo that refers to a non-existent declaration can never match any
     // node in this file, so no references are reported.
-    DeclInfo declInfo {"nonexistent_file.ets", "let nonexistent: number = 0;"};
+    DeclInfo declInfo {"nonexistent_file.ats", "let nonexistent: number = 0;"};
     References result = lspApi->getReferencesAtPosition(context, &declInfo);
 
     ASSERT_TRUE(result.referenceInfos.empty());

@@ -25,7 +25,7 @@ class LspGetDefinitionFromNodeTest : public LSPAPITests {};
 
 TEST_F(LspGetDefinitionFromNodeTest, GetDefinitionFromNode1)
 {
-    std::vector<std::string> files = {"GetDefinitionFromNode1.ets"};
+    std::vector<std::string> files = {"GetDefinitionFromNode1.ats"};
     std::vector<std::string> texts = {R"(class Foo {
     Foo = 1;
 })"};
@@ -52,7 +52,7 @@ TEST_F(LspGetDefinitionFromNodeTest, GetDefinitionFromNode1)
 
 TEST_F(LspGetDefinitionFromNodeTest, GetDefinitionFromNode2)
 {
-    std::vector<std::string> files = {"GetDefinitionFromNode2.ets"};
+    std::vector<std::string> files = {"GetDefinitionFromNode2.ats"};
     std::vector<std::string> texts = {R"(
     //中文测试
     class Foo {
@@ -86,9 +86,8 @@ TEST_F(LspGetDefinitionFromNodeTest, GetDefinitionFromNode2)
 // from the source text; both build shapes report the same position.
 TEST_F(LspGetDefinitionFromNodeTest, GetDefinitionFromNodePlainExportStatement)
 {
-    std::vector<std::string> files = {"GetDefinitionFromNodeExportStatement.ets"};
-    std::vector<std::string> texts = {R"('use static';
-
+    std::vector<std::string> files = {"GetDefinitionFromNodeExportStatement.ats"};
+    std::vector<std::string> texts = {R"(
 export class Exported {
     real(): void { }
 }
@@ -120,9 +119,8 @@ export { fnA }
 // The rename query recovers the same plain export statement position.
 TEST_F(LspGetDefinitionFromNodeTest, FindRenameLocationsFromNodePlainExportStatement)
 {
-    std::vector<std::string> files = {"GetDefinitionFromNodeExportStatementRename.ets"};
-    std::vector<std::string> texts = {R"('use static';
-
+    std::vector<std::string> files = {"GetDefinitionFromNodeExportStatementRename.ats"};
+    std::vector<std::string> texts = {R"(
 export class Exported {
     real(): void { }
 }
@@ -156,9 +154,8 @@ export { fnA }
 // anchors at the real export.
 TEST_F(LspGetDefinitionFromNodeTest, GetDefinitionFromNodePlainExportStatementSkipsCommentsAndStrings)
 {
-    std::vector<std::string> files = {"GetDefinitionFromNodeExportStatementComments.ets"};
-    std::vector<std::string> texts = {R"('use static';
-
+    std::vector<std::string> files = {"GetDefinitionFromNodeExportStatementComments.ats"};
+    std::vector<std::string> texts = {R"(
 // export { Exported }
 /* export { Exported } */
 const marker = "export { Exported }";
@@ -193,9 +190,8 @@ export { Exported }
 // The rename query recovers the same lexer-aware plain export statement position.
 TEST_F(LspGetDefinitionFromNodeTest, FindRenameLocationsFromNodePlainExportStatementSkipsComments)
 {
-    std::vector<std::string> files = {"GetDefinitionFromNodeExportStatementRenameComments.ets"};
-    std::vector<std::string> texts = {R"('use static';
-
+    std::vector<std::string> files = {"GetDefinitionFromNodeExportStatementRenameComments.ats"};
+    std::vector<std::string> texts = {R"(
 // export { fnA }
 const marker = "export { fnA }";
 
@@ -226,9 +222,8 @@ export { fnA }
 // position: the text fallback finds no real statement.
 TEST_F(LspGetDefinitionFromNodeTest, GetDefinitionFromNodePlainExportStatementOnlyInCommentStaysEmpty)
 {
-    std::vector<std::string> files = {"GetDefinitionFromNodeExportStatementCommentOnly.ets"};
-    std::vector<std::string> texts = {R"('use static';
-
+    std::vector<std::string> files = {"GetDefinitionFromNodeExportStatementCommentOnly.ats"};
+    std::vector<std::string> texts = {R"(
 // export { Exported }
 class Exported {
     real(): void { }
@@ -255,9 +250,8 @@ class Exported {
 // fallback still reaches the real statement and reports the exported name.
 TEST_F(LspGetDefinitionFromNodeTest, GetDefinitionFromNodePlainExportStatementSkipsCommentBeforeBraces)
 {
-    std::vector<std::string> files = {"GetDefinitionFromNodeExportStatementCommentBeforeBraces.ets"};
-    std::vector<std::string> texts = {R"('use static';
-
+    std::vector<std::string> files = {"GetDefinitionFromNodeExportStatementCommentBeforeBraces.ats"};
+    std::vector<std::string> texts = {R"(
 const foo = 1;
 export /* comment */ { foo };
 )"};
@@ -284,9 +278,8 @@ export /* comment */ { foo };
 // fallback skips the dead brace and reports the exported name in live code.
 TEST_F(LspGetDefinitionFromNodeTest, GetDefinitionFromNodePlainExportStatementSkipsClosingBraceInComment)
 {
-    std::vector<std::string> files = {"GetDefinitionFromNodeExportStatementBraceInComment.ets"};
-    std::vector<std::string> texts = {R"('use static';
-
+    std::vector<std::string> files = {"GetDefinitionFromNodeExportStatementBraceInComment.ats"};
+    std::vector<std::string> texts = {R"(
 const foo = 1;
 export { /* } */ foo };
 )"};

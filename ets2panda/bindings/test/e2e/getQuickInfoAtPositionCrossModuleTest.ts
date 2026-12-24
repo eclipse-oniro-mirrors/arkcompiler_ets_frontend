@@ -39,7 +39,7 @@ describe('getQuickInfoAtPositionCrossModuleTest', () => {
     { name: 'har', moduleType: 'har', srcPath: 'har' }
   ];
   const lsp = getMultiModuleLsp(projectName, modules, []);
-  const entryFile = getRealPath(projectName, 'entry/EntryQuickInfo.ets');
+  const entryFile = getRealPath(projectName, 'entry/EntryQuickInfo.ats');
 
   test('getQuickInfoAtPosition_cross_module_class', () => {
     const offset = getMarkerOffset(entryFile, '/*classTarget*/');

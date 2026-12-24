@@ -30,7 +30,7 @@ class LspGetSafeDeleteInfoTest2 : public LSPAPITests {};
 // Test: unused local variable, function and class declarations are safe to delete
 TEST_F(LspGetSafeDeleteInfoTest2, UnusedDeclarationsAreSafeToDelete)
 {
-    std::vector<std::string> files = {"safe_delete2_unused.ets"};
+    std::vector<std::string> files = {"safe_delete2_unused.ats"};
     std::vector<std::string> texts = {R"(let unusedVar = 42;
 function unusedFunc(): void {}
 class UnusedClass {}
@@ -66,7 +66,7 @@ class UnusedClass {}
 // reference analysis).
 TEST_F(LspGetSafeDeleteInfoTest2, DISABLED_ExportedReferencedSymbolIsNotSafeToDelete)
 {
-    std::vector<std::string> files = {"safe_delete2_exported_used.ets"};
+    std::vector<std::string> files = {"safe_delete2_exported_used.ats"};
     std::vector<std::string> texts = {R"(export function exportedUsed(): number {
     return 1;
 }
@@ -96,7 +96,7 @@ const holder = exportedUsed();
 // reference additionally makes deletion unsafe.
 TEST_F(LspGetSafeDeleteInfoTest2, DISABLED_ImportedSourceSymbolIsNotSafeToDelete)
 {
-    std::vector<std::string> files = {"safe_delete2_shared.ets", "safe_delete2_consumer.ets"};
+    std::vector<std::string> files = {"safe_delete2_shared.ats", "safe_delete2_consumer.ats"};
     std::vector<std::string> texts = {R"(export function sharedFunc(): void {})",
                                       R"(import { sharedFunc } from './safe_delete2_shared';
 sharedFunc();)"};
@@ -121,7 +121,7 @@ sharedFunc();)"};
 
 TEST_F(LspGetSafeDeleteInfoTest2, NonExportedSourceSymbolImportIsNotVisibleFromSourceContext)
 {
-    std::vector<std::string> files = {"safe_delete2_private_shared.ets", "safe_delete2_private_consumer.ets"};
+    std::vector<std::string> files = {"safe_delete2_private_shared.ats", "safe_delete2_private_consumer.ats"};
     std::vector<std::string> texts = {R"(function privateShared(): void {})",
                                       R"(import { privateShared } from './safe_delete2_private_shared';
 privateShared();)"};
@@ -148,7 +148,7 @@ privateShared();)"};
 
 TEST_F(LspGetSafeDeleteInfoTest2, SameNamedExportInExternalProgramDoesNotMakeLocalDeclarationUnsafe)
 {
-    std::vector<std::string> files = {"safe_delete2_same_name_main.ets", "safe_delete2_same_name_external.ets"};
+    std::vector<std::string> files = {"safe_delete2_same_name_main.ats", "safe_delete2_same_name_external.ats"};
     std::vector<std::string> texts = {R"(import { helper } from './safe_delete2_same_name_external';
 function sameName(): void {}
 helper();)",
@@ -176,7 +176,7 @@ export function helper(): void {})"};
 // re-exported is part of the module surface, so deleting the specifier is unsafe.
 TEST_F(LspGetSafeDeleteInfoTest2, DISABLED_ReExportSpecifierIsNotSafeToDelete)
 {
-    std::vector<std::string> files = {"safe_delete2_reexport_mod.ets", "safe_delete2_reexport.ets"};
+    std::vector<std::string> files = {"safe_delete2_reexport_mod.ats", "safe_delete2_reexport.ats"};
     std::vector<std::string> texts = {R"(export const reexportedValue = 1;)",
                                       R"(export { reexportedValue } from './safe_delete2_reexport_mod';)"};
     auto filePaths = CreateTempFile(files, texts);
@@ -203,7 +203,7 @@ TEST_F(LspGetSafeDeleteInfoTest2, DISABLED_ReExportSpecifierIsNotSafeToDelete)
 // interface declaration itself and the base definition stay deletable.
 TEST_F(LspGetSafeDeleteInfoTest2, InterfaceAndBaseMethodsAreSafeToDelete)
 {
-    std::vector<std::string> files = {"safe_delete2_override_base.ets"};
+    std::vector<std::string> files = {"safe_delete2_override_base.ats"};
     std::vector<std::string> texts = {R"(interface IShape {
     area(): number;
 }
@@ -251,7 +251,7 @@ class Derived extends Base implements IShape {
 // members alone (no direct references) stay deletable.
 TEST_F(LspGetSafeDeleteInfoTest2, DISABLED_ClassWithReferencedCtorAndStaticMembersIsNotSafeToDelete)
 {
-    std::vector<std::string> files = {"safe_delete2_class_members.ets"};
+    std::vector<std::string> files = {"safe_delete2_class_members.ats"};
     std::vector<std::string> texts = {R"(class Widget {
     static count: number = 0;
     name: string = "";
@@ -298,7 +298,7 @@ let w = new Widget("a");
 // Test: position inside a comment has no touching token, so it is NOT safe to delete
 TEST_F(LspGetSafeDeleteInfoTest2, CommentPositionIsNotSafeToDelete)
 {
-    std::vector<std::string> files = {"safe_delete2_comment.ets"};
+    std::vector<std::string> files = {"safe_delete2_comment.ats"};
     std::vector<std::string> texts = {R"(// nothing deletable here
 )"};
     auto filePaths = CreateTempFile(files, texts);

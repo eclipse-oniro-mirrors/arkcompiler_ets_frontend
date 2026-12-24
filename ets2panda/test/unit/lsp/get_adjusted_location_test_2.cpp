@@ -45,7 +45,7 @@ TEST_F(LspGetAdjustedLocation2, ProgramRootReturnsItself)
 let x = 1;
 )";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("root.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("root.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     AstNode *ast = context->parserProgram->Ast();
@@ -64,7 +64,7 @@ TEST_F(LspGetAdjustedLocation2, CallParenTouchReturnsCalleeIdentifierWithExactSp
         "function fn(): void {}\n"
         "let called = fn();\n";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("call.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("call.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     std::string src(source);
     // Locate the call site after the definition ("fn()" also occurs in the
@@ -94,7 +94,7 @@ TEST_F(LspGetAdjustedLocation2, ClassKeywordTouchesReturnDeclarationFunctionKeyw
         "function top(): void {}\n"
         "class Cls { }\n";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("kw.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("kw.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     std::string src(source);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -125,7 +125,7 @@ TEST_F(LspGetAdjustedLocation2, IdentifierNamePositionsAndMisses)
         "class Cls { prop: number = 1; }\n"
         "let called = fn();\n";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("idname.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("idname.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     std::string src(source);
     size_t propPos = src.find("prop");
@@ -157,7 +157,7 @@ let v: Base = new Base();
 let w = v!!;
 )";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("nonnull.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("nonnull.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     AstNode *ast = context->parserProgram->Ast();
@@ -203,7 +203,7 @@ let x: A = new A();
 let chained = x as A as A;
 )";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("aschain.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("aschain.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     AstNode *ast = context->parserProgram->Ast();
@@ -233,7 +233,7 @@ class C {
 }
 )";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("ffid.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("ffid.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     AstNode *ast = context->parserProgram->Ast();
@@ -266,7 +266,7 @@ class C {
 }
 )";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("declmod.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("declmod.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     AstNode *ast = context->parserProgram->Ast();
@@ -299,7 +299,7 @@ TEST_F(LspGetAdjustedLocation2, ClassAdjustRejectsNonClassInput)
 let plain = 1;
 )";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("nocls.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("nocls.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     AstNode *ast = context->parserProgram->Ast();
@@ -322,7 +322,7 @@ class C {
 }
 )";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("meth.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("meth.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     AstNode *ast = context->parserProgram->Ast();
@@ -356,7 +356,7 @@ export { C };
 let rest: number = 2;
 )";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("switch_fn_export.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("switch_fn_export.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     AstNode *ast = context->parserProgram->Ast();
@@ -396,7 +396,7 @@ export { C };
 let rest: number = 2;
 )";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("switch_value_var.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("switch_value_var.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     AstNode *ast = context->parserProgram->Ast();
@@ -437,7 +437,7 @@ TEST_F(LspGetAdjustedLocation2, DISABLED_EtsImportDeclarationMatchesImportGuards
         "import * as nsAll from './mod2';\n"
         "let useA = Named;\n";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("imports.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("imports.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     std::string src(source);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -479,7 +479,7 @@ TEST_F(LspGetAdjustedLocation2, SideEffectImportLowersToStringExpressionStatemen
 {
     const char *source = "import './sideeffect';\n";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("sideimport.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("sideimport.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     AstNode *ast = context->parserProgram->Ast();
@@ -505,7 +505,7 @@ function pick<T extends Iface>(p: T): T {
 }
 )";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("typeparam.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("typeparam.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     AstNode *ast = context->parserProgram->Ast();
@@ -531,7 +531,7 @@ let a: number[] = [1];
 for (let x of a) for (let y of a) g(y);
 )";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("fornest.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("fornest.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     AstNode *ast = context->parserProgram->Ast();
@@ -557,7 +557,7 @@ TEST_F(LspGetAdjustedLocation2, DeclaratorAdjustsToBindingIdentifier)
 let binding = 7;
 )";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("decl.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("decl.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     AstNode *ast = context->parserProgram->Ast();
@@ -579,7 +579,7 @@ TEST_F(LspGetAdjustedLocation2, UnicodeIdentifierMidCodePointTouchKeepsExactSpan
 {
     const char *source = "let 变量名 = 42;\n";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("uni.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("uni.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     std::string src(source);
     const size_t identStart = strlen("let ");
@@ -610,7 +610,7 @@ interface Shape {
 }
 )";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("overload.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("overload.ats", ES2PANDA_STATE_PARSED, source);
     if (ContextState(ctx) == ES2PANDA_STATE_PARSED) {
         auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
         AstNode *ast = context->parserProgram->Ast();

@@ -55,7 +55,7 @@ class LspGetReferenceLocationTests : public LSPAPITests {};
 TEST_F(LspGetReferenceLocationTests, GetReferenceLocationAtPosition1)
 {
     std::vector<std::string> files = {"ref_loc_export1.ts", "ref_loc_export2.ts", "ref_loc_export3.ts",
-                                      "ref_loc_export4.ts", "<ref-file.ets>"};
+                                      "ref_loc_export4.ts", "<ref-file.ats>"};
     std::vector<std::string> texts = {"function A(a:number, b:number) {\n  return a + b;\n}\nA(1, 2);",
                                       "function A(a:number, b:number) {\n  return a + b;\n}\nA(1, 2);",
                                       "function A(a:number, b:number) {\n  return a + b;\n}\nA(1, 2);",
@@ -77,15 +77,15 @@ TEST_F(LspGetReferenceLocationTests, GetReferenceLocationAtPosition1)
 // product fix lands (see file comment).
 TEST_F(LspGetReferenceLocationTests, DISABLED_GetReferenceLocationAtPosition2)
 {
-    std::vector<std::string> fileNames = {"firstFile.ets", "secondFile.ets", "thirdFile.ets"};
+    std::vector<std::string> fileNames = {"firstFile.ats", "secondFile.ats", "thirdFile.ats"};
     std::vector<std::string> fileContents = {
         "export function abc(x: number): void {\n}\n\nexport function dummy(x: number): void {\n}\n"
         "\nexport class Foo {\nname: string = \"unassigned\";\nx: number = 1;\ny: number = 2;\nz: number = 3;"
         "\nconstructor(name: string, x: number, y: number, z: number) {\nthis.name = name;\nthis.x = x;\nthis.y = "
         "y;\nthis.z = z;\n}\n};",
-        "import {dummy, abc} from \"./firstFile.ets\";\n\ndummy(123);\ndummy(1992);\nabc(1);\nabc(2);",
+        "import {dummy, abc} from \"./firstFile.ats\";\n\ndummy(123);\ndummy(1992);\nabc(1);\nabc(2);",
         "import { dummy, abc } from "
-        "\"./firstFile.ets\";\n\ndummy(123);\ndummy(1992);\nabc(3);\nabc(4);\nabc(5);\n"};
+        "\"./firstFile.ats\";\n\ndummy(123);\ndummy(1992);\nabc(3);\nabc(4);\nabc(5);\n"};
     auto filePaths = CreateTempFile(fileNames, fileContents);
     ASSERT_TRUE(filePaths.size() == fileContents.size());
     Initializer initializer = Initializer();
@@ -113,15 +113,15 @@ TEST_F(LspGetReferenceLocationTests, DISABLED_GetReferenceLocationAtPosition2)
 // position 73 in the importing file.
 TEST_F(LspGetReferenceLocationTests, DISABLED_GetReferenceLocationAtPosition3)
 {
-    std::vector<std::string> fileNames = {"firstFile.ets", "secondFile.ets", "thirdFile.ets"};
+    std::vector<std::string> fileNames = {"firstFile.ats", "secondFile.ats", "thirdFile.ats"};
     std::vector<std::string> fileContents = {
         "export function abc(x: number): void {\n}\n\nexport function dummy(x: number): void {\n}\n"
         "\nexport class Foo {\nname: string = \"unassigned\";\nx: number = 1;\ny: number = 2;\nz: number = 3;"
         "\nconstructor(name: string, x: number, y: number, z: number) {\nthis.name = name;\nthis.x = x;\nthis.y = "
         "y;\nthis.z = z;\n}\n};",
-        "import {dummy, abc} from \"./firstFile.ets\";\n\ndummy(123);\ndummy(1992);\nabc(1);\nabc(2);",
+        "import {dummy, abc} from \"./firstFile.ats\";\n\ndummy(123);\ndummy(1992);\nabc(1);\nabc(2);",
         "import { dummy, abc } from "
-        "\"./firstFile.ets\";\n\ndummy(123);\ndummy(1992);\nabc(3);\nabc(4);\nabc(5);\n"};
+        "\"./firstFile.ats\";\n\ndummy(123);\ndummy(1992);\nabc(3);\nabc(4);\nabc(5);\n"};
     auto filePaths = CreateTempFile(fileNames, fileContents);
     ASSERT_TRUE(filePaths.size() == fileContents.size());
     Initializer initializer = Initializer();
@@ -149,15 +149,15 @@ TEST_F(LspGetReferenceLocationTests, DISABLED_GetReferenceLocationAtPosition3)
 // position 58 in the exporting file.
 TEST_F(LspGetReferenceLocationTests, DISABLED_GetReferenceLocationAtPosition4)
 {
-    std::vector<std::string> fileNames = {"firstFile.ets", "secondFile.ets", "thirdFile.ets"};
+    std::vector<std::string> fileNames = {"firstFile.ats", "secondFile.ats", "thirdFile.ats"};
     std::vector<std::string> fileContents = {
         "export function abc(x: number): void {\n}\n\nexport function dummy(x: number): void {\n}\n"
         "\nexport class Foo {\nname: string = \"unassigned\";\nx: number = 1;\ny: number = 2;\nz: number = 3;"
         "\nconstructor(name: string, x: number, y: number, z: number) {\nthis.name = name;\nthis.x = x;\nthis.y = "
         "y;\nthis.z = z;\n}\n};",
-        "import {dummy, abc} from \"./firstFile.ets\";\n\ndummy(123);\ndummy(1992);\nabc(1);\nabc(2);",
+        "import {dummy, abc} from \"./firstFile.ats\";\n\ndummy(123);\ndummy(1992);\nabc(1);\nabc(2);",
         "import { dummy, abc } from "
-        "\"./firstFile.ets\";\n\ndummy(123);\ndummy(1992);\nabc(3);\nabc(4);\nabc(5);\n"};
+        "\"./firstFile.ats\";\n\ndummy(123);\ndummy(1992);\nabc(3);\nabc(4);\nabc(5);\n"};
     auto filePaths = CreateTempFile(fileNames, fileContents);
     ASSERT_TRUE(filePaths.size() == fileContents.size());
     Initializer initializer = Initializer();
@@ -186,7 +186,7 @@ TEST_F(LspGetReferenceLocationTests, DISABLED_GetReferenceLocationAtPosition4)
 TEST_F(LspGetReferenceLocationTests, RemoveFromFilesFiltersAutoGenerateFolders)
 {
     std::vector<std::string> files = {"ref_loc_export1.ts", "ref_loc_export2.ts", "ref_loc_export3.ts",
-                                      "ref_loc_export4.ts", "<ref-file.ets>"};
+                                      "ref_loc_export4.ts", "<ref-file.ats>"};
     std::vector<std::string> texts = {"function A(a:number, b:number) {\n  return a + b;\n}\nA(1, 2);",
                                       "function A(a:number, b:number) {\n  return a + b;\n}\nA(1, 2);",
                                       "function A(a:number, b:number) {\n  return a + b;\n}\nA(1, 2);",
@@ -201,7 +201,7 @@ TEST_F(LspGetReferenceLocationTests, RemoveFromFilesFiltersAutoGenerateFolders)
     ASSERT_EQ(files.size(), fileCount);
     ASSERT_EQ(files[0], "ref_loc_export3.ts");
     ASSERT_EQ(files[1], "ref_loc_export4.ts");
-    ASSERT_EQ(files[THIRD_SURVIVING_FILE_IDX], "<ref-file.ets>");
+    ASSERT_EQ(files[THIRD_SURVIVING_FILE_IDX], "<ref-file.ats>");
 }
 
 // When every file matches an auto-generate folder the erase leaves an empty vector and

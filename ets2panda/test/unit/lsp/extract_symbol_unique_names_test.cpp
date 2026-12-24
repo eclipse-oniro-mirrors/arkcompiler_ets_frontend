@@ -202,7 +202,7 @@ TEST_F(ExtractSymbolUniqueNamesTests, UniqueGlobalVarNameCollidesWithTopLevelLet
     ExpectSemanticExtraction({
         "let newLocal = 1;\nconst g = 11 + 13;\nfunction use(): int { return g; }\n",
         "11 + 13",
-        "UniqueGlobalVar.ets",
+        "UniqueGlobalVar.ats",
         "extract_variable_scope_2",
         ark::es2panda::lsp::refactor_name::EXTRACT_VARIABLE_ACTION_NAME,
         "newLocal_1",
@@ -226,7 +226,7 @@ function f(): int {
 }
 )",
         "3 * 5",
-        "UniqueEncloseVar.ets",
+        "UniqueEncloseVar.ats",
         "extract_variable_scope_0",
         ark::es2panda::lsp::refactor_name::EXTRACT_VARIABLE_ACTION_NAME,
         "newLocal_1",
@@ -252,7 +252,7 @@ class C {
 }
 )",
         "9 * 8",
-        "UniqueClassProp.ets",
+        "UniqueClassProp.ats",
         "extract_constant_scope_1",
         ark::es2panda::lsp::refactor_name::EXTRACT_CONSTANT_ACTION_NAME,
         "newProperty_1",
@@ -280,7 +280,7 @@ class C {
 }
 )",
         "5 + 1",
-        "UniqueClassMethod.ets",
+        "UniqueClassMethod.ats",
         "extract_function_scope_1",
         ark::es2panda::lsp::refactor_name::EXTRACT_FUNCTION_ACTION_NAME,
         "newMethod_1",
@@ -308,7 +308,7 @@ function newFunction(): int {
 }
 )",
         "12",
-        "UniqueGlobalFunc.ets",
+        "UniqueGlobalFunc.ats",
         "extract_function_scope_2",
         ark::es2panda::lsp::refactor_name::EXTRACT_FUNCTION_ACTION_NAME,
         "newFunction_1",
@@ -335,7 +335,7 @@ namespace N {
 }
 )",
         "4 * 6",
-        "UniqueNsVar.ets",
+        "UniqueNsVar.ats",
         "extract_constant_scope_0",
         ark::es2panda::lsp::refactor_name::EXTRACT_CONSTANT_ACTION_NAME,
         "newLocal_1",
@@ -353,7 +353,7 @@ TEST_F(ExtractSymbolUniqueNamesTests, UniqueGlobalVarNameWalksTwoCollisions)
     ExpectSemanticExtraction({
         "let newLocal = 1;\nlet newLocal_1 = 2;\nconst g = 30 + 4;\nfunction use(): int { return g; }\n",
         "30 + 4",
-        "UniqueTwoCollide.ets",
+        "UniqueTwoCollide.ats",
         "extract_variable_scope_2",
         ark::es2panda::lsp::refactor_name::EXTRACT_VARIABLE_ACTION_NAME,
         "newLocal_2",
@@ -384,7 +384,7 @@ namespace O {
 }
 )",
         "2 * 9",
-        "UniqueNsFunc.ets",
+        "UniqueNsFunc.ats",
         "extract_function_scope_ns_1",
         ark::es2panda::lsp::refactor_name::EXTRACT_FUNCTION_ACTION_NAME,
         "newFunction_1",

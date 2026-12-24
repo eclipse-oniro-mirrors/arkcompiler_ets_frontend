@@ -50,7 +50,7 @@ let arr3 = [7,8,9];)";
     // CC-OFFNXT(G.NAM.03-CPP) project code style
     constexpr size_t RANGE_LENGTH = 20;
 
-    auto tempFiles = CreateTempFile({"lsp_format_range_comma.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_range_comma.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -86,7 +86,7 @@ function test3(z:boolean):void {})";
     // CC-OFFNXT(G.NAM.03-CPP) project code style
     constexpr size_t RANGE_LENGTH = 50;
 
-    auto tempFiles = CreateTempFile({"lsp_format_range_type.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_range_type.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -124,7 +124,7 @@ let d:number=70/80;)";
     // CC-OFFNXT(G.NAM.03-CPP) project code style
     constexpr size_t RANGE_LENGTH = 21;
 
-    auto tempFiles = CreateTempFile({"lsp_format_range_binary.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_range_binary.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -159,7 +159,7 @@ let fn3 = (z)=>z * 4;)";
     constexpr size_t RANGE_START = 10;
     constexpr size_t RANGE_LENGTH = 15;
 
-    auto tempFiles = CreateTempFile({"lsp_format_range_arrow.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_range_arrow.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -200,7 +200,7 @@ method():void{}
     // CC-OFFNXT(G.NAM.03-CPP) project code style
     constexpr size_t RANGE_LENGTH = 8;
 
-    auto tempFiles = CreateTempFile({"lsp_format_range_class.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_range_class.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -237,7 +237,7 @@ let d:number=50;)";
     // CC-OFFNXT(G.NAM.03-CPP) project code style
     constexpr size_t RANGE_LENGTH = 25;
 
-    auto tempFiles = CreateTempFile({"lsp_format_range_middle.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_range_middle.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -277,7 +277,7 @@ let e:number=50;)";
     // CC-OFFNXT(G.NAM.03-CPP) project code style
     constexpr size_t RANGE_LENGTH = 30;
 
-    auto tempFiles = CreateTempFile({"lsp_format_range_multiple.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_range_multiple.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -318,7 +318,7 @@ method():void;
     // CC-OFFNXT(G.NAM.03-CPP) project code style
     constexpr size_t RANGE_LENGTH = 12;
 
-    auto tempFiles = CreateTempFile({"lsp_format_range_interface.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_range_interface.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -353,7 +353,7 @@ class C{})";
     // CC-OFFNXT(G.NAM.03-CPP) project code style
     constexpr size_t RANGE_LENGTH = 9;
 
-    auto tempFiles = CreateTempFile({"lsp_format_range_empty_braces.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_range_empty_braces.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -389,7 +389,7 @@ let z:number=value>0?value:-value;)";
     // CC-OFFNXT(G.NAM.03-CPP) project code style
     constexpr size_t RANGE_LENGTH = 36;
 
-    auto tempFiles = CreateTempFile({"lsp_format_range_ternary.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_range_ternary.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -420,7 +420,7 @@ let x: number = 10;)";
     // CC-OFFNXT(G.NAM.03-CPP) project code style
     constexpr size_t RANGE_LENGTH = 100;
 
-    auto tempFiles = CreateTempFile({"lsp_format_range_no_change.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_range_no_change.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -448,7 +448,7 @@ let y:number=20;)";
     // CC-OFFNXT(G.NAM.03-CPP) project code style
     constexpr size_t RANGE_LENGTH = 0;
 
-    auto tempFiles = CreateTempFile({"lsp_format_range_empty_range.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_range_empty_range.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -475,7 +475,7 @@ TEST_F(LSPFormattingTests3, FormatRange_InvalidRangeBeyondFileLength)
     // CC-OFFNXT(G.NAM.03-CPP) project code style
     constexpr size_t RANGE_LENGTH = 10000;
 
-    auto tempFiles = CreateTempFile({"lsp_format_range_invalid.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_range_invalid.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -524,7 +524,7 @@ function test3(p:number,q:number):number{return p-q;})";
     // CC-OFFNXT(G.NAM.03-CPP) project code style
     constexpr size_t RANGE_LENGTH = 41;
 
-    auto tempFiles = CreateTempFile({"lsp_format_range_complex.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_range_complex.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -565,7 +565,7 @@ export class D{}
     constexpr size_t RANGE_START = 0;
     constexpr size_t RANGE_LENGTH = 30;
 
-    auto tempFiles = CreateTempFile({"lsp_format_range_namespace.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_range_namespace.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -607,7 +607,7 @@ doSomethingElse();
     // CC-OFFNXT(G.NAM.03-CPP) project code style
     constexpr size_t RANGE_LENGTH = 15;
 
-    auto tempFiles = CreateTempFile({"lsp_format_range_control.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_range_control.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -639,7 +639,7 @@ let arr3 = [7,8,9];)";
     // CC-OFFNXT(G.NAM.03-CPP) project code style
     constexpr size_t RANGE_LENGTH = 29;
 
-    auto tempFiles = CreateTempFile({"lsp_format_for_special_characters.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"lsp_format_for_special_characters.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;

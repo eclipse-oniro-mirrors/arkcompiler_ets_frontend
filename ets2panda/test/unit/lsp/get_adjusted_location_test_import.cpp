@@ -34,7 +34,7 @@ TEST_F(LspGetAdjustedLocationImport, DISABLED_NamedImportSpecifierAdjustsToNameW
 {
     const char *source = "import { Named } from './mod';\nlet use = Named;\n";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("named_import.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("named_import.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     std::string src(source);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -75,7 +75,7 @@ TEST_F(LspGetAdjustedLocationImport, DISABLED_AliasedImportAdjustsToLocalAliasWi
 {
     const char *source = "import { Orig as Alias } from './aliasmod';\nlet u = Alias;\n";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("alias_import.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("alias_import.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     std::string src(source);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -105,7 +105,7 @@ TEST_F(LspGetAdjustedLocationImport, DISABLED_NamespaceImportAdjustsToAliasIdent
 {
     const char *source = "import * as nsAll from './nsmod';\nlet x = nsAll;\n";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("ns_import.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("ns_import.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     std::string src(source);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -132,7 +132,7 @@ TEST_F(LspGetAdjustedLocationImport, DefaultImportSourceStringFallbackKeepsLiter
 {
     const char *source = "import Def from './defmod';\nlet d = Def;\n";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("default_import.ets", ES2PANDA_STATE_PARSED, source);
+    es2panda_Context *ctx = initializer.CreateContext("default_import.ats", ES2PANDA_STATE_PARSED, source);
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     std::string src(source);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);

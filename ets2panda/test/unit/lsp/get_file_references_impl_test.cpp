@@ -29,7 +29,7 @@ using ark::es2panda::lsp::Initializer;
 TEST_F(LSPAPITests, GetFileReferencesImpl1)
 {
     using ark::es2panda::public_lib::Context;
-    std::vector<std::string> files = {"lsp_api_test_export_1.ets", "lsp_api_test_file_1.ets"};
+    std::vector<std::string> files = {"lsp_api_test_export_1.ats", "lsp_api_test_file_1.ats"};
     std::vector<std::string> texts = {
         R"(export function A(a:number, b:number): number {
   return a + b;
@@ -38,7 +38,7 @@ export function B(a:number, b:number): number {
   return a + b;
 })",
         R"(import {A} from "./lsp_api_test_export_1";
-import {B} from "./lsp_api_test_export_1.ets";
+import {B} from "./lsp_api_test_export_1.ats";
 A(1, 2);
 B(1, 2);)"};
     auto filePaths = CreateTempFile(files, texts);
@@ -72,7 +72,7 @@ B(1, 2);)"};
 TEST_F(LSPAPITests, GetFileReferencesImpl2)
 {
     using ark::es2panda::public_lib::Context;
-    std::vector<std::string> files = {"lsp_api_test_export_2.ts", "lsp_api_test_file_2.ets"};
+    std::vector<std::string> files = {"lsp_api_test_export_2.ts", "lsp_api_test_file_2.ats"};
     std::vector<std::string> texts = {
         R"(export function A(a:number, b:number): number {
   return a + b;

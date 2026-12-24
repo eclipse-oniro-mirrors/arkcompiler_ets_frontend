@@ -55,7 +55,7 @@ TEST_F(LspSignatureHelpRemainingTests, IsSyntacticOwner_TrueForCallExpr)
 {
     const std::string source = "function foo() { foo(); }";
     Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("sh01.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("sh01.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -77,7 +77,7 @@ TEST_F(LspSignatureHelpRemainingTests, IsSyntacticOwner_FalseForNonCall)
 {
     const std::string source = "let x = 42;";
     Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("sh02.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("sh02.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -117,7 +117,7 @@ TEST_F(LspSignatureHelpRemainingTests, GetArgumentCount_EmptyCall)
     // MemberExpression children, not because the argument list is empty.
     const std::string source = "function foo(): void {} foo();";
     Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("sh04.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("sh04.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -144,7 +144,7 @@ TEST_F(LspSignatureHelpRemainingTests, CreateTextSpanForNode_ReturnsSpan)
 {
     const std::string source = "let x = 42;";
     Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("sh08.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("sh08.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -176,7 +176,7 @@ function foo(a: number, b: number): void {}
 let x = foo(42, 100);
 )";
     Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("sh10.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("sh10.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -226,7 +226,7 @@ class C {
 }
 )";
     Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("sh11.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("sh11.ats", ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -272,7 +272,7 @@ function foo(a: number, b: number): void {}
 let x = foo(42, 100);
 )";
     Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("sh12.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("sh12.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);

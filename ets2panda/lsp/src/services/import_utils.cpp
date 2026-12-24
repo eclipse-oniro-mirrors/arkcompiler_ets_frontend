@@ -175,8 +175,12 @@ std::string NormalizeImportModulePath(const std::string &rawPath)
 
     if (util::Helpers::EndsWith(modulePath, ".d.ets")) {
         modulePath.resize(modulePath.size() - std::string(".d.ets").size());
+    } else if (util::Helpers::EndsWith(modulePath, ".d.ats")) {
+        modulePath.resize(modulePath.size() - std::string(".d.ats").size());
     } else if (util::Helpers::EndsWith(modulePath, ".ets")) {
         modulePath.resize(modulePath.size() - std::string(".ets").size());
+    } else if (util::Helpers::EndsWith(modulePath, ".ats")) {
+        modulePath.resize(modulePath.size() - std::string(".ats").size());
     }
 
     return modulePath;
@@ -501,7 +505,9 @@ std::optional<std::string> FindSameModuleDynamicSourceFromConfig(const std::stri
 
 std::string StripModuleFileExtension(std::string path)
 {
-    for (const std::string_view extension : {".d.ets", ".ets", ".ts"}) {
+    // Declaration suffixes first so '.d.ats'/'.d.ets' are not truncated to '.d' by the
+    // plain source suffixes; both the current '.ats' and the legacy '.ets' namings match.
+    for (const std::string_view extension : {".d.ats", ".d.ets", ".ats", ".ets", ".ts"}) {
         if (util::Helpers::EndsWith(path, extension)) {
             path.resize(path.size() - extension.size());
             break;

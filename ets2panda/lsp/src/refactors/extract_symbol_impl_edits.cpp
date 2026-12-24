@@ -1054,7 +1054,7 @@ static void AddAvailableFunctionRefactors(std::vector<RefactorAction> &actions, 
 struct VariableRefactorRestrictions {
     bool disallowGlobalConstant {false};
     bool disallowNamespaceConstant {false};
-    bool hasUseStaticDirective {false};
+    bool isStaticSource {false};
     bool disallowGlobalConstantForNamespaceObjectLiteral {false};
 };
 
@@ -1062,7 +1062,7 @@ struct VariableRefactorRestrictionInputs {
     const ScopeContext &scope;
     ir::AstNode *node {nullptr};
     bool containsThisOrSuper {false};
-    bool hasUseStaticDirective {false};
+    bool isStaticSource {false};
     bool disallowGlobalConstantForNamespaceObjectLiteral {false};
     bool hasNamespacePrivateDependency {false};
     bool hasLocalValueDependency {false};
@@ -1071,17 +1071,16 @@ struct VariableRefactorRestrictionInputs {
 
 static VariableRefactorRestrictions ResolveVariableRefactorRestrictions(const VariableRefactorRestrictionInputs &inputs)
 {
-    const bool isUseStaticObjectLiteralInitializer =
-        inputs.hasUseStaticDirective && IsObjectLiteralInitializerExtraction(inputs.node);
-    const bool disallowGlobalConstant =
-        inputs.containsThisOrSuper ||
-        (IsObjectLiteralInitializerExtraction(inputs.node) && !inputs.hasUseStaticDirective) ||
-        inputs.disallowGlobalConstantForNamespaceObjectLiteral ||
-        (!isUseStaticObjectLiteralInitializer && inputs.hasNamespacePrivateDependency) ||
-        inputs.hasLocalValueDependency || inputs.hasNamespacePrivateFunctionDependency;
+    const bool isStaticObjectLiteralInitializer =
+        inputs.isStaticSource && IsObjectLiteralInitializerExtraction(inputs.node);
+    const bool disallowGlobalConstant = inputs.containsThisOrSuper ||
+                                        (IsObjectLiteralInitializerExtraction(inputs.node) && !inputs.isStaticSource) ||
+                                        inputs.disallowGlobalConstantForNamespaceObjectLiteral ||
+                                        (!isStaticObjectLiteralInitializer && inputs.hasNamespacePrivateDependency) ||
+                                        inputs.hasLocalValueDependency || inputs.hasNamespacePrivateFunctionDependency;
     const bool disallowNamespaceConstant =
         inputs.containsThisOrSuper && inputs.scope.hasClassScope && !inputs.scope.namespaceScopeNames.empty();
-    return {disallowGlobalConstant, disallowNamespaceConstant, inputs.hasUseStaticDirective,
+    return {disallowGlobalConstant, disallowNamespaceConstant, inputs.isStaticSource,
             inputs.disallowGlobalConstantForNamespaceObjectLiteral};
 }
 
@@ -1095,7 +1094,7 @@ static void ApplyVariableRefactorRestrictions(std::vector<RefactorAction> &actio
     if (restrictions.disallowGlobalConstantForNamespaceObjectLiteral) {
         RemoveActionByName(actions, EXTRACT_CONSTANT_ACTION_GLOBAL.name);
     }
-    if (restrictions.hasUseStaticDirective && IsObjectLiteralInitializerExtraction(node)) {
+    if (restrictions.isStaticSource && IsObjectLiteralInitializerExtraction(node)) {
         const bool hasGlobalConstant = std::any_of(actions.begin(), actions.end(), [](const RefactorAction &action) {
             return action.name == std::string(EXTRACT_CONSTANT_ACTION_GLOBAL.name);
         });
@@ -1108,7 +1107,7 @@ static void ApplyVariableRefactorRestrictions(std::vector<RefactorAction> &actio
 struct VariableRefactorAvailability {
     bool allowVariableActions {false};
     bool containsThisOrSuper {false};
-    bool hasUseStaticDirective {false};
+    bool isStaticSource {false};
     bool disallowGlobalConstantForNamespaceObjectLiteral {false};
     bool hasNamespacePrivateDependency {false};
     bool hasLocalValueDependency {false};
@@ -1124,16 +1123,16 @@ static void AddAvailableVariableRefactors(std::vector<RefactorAction> &actions, 
         return;
     }
     const VariableRefactorRestrictions restrictions = ResolveVariableRefactorRestrictions(
-        {scope, node, availability.containsThisOrSuper, availability.hasUseStaticDirective,
+        {scope, node, availability.containsThisOrSuper, availability.isStaticSource,
          availability.disallowGlobalConstantForNamespaceObjectLiteral, availability.hasNamespacePrivateDependency,
          availability.hasLocalValueDependency, availability.hasNamespacePrivateFunctionDependency});
     ApplyVariableRefactorRestrictions(actions, scope, restrictions, node);
 }
 
 static void ApplyObjectLiteralGlobalConstantRule(std::vector<RefactorAction> &actions, bool isObjectLiteralSelection,
-                                                 bool hasUseStaticDirective)
+                                                 bool isStaticSource)
 {
-    if (isObjectLiteralSelection && !hasUseStaticDirective) {
+    if (isObjectLiteralSelection && !isStaticSource) {
         RemoveActionByName(actions, EXTRACT_CONSTANT_ACTION_GLOBAL.name);
     }
 }
@@ -1987,7 +1986,7 @@ struct RefactorAvailabilityFlags {
     bool disallowGlobalFunctionForLocalClassExpression {false};
     bool isObjectLiteralSelection {false};
     bool disallowGlobalFunctionForNamespaceObjectLiteral {false};
-    bool hasUseStaticDirective {false};
+    bool isStaticSource {false};
     bool disallowGlobalConstantForNamespaceObjectLiteral {false};
 };
 
@@ -2098,10 +2097,9 @@ static RefactorAvailabilityFlags ResolveRefactorAvailabilityFlags(const Refactor
     flags.isObjectLiteralSelection = IsObjectLiteralSelection(ctx, state.trimmedSpan);
     flags.disallowGlobalFunctionForNamespaceObjectLiteral =
         flags.isObjectLiteralSelection && !scope.namespaceScopeNames.empty();
-    flags.hasUseStaticDirective =
-        ctx != nullptr && ctx->sourceFile != nullptr && HasUseStaticDirective(ctx->sourceFile->source);
-    flags.disallowGlobalConstantForNamespaceObjectLiteral =
-        flags.isObjectLiteralSelection && !flags.hasUseStaticDirective;
+    flags.isStaticSource = ctx != nullptr && ctx->sourceFile != nullptr &&
+                           IsStaticSourceFile(ctx->sourceFile->filePath, ctx->sourceFile->source);
+    flags.disallowGlobalConstantForNamespaceObjectLiteral = flags.isObjectLiteralSelection && !flags.isStaticSource;
     return flags;
 }
 
@@ -2323,11 +2321,11 @@ static void AddBaseAvailableRefactors(std::vector<RefactorAction> &actions, cons
         RemoveActionByName(actions, EXTRACT_FUNCTION_ACTION_GLOBAL.name);
     }
     AddAvailableVariableRefactors(actions, scope, state.node,
-                                  {state.allowVariableActions, flags.containsThisOrSuper, flags.hasUseStaticDirective,
+                                  {state.allowVariableActions, flags.containsThisOrSuper, flags.isStaticSource,
                                    flags.disallowGlobalConstantForNamespaceObjectLiteral,
                                    flags.hasNamespacePrivateDependency, flags.hasLocalValueDependency,
                                    flags.hasNamespacePrivateFunctionDependency});
-    ApplyObjectLiteralGlobalConstantRule(actions, flags.isObjectLiteralSelection, flags.hasUseStaticDirective);
+    ApplyObjectLiteralGlobalConstantRule(actions, flags.isObjectLiteralSelection, flags.isStaticSource);
     ApplySwitchCaseConstantRules(actions, state.node, context.span);
     ApplyTopLevelLiteralRule(actions, context, state.trimmedSpan, state.node);
 }
@@ -4085,9 +4083,9 @@ static void ApplyContextSpecificAvailableActionRemovals(const RefactorContext &r
         });
     }
     auto *ctx = reinterpret_cast<public_lib::Context *>(refContext.context);
-    const bool hasUseStaticDirective =
-        ctx != nullptr && ctx->sourceFile != nullptr && HasUseStaticDirective(ctx->sourceFile->source);
-    if (IsObjectLiteralSelectionNode(refContext, selectionNode, trimmed) && !hasUseStaticDirective) {
+    const bool isStaticSource = ctx != nullptr && ctx->sourceFile != nullptr &&
+                                IsStaticSourceFile(ctx->sourceFile->filePath, ctx->sourceFile->source);
+    if (IsObjectLiteralSelectionNode(refContext, selectionNode, trimmed) && !isStaticSource) {
         RemoveApplicableActionsIf(resList, [](const RefactorAction &action) {
             return action.name == std::string(EXTRACT_VARIABLE_ACTION_GLOBAL.name) ||
                    action.name == std::string(EXTRACT_CONSTANT_ACTION_GLOBAL.name);
@@ -4679,9 +4677,10 @@ static bool IsRepeatedOccurrenceInClassPropertyInitializer(const RefactorContext
     return false;
 }
 
-static bool HasUseStaticDirectiveInSourceFile(public_lib::Context *ctx)
+static bool IsStaticSourceFileInContext(public_lib::Context *ctx)
 {
-    return ctx != nullptr && ctx->sourceFile != nullptr && HasUseStaticDirective(ctx->sourceFile->source);
+    return ctx != nullptr && ctx->sourceFile != nullptr &&
+           IsStaticSourceFile(ctx->sourceFile->filePath, ctx->sourceFile->source);
 }
 
 struct RepeatedValueExtractionEditInput {
@@ -4701,7 +4700,7 @@ static size_t ResolveRepeatedValueExtractionInsertPos(const RepeatedValueExtract
         return std::min(input.baseInsertPos, source.size());
     }
     if (IsActionNameOrKind(input.actionName, EXTRACT_CONSTANT_ACTION_GLOBAL) &&
-        HasUseStaticDirectiveInSourceFile(input.ctx) &&
+        IsStaticSourceFileInContext(input.ctx) &&
         IsRepeatedOccurrenceInClassPropertyInitializer(input.context, occurrences.front())) {
         return std::min(input.baseInsertPos, source.size());
     }

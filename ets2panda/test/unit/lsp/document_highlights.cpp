@@ -49,7 +49,7 @@ static void AssertHighlights(const DocumentHighlightsReferences &result, const s
 
 TEST_F(LspDocumentHighlights, getDocumentHighlights1)
 {
-    std::vector<std::string> files = {"getDocumentHighlights1.ets"};
+    std::vector<std::string> files = {"getDocumentHighlights1.ats"};
     std::vector<std::string> texts = {R"delimiter(
 let aaa = 123;
 let bbb = aaa + 111;
@@ -74,7 +74,7 @@ let ccc = bbb + aaa + 234;
 
 TEST_F(LspDocumentHighlights, getDocumentHighlights2)
 {
-    std::vector<std::string> files = {"getDocumentHighlights2.ets"};
+    std::vector<std::string> files = {"getDocumentHighlights2.ats"};
     std::vector<std::string> texts = {R"delimiter(
 let aaa = 123;
 let bbb = aaa + 111;
@@ -102,7 +102,7 @@ function f1(aaa: number) {
 
 TEST_F(LspDocumentHighlights, getDocumentHighlights3)
 {
-    std::vector<std::string> files = {"getDocumentHighlights3.ets"};
+    std::vector<std::string> files = {"getDocumentHighlights3.ats"};
     std::vector<std::string> texts = {R"delimiter(
 class Foo {
     aaa: number = 0;
@@ -135,7 +135,7 @@ function f2() {
 
 TEST_F(LspDocumentHighlights, getDocumentHighlights4)
 {
-    std::vector<std::string> files = {"getDocumentHighlights3.ets"};
+    std::vector<std::string> files = {"getDocumentHighlights3.ats"};
     std::vector<std::string> texts = {R"delimiter(
 class Foo {
     aaa: number = 0;
@@ -169,7 +169,7 @@ function f2() {
 
 TEST_F(LspDocumentHighlights, getDocumentHighlights5)
 {
-    std::vector<std::string> files = {"getDocumentHighlights5.ets"};
+    std::vector<std::string> files = {"getDocumentHighlights5.ats"};
     std::vector<std::string> texts = {R"delimiter(
 function add(x: number, y: number) {
     return x + y;
@@ -202,7 +202,7 @@ class Bar {
 
 TEST_F(LspDocumentHighlights, getDocumentHighlights6)
 {
-    std::vector<std::string> files = {"getDocumentHighlights6.ets"};
+    std::vector<std::string> files = {"getDocumentHighlights6.ats"};
     std::vector<std::string> texts = {R"delimiter(
 class ListNode<T> {
     value: T;
@@ -230,7 +230,7 @@ class ListNode<T> {
 
 TEST_F(LspDocumentHighlights, getDocumentHighlights7)
 {
-    std::vector<std::string> files = {"getDocumentHighlights7.ets"};
+    std::vector<std::string> files = {"getDocumentHighlights7.ats"};
     std::vector<std::string> texts = {R"delimiter(
 function fib(n: number) {
     if (n === 0) {
@@ -261,7 +261,7 @@ function fib(n: number) {
 
 TEST_F(LspDocumentHighlights, getDocumentHighlights8)
 {
-    std::vector<std::string> files = {"getDocumentHighlights8.ets"};
+    std::vector<std::string> files = {"getDocumentHighlights8.ats"};
     std::vector<std::string> texts = {R"delimiter(
 //中文测试
 let aaa = "123";
@@ -289,7 +289,7 @@ let ccc = bbb + aaa + "234";
 
 TEST_F(LspDocumentHighlights, getDocumentHighlights9)
 {
-    std::vector<std::string> files = {"getDocumentHighlights9.ets"};
+    std::vector<std::string> files = {"getDocumentHighlights9.ats"};
     std::vector<std::string> texts = {R"delimiter(
 //中文测试
 function fib(n: string) {
@@ -322,7 +322,7 @@ function fib(n: string) {
 
 TEST_F(LspDocumentHighlights, getDocumentHighlights10)
 {
-    std::vector<std::string> files = {"getDocumentHighlights1.ets"};
+    std::vector<std::string> files = {"getDocumentHighlights1.ats"};
     std::vector<std::string> texts = {R"delimiter(
 function func() {}
 enum aaa{
@@ -352,7 +352,7 @@ bbb = aaa.a;
 
 TEST_F(LspDocumentHighlights, getDocumentHighlightsBuiltInTypes)
 {
-    std::vector<std::string> files = {"getDocumentHighlightsBuiltInTypes.ets"};
+    std::vector<std::string> files = {"getDocumentHighlightsBuiltInTypes.ats"};
     std::vector<std::string> texts = {R"delimiter(
 let a: int = 10; let b: float = 2.2f;
 let c: double = 3.14; let d: short = 20;
@@ -390,7 +390,7 @@ let s: Any = true; let t: Object = 2;
 
 TEST_F(LspDocumentHighlights, getDocumentHighlightsBoxedTypes)
 {
-    std::vector<std::string> files = {"getDocumentHighlightsBoxedTypes.ets"};
+    std::vector<std::string> files = {"getDocumentHighlightsBoxedTypes.ats"};
     std::vector<std::string> texts = {R"delimiter(
 let a: Int = 10; let b: Float = 2.2f;
 let c: Double = 3.14; let d: Short = 20;
@@ -425,7 +425,7 @@ let o: Char = c'b'; let p: Boolean = false;
 
 TEST_F(LspDocumentHighlights, getDocumentHighlights1111)
 {
-    std::vector<std::string> files = {"getDocumentHighlights1.ets"};
+    std::vector<std::string> files = {"getDocumentHighlights1.ats"};
     std::vector<std::string> texts = {R"delimiter(
 enum AAAA {
 }

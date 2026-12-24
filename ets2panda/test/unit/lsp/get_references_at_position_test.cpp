@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -64,7 +64,7 @@ public:
 
 TEST_F(LSPGetReferencesAtPositionTests, GetReferencesAtPosition1)
 {
-    std::vector<std::string> files = {"references1.ets"};
+    std::vector<std::string> files = {"references1.ats"};
     std::vector<std::string> texts = {R"(let a = 1;;)"};
     auto filePaths = CreateTempFile(files, texts);
     size_t const expectedFileCount = 1;
@@ -85,7 +85,7 @@ TEST_F(LSPGetReferencesAtPositionTests, GetReferencesAtPosition1)
 
 TEST_F(LSPGetReferencesAtPositionTests, GetReferencesAtPosition2)
 {
-    std::vector<std::string> files = {"references2.ets", "references3.ets"};
+    std::vector<std::string> files = {"references2.ats", "references3.ats"};
     std::vector<std::string> texts = {R"(export let a = 1;
 let b = a;
 function C() {
@@ -116,7 +116,7 @@ console.log(a);)"};
 
 TEST_F(LSPGetReferencesAtPositionTests, GetReferencesAtPosition3)
 {
-    std::vector<std::string> files = {"references4.ets", "references5.ets"};
+    std::vector<std::string> files = {"references4.ats", "references5.ats"};
     std::vector<std::string> texts = {R"(export function A(){};)", R"(import {A} from './references4';
 A();)"};
     auto filePaths = CreateTempFile(files, texts);

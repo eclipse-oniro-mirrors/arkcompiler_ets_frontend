@@ -98,9 +98,8 @@ using ark::es2panda::lsp::CompletionEntryKind;
 // unlowered so each AddCollectApiEntryByDecl dispatch arm is exercised directly.
 TEST_F(GetCompletionsExportCollectTests, CollectApiInfoCoversAllExportDeclKinds)
 {
-    std::vector<std::string> files = {"@ec_sdk_kinds.d.ets", "ec_sdk_query.ets"};
-    std::vector<std::string> texts = {R"('use static'
-export class EcSdkClass {}
+    std::vector<std::string> files = {"@ec_sdk_kinds.d.ets", "ec_sdk_query.ats"};
+    std::vector<std::string> texts = {R"(export class EcSdkClass {}
 export interface EcSdkIface {}
 export type EcSdkAlias = number;
 export function ecSdkFunc(a: number): number {
@@ -156,9 +155,8 @@ ecSdkLet
 // enum-/namespace-transformed; collectApiInfo must classify them ENUM/MODULE.
 TEST_F(GetCompletionsExportCollectTests, CollectApiInfoCheckedStateTransformedEnumAndNamespace)
 {
-    std::vector<std::string> files = {"@ec_tr.d.ets", "ec_tr_query.ets"};
-    std::vector<std::string> texts = {R"('use static'
-export enum EcTrEnum {
+    std::vector<std::string> files = {"@ec_tr.d.ets", "ec_tr_query.ats"};
+    std::vector<std::string> texts = {R"(export enum EcTrEnum {
     A,
 }
 export namespace EcTrNs {
@@ -186,9 +184,8 @@ EcTrEnum
 // collected; the default flag survives in ExternalApiCollectInfo.
 TEST_F(GetCompletionsExportCollectTests, KitImportsCollectPlainModuleExports)
 {
-    std::vector<std::string> files = {"@ec_kit.d.ets", "ec_kit_query.ets"};
-    std::vector<std::string> texts = {R"('use static'
-export class EcKitNamed {}
+    std::vector<std::string> files = {"@ec_kit.d.ets", "ec_kit_query.ats"};
+    std::vector<std::string> texts = {R"(export class EcKitNamed {}
 const ecKitDef = 9;
 export default ecKitDef;
 export default class EcKitDefaultCls {}
@@ -228,10 +225,9 @@ EcKitNamed
 // "ExpCls").
 TEST_F(GetCompletionsExportCollectTests, ImportBraceCompletionsExposeExportsWithCaseSensitiveFilter)
 {
-    std::vector<std::string> files = {"@ec_exp_api.d.ets", "ec_exp_query_fn.ets", "ec_exp_query_loc.ets",
-                                      "ec_exp_query_alias.ets"};
-    std::vector<std::string> texts = {R"('use static'
-export class ExpCls {
+    std::vector<std::string> files = {"@ec_exp_api.d.ets", "ec_exp_query_fn.ats", "ec_exp_query_loc.ats",
+                                      "ec_exp_query_alias.ats"};
+    std::vector<std::string> texts = {R"(export class ExpCls {
 }
 export function expFn(a: number): string {
     return "";
@@ -282,12 +278,10 @@ AliasOnlyCls
 // the aliased rename.
 TEST_F(GetCompletionsExportCollectTests, EtsReexportBarrelVisibleThroughImportCompletion)
 {
-    std::vector<std::string> files = {"@ec_bar_src.d.ets", "@ec_bar_mid.d.ets", "ec_bar_query.ets"};
-    std::vector<std::string> texts = {R"('use static'
-export class BarSrcCls {}
+    std::vector<std::string> files = {"@ec_bar_src.d.ets", "@ec_bar_mid.d.ets", "ec_bar_query.ats"};
+    std::vector<std::string> texts = {R"(export class BarSrcCls {}
 )",
-                                      R"('use static'
-export { BarSrcCls } from './@ec_bar_src';
+                                      R"(export { BarSrcCls } from './@ec_bar_src';
 export { BarSrcCls as BarAliasCls } from './@ec_bar_src';
 )",
                                       R"(
@@ -313,9 +307,8 @@ BarSrcCls
 // for import completion, so the anonymous shape cannot be probed publicly here.
 TEST_F(GetCompletionsExportCollectTests, ExportDefaultNamedClassSurfacesWithRegularExports)
 {
-    std::vector<std::string> files = {"@ec_anon.d.ets", "ec_anon_query.ets"};
-    std::vector<std::string> texts = {R"('use static'
-export default class EcDefaultCls {}
+    std::vector<std::string> files = {"@ec_anon.d.ets", "ec_anon_query.ats"};
+    std::vector<std::string> texts = {R"(export default class EcDefaultCls {}
 export class NamedAfterAnon {}
 )",
                                       R"(
@@ -338,9 +331,8 @@ NamedAfterAnon
 // carrying CompletionEntryData pointing back at the current file.
 TEST_F(GetCompletionsExportCollectTests, AutoImportSuggestionsCarryCollectedMetadata)
 {
-    std::vector<std::string> files = {"@ec_auto.d.ets", "ec_auto_query.ets"};
-    std::vector<std::string> texts = {R"('use static'
-export class EcAutoCls {}
+    std::vector<std::string> files = {"@ec_auto.d.ets", "ec_auto_query.ats"};
+    std::vector<std::string> texts = {R"(export class EcAutoCls {}
 export function ecAutoFn(): void {}
 )",
                                       R"(
@@ -378,14 +370,12 @@ EcAutoFn
 // triggered when the character before the cursor is '@'.
 TEST_F(GetCompletionsExportCollectTests, AnnotationCompletionsMergeLocalAndImported)
 {
-    std::vector<std::string> files = {"@ec_ann.d.ets", "ec_ann_query.ets"};
-    std::vector<std::string> texts = {R"('use static'
-export @interface EcImpAnn {
+    std::vector<std::string> files = {"@ec_ann.d.ets", "ec_ann_query.ats"};
+    std::vector<std::string> texts = {R"(export @interface EcImpAnn {
     v: number;
 }
 )",
-                                      R"('use static'
-import { EcImpAnn } from './@ec_ann';
+                                      R"(import { EcImpAnn } from './@ec_ann';
 @interface EcLocAnn {
     v: number;
 }
@@ -434,9 +424,8 @@ TEST_F(GetCompletionsExportCollectTests, KeywordCompletionsFilteredByInput)
 // exercising the IsPointValid "new "-prefix normalization.
 TEST_F(GetCompletionsExportCollectTests, NewPrefixReceiverCompletesMembers)
 {
-    std::vector<std::string> files = {"ec_new_pfx.ets"};
-    const std::string text = R"('use static'
-class NewPfxCls {
+    std::vector<std::string> files = {"ec_new_pfx.ats"};
+    const std::string text = R"(class NewPfxCls {
     nm(): number {
         return 1;
     }
@@ -457,7 +446,7 @@ function npFactory(): NewPfxCls {
 // Import path completion against a directory that does not exist yields nothing.
 TEST_F(GetCompletionsExportCollectTests, ImportPathCompletionForMissingDirectoryReturnsNothing)
 {
-    std::vector<std::string> files = {"ec_missing_dir_query.ets"};
+    std::vector<std::string> files = {"ec_missing_dir_query.ats"};
     const std::string text = R"(
 import { Q } from './ec_no_such_dir/'
 )";
@@ -473,7 +462,7 @@ import { Q } from './ec_no_such_dir/'
 // returns no entries instead of crashing.
 TEST_F(GetCompletionsExportCollectTests, GlobalCompletionBeforeFirstTokenIsEmpty)
 {
-    std::vector<std::string> files = {"ec_blank_head.ets"};
+    std::vector<std::string> files = {"ec_blank_head.ats"};
     const std::string text = "\n\nfunction ok(): void {}";
     std::vector<std::string> texts = {text};
     auto filePaths = CreateTempFile(files, texts);
@@ -488,20 +477,18 @@ TEST_F(GetCompletionsExportCollectTests, GlobalCompletionBeforeFirstTokenIsEmpty
     EXPECT_TRUE(res.GetEntries().empty());
 }
 
-// Import-brace completion over a plain .ets module whose exports combine direct
+// Import-brace completion over a plain .ats module whose exports combine direct
 // declarations, local specifier re-exports (plain and aliased) and barrel
 // re-exports from a third module (plain and aliased). The cursor sits inside the
 // braces after a partial prefix, so GetExportsFromProgram runs with the specifier
 // filter over the resolved module program.
 TEST_F(GetCompletionsExportCollectTests, ImportBraceCompletionCoversReexportShapesOfEtsModule)
 {
-    std::vector<std::string> files = {"@rc_barrel_src.ets", "rc_rich_mod.ets", "rc_query_cls.ets", "rc_query_fn.ets"};
-    std::vector<std::string> texts = {R"('use static'
-export class RcBarrelSrc {
+    std::vector<std::string> files = {"@rc_barrel_src.ats", "rc_rich_mod.ats", "rc_query_cls.ats", "rc_query_fn.ats"};
+    std::vector<std::string> texts = {R"(export class RcBarrelSrc {
 }
 )",
-                                      R"('use static'
-import { RcBarrelSrc } from './@rc_barrel_src';
+                                      R"(import { RcBarrelSrc } from './@rc_barrel_src';
 export class RcRichCls {}
 export function rcRichFn(a: number): number {
     return a;
@@ -529,7 +516,7 @@ export const used2: number = 2;
     // a lowercase "rc" prefix is required to see the function.
     auto clsEntries = CompletionsAfterMarker(filePaths, 2, texts[2], "import { RcRi", ES2PANDA_STATE_PARSED);
     EXPECT_NE(FindEntry(clsEntries, "RcRichCls"), nullptr) << "direct class export missing";
-    // CURRENT BEHAVIOR: an exported variable of a plain .ets module is represented
+    // CURRENT BEHAVIOR: an exported variable of a plain .ats module is represented
     // as a flagged statement (not ExportNamedDeclaration-with-Decl), and its
     // declaration entry has an empty name, so it never surfaces here.
     EXPECT_EQ(FindEntry(clsEntries, "rcRichVar"), nullptr);
@@ -548,7 +535,7 @@ export const used2: number = 2;
 // crash and must not invent entries (SearchResolved misses -> early return).
 TEST_F(GetCompletionsExportCollectTests, ImportBraceCompletionForUnresolvedPathIsEmpty)
 {
-    std::vector<std::string> files = {"rc_unresolved_query.ets"};
+    std::vector<std::string> files = {"rc_unresolved_query.ats"};
     const std::string text = R"(
 import { SomeName } from './rc_no_such_module_xyz'
 export const done: number = 1;
@@ -567,9 +554,8 @@ export const done: number = 1;
 // here so the lowering-driven asymmetry against PARSED state stays visible.
 TEST_F(GetCompletionsExportCollectTests, CollectApiInfoCheckedStateClassifiesSpecifierKinds)
 {
-    std::vector<std::string> files = {"@rc_kinds.d.ets", "rc_kinds_query.ets"};
-    std::vector<std::string> texts = {R"('use static'
-export class RcKindCls {}
+    std::vector<std::string> files = {"@rc_kinds.d.ets", "rc_kinds_query.ats"};
+    std::vector<std::string> texts = {R"(export class RcKindCls {}
 export interface RcKindIface {
     m: number;
 }
@@ -612,9 +598,8 @@ RcKindCls
 // kind instead of falling back to VARIABLE.
 TEST_F(GetCompletionsExportCollectTests, CollectApiInfoResolvesLocalSpecifierReexportKinds)
 {
-    std::vector<std::string> files = {"@rc_spec.d.ets", "rc_spec_query.ets"};
-    std::vector<std::string> texts = {R"('use static'
-export class RcSpecCls {}
+    std::vector<std::string> files = {"@rc_spec.d.ets", "rc_spec_query.ats"};
+    std::vector<std::string> texts = {R"(export class RcSpecCls {}
 class RcSpecLocalCls {}
 export { RcSpecLocalCls }
 export interface RcSpecLocalIface {
@@ -661,9 +646,8 @@ RcSpecLocalCls
 // exported alias name with the declaration's real kind.
 TEST_F(GetCompletionsExportCollectTests, CollectApiInfoResolvesAliasedLocalSpecifierReexport)
 {
-    std::vector<std::string> files = {"@rc_alias.d.ets", "rc_alias_query.ets"};
-    std::vector<std::string> texts = {R"('use static'
-class RcAliasSrc {}
+    std::vector<std::string> files = {"@rc_alias.d.ets", "rc_alias_query.ats"};
+    std::vector<std::string> texts = {R"(class RcAliasSrc {}
 export { RcAliasSrc as RcAliasExposed }
 )",
                                       R"(
@@ -686,9 +670,8 @@ RcAliasExposed
 // module, including the aliased display-name rewrite.
 TEST_F(GetCompletionsExportCollectTests, ImportBraceCompletionCheckedStateResolvesSpecifierKinds)
 {
-    std::vector<std::string> files = {"rc_ck_mod.ets", "rc_ck_query.ets"};
-    std::vector<std::string> texts = {R"('use static'
-export class RcCkVisible {}
+    std::vector<std::string> files = {"rc_ck_mod.ats", "rc_ck_query.ats"};
+    std::vector<std::string> texts = {R"(export class RcCkVisible {}
 class RcCkHidden {}
 export { RcCkHidden }
 export { RcCkHidden as RcCkAlias }
@@ -711,9 +694,8 @@ export const ckUsed: number = 1;
 // API entry is produced.
 TEST_F(GetCompletionsExportCollectTests, CollectApiInfoWithAnonymousDefaultFunctionIsSafe)
 {
-    std::vector<std::string> files = {"@rc_anon_fn.d.ets", "rc_anon_fn_query.ets"};
-    std::vector<std::string> texts = {R"('use static'
-export default function(): void {}
+    std::vector<std::string> files = {"@rc_anon_fn.d.ets", "rc_anon_fn_query.ats"};
+    std::vector<std::string> texts = {R"(export default function(): void {}
 )",
                                       R"(
 import { } from './@rc_anon_fn';

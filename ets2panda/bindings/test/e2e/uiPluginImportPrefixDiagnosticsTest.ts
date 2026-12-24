@@ -30,7 +30,7 @@ function formatDiagnostics(diagnostics: LspDiagnosticNode[]): string {
 
 describe('uiPluginImportPrefixDiagnosticsTest', () => {
   const moduleName = 'uiPluginImportPrefixDiagnostics';
-  const fileName = 'importPrefixRange.ets';
+  const fileName = 'importPrefixRange.ats';
   const importPath = 'har/src/main/ets/components/MainPage';
 
   function getImportPathRange(filePath: string): ExpectedRange {

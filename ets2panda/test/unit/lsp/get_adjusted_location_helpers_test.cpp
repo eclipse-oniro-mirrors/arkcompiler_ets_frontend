@@ -30,7 +30,7 @@ TEST_F(LspGetAdjustedLocationHelpersTests, FindFirstIdentifier_NoIdentifier_Retu
 {
     Initializer initializer = Initializer();
     const std::string source = R"(1 + 2;)";
-    es2panda_Context *ctx = initializer.CreateContext("no_id_test.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("no_id_test.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
 
     auto *node = ark::es2panda::lsp::GetTouchingToken(ctx, 0, false);
@@ -49,7 +49,7 @@ TEST_F(LspGetAdjustedLocationHelpersTests, FindFirstExpression_FindsFirstExpr)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(let x = 42 + 1;)";
-    es2panda_Context *ctx = initializer.CreateContext("find_expr_test.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("find_expr_test.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
 
     auto *node = ark::es2panda::lsp::GetTouchingToken(ctx, 0, false);
@@ -69,7 +69,7 @@ TEST_F(LspGetAdjustedLocationHelpersTests, FindNodeOfType_FindsMatchingType)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(class TestClass { method() { return 42; } })";
-    es2panda_Context *ctx = initializer.CreateContext("find_node_type_test.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("find_node_type_test.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
 
     auto ast = GetAstFromContext<AstNode>(ctx);
@@ -95,7 +95,7 @@ TEST_F(LspGetAdjustedLocationHelpersTests, IsModifier_FalseForNonModifier)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(class Test { x: number; })";
-    es2panda_Context *ctx = initializer.CreateContext("non_modifier_test.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("non_modifier_test.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
 
     auto ast = GetAstFromContext<AstNode>(ctx);
@@ -118,7 +118,7 @@ TEST_F(LspGetAdjustedLocationHelpersTests, CanHaveModifiers_TrueForClass)
     Initializer initializer = Initializer();
     const std::string source = R"(class MyClass {})";
     es2panda_Context *ctx =
-        initializer.CreateContext("can_have_mod_class_test.ets", ES2PANDA_STATE_PARSED, source.c_str());
+        initializer.CreateContext("can_have_mod_class_test.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
 
     auto ast = GetAstFromContext<AstNode>(ctx);
@@ -138,7 +138,7 @@ TEST_F(LspGetAdjustedLocationHelpersTests, CanHaveModifiers_FalseForExpression)
     Initializer initializer = Initializer();
     const std::string source = R"(1 + 2;)";
     es2panda_Context *ctx =
-        initializer.CreateContext("can_have_mod_expr_test.ets", ES2PANDA_STATE_PARSED, source.c_str());
+        initializer.CreateContext("can_have_mod_expr_test.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
 
     auto ast = GetAstFromContext<AstNode>(ctx);

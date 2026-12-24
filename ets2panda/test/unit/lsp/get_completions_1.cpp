@@ -138,14 +138,12 @@ static void AssertCompletionsOrder(const std::vector<CompletionEntry> &entries,
 namespace {
 TEST_F(LSPCompletionsTests, GetCurrentTokenValueImportOnly)
 {
-    std::vector<std::string> files = {"getCurrentTokenValueImportOnly.ets", "getCurrentTokenValueImporOnly.ets"};
+    std::vector<std::string> files = {"getCurrentTokenValueImportOnly.ats", "getCurrentTokenValueImporOnly.ats"};
     std::vector<std::string> texts = {R"delimiter(
-'use static'
 import
 class A {}
 )delimiter",
                                       R"delimiter(
-'use static'
 impor
 class A {}
 )delimiter"};
@@ -159,11 +157,11 @@ class A {}
     auto importCtx = initializer.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
     auto imporCtx = initializer.CreateContext(filePaths[1].c_str(), ES2PANDA_STATE_CHECKED);
 
-    const size_t importOffset = 20;
+    const size_t importOffset = 7;
     std::string importToken = lspApi->getCurrentTokenValue(importCtx, importOffset);
     ASSERT_EQ(importToken, "import");
 
-    const size_t imporOffset = 19;
+    const size_t imporOffset = 6;
     std::string imporToken = lspApi->getCurrentTokenValue(imporCtx, imporOffset);
     ASSERT_EQ(imporToken, "impor");
 
@@ -173,11 +171,9 @@ class A {}
 
 TEST_F(LSPCompletionsTests, GetCurrentTokenValueImportOnly1)
 {
-    std::vector<std::string> files = {"getCurrentTokenValueImportOnly1.ets", "getCurrentTokenValueImporOnly1.ets"};
-    std::vector<std::string> texts = {R"delimiter('use static'
-        import)delimiter",
+    std::vector<std::string> files = {"getCurrentTokenValueImportOnly1.ats", "getCurrentTokenValueImporOnly1.ats"};
+    std::vector<std::string> texts = {R"delimiter(        import)delimiter",
                                       R"delimiter(
-'use static'
 impor)delimiter"};
     auto filePaths = CreateTempFile(files, texts);
 
@@ -203,7 +199,7 @@ impor)delimiter"};
 
 TEST_F(LSPCompletionsTests, KeyWordCompletionsToInclude2)
 {
-    std::vector<std::string> files = {"KeyWordCompletionsToInclude2.ets"};
+    std::vector<std::string> files = {"KeyWordCompletionsToInclude2.ats"};
     std::vector<std::string> texts = {R"delimiter(
 function sortfunc(a: number) {}
 so
@@ -230,7 +226,7 @@ so
 
 TEST_F(LSPCompletionsTests, KeyWordCompletionsToInclude1)
 {
-    std::vector<std::string> files = {"KeyWordCompletionsToInclude1.ets"};
+    std::vector<std::string> files = {"KeyWordCompletionsToInclude1.ats"};
     std::vector<std::string> texts = {R"delimiter(
 class cal {}
 l
@@ -261,7 +257,7 @@ l
 TEST_F(LSPCompletionsTests, MemberCompletionsForClassTest8848)
 {
     // test interface
-    std::vector<std::string> files = {"getCompletionsAtPositionMember8848.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPositionMember8848.ats"};
     std::vector<std::string> texts = {R"delimiter(
 namespace AA {
   interface B {}
@@ -287,7 +283,7 @@ AA.
 
 TEST_F(LSPCompletionsTests, getCompletionsAtPositionAnnotation2200)
 {
-    std::vector<std::string> files = {"defaultExport2200.ets"};
+    std::vector<std::string> files = {"defaultExport2200.ats"};
     std::vector<std::string> texts = {R"(
 interface MyI {
   get(value :number): this
@@ -312,7 +308,7 @@ My
 
 TEST_F(LSPCompletionsTests, getCompletionsAtPositionAnnotation4396)
 {
-    std::vector<std::string> files = {"defaultExport4396.ets"};
+    std::vector<std::string> files = {"defaultExport4396.ats"};
     std::vector<std::string> texts = {R"(
 class MyC {
   value: number;
@@ -340,13 +336,13 @@ My
 
 TEST_F(LSPCompletionsTests, getCompletionsAtPositionAnnotation4598)
 {
-    std::vector<std::string> files = {"defaultExport4598.ets", "importCompletion4598.ets"};
+    std::vector<std::string> files = {"defaultExport4598.ats", "importCompletion4598.ats"};
     std::vector<std::string> texts = {R"(
 namespace expName {}
 export default expName
 )",
                                       R"(
-import expName from './defaultExport4598.ets'
+import expName from './defaultExport4598.ats'
 exp
 )"};
     auto filePaths = CreateTempFile(files, texts);
@@ -369,7 +365,7 @@ exp
 
 TEST_F(LSPCompletionsTests, MemberCompletionsForClassTest9)
 {
-    std::vector<std::string> files = {"getCompletionsAtPositionMember9.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPositionMember9.ats"};
     std::vector<std::string> texts = {R"delimiter(
 namespace space {
   export class classInSpace {
@@ -397,7 +393,7 @@ let numOfSpace: space.)delimiter"};
 
 TEST_F(LSPCompletionsTests, getCompletionsAtPosition6)
 {
-    std::vector<std::string> files = {"getCompletionsAtPosition9.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPosition9.ats"};
     std::vector<std::string> texts = {R"delimiter(
 let a: num
 )delimiter"};
@@ -418,7 +414,7 @@ let a: num
 
 TEST_F(LSPCompletionsTests, getCompletionsAtPosition5)
 {
-    std::vector<std::string> files = {"getCompletionsAtPosition8.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPosition8.ats"};
     std::vector<std::string> texts = {R"delimiter(
 class
 )delimiter"};
@@ -438,7 +434,7 @@ class
 
 TEST_F(LSPCompletionsTests, getCompletionsAtPosition0)
 {
-    std::vector<std::string> files = {"getCompletionsAtPosition7.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPosition7.ats"};
     std::vector<std::string> texts = {R"delimiter(
 function num1() {
     return 1;
@@ -473,7 +469,7 @@ let a = n
 
 TEST_F(LSPCompletionsTests, getCompletionsAtPosition1)
 {
-    std::vector<std::string> files = {"getCompletionsAtPosition1.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPosition1.ats"};
     std::vector<std::string> texts = {R"delimiter(
 function num1() {
     return 1;
@@ -505,7 +501,7 @@ let a = n
 
 TEST_F(LSPCompletionsTests, getCompletionsAtPosition2)
 {
-    std::vector<std::string> files = {"getCompletionsAtPosition2.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPosition2.ats"};
     std::vector<std::string> texts = {R"delimiter(
 let aaa = 123;
 const abb = 333;
@@ -542,7 +538,7 @@ function foo() {
 
 TEST_F(LSPCompletionsTests, getCompletionsAtPosition3)
 {
-    std::vector<std::string> files = {"getCompletionsAtPosition3.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPosition3.ats"};
     std::vector<std::string> texts = {R"delimiter(
 class Foo {
     bar: number = 1;
@@ -590,7 +586,7 @@ function fxx() {
 
 TEST_F(LSPCompletionsTests, getCompletionsAtPosition4)
 {
-    std::vector<std::string> files = {"getCompletionsAtPosition4.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPosition4.ats"};
     std::vector<std::string> texts = {R"delimiter(
 class Foo {
     bar: number = 1;
@@ -635,7 +631,7 @@ let axx = b
 
 TEST_F(LSPCompletionsTests, MemberCompletionsForClassTest1)
 {
-    std::vector<std::string> files = {"getCompletionsAtPosition5.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPosition5.ats"};
     std::vector<std::string> texts = {R"delimiter(
 class MyClass1 {
   public myProp: number = 0;
@@ -665,7 +661,7 @@ let prop = obj1.yp)delimiter"};
 
 TEST_F(LSPCompletionsTests, MemberCompletionsForClassTest2)
 {
-    std::vector<std::string> files = {"getCompletionsAtPosition6.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPosition6.ats"};
     std::vector<std::string> texts = {R"delimiter(
 namespace space {
   export class classInSpace {
@@ -693,7 +689,7 @@ let numOfSpace: space.classi)delimiter"};
 
 TEST_F(LSPCompletionsTests, MemberCompletionsForClassTest4)
 {
-    std::vector<std::string> files = {"getCompletionsAtPosition6.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPosition6.ats"};
     std::vector<std::string> texts = {R"delimiter(
 enum Color {
   Red = "red",
@@ -721,7 +717,7 @@ let myColor: Color = Color.R)delimiter"};
 
 TEST_F(LSPCompletionsTests, MemberCompletionsForClassOverloadMethods)
 {
-    std::vector<std::string> files = {"getCompletionsAtPositionOverloadMethods.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPositionOverloadMethods.ats"};
     std::vector<std::string> texts = {R"delimiter(
 class AAA {
   foo(a: number) {}
@@ -753,7 +749,7 @@ a.fo
 
 TEST_F(LSPCompletionsTests, MemberCompletionsForInterfaceOverloadMethods)
 {
-    std::vector<std::string> files = {"getCompletionsAtPositionInterfaceOverloadMethods.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPositionInterfaceOverloadMethods.ats"};
     std::vector<std::string> texts = {R"delimiter(
 interface AAA {
   foo(a: number)
@@ -813,7 +809,7 @@ struct Index1 {}
 
 TEST_F(LSPCompletionsTests, getCompletionsAtPositionAnnotation1)
 {
-    std::vector<std::string> files = {"CompletionAnnotation1.ets", "CompletionAnnotation2.ets"};
+    std::vector<std::string> files = {"CompletionAnnotation1.ats", "CompletionAnnotation2.ats"};
     std::vector<std::string> texts = MakeCompletionsAtPositionAnnotationTexts();
     auto filePaths = CreateTempFile(files, texts);
 
@@ -849,7 +845,7 @@ TEST_F(LSPCompletionsTests, getCompletionsAtPositionAnnotation1)
 
 TEST_F(LSPCompletionsTests, MemberCompletionsForClassTest5)
 {
-    std::vector<std::string> files = {"getCompletionsAtPosition6.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPosition6.ats"};
     std::vector<std::string> texts = {R"delimiter(
 class A {
 }
@@ -877,7 +873,7 @@ cla
 
 TEST_F(LSPCompletionsTests, getApiCompletionsAtPosition1)
 {
-    std::vector<std::string> files = {"getApiCompletionsAtPosition1.ets"};
+    std::vector<std::string> files = {"getApiCompletionsAtPosition1.ats"};
     const std::string text = R"delimiter(
 interface I {
     str: string;
@@ -910,7 +906,7 @@ I.
 
 TEST_F(LSPCompletionsTests, getApiCompletionsAtPosition2)
 {
-    std::vector<std::string> files = {"getApiCompletionsAtPosition2.ets"};
+    std::vector<std::string> files = {"getApiCompletionsAtPosition2.ats"};
     const std::string text = R"delimiter(
 class C {
     private hidden(): void {}
@@ -944,7 +940,7 @@ c.
 
 TEST_F(LSPCompletionsTests, getApiCompletionsAtPosition3)
 {
-    std::vector<std::string> files = {"getApiCompletionsAtPosition3.ets"};
+    std::vector<std::string> files = {"getApiCompletionsAtPosition3.ats"};
     const std::string text = R"delimiter(
 class C {
     static make() {}
@@ -977,7 +973,7 @@ C.
 
 TEST_F(LSPCompletionsTests, getApiCompletionsAtPosition4)
 {
-    std::vector<std::string> files = {"getApiCompletionsAtPosition4.ets"};
+    std::vector<std::string> files = {"getApiCompletionsAtPosition4.ats"};
     const std::string text = R"delimiter(
 class C {
     private show(): void {}
@@ -1008,7 +1004,7 @@ class C {
 
 TEST_F(LSPCompletionsTests, getApiCompletionsAtPosition5)
 {
-    std::vector<std::string> files = {"getApiCompletionsAtPosition5.ets"};
+    std::vector<std::string> files = {"getApiCompletionsAtPosition5.ats"};
     const std::string text = R"delimiter(
 class C {
     private static show(): void {}
@@ -1039,7 +1035,7 @@ class C {
 
 TEST_F(LSPCompletionsTests, getApiCompletionsAtPosition6)
 {
-    std::vector<std::string> files = {"getApiCompletionsAtPosition6.ets"};
+    std::vector<std::string> files = {"getApiCompletionsAtPosition6.ats"};
     const std::string text = R"delimiter(
 class C {
     private secret(): void {}
@@ -1071,7 +1067,7 @@ class C {
 
 TEST_F(LSPCompletionsTests, getApiCompletionsAtPosition7)
 {
-    std::vector<std::string> files = {"getApiCompletionsAtPosition7.ets"};
+    std::vector<std::string> files = {"getApiCompletionsAtPosition7.ats"};
     const std::string text = R"delimiter(
 class Base {
     private baseOnly(): void {}
@@ -1108,7 +1104,7 @@ class Derived extends Base {
 
 TEST_F(LSPCompletionsTests, getApiCompletionsAtPosition8)
 {
-    std::vector<std::string> files = {"getApiCompletionsAtPosition8.ets"};
+    std::vector<std::string> files = {"getApiCompletionsAtPosition8.ats"};
     const std::string text = R"delimiter(
 class Base {
     protected prot(): void {}
@@ -1142,7 +1138,7 @@ class Derived extends Base {
 
 TEST_F(LSPCompletionsTests, getApiCompletionsAtPosition9)
 {
-    std::vector<std::string> files = {"getApiCompletionsAtPosition9.ets"};
+    std::vector<std::string> files = {"getApiCompletionsAtPosition9.ats"};
     const std::string text = R"delimiter(
 class Base {
     protected prot(): void {}
@@ -1178,7 +1174,7 @@ d.
 
 TEST_F(LSPCompletionsTests, getApiCompletionsAtPosition10)
 {
-    std::vector<std::string> files = {"getApiCompletionsAtPosition10.ets"};
+    std::vector<std::string> files = {"getApiCompletionsAtPosition10.ats"};
     const std::string text = R"delimiter(
 class innn {}
 let a: in
@@ -1209,7 +1205,7 @@ let a: in
 
 TEST_F(LSPCompletionsTests, getApiCompletionsAtPosition11)
 {
-    std::vector<std::string> files = {"getApiCompletionsAtPosition11.ets"};
+    std::vector<std::string> files = {"getApiCompletionsAtPosition11.ats"};
     const std::string text = R"delimiter(
 interface MyInterface {
     a: int;
@@ -1240,7 +1236,7 @@ My
 
 TEST_F(LSPCompletionsTests, getApiCompletionsAtPosition12)
 {
-    std::vector<std::string> files = {"getApiCompletionsAtPosition12.ets"};
+    std::vector<std::string> files = {"getApiCompletionsAtPosition12.ats"};
     const std::string text = R"delimiter(
 interface MyInterface {
     a: int;
@@ -1271,7 +1267,7 @@ let x: My
 
 TEST_F(LSPCompletionsTests, getApiCompletionsAtPosition13)
 {
-    std::vector<std::string> files = {"getApiCompletionsAtPosition13.ets"};
+    std::vector<std::string> files = {"getApiCompletionsAtPosition13.ats"};
     const std::string text = R"delimiter(
 interface MyInterface {
     a: int;
@@ -1304,7 +1300,7 @@ interface Host {
 
 TEST_F(LSPCompletionsTests, getApiCompletionsAtPosition14)
 {
-    std::vector<std::string> files = {"getApiCompletionsAtPosition14.ets"};
+    std::vector<std::string> files = {"getApiCompletionsAtPosition14.ats"};
     const std::string text = R"delimiter(
 interface MyInterface {
     a: int;
@@ -1335,7 +1331,7 @@ class Box<T extends My> {}
 
 TEST_F(LSPCompletionsTests, getCompletionsAtPosition27)
 {
-    std::vector<std::string> files = {"getCompletionsAtPosition27.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPosition27.ats"};
     const std::string text = R"delimiter(
 @ohos.
 class A {}
@@ -1360,7 +1356,7 @@ class A {}
 
 TEST_F(LSPCompletionsTests, getCompletionsAtPosition28)
 {
-    std::vector<std::string> files = {"getCompletionsAtPosition29.ets", "getCompletionsAtPosition30.ets"};
+    std::vector<std::string> files = {"getCompletionsAtPosition29.ats", "getCompletionsAtPosition30.ats"};
     std::vector<std::string> texts = {R"(
 export function foo(): void {}
 )",
@@ -1389,7 +1385,7 @@ exp
 
 TEST_F(LSPCompletionsTests, getApiCompletionsAtPosition29)
 {
-    std::vector<std::string> apiFiles = {"test291.ets", "test292.ets"};
+    std::vector<std::string> apiFiles = {"test291.ats", "test292.ats"};
     std::vector<std::string> texts = {R"(
 export function foo1(): string {
     return "1";
@@ -1399,7 +1395,6 @@ export function foo2(): string {
 }
 )",
                                       R"(
-'use static'
 import {foo1, } from './test291'
 )"};
     auto filePaths = CreateTempFile(apiFiles, texts);
@@ -1424,7 +1419,7 @@ import {foo1, } from './test291'
 
 TEST_F(LSPCompletionsTests, getApiCompletionsAtPosition30)
 {
-    std::vector<std::string> apiFiles = {"test301.ets", "test302.ets"};
+    std::vector<std::string> apiFiles = {"test301.ats", "test302.ats"};
     std::vector<std::string> texts = {R"(
 function foo1(): string {
     return "1";
@@ -1468,7 +1463,7 @@ foo
 
 TEST_F(LSPCompletionsTests, getApiCompletionsAtPosition31)
 {
-    std::vector<std::string> apiFiles = {"test311.ets", "test312.ets"};
+    std::vector<std::string> apiFiles = {"test311.ats", "test312.ats"};
     std::vector<std::string> texts = {R"(
 export function foo1(): void {
 }
@@ -1502,7 +1497,7 @@ foo
 
 TEST_F(LSPCompletionsTests, ImportedDeclareStructCompletionShouldNotBeAutoImport)
 {
-    std::vector<std::string> apiFiles = {"declare_struct_api.ets", "declare_struct_user.ets"};
+    std::vector<std::string> apiFiles = {"declare_struct_api.ats", "declare_struct_user.ats"};
     std::vector<std::string> texts = {R"delimiter(
 declare enum ApiFilter {
     ONE,
@@ -1547,7 +1542,7 @@ Api
 
 TEST_F(LSPCompletionsTests, getApiCompletionsAtPosition32)
 {
-    std::vector<std::string> files = {"getApiCompletionsAtPosition32.ets"};
+    std::vector<std::string> files = {"getApiCompletionsAtPosition32.ats"};
     std::vector<std::string> texts = {R"delimiter(
 let data: number[] = [10, 20, 30, 40, 50];
 let indexxxx: number = 2;

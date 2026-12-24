@@ -57,7 +57,7 @@ int GetDiagnosticCode(const Diagnostic &diagnostic)
 TEST_F(LspDiagnosticsTests, GetSemanticDiagnostics1)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("GetSemanticDiagnosticsNoError1.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("GetSemanticDiagnosticsNoError1.ats", ES2PANDA_STATE_CHECKED,
                                                       R"(function add(a: number, b: number) {
     return a + b;
 }
@@ -74,7 +74,7 @@ let res = add(n, n);)");
 TEST_F(LspDiagnosticsTests, GetSemanticDiagnostics2)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("GetSemanticDiagnosticsNoError1.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("GetSemanticDiagnosticsNoError1.ats", ES2PANDA_STATE_CHECKED,
                                                       R"(const a: number = "hello";
 function add(a: number, b: number): number {
     return a + b;
@@ -116,7 +116,7 @@ add("1", 2);)");
 TEST_F(LspDiagnosticsTests, GetSemanticDiagnosticsAnyArrayRange)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("GetSemanticDiagnosticsAnyArrayRange.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("GetSemanticDiagnosticsAnyArrayRange.ats", ES2PANDA_STATE_CHECKED,
                                                       R"(let arr: any[] = [1, null, "hello", true, null]
 let arr2: any[] = arr)");
     LSPAPI const *lspApi = GetImpl();
@@ -154,7 +154,7 @@ TEST_F(LspDiagnosticsTests, GetSemanticDiagnosticsAnyInterfacePropertyRunsArrayF
 {
     Initializer initializer = Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("GetSemanticDiagnosticsAnyInterfaceProperty.ets", ES2PANDA_STATE_CHECKED,
+        initializer.CreateContext("GetSemanticDiagnosticsAnyInterfaceProperty.ats", ES2PANDA_STATE_CHECKED,
                                   R"(interface I {
     p: any[]
 })");
@@ -185,7 +185,7 @@ TEST_F(LspDiagnosticsTests, GetSemanticDiagnosticsAnyInterfacePropertyRunsArrayF
 TEST_F(LspDiagnosticsTests, GetSemanticDiagnosticsForbiddenAnyWithoutArrayElementDegradesToTouchingToken)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("GetSemanticDiagnosticsFixedArrayAny.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("GetSemanticDiagnosticsFixedArrayAny.ats", ES2PANDA_STATE_CHECKED,
                                                       R"(interface I { p: FixedArray<any> })");
     LSPAPI const *lspApi = GetImpl();
     DiagnosticReferences result = lspApi->getSemanticDiagnostics(ctx);
@@ -209,7 +209,7 @@ TEST_F(LspDiagnosticsTests, GetSemanticDiagnosticsForbiddenAnyWithoutArrayElemen
 TEST_F(LspDiagnosticsTests, GetSyntacticDiagnostics1)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("GetSemanticDiagnosticsNoError1.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("GetSemanticDiagnosticsNoError1.ats", ES2PANDA_STATE_CHECKED,
                                                       R"(function add(a: number, b: number) {
     return a + b;
 }
@@ -224,7 +224,7 @@ let res = add(n, n);)");
 TEST_F(LspDiagnosticsTests, GetSyntacticDiagnostics2)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("GetSemanticDiagnosticsNoError1.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("GetSemanticDiagnosticsNoError1.ats", ES2PANDA_STATE_CHECKED,
                                                       R"(functon add(a: number, b: number) {
     return a + b;
 }
@@ -272,7 +272,7 @@ let res = add(n, n);)");
 TEST_F(LspDiagnosticsTests, GetSyntacticDiagnostics3)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("GetSemanticDiagnosticsNoError1.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("GetSemanticDiagnosticsNoError1.ats", ES2PANDA_STATE_CHECKED,
                                                       R"(functon add(a: number, b: number) {
     return a + b;
 }
@@ -312,7 +312,7 @@ let res = add(n, n);)");
 TEST_F(LspDiagnosticsTests, GetSyntacticDiagnosticsForFile4)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("GetSemanticDiagnosticsNoError1.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("GetSemanticDiagnosticsNoError1.ats", ES2PANDA_STATE_CHECKED,
                                                       R"(functon add(a: number, b: number) {
     return a + b;
 }
@@ -351,7 +351,7 @@ let res = add(n, n);)");
 
 TEST_F(LspDiagnosticsTests, GetSemanticDiagnostics3)
 {
-    std::vector<std::string> files = {"getSemanticDiagnostics1.ets", "getSemanticDiagnostics2.ets"};
+    std::vector<std::string> files = {"getSemanticDiagnostics1.ats", "getSemanticDiagnostics2.ats"};
     std::vector<std::string> texts = {R"(import {foo2} from './getSemanticDiagnostics2')",
                                       R"(import {foo1} from './getSemanticDiagnostics1';
 export function foo2(){})"};

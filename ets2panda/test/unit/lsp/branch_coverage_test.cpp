@@ -71,7 +71,7 @@ class LspBranchCoverageTests : public LSPAPITests {};
 // get_completions_* tests cover dot/value and plain type positions only.
 TEST_F(LspBranchCoverageTests, Completion_InGenericTypeArgument)
 {
-    std::vector<std::string> files = {"bc_generic.ets"};
+    std::vector<std::string> files = {"bc_generic.ats"};
     std::vector<std::string> texts = {R"(
 function foo<T>(x: T): void {}
 function test(): void {
@@ -98,7 +98,7 @@ function test(): void {
 // Annotation1 covers struct decoration and asserts ANNOTATION entries.
 TEST_F(LspBranchCoverageTests, Completion_InAnnotationContext)
 {
-    std::vector<std::string> files = {"bc_annot.ets"};
+    std::vector<std::string> files = {"bc_annot.ats"};
     std::vector<std::string> texts = {R"(
 @interface Annot {
     value: number;
@@ -128,7 +128,7 @@ class C {}
 // get_completions_receiver_test.cpp covers the this-receiver case.
 TEST_F(LspBranchCoverageTests, Completion_AfterSuperKeyword)
 {
-    std::vector<std::string> files = {"bc_super.ets"};
+    std::vector<std::string> files = {"bc_super.ats"};
     std::vector<std::string> texts = {R"(
 class Base {
     baseVal: number = 0;
@@ -161,7 +161,7 @@ class Derived extends Base {
 // (no suppression); pins current behavior of the string-literal suppression branch.
 TEST_F(LspBranchCoverageTests, Completion_InStringLiteralContext)
 {
-    std::vector<std::string> files = {"bc_strlit.ets"};
+    std::vector<std::string> files = {"bc_strlit.ats"};
     std::vector<std::string> texts = {R"(
 function foo(x: string): void {}
 function test(): void {
@@ -190,7 +190,7 @@ function test(): void {
 TEST_F(LspBranchCoverageTests, Diagnostics_DuplicateConstructor)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("bc_diag_dupctor.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("bc_diag_dupctor.ats", ES2PANDA_STATE_CHECKED,
                                                       R"(class C { constructor() {} constructor() {} })");
     LSPAPI const *lspApi = GetImpl();
     auto result = lspApi->getSemanticDiagnostics(ctx);
@@ -215,7 +215,7 @@ TEST_F(LspBranchCoverageTests, Diagnostics_DuplicateConstructor)
 // find_references_test.cpp anchors at named methods.
 TEST_F(LspBranchCoverageTests, References_OnClassConstructor)
 {
-    std::vector<std::string> files = {"bc_ref_ctor.ets"};
+    std::vector<std::string> files = {"bc_ref_ctor.ats"};
     std::vector<std::string> texts = {R"(
 class C {
     constructor() {}
@@ -241,7 +241,7 @@ function test(): void {
 // until the product path is fixed.
 TEST_F(LspBranchCoverageTests, DISABLED_References_OnGetterSetter)
 {
-    std::vector<std::string> files = {"bc_ref_getset.ets"};
+    std::vector<std::string> files = {"bc_ref_getset.ats"};
     std::vector<std::string> texts = {R"(
 class C {
     private _val: int = 0;
@@ -286,7 +286,7 @@ static std::string ApplyFormatChanges(const std::string &source, const std::vect
 TEST_F(LspBranchCoverageTests, Formatting_MixedTabsAndSpaces)
 {
     std::string testCode = "function foo(): void {\n\t    let x = 1;\n}";
-    auto tempFiles = CreateTempFile({"bc_fmt_tabs.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"bc_fmt_tabs.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
     Initializer init;
     es2panda_Context *ctx = init.CreateContext(tempFiles[0].c_str(), ES2PANDA_STATE_PARSED);
@@ -324,7 +324,7 @@ async function test(): Promise<void> {
     size_t spanEnd = spanStart + target.size();
 
     auto initializer = std::make_unique<Initializer>();
-    std::vector<std::string> files = {"bc_refactor_async.ets"};
+    std::vector<std::string> files = {"bc_refactor_async.ats"};
     std::vector<std::string> texts = {code};
     auto filePaths = CreateTempFile(files, texts);
     auto ctx = initializer->CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_PARSED);
@@ -368,7 +368,7 @@ export function compute(): number {
     size_t spanEnd = spanStart + target.size();
 
     auto initializer = std::make_unique<Initializer>();
-    std::vector<std::string> files = {"bc_refactor_const.ets"};
+    std::vector<std::string> files = {"bc_refactor_const.ats"};
     std::vector<std::string> texts = {code};
     auto filePaths = CreateTempFile(files, texts);
     auto ctx = initializer->CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_PARSED);
@@ -414,7 +414,7 @@ export function bar(): void {
     ASSERT_NE(spanEnd, std::string::npos);
 
     auto initializer = std::make_unique<Initializer>();
-    std::vector<std::string> files = {"bc_refactor_move.ets"};
+    std::vector<std::string> files = {"bc_refactor_move.ats"};
     std::vector<std::string> texts = {code};
     auto filePaths = CreateTempFile(files, texts);
     auto ctx = initializer->CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_PARSED);
@@ -458,7 +458,7 @@ class Derived extends Base {
     ASSERT_NE(cursorPos, std::string::npos);
 
     auto initializer = std::make_unique<Initializer>();
-    std::vector<std::string> files = {"bc_refactor_genctor.ets"};
+    std::vector<std::string> files = {"bc_refactor_genctor.ats"};
     std::vector<std::string> texts = {code};
     auto filePaths = CreateTempFile(files, texts);
     auto ctx = initializer->CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_PARSED);
@@ -497,7 +497,7 @@ class Derived extends Base {
 // not yet exercised).
 TEST_F(LspBranchCoverageTests, CodeFix_FixAll_AcrossMultipleFiles)
 {
-    std::vector<std::string> files = {"bc_fixall_a.ets", "bc_fixall_b.ets"};
+    std::vector<std::string> files = {"bc_fixall_a.ats", "bc_fixall_b.ats"};
     std::vector<std::string> texts = {R"(export function foo(): void {})",
                                       R"(import { foo } from './bc_fixall_a'; foo();)"};
     auto filePaths = CreateTempFile(files, texts);
@@ -520,7 +520,7 @@ TEST_F(LspBranchCoverageTests, CodeFix_FixAll_AcrossMultipleFiles)
 // signature_help_items_test.cpp uses non-generic candidates.
 TEST_F(LspBranchCoverageTests, SignatureHelp_OnGenericFunctionCall)
 {
-    std::vector<std::string> files = {"bc_sighelp.ets"};
+    std::vector<std::string> files = {"bc_sighelp.ats"};
     std::vector<std::string> texts = {R"(
 function foo<T>(x: T): T { return x; }
 function test(): void {
@@ -552,7 +552,7 @@ function test(): void {
 TEST_F(LspBranchCoverageTests, GetNode_OnInvalidPosition_ReturnsNull)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("bc_err_node.ets", ES2PANDA_STATE_PARSED, R"(let x = 1;)");
+    es2panda_Context *ctx = initializer.CreateContext("bc_err_node.ats", ES2PANDA_STATE_PARSED, R"(let x = 1;)");
     // GetTouchingToken at position beyond file length should be safe
     size_t invalidPos = 1000;
     // The API should not crash for an invalid position past the end of file

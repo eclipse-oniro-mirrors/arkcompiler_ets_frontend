@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -36,17 +36,17 @@ function resolveTestPath(relativePath: string): string {
 export const basicCases: TestCases = {
   getDefinitionAtPosition: {
     expectedFilePath: resolveTestPath('test/expected/getDefinitionAtPosition.json'),
-    '1': [resolveTestPath('test/testcases/getDefinitionAtPosition/getDefinitionAtPosition2.ets'), 655],
-    '2': [resolveTestPath('test/testcases/getDefinitionAtPosition/getDefinitionAtPosition3.ets'), 662],
-    '3': [resolveTestPath('test/testcases/getDefinitionAtPosition/getDefinitionAtPosition5.ets'), 664],
-    '4': [resolveTestPath('test/testcases/getDefinitionAtPosition/getDefinitionAtPosition7.ets'), 683],
-    '5': [resolveTestPath('test/testcases/getDefinitionAtPosition/getDefinitionAtPosition9.ets'), 666],
-    '6': [resolveTestPath('test/testcases/getDefinitionAtPosition/getDefinitionAtPosition11.ets'), 675],
-    '7': [resolveTestPath('test/testcases/getDefinitionAtPosition/getDefinitionAtPosition13.ets'), 664],
-    '8': [resolveTestPath('test/testcases/getDefinitionAtPosition/getDefinitionAtPosition15.ets'), 617],
-    '9': [resolveTestPath('test/testcases/getDefinitionAtPosition/getDefinitionAtPosition17.ets'), 677],
-    '11': [resolveTestPath('test/testcases/getDefinitionAtPosition/getDefinitionAtPosition19.ets'), 634],
-    '12': [resolveTestPath('test/testcases/getDefinitionAtPosition/getDefinitionAtPosition2.ets'), 637]
+    '1': [resolveTestPath('test/testcases/getDefinitionAtPosition/getDefinitionAtPosition2.ats'), 641],
+    '2': [resolveTestPath('test/testcases/getDefinitionAtPosition/getDefinitionAtPosition3.ats'), 648],
+    '3': [resolveTestPath('test/testcases/getDefinitionAtPosition/getDefinitionAtPosition5.ats'), 650],
+    '4': [resolveTestPath('test/testcases/getDefinitionAtPosition/getDefinitionAtPosition7.ats'), 669],
+    '5': [resolveTestPath('test/testcases/getDefinitionAtPosition/getDefinitionAtPosition9.ats'), 652],
+    '6': [resolveTestPath('test/testcases/getDefinitionAtPosition/getDefinitionAtPosition11.ats'), 661],
+    '7': [resolveTestPath('test/testcases/getDefinitionAtPosition/getDefinitionAtPosition13.ats'), 650],
+    '8': [resolveTestPath('test/testcases/getDefinitionAtPosition/getDefinitionAtPosition15.ats'), 603],
+    '9': [resolveTestPath('test/testcases/getDefinitionAtPosition/getDefinitionAtPosition17.ats'), 663],
+    '11': [resolveTestPath('test/testcases/getDefinitionAtPosition/getDefinitionAtPosition19.ats'), 620],
+    '12': [resolveTestPath('test/testcases/getDefinitionAtPosition/getDefinitionAtPosition2.ats'), 623]
   },
   getSemanticDiagnostics: {
     expectedFilePath: resolveTestPath('test/expected/getSemanticDiagnostics.json'),
@@ -102,11 +102,11 @@ export const basicCases: TestCases = {
   },
   getQuickInfoAtPosition: {
     expectedFilePath: resolveTestPath('test/expected/getQuickInfoAtPosition.json'),
-    '1': [resolveTestPath('test/testcases/getQuickInfoAtPosition/getQuickInfoAtPosition1.ets'), 626],
-    '2': [resolveTestPath('test/testcases/getQuickInfoAtPosition/getQuickInfoAtPosition2.ets'), 618],
-    '3': [resolveTestPath('test/testcases/getQuickInfoAtPosition/getQuickInfoAtPosition3.ets'), 663],
-    '4': [resolveTestPath('test/testcases/getQuickInfoAtPosition/getQuickInfoAtPosition4.ets'), 697],
-    '5': [resolveTestPath('test/testcases/getQuickInfoAtPosition/getQuickInfoAtPosition5.ets'), 701]
+    '1': [resolveTestPath('test/testcases/getQuickInfoAtPosition/getQuickInfoAtPosition1.ats'), 613],
+    '2': [resolveTestPath('test/testcases/getQuickInfoAtPosition/getQuickInfoAtPosition2.ats'), 605],
+    '3': [resolveTestPath('test/testcases/getQuickInfoAtPosition/getQuickInfoAtPosition3.ats'), 650],
+    '4': [resolveTestPath('test/testcases/getQuickInfoAtPosition/getQuickInfoAtPosition4.ats'), 684],
+    '5': [resolveTestPath('test/testcases/getQuickInfoAtPosition/getQuickInfoAtPosition5.ats'), 688]
   },
   getDocumentHighlights: {
     expectedFilePath: resolveTestPath('test/expected/getDocumentHighlights.json'),
@@ -203,12 +203,12 @@ export const basicCases: TestCases = {
   },
   entry: {
     expectedFilePath: '',
-    '1': [resolveTestPath('test/testcases/entry/Index.ets'), 615]
+    '1': [resolveTestPath('test/testcases/entry/Index.ats'), 601]
   },
   modifyFilesMap: {
     expectedFilePath: '',
     '1': [
-      resolveTestPath('test/testcases/getDefinitionAtPosition/getDefinitionAtPosition1.ets'),
+      resolveTestPath('test/testcases/getDefinitionAtPosition/getDefinitionAtPosition1.ats'),
       {
         newDoc: `export function A(a:number, b:number): number {
     return a + b;
@@ -242,7 +242,7 @@ export const basicCases: TestCases = {
   },
   deleteFromFilesMap: {
     expectedFilePath: '',
-    '1': [resolveTestPath('test/testcases/getDefinitionAtPosition/getDefinitionAtPosition1.ets')]
+    '1': [resolveTestPath('test/testcases/getDefinitionAtPosition/getDefinitionAtPosition1.ats')]
   }
 };
 

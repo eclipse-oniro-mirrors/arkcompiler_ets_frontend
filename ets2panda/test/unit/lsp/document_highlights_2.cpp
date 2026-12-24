@@ -53,7 +53,7 @@ void AssertHighlightSpans(const DocumentHighlightsReferences &result, const std:
 // owning file and not by the highlight kind.
 TEST_F(LspDocumentHighlights2, CrossFileHighlightsAreFilteredToQueriedFile)
 {
-    std::vector<std::string> files = {"CrossFileHighlightsExport.ets", "CrossFileHighlightsImport.ets"};
+    std::vector<std::string> files = {"CrossFileHighlightsExport.ats", "CrossFileHighlightsImport.ats"};
     std::vector<std::string> texts = {"export class Foo {\n    v: number = 0;\n}\n",
                                       R"(import { Foo } from './CrossFileHighlightsExport';
 
@@ -103,7 +103,7 @@ f.v = 1;)"};
 // crashing: punctuation tokens, tokens inside string literals, and offsets beyond EOF.
 TEST_F(LspDocumentHighlights2, NonIdentifierPositionsReturnEmptyHighlights)
 {
-    std::vector<std::string> files = {"NonIdentifierPositionsReturnEmptyHighlights.ets"};
+    std::vector<std::string> files = {"NonIdentifierPositionsReturnEmptyHighlights.ats"};
     std::vector<std::string> texts = {"let value = \"text\";\nlet other = 123;\n"};
     auto filePaths = CreateTempFile(files, texts);
     ASSERT_EQ(filePaths.size(), files.size());
@@ -137,7 +137,7 @@ TEST_F(LspDocumentHighlights2, NonIdentifierPositionsReturnEmptyHighlights)
 // one CHECKED context must return the identical sorted span set.
 TEST_F(LspDocumentHighlights2, WrittenAndReadReferenceSpansOnPropertyAssignment)
 {
-    std::vector<std::string> files = {"WrittenAndReadReferenceSpans.ets"};
+    std::vector<std::string> files = {"WrittenAndReadReferenceSpans.ats"};
     std::vector<std::string> texts = {"class C {\n    v: number = 0;\n}\nlet c = new C();\nc.v = 1;\nlet r = c.v;\n"};
     auto filePaths = CreateTempFile(files, texts);
     ASSERT_EQ(filePaths.size(), files.size());

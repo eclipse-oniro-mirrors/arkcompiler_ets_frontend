@@ -122,7 +122,7 @@ class Circle extends Shape {
 }
 )";
     ark::es2panda::lsp::Initializer initializer;
-    auto *ctx = initializer.CreateContext("abstract_getter_stub.ets", ES2PANDA_STATE_CHECKED, code.c_str());
+    auto *ctx = initializer.CreateContext("abstract_getter_stub.ats", ES2PANDA_STATE_CHECKED, code.c_str());
     ASSERT_NE(ctx, nullptr);
 
     const auto pos = code.find("Circle extends Shape");
@@ -133,7 +133,7 @@ class Circle extends Shape {
     EXPECT_EQ(fixes[0].fixId_, FIX_CLASS_NOT_IMPLEMENTING_INHERITED_MEMBERS.GetFixId());
     EXPECT_EQ(fixes[0].description_, "Add missing inherited abstract members");
     ASSERT_EQ(fixes[0].changes_.size(), 1);
-    EXPECT_EQ(fixes[0].changes_[0].fileName, "abstract_getter_stub.ets");
+    EXPECT_EQ(fixes[0].changes_[0].fileName, "abstract_getter_stub.ats");
     ASSERT_EQ(fixes[0].changes_[0].textChanges.size(), 1);
     const auto &textChange = fixes[0].changes_[0].textChanges[0];
     EXPECT_EQ(textChange.span.start, code.find('{', code.find("class Circle")) + 1);
@@ -151,7 +151,7 @@ class NamedImpl extends NamedBase {
 }
 )";
     ark::es2panda::lsp::Initializer initializer;
-    auto *ctx = initializer.CreateContext("abstract_setter_stub.ets", ES2PANDA_STATE_CHECKED, code.c_str());
+    auto *ctx = initializer.CreateContext("abstract_setter_stub.ats", ES2PANDA_STATE_CHECKED, code.c_str());
     ASSERT_NE(ctx, nullptr);
 
     const auto pos = code.find("NamedImpl extends");
@@ -177,7 +177,7 @@ class Circle extends Shape {
 }
 )";
     ark::es2panda::lsp::Initializer initializer;
-    auto *ctx = initializer.CreateContext("abstract_property_skip.ets", ES2PANDA_STATE_CHECKED, code.c_str());
+    auto *ctx = initializer.CreateContext("abstract_property_skip.ats", ES2PANDA_STATE_CHECKED, code.c_str());
     ASSERT_NE(ctx, nullptr);
 
     const auto pos = code.find("Circle extends Shape");
@@ -211,7 +211,7 @@ class Circle extends Shape implements Child {
 }
 )";
     ark::es2panda::lsp::Initializer initializer;
-    auto *ctx = initializer.CreateContext("extends_and_implements.ets", ES2PANDA_STATE_CHECKED, code.c_str());
+    auto *ctx = initializer.CreateContext("extends_and_implements.ats", ES2PANDA_STATE_CHECKED, code.c_str());
     ASSERT_NE(ctx, nullptr);
 
     const auto pos = code.find("Circle extends Shape");
@@ -255,7 +255,7 @@ class Widget implements Child {
 }
 )";
     ark::es2panda::lsp::Initializer initializer;
-    auto *ctx = initializer.CreateContext("interface_extends_interface.ets", ES2PANDA_STATE_CHECKED, code.c_str());
+    auto *ctx = initializer.CreateContext("interface_extends_interface.ats", ES2PANDA_STATE_CHECKED, code.c_str());
     ASSERT_NE(ctx, nullptr);
 
     const auto pos = code.find("Widget implements");
@@ -290,7 +290,7 @@ class Person implements Named {
 }
 )";
     ark::es2panda::lsp::Initializer initializer;
-    auto *ctx = initializer.CreateContext("getter_and_setter.ets", ES2PANDA_STATE_CHECKED, code.c_str());
+    auto *ctx = initializer.CreateContext("getter_and_setter.ats", ES2PANDA_STATE_CHECKED, code.c_str());
     ASSERT_NE(ctx, nullptr);
 
     const auto pos = code.find("Person implements");
@@ -327,7 +327,7 @@ class Impl implements Two {
 }
 )";
     ark::es2panda::lsp::Initializer initializer;
-    auto *ctx = initializer.CreateContext("partial_implementation.ets", ES2PANDA_STATE_CHECKED, code.c_str());
+    auto *ctx = initializer.CreateContext("partial_implementation.ats", ES2PANDA_STATE_CHECKED, code.c_str());
     ASSERT_NE(ctx, nullptr);
 
     const auto pos = code.find("Impl implements");
@@ -356,7 +356,7 @@ class Person implements Named {
 }
 )";
     ark::es2panda::lsp::Initializer initializer;
-    auto *ctx = initializer.CreateContext("insert_after_last_member.ets", ES2PANDA_STATE_CHECKED, code.c_str());
+    auto *ctx = initializer.CreateContext("insert_after_last_member.ats", ES2PANDA_STATE_CHECKED, code.c_str());
     ASSERT_NE(ctx, nullptr);
 
     const auto pos = code.find("Person implements");
@@ -388,7 +388,7 @@ class ConsolePrinter extends Printer {
 }
 )";
     ark::es2panda::lsp::Initializer initializer;
-    auto *ctx = initializer.CreateContext("overloaded_abstract.ets", ES2PANDA_STATE_CHECKED, code.c_str());
+    auto *ctx = initializer.CreateContext("overloaded_abstract.ats", ES2PANDA_STATE_CHECKED, code.c_str());
     ASSERT_NE(ctx, nullptr);
 
     const auto pos = code.find("ConsolePrinter extends");
@@ -414,7 +414,7 @@ class GenericImpl extends GenericBase {
 }
 )";
     ark::es2panda::lsp::Initializer initializer;
-    auto *ctx = initializer.CreateContext("generic_abstract_method.ets", ES2PANDA_STATE_CHECKED, code.c_str());
+    auto *ctx = initializer.CreateContext("generic_abstract_method.ats", ES2PANDA_STATE_CHECKED, code.c_str());
     ASSERT_NE(ctx, nullptr);
 
     const auto pos = code.find("GenericImpl extends");
@@ -440,7 +440,7 @@ const cfg: Cfg = {
 }
 )";
     ark::es2panda::lsp::Initializer initializer;
-    auto *ctx = initializer.CreateContext("readonly_property_assignment.ets", ES2PANDA_STATE_CHECKED, code.c_str());
+    auto *ctx = initializer.CreateContext("readonly_property_assignment.ats", ES2PANDA_STATE_CHECKED, code.c_str());
     ASSERT_NE(ctx, nullptr);
 
     const auto flagPos = code.find("flag = true");
@@ -453,7 +453,7 @@ const cfg: Cfg = {
     EXPECT_EQ(fixes[0].fixId_, FIX_PROPERTY_ASSIGNMENT.GetFixId());
     EXPECT_EQ(fixes[0].description_, "Change '=' to ':' in object property");
     ASSERT_EQ(fixes[0].changes_.size(), 1);
-    EXPECT_EQ(fixes[0].changes_[0].fileName, "readonly_property_assignment.ets");
+    EXPECT_EQ(fixes[0].changes_[0].fileName, "readonly_property_assignment.ats");
     ASSERT_EQ(fixes[0].changes_[0].textChanges.size(), 1);
     const auto &textChange = fixes[0].changes_[0].textChanges[0];
     EXPECT_EQ(textChange.span.start, flagPos);
@@ -472,7 +472,7 @@ cfg.flag = true;
 )";
     ark::es2panda::lsp::Initializer initializer;
     auto *ctx =
-        initializer.CreateContext("readonly_class_field_reassignment.ets", ES2PANDA_STATE_CHECKED, code.c_str());
+        initializer.CreateContext("readonly_class_field_reassignment.ats", ES2PANDA_STATE_CHECKED, code.c_str());
     ASSERT_NE(ctx, nullptr);
 
     const auto cursor = code.find("flag = true");
@@ -501,7 +501,7 @@ const cfg: Cfg = {
 }
 )";
     ark::es2panda::lsp::Initializer initializer;
-    auto *ctx = initializer.CreateContext("combined_property_assignment.ets", ES2PANDA_STATE_CHECKED, code.c_str());
+    auto *ctx = initializer.CreateContext("combined_property_assignment.ats", ES2PANDA_STATE_CHECKED, code.c_str());
     ASSERT_NE(ctx, nullptr);
 
     CombinedCodeActionsInfo result =
@@ -518,7 +518,7 @@ TEST_F(ClassInterfaceCodefixesTests, RewritesExtendsKeywordBetweenClassesByShape
 class B extends A {}
 )";
     ark::es2panda::lsp::Initializer initializer;
-    auto *ctx = initializer.CreateContext("extends_class_not_interface.ets", ES2PANDA_STATE_CHECKED, code.c_str());
+    auto *ctx = initializer.CreateContext("extends_class_not_interface.ats", ES2PANDA_STATE_CHECKED, code.c_str());
     ASSERT_NE(ctx, nullptr);
 
     const auto pos = code.find("extends");
@@ -543,7 +543,7 @@ TEST_F(ClassInterfaceCodefixesTests, FixesExtendsInterfaceToImplements)
 class Bar extends IFoo {}
 )";
     ark::es2panda::lsp::Initializer initializer;
-    auto *ctx = initializer.CreateContext("extends_interface.ets", ES2PANDA_STATE_CHECKED, code.c_str());
+    auto *ctx = initializer.CreateContext("extends_interface.ats", ES2PANDA_STATE_CHECKED, code.c_str());
     ASSERT_NE(ctx, nullptr);
 
     const auto pos = code.find("extends");
@@ -554,7 +554,7 @@ class Bar extends IFoo {}
     EXPECT_EQ(fixes[0].fixId_, EXTENDS_INTERFACE_BECOMES_IMPLEMENTS.GetFixId());
     EXPECT_EQ(fixes[0].description_, "Change 'extends' to 'implements'");
     ASSERT_EQ(fixes[0].changes_.size(), 1);
-    EXPECT_EQ(fixes[0].changes_[0].fileName, "extends_interface.ets");
+    EXPECT_EQ(fixes[0].changes_[0].fileName, "extends_interface.ats");
     ASSERT_EQ(fixes[0].changes_[0].textChanges.size(), 1);
     const auto &textChange = fixes[0].changes_[0].textChanges[0];
     EXPECT_EQ(textChange.span.start, pos);
@@ -569,7 +569,7 @@ class Bar extends IFoo {}
 // semantic diagnostics into the diagnostic storage.
 TEST_F(ClassInterfaceCodefixesTests, AddsDeclarePrefixAtUninitializedProperty)
 {
-    std::vector<std::string> fileNames = {"declare_property_prefix.ets"};
+    std::vector<std::string> fileNames = {"declare_property_prefix.ats"};
     std::vector<std::string> fileContents = {R"(declare class ExtBase {
   extMethod(): void;
 }
@@ -633,7 +633,7 @@ class MyClass extends ExtBase {
 }
 )";
     ark::es2panda::lsp::Initializer initializer;
-    auto *context = initializer.CreateContext("declare_property_skip.ets", ES2PANDA_STATE_CHECKED, code.c_str());
+    auto *context = initializer.CreateContext("declare_property_skip.ats", ES2PANDA_STATE_CHECKED, code.c_str());
     ASSERT_NE(context, nullptr);
     auto ctx = reinterpret_cast<ark::es2panda::public_lib::Context *>(context);
     const auto &diagnostics =

@@ -61,7 +61,7 @@ TEST_F(LspQuickInfo3Tests, CreateDisplayConstructor)
     }
 })";
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qi3_ctor.ets", ES2PANDA_STATE_CHECKED, src.c_str());
+    auto *ctx = initializer.CreateContext("qi3_ctor.ats", ES2PANDA_STATE_CHECKED, src.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     auto *pctx = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *checker = reinterpret_cast<ark::es2panda::checker::ETSChecker *>(pctx->GetChecker());
@@ -87,7 +87,7 @@ TEST_F(LspQuickInfo3Tests, CreateDisplayGetter)
     }
 })";
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qi3_getter.ets", ES2PANDA_STATE_CHECKED, src.c_str());
+    auto *ctx = initializer.CreateContext("qi3_getter.ats", ES2PANDA_STATE_CHECKED, src.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     auto *pctx = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *checker = reinterpret_cast<ark::es2panda::checker::ETSChecker *>(pctx->GetChecker());
@@ -114,7 +114,7 @@ TEST_F(LspQuickInfo3Tests, CreateDisplaySetter)
     }
 })";
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qi3_setter.ets", ES2PANDA_STATE_CHECKED, src.c_str());
+    auto *ctx = initializer.CreateContext("qi3_setter.ats", ES2PANDA_STATE_CHECKED, src.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
     auto *pctx = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *checker = reinterpret_cast<ark::es2panda::checker::ETSChecker *>(pctx->GetChecker());
@@ -137,7 +137,7 @@ TEST_F(LspQuickInfo3Tests, CreateDisplayStruct)
     x: number = 0;
 })";
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qi3_struct.ets", ES2PANDA_STATE_PARSED, src.c_str());
+    auto *ctx = initializer.CreateContext("qi3_struct.ats", ES2PANDA_STATE_PARSED, src.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto *pctx = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = pctx->parserProgram->Ast();
@@ -156,7 +156,7 @@ TEST_F(LspQuickInfo3Tests, CreateDisplayStruct)
 TEST_F(LspQuickInfo3Tests, HoverConstStringLiteralValue)
 {
     const std::string source = R"(const GREETING = "hello";)";
-    const std::string fileName = "qi3_const_str.ets";
+    const std::string fileName = "qi3_const_str.ats";
     Initializer initializer = Initializer();
     auto *ctx = initializer.CreateContext(fileName.c_str(), ES2PANDA_STATE_CHECKED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
@@ -196,7 +196,7 @@ class DerivedQ extends BaseQ {
 }
 let derivedQ = new DerivedQ();)";
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qi3_class_forms.ets", ES2PANDA_STATE_PARSED, src.c_str());
+    auto *ctx = initializer.CreateContext("qi3_class_forms.ats", ES2PANDA_STATE_PARSED, src.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto *pctx = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = pctx->parserProgram->Ast();
@@ -225,7 +225,7 @@ class UsesImports {
     v: number = 0;
 })";
     Initializer initializer = Initializer();
-    auto *ctx = initializer.CreateContext("qi3_imports.ets", ES2PANDA_STATE_PARSED, src.c_str());
+    auto *ctx = initializer.CreateContext("qi3_imports.ats", ES2PANDA_STATE_PARSED, src.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto *pctx = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = pctx->parserProgram->Ast();
@@ -254,7 +254,7 @@ class UsesImports {
 // instead of replacing it with the import's resolved source.
 TEST_F(LspQuickInfo3Tests, HoverObjectLiteralPropertyKeepsOriginalFileName)
 {
-    std::vector<std::string> files = {"qi3_gnf_lib.ets", "qi3_gnf_main.ets"};
+    std::vector<std::string> files = {"qi3_gnf_lib.ats", "qi3_gnf_main.ats"};
     std::vector<std::string> texts = {R"(export interface GnFI {
     key6: string;
 })",

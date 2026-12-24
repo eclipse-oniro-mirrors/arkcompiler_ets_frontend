@@ -28,7 +28,7 @@ class OrganizeImportsTest : public LSPAPITests {};
 
 TEST_F(OrganizeImportsTest, NormalImports)
 {
-    std::vector<std::string> files = {"normal-imports-test.ets", "organize-imports-1.ets", "organize-imports-2.ets"};
+    std::vector<std::string> files = {"normal-imports-test.ats", "organize-imports-1.ats", "organize-imports-2.ats"};
     std::vector<std::string> texts = {
         R"(
         import {B, C, A} from "./organize-imports-1";
@@ -57,7 +57,7 @@ TEST_F(OrganizeImportsTest, NormalImports)
 
 TEST_F(OrganizeImportsTest, SpecialCharactersNormalImports)
 {
-    std::vector<std::string> files = {"normal-imports-test.ets", "organize-imports-1.ets", "organize-imports-2.ets"};
+    std::vector<std::string> files = {"normal-imports-test.ats", "organize-imports-1.ats", "organize-imports-2.ats"};
     std::vector<std::string> texts = {
         R"(
         //中文测试
@@ -103,7 +103,7 @@ TEST_F(OrganizeImportsTest, SpecialCharactersNormalImports)
 
 TEST_F(OrganizeImportsTest, TypeOnlyImports)
 {
-    std::vector<std::string> files = {"typeonly-imports-test.ets", "typeonly-index.ets"};
+    std::vector<std::string> files = {"typeonly-imports-test.ats", "typeonly-index.ats"};
     std::vector<std::string> texts = {
         R"(
         import type { T } from "./typeonly-index";
@@ -133,7 +133,7 @@ TEST_F(OrganizeImportsTest, TypeOnlyImports)
 
 TEST_F(OrganizeImportsTest, NamespaceImports)
 {
-    std::vector<std::string> files = {"namespace-imports-test.ets", "namespace-imports-index.ets"};
+    std::vector<std::string> files = {"namespace-imports-test.ats", "namespace-imports-index.ats"};
     std::vector<std::string> texts = {
         R"(
         import * as NS1 from "./namespace-imports-index";
@@ -160,7 +160,7 @@ TEST_F(OrganizeImportsTest, NamespaceImports)
 
 TEST_F(OrganizeImportsTest, AliasImports)
 {
-    std::vector<std::string> files = {"alias-imports-test.ets", "alias-imports-index.ets"};
+    std::vector<std::string> files = {"alias-imports-test.ats", "alias-imports-index.ats"};
     std::vector<std::string> texts = {
         R"(
         import {B as B1, C} from "./alias-imports-index";
@@ -187,7 +187,7 @@ TEST_F(OrganizeImportsTest, AliasImports)
 
 TEST_F(OrganizeImportsTest, DefaultImports)
 {
-    std::vector<std::string> files = {"default-imports-test.ets", "default-imports-index.ets"};
+    std::vector<std::string> files = {"default-imports-test.ats", "default-imports-index.ats"};
     std::vector<std::string> texts = {
         R"(
         import B from "./default-imports-index";
@@ -215,7 +215,7 @@ TEST_F(OrganizeImportsTest, DefaultImports)
 
 TEST_F(OrganizeImportsTest, SystemDefaultImports)
 {
-    std::vector<std::string> files = {"system-default-imports-test.ets", "system-default-index.ets"};
+    std::vector<std::string> files = {"system-default-imports-test.ats", "system-default-index.ats"};
     std::vector<std::string> texts = {
         R"(
         import * as T1 from "./system-default-index";
@@ -242,7 +242,7 @@ TEST_F(OrganizeImportsTest, SystemDefaultImports)
 
 TEST_F(OrganizeImportsTest, UnusedImports)
 {
-    std::vector<std::string> files = {"UnusedImports_import.ets", "UnusedImports_export.ets"};
+    std::vector<std::string> files = {"UnusedImports_import.ats", "UnusedImports_export.ats"};
     std::vector<std::string> texts = {
         R"(
         import { Foo, Bar } from './UnusedImports_export';
@@ -278,7 +278,7 @@ TEST_F(OrganizeImportsTest, UnusedImports)
 
 TEST_F(OrganizeImportsTest, UnusedDefaultImports)
 {
-    std::vector<std::string> files = {"UnusedDefaultImports_import.ets", "UnusedDefaultImports_export.ets"};
+    std::vector<std::string> files = {"UnusedDefaultImports_import.ats", "UnusedDefaultImports_export.ats"};
     std::vector<std::string> texts = {
         R"(
         import Foo from "./UnusedDefaultImports_export";// test comment
@@ -314,7 +314,7 @@ TEST_F(OrganizeImportsTest, UnusedDefaultImports)
 
 TEST_F(OrganizeImportsTest, ExtractDefaultImport1)
 {
-    std::vector<std::string> files = {"ExtractDefaultImport1_import.ets", "ExtractDefaultImport1_export.ets"};
+    std::vector<std::string> files = {"ExtractDefaultImport1_import.ats", "ExtractDefaultImport1_export.ats"};
     std::vector<std::string> texts = {
         R"(
         import {Foo, one} from './ExtractDefaultImport1_export';
@@ -350,7 +350,7 @@ TEST_F(OrganizeImportsTest, ExtractDefaultImport1)
 
 TEST_F(OrganizeImportsTest, ExtractDefaultImport2)
 {
-    std::vector<std::string> files = {"ExtractDefaultImport2_import.ets", "ExtractDefaultImport2_export.ets"};
+    std::vector<std::string> files = {"ExtractDefaultImport2_import.ats", "ExtractDefaultImport2_export.ats"};
     std::vector<std::string> texts = {
         R"(
         import {Foo} from './ExtractDefaultImport2_export';
@@ -384,7 +384,7 @@ TEST_F(OrganizeImportsTest, ExtractDefaultImport2)
 
 TEST_F(OrganizeImportsTest, ExtractDefaultImport3)
 {
-    std::vector<std::string> files = {"ExtractDefaultImport3_import.ets", "ExtractDefaultImport3_export.ets"};
+    std::vector<std::string> files = {"ExtractDefaultImport3_import.ats", "ExtractDefaultImport3_export.ats"};
     std::vector<std::string> texts = {
         R"(
         import { one, two, Foo } from './ExtractDefaultImport3_export';
@@ -422,7 +422,7 @@ TEST_F(OrganizeImportsTest, ExtractDefaultImport3)
 
 TEST_F(OrganizeImportsTest, ExtractDefaultImport4)
 {
-    std::vector<std::string> files = {"ExtractDefaultImport4_import.ets", "ExtractDefaultImport4_export.ets"};
+    std::vector<std::string> files = {"ExtractDefaultImport4_import.ats", "ExtractDefaultImport4_export.ats"};
     std::vector<std::string> texts = {
         R"(
         import { a } from './ExtractDefaultImport4_export';

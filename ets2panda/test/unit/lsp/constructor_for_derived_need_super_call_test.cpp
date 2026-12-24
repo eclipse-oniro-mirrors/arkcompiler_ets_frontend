@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -54,7 +54,7 @@ constructor(name:string) {
 }
 }
 )";
-    es2panda_Context *ctx = initializer.CreateContext("constructor_need_super_missing_super_call.ets",
+    es2panda_Context *ctx = initializer.CreateContext("constructor_need_super_missing_super_call.ats",
                                                       ES2PANDA_STATE_CHECKED, sourceCode.c_str());
     std::vector<int> errorCodes(ERROR_CODES.begin(), ERROR_CODES.end());
     CodeFixOptions emptyOptions = {CreateToken(), ark::es2panda::lsp::FormatCodeSettings(), {}};
@@ -76,7 +76,7 @@ constructor(name:string) {}
 }
 )";
     es2panda_Context *ctx =
-        initializer.CreateContext("constructor_need_super_not_derived.ets", ES2PANDA_STATE_CHECKED, sourceCode.c_str());
+        initializer.CreateContext("constructor_need_super_not_derived.ats", ES2PANDA_STATE_CHECKED, sourceCode.c_str());
     std::vector<int> errorCodes(ERROR_CODES.begin(), ERROR_CODES.end());
     CodeFixOptions emptyOptions = {CreateToken(), ark::es2panda::lsp::FormatCodeSettings(), {}};
     const size_t length = 1;
@@ -97,7 +97,7 @@ super();
 }
 }
 )";
-    es2panda_Context *ctx = initializer.CreateContext("constructor_need_super_already_has_super.ets",
+    es2panda_Context *ctx = initializer.CreateContext("constructor_need_super_already_has_super.ats",
                                                       ES2PANDA_STATE_CHECKED, sourceCode.c_str());
     std::vector<int> errorCodes(ERROR_CODES.begin(), ERROR_CODES.end());
     CodeFixOptions emptyOptions = {CreateToken(), ark::es2panda::lsp::FormatCodeSettings(), {}};

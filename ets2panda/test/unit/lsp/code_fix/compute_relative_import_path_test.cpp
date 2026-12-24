@@ -256,9 +256,9 @@ private:
 TEST_F(ComputeRelativeImportPathTests, CrossModuleFilesMapToModuleName)
 {
     const auto basePath = TempBasePath().string();
-    const auto entryPage = basePath + "/entry/src/main/ets/pages/AimpPage.ets";
-    const auto libraryIndex = basePath + "/library/src/main/ets/Index.ets";
-    const auto libraryFoo = basePath + "/library/src/main/ets/utils/AimpFoo.ets";
+    const auto entryPage = basePath + "/entry/src/main/ets/pages/AimpPage.ats";
+    const auto libraryIndex = basePath + "/library/src/main/ets/Index.ats";
+    const auto libraryFoo = basePath + "/library/src/main/ets/utils/AimpFoo.ats";
     auto config = ParsePathsConfig(MakePathsConfig(
         basePath, {{"entry", basePath + "/entry/src/main/ets"}, {"library", basePath + "/library/src/main/ets"}}));
 
@@ -270,8 +270,8 @@ TEST_F(ComputeRelativeImportPathTests, CrossModuleFilesMapToModuleName)
 TEST_F(ComputeRelativeImportPathTests, SameModuleFileKeepsRelativePath)
 {
     const auto basePath = TempBasePath().string();
-    const auto entryPage = basePath + "/entry/src/main/ets/pages/AimpPage.ets";
-    const auto entryFoo = basePath + "/entry/src/main/ets/utils/AimpFoo.ets";
+    const auto entryPage = basePath + "/entry/src/main/ets/pages/AimpPage.ats";
+    const auto entryFoo = basePath + "/entry/src/main/ets/utils/AimpFoo.ats";
     auto config = ParsePathsConfig(MakePathsConfig(
         basePath, {{"entry", basePath + "/entry/src/main/ets"}, {"library", basePath + "/library/src/main/ets"}}));
 
@@ -283,8 +283,8 @@ TEST_F(ComputeRelativeImportPathTests, SameModuleFileKeepsRelativePath)
 TEST_F(ComputeRelativeImportPathTests, UnmappedFileFallsBackToRelativePath)
 {
     const auto basePath = TempBasePath().string();
-    const auto entryPage = basePath + "/entry/src/main/ets/pages/AimpPage.ets";
-    const auto outsideFile = basePath + "/shared/AimpOutside.ets";
+    const auto entryPage = basePath + "/entry/src/main/ets/pages/AimpPage.ats";
+    const auto outsideFile = basePath + "/shared/AimpOutside.ats";
     auto config = ParsePathsConfig(MakePathsConfig(basePath, {{"library", basePath + "/library/src/main/ets"}}));
 
     EXPECT_EQ(ark::es2panda::lsp::ComputeRelativeImportPath(entryPage, outsideFile, &config),
@@ -298,8 +298,8 @@ TEST_F(ComputeRelativeImportPathTests, UnmappedFileFallsBackToRelativePath)
 TEST_F(ComputeRelativeImportPathTests, ExactFileTargetMapsToAliasWithoutExtension)
 {
     const auto basePath = TempBasePath().string();
-    const auto entryPage = basePath + "/entry/src/main/ets/pages/AimpPage.ets";
-    const auto featureFile = basePath + "/AimpFeature.ets";
+    const auto entryPage = basePath + "/entry/src/main/ets/pages/AimpPage.ats";
+    const auto featureFile = basePath + "/AimpFeature.ats";
     const auto sdkDeclFile = basePath + "/sdk/AimpSdkApi.d.ets";
     auto config = ParsePathsConfig(
         MakePathsConfig(basePath, {{"feature", featureFile}, {"AimpSdkApi", basePath + "/sdk/AimpSdkApi"}}));
@@ -313,8 +313,8 @@ TEST_F(ComputeRelativeImportPathTests, ExactFileTargetMapsToAliasWithoutExtensio
 TEST_F(ComputeRelativeImportPathTests, PerFileAliasPreferredOverDirectoryAlias)
 {
     const auto basePath = TempBasePath().string();
-    const auto entryPage = basePath + "/entry/src/main/ets/pages/AimpPage.ets";
-    const auto libraryFoo = basePath + "/library/src/main/ets/utils/AimpFoo.ets";
+    const auto entryPage = basePath + "/entry/src/main/ets/pages/AimpPage.ats";
+    const auto libraryFoo = basePath + "/library/src/main/ets/utils/AimpFoo.ats";
     auto config = ParsePathsConfig(MakePathsConfig(basePath, {{"library", basePath + "/library/src/main/ets"},
                                                               {"library/src/main/ets/utils/AimpFoo", libraryFoo}}));
 
@@ -327,9 +327,9 @@ TEST_F(ComputeRelativeImportPathTests, PerFileAliasPreferredOverDirectoryAlias)
 TEST_F(ComputeRelativeImportPathTests, PerFileIndexAliasKeepsFileIdentity)
 {
     const auto basePath = TempBasePath().string();
-    const auto entryPage = basePath + "/entry/Page.ets";
-    const auto mainFile = basePath + "/library/Main.ets";
-    const auto indexFile = basePath + "/library/Index.ets";
+    const auto entryPage = basePath + "/entry/Page.ats";
+    const auto mainFile = basePath + "/library/Main.ats";
+    const auto indexFile = basePath + "/library/Index.ats";
     auto config = ParsePathsConfig(MakePathsConfig(basePath, {{"library", mainFile}, {"library/Index", indexFile}}));
 
     EXPECT_EQ(ark::es2panda::lsp::ComputeRelativeImportPath(entryPage, mainFile, &config), "library");
@@ -345,15 +345,15 @@ TEST_F(ComputeRelativeImportPathTests, PerFileIndexAliasKeepsFileIdentity)
 TEST_F(ComputeRelativeImportPathTests, DynamicDependencyFilesMapToModuleName)
 {
     const auto basePath = TempBasePath();
-    ASSERT_FALSE(CreateNestedTempFile("dynlib/Index.ets", "export { AimpUtil } from './Utils';\n").empty());
-    ASSERT_FALSE(CreateNestedTempFile("dynlib/Utils.ets", "export const AimpUtil: number = 1;\n").empty());
+    ASSERT_FALSE(CreateNestedTempFile("dynlib/Index.ats", "export { AimpUtil } from './Utils';\n").empty());
+    ASSERT_FALSE(CreateNestedTempFile("dynlib/Utils.ats", "export const AimpUtil: number = 1;\n").empty());
     ASSERT_FALSE(CreateNestedTempFile("decls/dynlib/Index.d.ets", "export const AimpUtil: number;\n").empty());
     ASSERT_FALSE(CreateNestedTempFile("decls/dynlib/Utils.d.ets", "export const AimpUtil: number;\n").empty());
 
     const auto canonical = std::filesystem::weakly_canonical(basePath).string();
-    const auto entryPage = canonical + "/entry/src/main/ets/pages/AimpPage.ets";
-    const auto dynIndex = canonical + "/dynlib/Index.ets";
-    const auto dynUtils = canonical + "/dynlib/Utils.ets";
+    const auto entryPage = canonical + "/entry/src/main/ets/pages/AimpPage.ats";
+    const auto dynIndex = canonical + "/dynlib/Index.ats";
+    const auto dynUtils = canonical + "/dynlib/Utils.ats";
     const auto dynIndexDecl = canonical + "/decls/dynlib/Index.d.ets";
     const auto dynUtilsDecl = canonical + "/decls/dynlib/Utils.d.ets";
     auto config = ParsePathsConfig(MakeDependenciesConfig(canonical, {{"dynlib/Index", dynIndexDecl, dynIndex},
@@ -382,18 +382,18 @@ TEST_F(ComputeRelativeImportPathTests, DynamicSiblingSameNameSymbolsKeepSeparate
     const std::string declAText = "declare class Item {\n    a: number;\n}\nexport { Item };\n";
     const std::string declBText = "declare class Item {\n    b: number;\n}\nexport { Item };\n";
     const std::string importerText = "import { Item } from 'dynlib/A';\n\nlet value = new Item();\n";
-    ASSERT_FALSE(CreateNestedTempFile("dynlib/A.ets", fileAText).empty());
-    ASSERT_FALSE(CreateNestedTempFile("dynlib/B.ets", fileBText).empty());
+    ASSERT_FALSE(CreateNestedTempFile("dynlib/A.ats", fileAText).empty());
+    ASSERT_FALSE(CreateNestedTempFile("dynlib/B.ats", fileBText).empty());
     ASSERT_FALSE(CreateNestedTempFile("decl/A.d.ets", declAText).empty());
     ASSERT_FALSE(CreateNestedTempFile("decl/B.d.ets", declBText).empty());
-    ASSERT_FALSE(CreateNestedTempFile("entry/Page.ets", importerText).empty());
+    ASSERT_FALSE(CreateNestedTempFile("entry/Page.ats", importerText).empty());
 
     const auto canonical = std::filesystem::weakly_canonical(basePath).string();
-    const auto fileA = canonical + "/dynlib/A.ets";
-    const auto fileB = canonical + "/dynlib/B.ets";
+    const auto fileA = canonical + "/dynlib/A.ats";
+    const auto fileB = canonical + "/dynlib/B.ats";
     const auto declA = canonical + "/decl/A.d.ets";
     const auto declB = canonical + "/decl/B.d.ets";
-    const auto importer = canonical + "/entry/Page.ets";
+    const auto importer = canonical + "/entry/Page.ats";
     const auto configPath = (TempBasePath() / "aimp_paths_config.json").string();
     auto config =
         ParsePathsConfig(MakeDependenciesConfig(canonical, {{"dynlib/A", declA, fileA}, {"dynlib/B", declB, fileB}}));
@@ -434,7 +434,7 @@ TEST_F(ComputeRelativeImportPathTests, DynamicSiblingSameNameSymbolsKeepSeparate
     EXPECT_EQ(countInImporter, 2U);
 }
 
-// A custom module entry ('Main.ets') and an independent 'Index.ets' are different files: the
+// A custom module entry ('Main.ats') and an independent 'Index.ats' are different files: the
 // Index file keeps its file-level key even though its name matches the default entry segment.
 // Only the dependency key recorded for the package alias may normalize to the bare package
 // name, so the two same-named exports stay separate symbols.
@@ -444,22 +444,22 @@ TEST_F(ComputeRelativeImportPathTests, DynamicCustomEntryKeepsIndependentIndexFi
     const std::string mainText = "export class Item {\n    main: number = 1;\n}\n";
     const std::string indexText = "export class Item {\n    index: number = 2;\n}\n";
     const std::string importerText = "import { Item } from 'dynlib/Index';\n\nlet value = new Item();\n";
-    ASSERT_FALSE(CreateNestedTempFile("dynlib/Main.ets", mainText).empty());
-    ASSERT_FALSE(CreateNestedTempFile("dynlib/Index.ets", indexText).empty());
+    ASSERT_FALSE(CreateNestedTempFile("dynlib/Main.ats", mainText).empty());
+    ASSERT_FALSE(CreateNestedTempFile("dynlib/Index.ats", indexText).empty());
     ASSERT_FALSE(
         CreateNestedTempFile("decl/Main.d.ets", "declare class Item {\n    main: number;\n}\nexport { Item };\n")
             .empty());
     ASSERT_FALSE(
         CreateNestedTempFile("decl/Index.d.ets", "declare class Item {\n    index: number;\n}\nexport { Item };\n")
             .empty());
-    ASSERT_FALSE(CreateNestedTempFile("entry/Page.ets", importerText).empty());
+    ASSERT_FALSE(CreateNestedTempFile("entry/Page.ats", importerText).empty());
 
     const auto canonical = std::filesystem::weakly_canonical(basePath).string();
-    const auto mainFile = canonical + "/dynlib/Main.ets";
-    const auto indexFile = canonical + "/dynlib/Index.ets";
+    const auto mainFile = canonical + "/dynlib/Main.ats";
+    const auto indexFile = canonical + "/dynlib/Index.ats";
     const auto mainDecl = canonical + "/decl/Main.d.ets";
     const auto indexDecl = canonical + "/decl/Index.d.ets";
-    const auto entryPage = canonical + "/entry/Page.ets";
+    const auto entryPage = canonical + "/entry/Page.ats";
     const auto configPath = (TempBasePath() / "aimp_paths_config.json").string();
     auto config = ParsePathsConfig(
         MakeDependenciesConfig(canonical, {{"dynlib", mainDecl, mainFile}, {"dynlib/Index", indexDecl, indexFile}}));
@@ -501,14 +501,13 @@ TEST_F(ComputeRelativeImportPathTests, DynamicCustomEntryKeepsIndependentIndexFi
 TEST_F(ComputeRelativeImportPathTests, HybridModuleStaticToDynamicSiblingKeepsRelativePath)
 {
     const auto basePath = TempBasePath();
-    ASSERT_FALSE(
-        CreateNestedTempFile("entry/src/main/ets/AimpTest.ets", "'use static'\nexport const AimpVal = 1;\n").empty());
-    ASSERT_FALSE(CreateNestedTempFile("entry/src/main/ets/AimpDynTest.ets", "export const AimpDynVal = 2;\n").empty());
+    ASSERT_FALSE(CreateNestedTempFile("entry/src/main/ets/AimpTest.ats", "export const AimpVal = 1;\n").empty());
+    ASSERT_FALSE(CreateNestedTempFile("entry/src/main/ets/AimpDynTest.ats", "export const AimpDynVal = 2;\n").empty());
     ASSERT_FALSE(CreateNestedTempFile("decls/entry/AimpDynTest.d.ets", "export const AimpDynVal: number;\n").empty());
 
     const auto canonical = std::filesystem::weakly_canonical(basePath).string();
-    const auto staticFile = canonical + "/entry/src/main/ets/AimpTest.ets";
-    const auto dynamicFile = canonical + "/entry/src/main/ets/AimpDynTest.ets";
+    const auto staticFile = canonical + "/entry/src/main/ets/AimpTest.ats";
+    const auto dynamicFile = canonical + "/entry/src/main/ets/AimpDynTest.ats";
     // Hybrid module config: the static file has a 'paths' per-file alias, the dynamic file a
     // 'dependencies' entry with its source file.
     std::string configText = R"({"compilerOptions": {"baseUrl": ")" + canonical +
@@ -528,14 +527,14 @@ TEST_F(ComputeRelativeImportPathTests, HybridModuleStaticToDynamicSiblingKeepsRe
 TEST_F(ComputeRelativeImportPathTests, DynamicDependencySameModuleKeepsRelativePath)
 {
     const auto basePath = TempBasePath();
-    ASSERT_FALSE(CreateNestedTempFile("dynlib/Index.ets", "export { AimpUtil } from './Utils';\n").empty());
-    ASSERT_FALSE(CreateNestedTempFile("dynlib/Utils.ets", "export const AimpUtil: number = 1;\n").empty());
+    ASSERT_FALSE(CreateNestedTempFile("dynlib/Index.ats", "export { AimpUtil } from './Utils';\n").empty());
+    ASSERT_FALSE(CreateNestedTempFile("dynlib/Utils.ats", "export const AimpUtil: number = 1;\n").empty());
     ASSERT_FALSE(CreateNestedTempFile("decls/dynlib/Index.d.ets", "export const AimpUtil: number;\n").empty());
     ASSERT_FALSE(CreateNestedTempFile("decls/dynlib/Utils.d.ets", "export const AimpUtil: number;\n").empty());
 
     const auto canonical = std::filesystem::weakly_canonical(basePath).string();
-    const auto dynIndex = canonical + "/dynlib/Index.ets";
-    const auto dynUtils = canonical + "/dynlib/Utils.ets";
+    const auto dynIndex = canonical + "/dynlib/Index.ats";
+    const auto dynUtils = canonical + "/dynlib/Utils.ats";
     auto config = ParsePathsConfig(
         MakeDependenciesConfig(canonical, {{"dynlib/Index", canonical + "/decls/dynlib/Index.d.ets", dynIndex},
                                            {"dynlib/Utils", canonical + "/decls/dynlib/Utils.d.ets", dynUtils}}));
@@ -553,7 +552,7 @@ TEST_F(ComputeRelativeImportPathTests, DependencyWithoutSourceFileMapsToDynamicM
     ASSERT_FALSE(CreateNestedTempFile("api/@ohos.demo.d.ets", "declare namespace demo {}\n").empty());
 
     const auto canonical = std::filesystem::weakly_canonical(basePath).string();
-    const auto entryPage = canonical + "/entry/src/main/ets/pages/AimpPage.ets";
+    const auto entryPage = canonical + "/entry/src/main/ets/pages/AimpPage.ats";
     const auto sdkDeclFile = canonical + "/api/@ohos.demo.d.ets";
     auto config = ParsePathsConfig(MakeDependenciesConfig(canonical, {{"dynamic@ohos.demo", sdkDeclFile, ""}}));
 
@@ -570,7 +569,7 @@ TEST_F(ComputeRelativeImportPathTests, DynamicDeclWithStaticAliasKeepsDynamicMod
     ASSERT_FALSE(CreateNestedTempFile("api/@ohos.demo.d.ets", "declare namespace demo {}\n").empty());
 
     const auto canonical = std::filesystem::weakly_canonical(basePath).string();
-    const auto entryPage = canonical + "/entry/src/main/ets/pages/AimpPage.ets";
+    const auto entryPage = canonical + "/entry/src/main/ets/pages/AimpPage.ats";
     const auto sdkDeclFile = canonical + "/api/@ohos.demo.d.ets";
     std::string configText = R"({"compilerOptions": {"baseUrl": ")" + canonical + R"(", "paths": {"@ohos.demo": [")" +
                              sdkDeclFile + R"("]}, "dependencies":)" +
@@ -588,8 +587,8 @@ TEST_F(ComputeRelativeImportPathTests, ImportFixesUseModuleAliasForCrossModuleDe
 {
     const auto basePath = TempBasePath();
     const auto libraryUtilPath =
-        std::filesystem::weakly_canonical(basePath / "library/src/main/ets/utils/AimpLibUtil.ets");
-    const auto consumerPath = std::filesystem::weakly_canonical(basePath / "entry/src/main/ets/pages/AimpUse.ets");
+        std::filesystem::weakly_canonical(basePath / "library/src/main/ets/utils/AimpLibUtil.ats");
+    const auto consumerPath = std::filesystem::weakly_canonical(basePath / "entry/src/main/ets/pages/AimpUse.ats");
     const auto configPath = basePath / "aimp_fixes_config.json";
 
     const std::string libraryText = "export function AimpLibFn(): void {}\n";
@@ -597,8 +596,8 @@ TEST_F(ComputeRelativeImportPathTests, ImportFixesUseModuleAliasForCrossModuleDe
     const auto configText =
         MakePathsConfig(basePath.string(), {{"library", libraryUtilPath.parent_path().parent_path().string()}});
 
-    ASSERT_FALSE(CreateNestedTempFile("library/src/main/ets/utils/AimpLibUtil.ets", libraryText).empty());
-    ASSERT_FALSE(CreateNestedTempFile("entry/src/main/ets/pages/AimpUse.ets", consumerText).empty());
+    ASSERT_FALSE(CreateNestedTempFile("library/src/main/ets/utils/AimpLibUtil.ats", libraryText).empty());
+    ASSERT_FALSE(CreateNestedTempFile("entry/src/main/ets/pages/AimpUse.ats", consumerText).empty());
     ASSERT_FALSE(CreateNestedTempFile("aimp_fixes_config.json", configText).empty());
 
     Initializer indexInitializer;
@@ -647,11 +646,11 @@ TEST_F(ComputeRelativeImportPathTests, ImportFixesUseModuleAliasForCrossModuleDe
 TEST_F(ComputeRelativeImportPathTests, ImportFixesUseModuleAliasWhenEntryReExports)
 {
     const auto basePath = TempBasePath();
-    const auto libraryIndexPath = std::filesystem::weakly_canonical(basePath / "library/src/main/ets/Index.ets");
+    const auto libraryIndexPath = std::filesystem::weakly_canonical(basePath / "library/src/main/ets/Index.ats");
     const auto libraryUtilPath =
-        std::filesystem::weakly_canonical(basePath / "library/src/main/ets/utils/AimpLibUtil.ets");
+        std::filesystem::weakly_canonical(basePath / "library/src/main/ets/utils/AimpLibUtil.ats");
     const auto consumerPath =
-        std::filesystem::weakly_canonical(basePath / "entry/src/main/ets/pages/AimpUseReExport.ets");
+        std::filesystem::weakly_canonical(basePath / "entry/src/main/ets/pages/AimpUseReExport.ats");
     const auto configPath = basePath / "aimp_reexport_fix_config.json";
 
     const std::string libraryIndexText = "export { AimpLibFn } from './utils/AimpLibUtil';\n";
@@ -660,9 +659,9 @@ TEST_F(ComputeRelativeImportPathTests, ImportFixesUseModuleAliasWhenEntryReExpor
     const auto configText =
         MakePathsConfig(basePath.string(), {{"library", libraryUtilPath.parent_path().parent_path().string()}});
 
-    ASSERT_FALSE(CreateNestedTempFile("library/src/main/ets/Index.ets", libraryIndexText).empty());
-    ASSERT_FALSE(CreateNestedTempFile("library/src/main/ets/utils/AimpLibUtil.ets", libraryText).empty());
-    ASSERT_FALSE(CreateNestedTempFile("entry/src/main/ets/pages/AimpUseReExport.ets", consumerText).empty());
+    ASSERT_FALSE(CreateNestedTempFile("library/src/main/ets/Index.ats", libraryIndexText).empty());
+    ASSERT_FALSE(CreateNestedTempFile("library/src/main/ets/utils/AimpLibUtil.ats", libraryText).empty());
+    ASSERT_FALSE(CreateNestedTempFile("entry/src/main/ets/pages/AimpUseReExport.ats", consumerText).empty());
     ASSERT_FALSE(CreateNestedTempFile("aimp_reexport_fix_config.json", configText).empty());
 
     Initializer indexInitializer;
@@ -688,8 +687,8 @@ TEST_F(ComputeRelativeImportPathTests, CompletionEntryCarriesModuleAliasForStati
 {
     const auto basePath = TempBasePath();
     const auto libraryRoot = std::filesystem::weakly_canonical(basePath / "library/src/main/ets");
-    const auto libraryIndexPath = std::filesystem::weakly_canonical(libraryRoot / "Index.ets");
-    const auto consumerPath = std::filesystem::weakly_canonical(basePath / "entry/PageEntryItem.ets");
+    const auto libraryIndexPath = std::filesystem::weakly_canonical(libraryRoot / "Index.ats");
+    const auto consumerPath = std::filesystem::weakly_canonical(basePath / "entry/PageEntryItem.ats");
     const auto configPath = basePath / "aimp_static_entry_config.json";
 
     const std::string libraryText = "export class EntryItem {}\n";
@@ -697,8 +696,8 @@ TEST_F(ComputeRelativeImportPathTests, CompletionEntryCarriesModuleAliasForStati
     const auto configText = MakePathsConfig(
         basePath.string(), {{"library", libraryRoot.string()}, {"library/Index", libraryIndexPath.string()}});
 
-    ASSERT_FALSE(CreateNestedTempFile("library/src/main/ets/Index.ets", libraryText).empty());
-    ASSERT_FALSE(CreateNestedTempFile("entry/PageEntryItem.ets", consumerText).empty());
+    ASSERT_FALSE(CreateNestedTempFile("library/src/main/ets/Index.ats", libraryText).empty());
+    ASSERT_FALSE(CreateNestedTempFile("entry/PageEntryItem.ats", consumerText).empty());
     ASSERT_FALSE(CreateNestedTempFile("aimp_static_entry_config.json", configText).empty());
 
     Initializer indexInitializer;
@@ -733,8 +732,8 @@ TEST_F(ComputeRelativeImportPathTests, CompletionEntryCarriesSubpathSpecifierFor
 {
     const auto basePath = TempBasePath();
     const auto libraryUtilPath =
-        std::filesystem::weakly_canonical(basePath / "library/src/main/ets/utils/AimpLibUtil.ets");
-    const auto consumerPath = std::filesystem::weakly_canonical(basePath / "entry/src/main/ets/pages/AimpUseDecl.ets");
+        std::filesystem::weakly_canonical(basePath / "library/src/main/ets/utils/AimpLibUtil.ats");
+    const auto consumerPath = std::filesystem::weakly_canonical(basePath / "entry/src/main/ets/pages/AimpUseDecl.ats");
     const auto configPath = basePath / "aimp_decl_config.json";
 
     const std::string libraryText = "export function AimpLibFn(): void {}\n";
@@ -742,8 +741,8 @@ TEST_F(ComputeRelativeImportPathTests, CompletionEntryCarriesSubpathSpecifierFor
     const auto configText =
         MakePathsConfig(basePath.string(), {{"library", libraryUtilPath.parent_path().parent_path().string()}});
 
-    ASSERT_FALSE(CreateNestedTempFile("library/src/main/ets/utils/AimpLibUtil.ets", libraryText).empty());
-    ASSERT_FALSE(CreateNestedTempFile("entry/src/main/ets/pages/AimpUseDecl.ets", consumerText).empty());
+    ASSERT_FALSE(CreateNestedTempFile("library/src/main/ets/utils/AimpLibUtil.ats", libraryText).empty());
+    ASSERT_FALSE(CreateNestedTempFile("entry/src/main/ets/pages/AimpUseDecl.ats", consumerText).empty());
     ASSERT_FALSE(CreateNestedTempFile("aimp_decl_config.json", configText).empty());
 
     Initializer indexInitializer;
@@ -790,8 +789,8 @@ TEST_F(ComputeRelativeImportPathTests, CompletionEntryCarriesSubpathSpecifierFor
 TEST_F(ComputeRelativeImportPathTests, CompletionEntryCarriesModuleSpecifierForDynamicDependency)
 {
     const auto basePath = TempBasePath();
-    const auto dynUtilPath = std::filesystem::weakly_canonical(basePath / "dynlib/AimpDynUtil.ets");
-    const auto consumerPath = std::filesystem::weakly_canonical(basePath / "entry/src/main/ets/pages/AimpUseDyn.ets");
+    const auto dynUtilPath = std::filesystem::weakly_canonical(basePath / "dynlib/AimpDynUtil.ats");
+    const auto consumerPath = std::filesystem::weakly_canonical(basePath / "entry/src/main/ets/pages/AimpUseDyn.ats");
     const auto configPath = basePath / "aimp_dyn_config.json";
 
     const std::string dynLibText = "export function AimpDynFn(): void {}\n";
@@ -800,10 +799,10 @@ TEST_F(ComputeRelativeImportPathTests, CompletionEntryCarriesModuleSpecifierForD
         basePath.string(),
         {{"dynlib/AimpDynUtil", (basePath / "decls" / "AimpDynUtil.d.ets").string(), dynUtilPath.string()}});
 
-    ASSERT_FALSE(CreateNestedTempFile("dynlib/AimpDynUtil.ets", dynLibText).empty());
+    ASSERT_FALSE(CreateNestedTempFile("dynlib/AimpDynUtil.ats", dynLibText).empty());
     ASSERT_FALSE(
         CreateNestedTempFile("decls/AimpDynUtil.d.ets", "export declare function AimpDynFn(): void;\n").empty());
-    ASSERT_FALSE(CreateNestedTempFile("entry/src/main/ets/pages/AimpUseDyn.ets", consumerText).empty());
+    ASSERT_FALSE(CreateNestedTempFile("entry/src/main/ets/pages/AimpUseDyn.ats", consumerText).empty());
     ASSERT_FALSE(CreateNestedTempFile("aimp_dyn_config.json", configText).empty());
 
     Initializer indexInitializer;

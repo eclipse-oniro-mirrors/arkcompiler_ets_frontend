@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -40,7 +40,7 @@ const y = function foo() {
 const z = 123;
 )";
 
-    auto tempFiles = CreateTempFile({"convert_function.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"convert_function.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
 
     ark::es2panda::lsp::Initializer initializer;
@@ -70,7 +70,7 @@ TEST_F(LSPConvertFunction, ContainingThisTest)
     const bar = () => this.x;
 }
 )";
-    auto tempFiles = CreateTempFile({"containing_this.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"containing_this.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
     const size_t funPos = 26;
     const size_t thisPos = 38;
@@ -88,7 +88,7 @@ TEST_F(LSPConvertFunction, GetVariableInfoTest)
     console.log("hello");
 };
 )";
-    auto tempFiles = CreateTempFile({"get_variable_info_test.ets"}, {testCode});
+    auto tempFiles = CreateTempFile({"get_variable_info_test.ats"}, {testCode});
     ASSERT_FALSE(tempFiles.empty());
     const char *name = "foo";
     ark::es2panda::lsp::Initializer initializer;
@@ -111,7 +111,7 @@ TEST_F(LSPConvertFunction, ConvertArrowFunctionToNamedFunction)
         const add = (a: number, b: number) => a + b;
     )";
 
-    auto tempFiles = CreateTempFile({"convert_arrow_func_to_named_function.ets"}, {source});
+    auto tempFiles = CreateTempFile({"convert_arrow_func_to_named_function.ats"}, {source});
     ASSERT_FALSE(tempFiles.empty());
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx = initializer.CreateContext(tempFiles[0].c_str(), ES2PANDA_STATE_PARSED);
@@ -144,7 +144,7 @@ TEST_F(LSPConvertFunction, ConvertArrowFunctionToNamedFunction)
 TEST_F(LSPConvertFunction, ConvertNamedFunctionToArrowFunction)
 {
     std::string source = "function A(a:number, b:number):boolean{ return true;}";
-    auto tempFiles = CreateTempFile({"convert_named_to_arrow_function.ets"}, {source});
+    auto tempFiles = CreateTempFile({"convert_named_to_arrow_function.ats"}, {source});
     ASSERT_FALSE(tempFiles.empty());
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx = initializer.CreateContext(tempFiles[0].c_str(), ES2PANDA_STATE_PARSED);
@@ -175,7 +175,7 @@ TEST_F(LSPConvertFunction, ConvertNamedFunctionToArrowFunction)
 TEST_F(LSPConvertFunction, ConvertFunctionDeclaration_ToArrowFunction)
 {
     std::string source = "function A(a:number, b:number):boolean{ return true;}";
-    auto tempFiles = CreateTempFile({"convert_arrow_func_to_named_function_2.ets"}, {source});
+    auto tempFiles = CreateTempFile({"convert_arrow_func_to_named_function_2.ats"}, {source});
     ASSERT_FALSE(tempFiles.empty());
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx = initializer.CreateContext(tempFiles[0].c_str(), ES2PANDA_STATE_PARSED);
@@ -205,7 +205,7 @@ TEST_F(LSPConvertFunction, ConvertArrowFunction_ToNamedFunction)
         const add = (a: number, b: number) => a + b;
     )";
 
-    auto tempFiles = CreateTempFile({"convert_arrow_func_to_named_function_1.ets"}, {source});
+    auto tempFiles = CreateTempFile({"convert_arrow_func_to_named_function_1.ats"}, {source});
     ASSERT_FALSE(tempFiles.empty());
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx = initializer.CreateContext(tempFiles[0].c_str(), ES2PANDA_STATE_PARSED);

@@ -31,7 +31,7 @@ class LspDiagnosticsTests1 : public LSPAPITests {};
 TEST_F(LspDiagnosticsTests1, DuplicateExportFromDiagnosticRange)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("DuplicateExportFromDiagnosticRange.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("DuplicateExportFromDiagnosticRange.ats", ES2PANDA_STATE_CHECKED,
                                                       R"(const a: number = "hello";)");
     LSPAPI const *lspApi = GetImpl();
     DiagnosticReferences result = lspApi->getSemanticDiagnostics(ctx);
@@ -54,7 +54,7 @@ TEST_F(LspDiagnosticsTests1, DuplicateExportFromDiagnosticRange)
 TEST_F(LspDiagnosticsTests1, DiagnosticCodeCalculation)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("DiagnosticCodeCalculation.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("DiagnosticCodeCalculation.ats", ES2PANDA_STATE_CHECKED,
                                                       R"(const a: number = "hello";)");
     LSPAPI const *lspApi = GetImpl();
     DiagnosticReferences result = lspApi->getSemanticDiagnostics(ctx);
@@ -79,7 +79,7 @@ TEST_F(LspDiagnosticsTests1, DiagnosticCodeCalculation)
 TEST_F(LspDiagnosticsTests1, EmptyFileNoDiagnostics)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("EmptyFileNoDiagnostics.ets", ES2PANDA_STATE_CHECKED, "");
+    es2panda_Context *ctx = initializer.CreateContext("EmptyFileNoDiagnostics.ats", ES2PANDA_STATE_CHECKED, "");
     LSPAPI const *lspApi = GetImpl();
     DiagnosticReferences semanticResult = lspApi->getSemanticDiagnostics(ctx);
     DiagnosticReferences syntacticResult = lspApi->getSyntacticDiagnostics(ctx);
@@ -93,7 +93,7 @@ TEST_F(LspDiagnosticsTests1, EmptyFileNoDiagnostics)
 TEST_F(LspDiagnosticsTests1, CommentOnlyFileNoDiagnostics)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("CommentOnlyFileNoDiagnostics.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("CommentOnlyFileNoDiagnostics.ats", ES2PANDA_STATE_CHECKED,
                                                       R"(// This is a comment
 // Another comment
 /* block comment */)");
@@ -107,7 +107,7 @@ TEST_F(LspDiagnosticsTests1, CommentOnlyFileNoDiagnostics)
 // Test: import-only file should report exactly one UNUSED_SYMBOL warning
 TEST_F(LspDiagnosticsTests1, ImportOnlyFileReportsUnusedImportWarning)
 {
-    std::vector<std::string> files = {"ImportOnlyFileReportsUnusedImportWarning.ets", "import_only_module.ets"};
+    std::vector<std::string> files = {"ImportOnlyFileReportsUnusedImportWarning.ats", "import_only_module.ats"};
     std::vector<std::string> texts = {R"(import { Foo } from './import_only_module';)",
                                       R"(export class Foo { value: number = 1; })"};
     auto filePaths = CreateTempFile(files, texts);
@@ -132,7 +132,7 @@ TEST_F(LspDiagnosticsTests1, ImportOnlyFileReportsUnusedImportWarning)
 TEST_F(LspDiagnosticsTests1, DiagnosticMessageParameterSubstitution)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("DiagnosticMessageParameterSubstitution.ets",
+    es2panda_Context *ctx = initializer.CreateContext("DiagnosticMessageParameterSubstitution.ats",
                                                       ES2PANDA_STATE_CHECKED, R"(const a: number = "hello";)");
     LSPAPI const *lspApi = GetImpl();
     DiagnosticReferences result = lspApi->getSemanticDiagnostics(ctx);
@@ -151,7 +151,7 @@ TEST_F(LspDiagnosticsTests1, DiagnosticMessageParameterSubstitution)
 // Test: warning vs error severity classification
 TEST_F(LspDiagnosticsTests1, WarningAndErrorSeverityClassification)
 {
-    std::vector<std::string> files = {"WarningAndErrorSeverityClassification.ets"};
+    std::vector<std::string> files = {"WarningAndErrorSeverityClassification.ats"};
     std::vector<std::string> texts = {
         R"(const a: number = "hello";
 let x = 1;)"};
@@ -173,7 +173,7 @@ let x = 1;)"};
 TEST_F(LspDiagnosticsTests1, DiagnosticCodeMapsToCodeFixErrorCode)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("DiagnosticCodeMapsToCodeFixErrorCode.ets",
+    es2panda_Context *ctx = initializer.CreateContext("DiagnosticCodeMapsToCodeFixErrorCode.ats",
                                                       ES2PANDA_STATE_CHECKED, R"(const a: number = "hello";)");
     LSPAPI const *lspApi = GetImpl();
     DiagnosticReferences result = lspApi->getSemanticDiagnostics(ctx);
@@ -194,7 +194,7 @@ TEST_F(LspDiagnosticsTests1, DiagnosticCodeMapsToCodeFixErrorCode)
 TEST_F(LspDiagnosticsTests1, MultipleDiagnosticsStableOrdering)
 {
     Initializer initializer = Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("MultipleDiagnosticsStableOrdering.ets", ES2PANDA_STATE_CHECKED,
+    es2panda_Context *ctx = initializer.CreateContext("MultipleDiagnosticsStableOrdering.ats", ES2PANDA_STATE_CHECKED,
                                                       R"(const a: number = "hello";
 const b: string = 42;
 const c: boolean = "not bool";)");

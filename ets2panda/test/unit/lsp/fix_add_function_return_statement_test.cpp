@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at*
@@ -30,7 +30,7 @@ a * b;
     )";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("AddMissingReturnStatement_GetInfo.ets", ES2PANDA_STATE_CHECKED, source);
+        initializer.CreateContext("AddMissingReturnStatement_GetInfo.ats", ES2PANDA_STATE_CHECKED, source);
     const size_t position = 20;  // Position of the function body start
     const auto wordA = "a";
     const auto wordB = "b";
@@ -57,7 +57,7 @@ a;
 }
     )";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
-    es2panda_Context *ctx = initializer.CreateContext("test1.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("test1.ats", ES2PANDA_STATE_CHECKED, source);
     const size_t position = 20;  // Position of the function body start
     const size_t size1 = 1;
     auto info = ark::es2panda::lsp::GetInfo(ctx, position);
@@ -81,7 +81,7 @@ a;
     )";
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
     es2panda_Context *ctx =
-        initializer.CreateContext("AddMissingReturnStatement_AddReturnStatement.ets", ES2PANDA_STATE_CHECKED, source);
+        initializer.CreateContext("AddMissingReturnStatement_AddReturnStatement.ats", ES2PANDA_STATE_CHECKED, source);
     const size_t position = 20;  // Position of the function body start
     const size_t size1 = 1;
     auto info = ark::es2panda::lsp::GetInfo(ctx, position);

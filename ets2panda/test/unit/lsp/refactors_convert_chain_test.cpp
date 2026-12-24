@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -95,7 +95,7 @@ TEST_F(LSPConvertChainRefactorTests, OffersAction_OnLogicalAndChain_SimpleDotCha
 let a = { b: { c: 1 } };
 let r = /*1*/a && a.b && a.b.c/*2*/;
 )";
-    auto files = CreateTempFile({"chain_offer_simple.ets"}, {src});
+    auto files = CreateTempFile({"chain_offer_simple.ats"}, {src});
     ASSERT_FALSE(files.empty());
 
     ark::es2panda::lsp::Initializer init;
@@ -121,7 +121,7 @@ TEST_F(LSPConvertChainRefactorTests, OffersAction_OnLogicalAndChain_WithCall)
 let a = { b: () => 0 };
 let r = /*1*/a && a.b && a.b()/*2*/;
 )";
-    auto files = CreateTempFile({"chain_offer_call.ets"}, {src});
+    auto files = CreateTempFile({"chain_offer_call.ats"}, {src});
     ASSERT_FALSE(files.empty());
 
     ark::es2panda::lsp::Initializer init;
@@ -148,7 +148,7 @@ interface Foo { bar?: A; }
 declare let foo: Foo;
 let ccc = /*1*/foo.bar ? foo.bar.baz : "x"/*2*/;
 )";
-    auto files = CreateTempFile({"chain_offer_conditional.ets"}, {src});
+    auto files = CreateTempFile({"chain_offer_conditional.ats"}, {src});
     ASSERT_FALSE(files.empty());
 
     ark::es2panda::lsp::Initializer init;
@@ -173,7 +173,7 @@ TEST_F(LSPConvertChainRefactorTests, DoesNotOffer_WhenNoAccessChainRoot)
 let a = { b: 1 };
 let r = /*1*/a?.b/*2*/;
 )";
-    auto files = CreateTempFile({"chain_no_offer_no_root.ets"}, {src});
+    auto files = CreateTempFile({"chain_no_offer_no_root.ats"}, {src});
     ASSERT_FALSE(files.empty());
 
     ark::es2panda::lsp::Initializer init;
@@ -195,7 +195,7 @@ TEST_F(LSPConvertChainRefactorTests, AppliesEdits_OnLogicalAndChain_Simple)
 let a = { b: { c: 1 } };
 let r = /*1*/a && a.b && a.b.c/*2*/;
 )";
-    auto files = CreateTempFile({"chain_apply_simple.ets"}, {src});
+    auto files = CreateTempFile({"chain_apply_simple.ats"}, {src});
     ASSERT_FALSE(files.empty());
 
     ark::es2panda::lsp::Initializer init;
@@ -225,7 +225,7 @@ interface Foo { bar?: A }
 declare let foo: Foo;
 let ccc = /*1*/foo.bar ? foo.bar.baz : "whenFalse"/*2*/;
 )";
-    auto files = CreateTempFile({"chain_apply_conditional.ets"}, {src});
+    auto files = CreateTempFile({"chain_apply_conditional.ats"}, {src});
     ASSERT_FALSE(files.empty());
 
     ark::es2panda::lsp::Initializer init;

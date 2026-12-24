@@ -67,7 +67,7 @@ std::vector<FileTextChanges> CreateExpectedFileTextChanges(const std::string &ex
 
 TEST_F(LSPClassInfoTests, getClassConstructorInfo1)
 {
-    std::vector<std::string> fileNames = {"getClassConstructorInfo1.ets"};
+    std::vector<std::string> fileNames = {"getClassConstructorInfo1.ats"};
     std::vector<std::string> fileContents = {
         R"(
 class FooParent {
@@ -117,7 +117,7 @@ export class Foo extends FooParent {
 
 TEST_F(LSPClassInfoTests, getClassConstructorInfo2)
 {
-    std::vector<std::string> files = {"getClassConstructorInfo2.ets"};
+    std::vector<std::string> files = {"getClassConstructorInfo2.ats"};
     std::vector<std::string> texts = {
         R"(
 class Foo {
@@ -146,7 +146,7 @@ class Foo {
 
 TEST_F(LSPClassInfoTests, getClassConstructorInfo3)
 {
-    std::vector<std::string> files = {"getClassConstructorInfo3.ets"};
+    std::vector<std::string> files = {"getClassConstructorInfo3.ats"};
     std::vector<std::string> texts = {
         R"(
 class Foo {
@@ -173,7 +173,7 @@ class Foo {
 
 TEST_F(LSPClassInfoTests, getClassConstructorInfo4)
 {
-    std::vector<std::string> files = {"getClassConstructorInfo4.ets"};
+    std::vector<std::string> files = {"getClassConstructorInfo4.ats"};
     std::vector<std::string> texts = {
         R"(
 namespace space {
@@ -207,7 +207,7 @@ namespace space {
 
 TEST_F(LSPClassInfoTests, getClassConstructorInfo5)
 {
-    std::vector<std::string> files = {"getClassConstructorInfo5.ets"};
+    std::vector<std::string> files = {"getClassConstructorInfo5.ats"};
     std::vector<std::string> texts = {
         R"(
 interface Address {
@@ -258,7 +258,7 @@ class Car {
 
 TEST_F(LSPClassInfoTests, getClassConstructorInfo6)
 {
-    std::vector<std::string> files = {"getClassConstructorInfo6.ets"};
+    std::vector<std::string> files = {"getClassConstructorInfo6.ats"};
     std::vector<std::string> texts = {
         R"(
 class Animal {
@@ -307,7 +307,7 @@ class Dog extends Mammal {
 
 TEST_F(LSPClassInfoTests, getClassConstructorInfo7)
 {
-    std::vector<std::string> files = {"getClassConstructorInfo7.ets"};
+    std::vector<std::string> files = {"getClassConstructorInfo7.ats"};
     std::vector<std::string> texts = {
         R"(
 interface AA {
@@ -357,7 +357,7 @@ class MM extends BaseNN implements AA {
 
 TEST_F(LSPClassInfoTests, getClassConstructorInfo8)
 {
-    std::vector<std::string> files = {"getClassConstructorInfo8.ets"};
+    std::vector<std::string> files = {"getClassConstructorInfo8.ats"};
     std::vector<std::string> texts = {
         R"(
 abstract class AA {
@@ -389,7 +389,7 @@ class NN extends AA {
 
 TEST_F(LSPClassInfoTests, getClassConstructorInfo9)
 {
-    std::vector<std::string> files = {"getClassConstructorInfo9.ets"};
+    std::vector<std::string> files = {"getClassConstructorInfo9.ats"};
     std::vector<std::string> texts = {
         R"(
 abstract class AA2 {
@@ -431,7 +431,7 @@ class NN2 extends AA2 {
 
 TEST_F(LSPClassInfoTests, getClassConstructorInfo10)
 {
-    std::vector<std::string> files = {"getClassConstructorInfo10.ets"};
+    std::vector<std::string> files = {"getClassConstructorInfo10.ats"};
     std::vector<std::string> texts = {
         R"(
 abstract class TY {
@@ -459,7 +459,7 @@ abstract class TY {
 
 TEST_F(LSPClassInfoTests, getClassConstructorInfo11)
 {
-    std::vector<std::string> files = {"getClassConstructorInfo11.ets"};
+    std::vector<std::string> files = {"getClassConstructorInfo11.ats"};
     std::vector<std::string> texts = {
         R"(
 import CommonEventManager from '@ohos.commonEventManager';
@@ -496,10 +496,10 @@ class CommonEventRegister {
 
 TEST_F(LSPClassInfoTests, getClassConstructorInfo12)
 {
-    std::vector<std::string> files = {"getClassConstructorInfo12.ets", "getClassConstructorInfo13.ets"};
+    std::vector<std::string> files = {"getClassConstructorInfo12.ats", "getClassConstructorInfo13.ats"};
     std::vector<std::string> texts = {
         R"(
-import {AAA} from "./getClassConstructorInfo13.ets";
+import {AAA} from "./getClassConstructorInfo13.ats";
 
 class BBB extends AAA {
     score: Number;
@@ -537,7 +537,7 @@ export class AAA {
 
 TEST_F(LSPClassInfoTests, getClassConstructorInfo13)
 {
-    std::vector<std::string> files = {"getClassConstructorInfo14.ets"};
+    std::vector<std::string> files = {"getClassConstructorInfo14.ats"};
     std::vector<std::string> texts = {
         R"(
 class KKK {
@@ -572,7 +572,7 @@ class NNN extends KKK {
 
 TEST_F(LSPClassInfoTests, getClassConstructorInfo14)
 {
-    std::vector<std::string> files = {"getClassConstructorInfo15.ets"};
+    std::vector<std::string> files = {"getClassConstructorInfo15.ats"};
     std::vector<std::string> texts = {
         R"(
 class ok {
@@ -610,7 +610,7 @@ class ok {
 
 TEST_F(LSPClassInfoTests, getClassConstructorInfo15)
 {
-    std::vector<std::string> files = {"getClassConstructorInfo16.ets"};
+    std::vector<std::string> files = {"getClassConstructorInfo16.ats"};
     std::vector<std::string> texts = {
         R"(
 class Demo {
@@ -648,7 +648,7 @@ class Demo {
 
 TEST_F(LSPClassInfoTests, getClassConstructorInfo16)
 {
-    std::vector<std::string> fileNames = {"getClassConstructorInfo17.ets"};
+    std::vector<std::string> fileNames = {"getClassConstructorInfo17.ats"};
     std::vector<std::string> fileContents = {
         R"(
 class FooParent {
@@ -699,7 +699,7 @@ export class Foo extends FooParent {
 
 TEST_F(LSPClassInfoTests, getClassConstructorInfo17)
 {
-    std::vector<std::string> files = {"getClassConstructorInfo18.ets"};
+    std::vector<std::string> files = {"getClassConstructorInfo18.ats"};
     std::vector<std::string> texts = {
         R"(
 //中文测试

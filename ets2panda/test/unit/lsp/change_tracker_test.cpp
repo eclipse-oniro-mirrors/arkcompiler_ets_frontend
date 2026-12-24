@@ -58,7 +58,7 @@ function add(a: number, b: number) {
 )";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx =
-        initializer.CreateContext("pushRaw_AddsChangeCorrectly.ets", ES2PANDA_STATE_CHECKED, source);
+        initializer.CreateContext("pushRaw_AddsChangeCorrectly.ats", ES2PANDA_STATE_CHECKED, source);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto sourceFile = context->sourceFile;
 
@@ -71,7 +71,7 @@ function add(a: number, b: number) {
     TextSpan span = {spanStart, spanLength};
     std::string retStr = "return a - b;";
     TextChange change = {span, retStr};
-    FileTextChanges fileChange = {"pushRaw_AddsChangeCorrectly.ets", {change}};
+    FileTextChanges fileChange = {"pushRaw_AddsChangeCorrectly.ats", {change}};
     auto tracker = GetTracker();
     tracker.PushRaw(sourceFile, fileChange);
 
@@ -98,7 +98,7 @@ function test() {
 }
 )";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("deleteMethods_BasicTest1.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("deleteMethods_BasicTest1.ats", ES2PANDA_STATE_CHECKED, source);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     const auto sourceFile = context->sourceFile;
     ark::es2panda::ir::AstNode *ast = context->parserProgram->Ast();
@@ -139,7 +139,7 @@ TEST_F(LspClassChangeTracker, DeleteHelpers_BasicTest2)
 {
     const char *source = "export async function test(): void { \n let a = 1; \n let b = 2; \n let c = 3; \n}";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("deleteHelpers_BasicTest2.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("deleteHelpers_BasicTest2.ats", ES2PANDA_STATE_CHECKED, source);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = context->parserProgram->Ast();
     ASSERT_NE(ast, nullptr);
@@ -186,7 +186,7 @@ TEST_F(LspClassChangeTracker, ReplaceHelpers_BasicTest1)
 {
     const char *source = "function test() {\nlet a = 1;\nlet b = 2;\n}";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("replaceHelpers_BasicTest1.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("replaceHelpers_BasicTest1.ats", ES2PANDA_STATE_CHECKED, source);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = context->parserProgram->Ast();
     auto *sourceFile = context->sourceFile;
@@ -240,7 +240,7 @@ let obj = {
 };)";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx =
-        initializer.CreateContext("replacePropertyAssignment_BasicTest.ets", ES2PANDA_STATE_CHECKED, source);
+        initializer.CreateContext("replacePropertyAssignment_BasicTest.ats", ES2PANDA_STATE_CHECKED, source);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = context->parserProgram->Ast();
     ASSERT_NE(ast, nullptr);
@@ -275,7 +275,7 @@ TEST_F(LspClassChangeTracker, ReplaceConstructorBody_BasicTest)
     const char *source = "class MyClass {\nconstructor() {\nlet a = 1;\n}\n}";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx =
-        initializer.CreateContext("replaceConstructorBody_BasicTest.ets", ES2PANDA_STATE_CHECKED, source);
+        initializer.CreateContext("replaceConstructorBody_BasicTest.ats", ES2PANDA_STATE_CHECKED, source);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = context->parserProgram->Ast();
     ASSERT_NE(ast, nullptr);
@@ -308,7 +308,7 @@ TEST_F(LspClassChangeTracker, InsertHelpers_BasicTest1)
 {
     const char *source = "function test() {\nlet a = 1;\nlet b = 2;\n}";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("insertHelpers_BasicTest1.ets", ES2PANDA_STATE_CHECKED, source);
+    es2panda_Context *ctx = initializer.CreateContext("insertHelpers_BasicTest1.ats", ES2PANDA_STATE_CHECKED, source);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = context->parserProgram->Ast();
     ASSERT_NE(ast, nullptr);
@@ -351,7 +351,7 @@ TEST_F(LspClassChangeTracker, InsertHelpers_BasicTest1)
 TEST_F(LspClassChangeTracker, InsertTextTest)
 {
     const std::string sourceText = "const a = 1;";
-    const std::string file = "insertTextTest_1.ets";
+    const std::string file = "insertTextTest_1.ats";
     auto filePaths = CreateTempFile({file}, {sourceText});
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
     es2panda_Context *ctx = initializer.CreateContext(file.c_str(), ES2PANDA_STATE_CHECKED, sourceText.c_str());
@@ -374,7 +374,7 @@ TEST_F(LspClassChangeTracker, InsertTextTest)
 TEST_F(LspClassChangeTracker, TryInsertTypeAnnotationTest)
 {
     const std::string sourceText = "const a = 1;";
-    const std::string file = "tryInsertTypeAnnotationTest.ets";
+    const std::string file = "tryInsertTypeAnnotationTest.ats";
     auto filePaths = CreateTempFile({file}, {sourceText});
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
     es2panda_Context *ctx = initializer.CreateContext(file.c_str(), ES2PANDA_STATE_CHECKED, sourceText.c_str());
@@ -405,7 +405,7 @@ TEST_F(LspClassChangeTracker, TryInsertTypeAnnotationTest)
 TEST_F(LspClassChangeTracker, TryInsertThisTypeAnnotationTest)
 {
     const std::string sourceText = "function foo() {}";
-    const std::string file = "tryInsertThisTypeAnnotationTest.ets";
+    const std::string file = "tryInsertThisTypeAnnotationTest.ats";
     auto filePaths = CreateTempFile({file}, {sourceText});
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
     es2panda_Context *ctx = initializer.CreateContext(file.c_str(), ES2PANDA_STATE_CHECKED, sourceText.c_str());
@@ -437,7 +437,7 @@ TEST_F(LspClassChangeTracker, TryInsertThisTypeAnnotationTest)
 TEST_F(LspClassChangeTracker, InsertTypeParametersTest)
 {
     const std::string sourceText = "function foo(a: number) {}";
-    const std::string file = "insertTypeParametersTest.ets";
+    const std::string file = "insertTypeParametersTest.ats";
     auto filePaths = CreateTempFile({file}, {sourceText});
     ark::es2panda::lsp::Initializer initializer = ark::es2panda::lsp::Initializer();
     es2panda_Context *ctx = initializer.CreateContext(file.c_str(), ES2PANDA_STATE_CHECKED, sourceText.c_str());
@@ -490,7 +490,7 @@ TEST_F(LspClassChangeTracker, InsertExportModifier_BasicTest)
  )";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx =
-        initializer.CreateContext("insertExportModifier_BasicTest.ets", ES2PANDA_STATE_CHECKED, source);
+        initializer.CreateContext("insertExportModifier_BasicTest.ats", ES2PANDA_STATE_CHECKED, source);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     ASSERT_NE(context->parserProgram->Ast(), nullptr);
     auto *sourceFile = context->sourceFile;
@@ -523,7 +523,7 @@ function f() {
 )";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx =
-        initializer.CreateContext("deleteNode_InnerIdentifierDeletesWholeVarDecl.ets", ES2PANDA_STATE_CHECKED, source);
+        initializer.CreateContext("deleteNode_InnerIdentifierDeletesWholeVarDecl.ats", ES2PANDA_STATE_CHECKED, source);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = context->parserProgram->Ast();
     auto *sourceFile = context->sourceFile;
@@ -563,7 +563,7 @@ function f() {
 }
 )";
     ark::es2panda::lsp::Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("deleteNodeRange_InnerNodesExpandAcrossStatements.ets",
+    es2panda_Context *ctx = initializer.CreateContext("deleteNodeRange_InnerNodesExpandAcrossStatements.ats",
                                                       ES2PANDA_STATE_CHECKED, source);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = context->parserProgram->Ast();
@@ -623,7 +623,7 @@ const obj = {
 )";
     ark::es2panda::lsp::Initializer initializer;
     es2panda_Context *ctx =
-        initializer.CreateContext("deleteNode_FromPropertyKeyDeletesWholeProperty.ets", ES2PANDA_STATE_CHECKED, source);
+        initializer.CreateContext("deleteNode_FromPropertyKeyDeletesWholeProperty.ats", ES2PANDA_STATE_CHECKED, source);
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *ast = context->parserProgram->Ast();
     auto *sourceFile = context->sourceFile;

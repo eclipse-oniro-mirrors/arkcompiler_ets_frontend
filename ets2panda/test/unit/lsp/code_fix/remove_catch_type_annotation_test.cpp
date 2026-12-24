@@ -59,7 +59,7 @@ private:
 
 TEST_F(RemoveCatchTypeAnnotationTest, RemoveCatchTypeAnnotationBasic)
 {
-    std::vector<std::string> fileNames = {"RemoveCatchTypeAnnotation.ets"};
+    std::vector<std::string> fileNames = {"RemoveCatchTypeAnnotation.ats"};
     std::vector<std::string> fileContents = {R"(
 function test(): void {
     try {
@@ -100,7 +100,7 @@ function test(): void {
 
 TEST_F(RemoveCatchTypeAnnotationTest, RemoveCatchTypeAnnotationWithCustomType)
 {
-    std::vector<std::string> fileNames = {"RemoveCatchTypeAnnotationCustom.ets"};
+    std::vector<std::string> fileNames = {"RemoveCatchTypeAnnotationCustom.ats"};
     std::vector<std::string> fileContents = {R"(
 function test(): void {
     try {

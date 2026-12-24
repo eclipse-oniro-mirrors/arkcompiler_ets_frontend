@@ -66,7 +66,7 @@ private:
 // Test: multi-line re-export should delete the entire statement
 TEST_F(FixRemoveDuplicateExportImportTests1, RemovesMultiLineReExportStatement)
 {
-    std::vector<std::string> fileNames = {"RemovesMultiLineReExportStatement.ets", "multi_line_module.ets"};
+    std::vector<std::string> fileNames = {"RemovesMultiLineReExportStatement.ats", "multi_line_module.ats"};
     std::vector<std::string> fileContents = {
         R"(export {
   Foo
@@ -111,7 +111,7 @@ export { Foo } from './multi_line_module';)",
 // Test: re-export without semicolon should delete to end of line
 TEST_F(FixRemoveDuplicateExportImportTests1, RemovesReExportWithoutSemicolon)
 {
-    std::vector<std::string> fileNames = {"RemovesReExportWithoutSemicolon.ets", "no_semicolon_module.ets"};
+    std::vector<std::string> fileNames = {"RemovesReExportWithoutSemicolon.ats", "no_semicolon_module.ats"};
     std::vector<std::string> fileContents = {
         R"(export { Foo } from './no_semicolon_module'
 export { Foo } from './no_semicolon_module')",
@@ -154,7 +154,7 @@ export { Foo } from './no_semicolon_module')",
 // Test: multi-line import with duplicate specifier
 TEST_F(FixRemoveDuplicateExportImportTests1, RemovesMultiLineImportDuplicate)
 {
-    std::vector<std::string> fileNames = {"RemovesMultiLineImportDuplicate.ets", "multiline_import_module.ets"};
+    std::vector<std::string> fileNames = {"RemovesMultiLineImportDuplicate.ats", "multiline_import_module.ats"};
     std::vector<std::string> fileContents = {
         R"(import {
   A,
@@ -195,7 +195,7 @@ TEST_F(FixRemoveDuplicateExportImportTests1, RemovesMultiLineImportDuplicate)
 // Test: deletion should not leave residual "from ..." or commas
 TEST_F(FixRemoveDuplicateExportImportTests1, DeletionDoesNotLeaveResidualFromKeyword)
 {
-    std::vector<std::string> fileNames = {"DeletionNoResidual.ets", "no_residual_module.ets"};
+    std::vector<std::string> fileNames = {"DeletionNoResidual.ats", "no_residual_module.ats"};
     std::vector<std::string> fileContents = {
         R"(import { A } from './no_residual_module';
 import { A } from './no_residual_module';
@@ -237,7 +237,7 @@ export class B { value: number = 2; })"};
 // Test: single specifier duplicate export { Foo } twice
 TEST_F(FixRemoveDuplicateExportImportTests1, RemovesSingleSpecifierDuplicateExport)
 {
-    std::vector<std::string> fileNames = {"RemovesSingleSpecifierDuplicateExport.ets", "single_spec_module.ets"};
+    std::vector<std::string> fileNames = {"RemovesSingleSpecifierDuplicateExport.ats", "single_spec_module.ats"};
     std::vector<std::string> fileContents = {
         R"(export { Foo } from './single_spec_module';
 export { Foo } from './single_spec_module';)",

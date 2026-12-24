@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -35,7 +35,7 @@ export default const Identifier = 42;
 )";
 
     auto tempFiles =
-        CreateTempFile({"DefaultToNamed_IdentifierForm1.ets", "DefaultToNamed_IdentifierForm2.ets"}, {consumer, mod});
+        CreateTempFile({"DefaultToNamed_IdentifierForm1.ats", "DefaultToNamed_IdentifierForm2.ats"}, {consumer, mod});
     ASSERT_EQ(tempFiles.size(), 2U);
 
     ark::es2panda::lsp::Initializer init;
@@ -84,7 +84,7 @@ export default function foo() {}
 )";
 
     auto tempFiles = CreateTempFile(
-        {"DefaultToNamed_Function_WithAlias1.ets", "DefaultToNamed_Function_WithAlias2.ets"}, {consumer, mod});
+        {"DefaultToNamed_Function_WithAlias1.ats", "DefaultToNamed_Function_WithAlias2.ats"}, {consumer, mod});
     ASSERT_EQ(tempFiles.size(), 2U);
 
     ark::es2panda::lsp::Initializer init;
@@ -132,7 +132,7 @@ function foo () {
 export default class SomeClass{}
 )";
 
-    auto tempFiles = CreateTempFile({"DefaultToNamed_Class_WithAlias1.ets", "DefaultToNamed_Class_WithAlias2.ets"},
+    auto tempFiles = CreateTempFile({"DefaultToNamed_Class_WithAlias1.ats", "DefaultToNamed_Class_WithAlias2.ats"},
                                     {consumer, someFile});
     ASSERT_EQ(tempFiles.size(), 2U);
 
@@ -181,7 +181,7 @@ import SomeClass from "./DefaultToNamed_Class_SameName2";
 export default class SomeClass {}
 )";
 
-    auto tempFiles = CreateTempFile({"DefaultToNamed_Class_SameName1.ets", "DefaultToNamed_Class_SameName2.ets"},
+    auto tempFiles = CreateTempFile({"DefaultToNamed_Class_SameName1.ats", "DefaultToNamed_Class_SameName2.ats"},
                                     {consumer, someFile});
     ASSERT_EQ(tempFiles.size(), 2U);
 
@@ -233,7 +233,7 @@ export default SomeClass;
 )";
 
     auto tempFiles =
-        CreateTempFile({"DefaultToNamed_Identifier1.ets", "DefaultToNamed_Identifier2.ets"}, {consumer, someFile});
+        CreateTempFile({"DefaultToNamed_Identifier1.ats", "DefaultToNamed_Identifier2.ats"}, {consumer, someFile});
     ASSERT_EQ(tempFiles.size(), 2U);
 
     ark::es2panda::lsp::Initializer initializer;
@@ -286,7 +286,7 @@ export const b = 2;
 )";
 
     auto tempFiles =
-        CreateTempFile({"NamespaceToNamed_Basic1.ets", "NamespaceToNamed_Basic2.ets"}, {consumer, libFile});
+        CreateTempFile({"NamespaceToNamed_Basic1.ats", "NamespaceToNamed_Basic2.ats"}, {consumer, libFile});
 
     const size_t kExpectedTempFiles = 2U;
     ASSERT_EQ(tempFiles.size(), kExpectedTempFiles);
@@ -337,7 +337,7 @@ lib.a + lib.a;
 export const a = 1;
 )";
 
-    auto temp = CreateTempFile({"NamespaceToNamed_DuplicateUsages1.ets", "NamespaceToNamed_DuplicateUsages2.ets"},
+    auto temp = CreateTempFile({"NamespaceToNamed_DuplicateUsages1.ats", "NamespaceToNamed_DuplicateUsages2.ats"},
                                {consumer, libFile});
 
     const size_t kExpectedTempFiles = 2U;

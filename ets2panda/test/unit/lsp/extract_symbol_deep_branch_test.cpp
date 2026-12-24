@@ -69,7 +69,7 @@ class LspExtractSymbolDeepBranchTests : public LSPAPITests {
 public:
     RefactorContext *MakeRefactorContext(Initializer *init, const std::string &code, size_t start, size_t end)
     {
-        std::vector<std::string> files = {"DeepBranch.ets"};
+        std::vector<std::string> files = {"DeepBranch.ats"};
         std::vector<std::string> texts = {code};
         auto filePaths = CreateTempFile(files, texts);
         auto ctx = init->CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
@@ -108,7 +108,7 @@ TEST_F(LspExtractSymbolDeepBranchTests, BuildFunctionText_WithReturnTypeAnnotati
 {
     std::string source = "let x: number = 42;";
     Initializer init;
-    auto filePaths = CreateTempFile({"esd01.ets"}, {source});
+    auto filePaths = CreateTempFile({"esd01.ats"}, {source});
     auto ctx = init.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
     ASSERT_NE(ctx, nullptr);
     (void)ctx;
@@ -144,7 +144,7 @@ TEST_F(LspExtractSymbolDeepBranchTests, BuildFunctionText_WithoutReturnTypeAnnot
 {
     std::string source = "let x: number = 42;";
     Initializer init;
-    auto filePaths = CreateTempFile({"esd02.ets"}, {source});
+    auto filePaths = CreateTempFile({"esd02.ats"}, {source});
     auto ctx = init.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
     ASSERT_NE(ctx, nullptr);
     UserPreferences prefs = UserPreferences::GetDefaultUserPreferences();
@@ -174,7 +174,7 @@ TEST_F(LspExtractSymbolDeepBranchTests, BuildFunctionText_WithParams)
 {
     std::string source = "let x: number = 42;";
     Initializer init;
-    auto filePaths = CreateTempFile({"esd03.ets"}, {source});
+    auto filePaths = CreateTempFile({"esd03.ats"}, {source});
     auto ctx = init.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
     ASSERT_NE(ctx, nullptr);
     UserPreferences prefs = UserPreferences::GetDefaultUserPreferences();

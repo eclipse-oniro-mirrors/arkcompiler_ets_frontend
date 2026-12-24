@@ -34,7 +34,7 @@ TEST_F(LspNodeMatchersCompleteTests, MatchProperty_MatchesProperty)
     Initializer initializer = Initializer();
     // Object literal property (not class property) to produce AstNodeType::PROPERTY
     const std::string source = R"(let obj = { prop: 42 };)";
-    es2panda_Context *ctx = initializer.CreateContext("nmc01.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("nmc01.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto ast = GetAstFromContext<AstNode>(ctx);
     ASSERT_NE(ast, nullptr);
@@ -52,7 +52,7 @@ TEST_F(LspNodeMatchersCompleteTests, MatchTSEnumMember_MatchesEnumMember)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(enum E { A, B })";
-    es2panda_Context *ctx = initializer.CreateContext("nmc02.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("nmc02.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto ast = GetAstFromContext<AstNode>(ctx);
     ASSERT_NE(ast, nullptr);
@@ -70,7 +70,7 @@ TEST_F(LspNodeMatchersCompleteTests, MatchTSTypeAliasDeclaration_MatchesTypeAlia
 {
     Initializer initializer = Initializer();
     const std::string source = R"(type MyType = number;)";
-    es2panda_Context *ctx = initializer.CreateContext("nmc03.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("nmc03.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto ast = GetAstFromContext<AstNode>(ctx);
     ASSERT_NE(ast, nullptr);
@@ -88,7 +88,7 @@ TEST_F(LspNodeMatchersCompleteTests, MatchEtsStringLiteralType_MatchesStringLite
 {
     Initializer initializer = Initializer();
     const std::string source = R"(class C { s: "hello" = "hello"; })";
-    es2panda_Context *ctx = initializer.CreateContext("nmc04.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("nmc04.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto ast = GetAstFromContext<AstNode>(ctx);
     ASSERT_NE(ast, nullptr);
@@ -106,7 +106,7 @@ TEST_F(LspNodeMatchersCompleteTests, MatchEtsTypeReference_MatchesTypeReference)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(let x: number = 1;)";
-    es2panda_Context *ctx = initializer.CreateContext("nmc05.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("nmc05.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto ast = GetAstFromContext<AstNode>(ctx);
     ASSERT_NE(ast, nullptr);
@@ -124,7 +124,7 @@ TEST_F(LspNodeMatchersCompleteTests, MatchEtsKeyofType_MatchesKeyofType)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(let x: keyof number = 1;)";
-    es2panda_Context *ctx = initializer.CreateContext("nmc06.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("nmc06.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto ast = GetAstFromContext<AstNode>(ctx);
     ASSERT_NE(ast, nullptr);
@@ -142,7 +142,7 @@ TEST_F(LspNodeMatchersCompleteTests, MatchEtsNewClassInstanceExpression_MatchesN
 {
     Initializer initializer = Initializer();
     const std::string source = R"(class C {} let c = new C();)";
-    es2panda_Context *ctx = initializer.CreateContext("nmc07.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("nmc07.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto ast = GetAstFromContext<AstNode>(ctx);
     ASSERT_NE(ast, nullptr);
@@ -161,7 +161,7 @@ TEST_F(LspNodeMatchersCompleteTests, MatchSpreadElement_MatchesSpread)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(let a = [1, 2]; let b = [...a];)";
-    es2panda_Context *ctx = initializer.CreateContext("nmc08.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("nmc08.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto ast = GetAstFromContext<AstNode>(ctx);
     ASSERT_NE(ast, nullptr);
@@ -180,7 +180,7 @@ TEST_F(LspNodeMatchersCompleteTests, MatchTsTypeReference_MatchesTsTypeReference
     Initializer initializer = Initializer();
     // MatchTsTypeReference checks IsETSTypeReference internally, so we search for ETS_TYPE_REFERENCE
     const std::string source = R"(let x: number = 1;)";
-    es2panda_Context *ctx = initializer.CreateContext("nmc09.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("nmc09.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto ast = GetAstFromContext<AstNode>(ctx);
     ASSERT_NE(ast, nullptr);
@@ -198,7 +198,7 @@ TEST_F(LspNodeMatchersCompleteTests, MatchScriptFunction_MatchesScriptFunction)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(function foo(): void {})";
-    es2panda_Context *ctx = initializer.CreateContext("nmc10.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("nmc10.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto ast = GetAstFromContext<AstNode>(ctx);
     ASSERT_NE(ast, nullptr);
@@ -216,7 +216,7 @@ TEST_F(LspNodeMatchersCompleteTests, MatchVariableDeclarator_MatchesDeclarator)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(let x = 42;)";
-    es2panda_Context *ctx = initializer.CreateContext("nmc11.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("nmc11.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto ast = GetAstFromContext<AstNode>(ctx);
     ASSERT_NE(ast, nullptr);
@@ -234,7 +234,7 @@ TEST_F(LspNodeMatchersCompleteTests, MatchVariableDeclaration_MatchesDeclaration
 {
     Initializer initializer = Initializer();
     const std::string source = R"(let x = 42;)";
-    es2panda_Context *ctx = initializer.CreateContext("nmc12.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("nmc12.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto ast = GetAstFromContext<AstNode>(ctx);
     ASSERT_NE(ast, nullptr);
@@ -252,7 +252,7 @@ TEST_F(LspNodeMatchersCompleteTests, MatchClassDeclaration_MatchesClassDeclarati
 {
     Initializer initializer = Initializer();
     const std::string source = R"(class MyClass {})";
-    es2panda_Context *ctx = initializer.CreateContext("nmc13.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("nmc13.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto ast = GetAstFromContext<AstNode>(ctx);
     ASSERT_NE(ast, nullptr);
@@ -270,7 +270,7 @@ TEST_F(LspNodeMatchersCompleteTests, MatchAnnotationDeclaration_MatchesAnnotatio
 {
     Initializer initializer = Initializer();
     const std::string source = R"(@interface Annot {})";
-    es2panda_Context *ctx = initializer.CreateContext("nmc14.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("nmc14.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto ast = GetAstFromContext<AstNode>(ctx);
     ASSERT_NE(ast, nullptr);
@@ -288,7 +288,7 @@ TEST_F(LspNodeMatchersCompleteTests, MatchAnnotationUsage_MatchesAnnotationUsage
 {
     Initializer initializer = Initializer();
     const std::string source = R"(@interface Annot {} @Annot class C {})";
-    es2panda_Context *ctx = initializer.CreateContext("nmc15.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("nmc15.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto ast = GetAstFromContext<AstNode>(ctx);
     ASSERT_NE(ast, nullptr);
@@ -306,7 +306,7 @@ TEST_F(LspNodeMatchersCompleteTests, MatchAwaitExpression_MatchesAwait)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(async function foo() { await bar; })";
-    es2panda_Context *ctx = initializer.CreateContext("nmc16.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("nmc16.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto ast = GetAstFromContext<AstNode>(ctx);
     ASSERT_NE(ast, nullptr);
@@ -324,7 +324,7 @@ TEST_F(LspNodeMatchersCompleteTests, MatchBigIntLiteral_MatchesBigInt)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(let x = 100n;)";
-    es2panda_Context *ctx = initializer.CreateContext("nmc17.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("nmc17.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto ast = GetAstFromContext<AstNode>(ctx);
     ASSERT_NE(ast, nullptr);
@@ -342,7 +342,7 @@ TEST_F(LspNodeMatchersCompleteTests, MatchImportDefaultSpecifier_MatchesDefaultI
 {
     Initializer initializer = Initializer();
     const std::string source = R"(import foo from './mod';)";
-    es2panda_Context *ctx = initializer.CreateContext("nmc18.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("nmc18.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto ast = GetAstFromContext<AstNode>(ctx);
     ASSERT_NE(ast, nullptr);
@@ -360,7 +360,7 @@ TEST_F(LspNodeMatchersCompleteTests, MatchImportNamespaceSpecifier_MatchesNamesp
 {
     Initializer initializer = Initializer();
     const std::string source = R"(import * as ns from './mod';)";
-    es2panda_Context *ctx = initializer.CreateContext("nmc19.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("nmc19.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto ast = GetAstFromContext<AstNode>(ctx);
     ASSERT_NE(ast, nullptr);
@@ -378,7 +378,7 @@ TEST_F(LspNodeMatchersCompleteTests, MatchTSTypeParameter_MatchesTypeParameter)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(function foo<T>(x: T): void {})";
-    es2panda_Context *ctx = initializer.CreateContext("nmc20.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("nmc20.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto ast = GetAstFromContext<AstNode>(ctx);
     ASSERT_NE(ast, nullptr);
@@ -396,7 +396,7 @@ TEST_F(LspNodeMatchersCompleteTests, MatchSwitchStatement_MatchesSwitch)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(let x = 1; switch (x) { case 1: break; })";
-    es2panda_Context *ctx = initializer.CreateContext("nmc21.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("nmc21.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto ast = GetAstFromContext<AstNode>(ctx);
     ASSERT_NE(ast, nullptr);
@@ -414,7 +414,7 @@ TEST_F(LspNodeMatchersCompleteTests, MatchEtsParameterExpression_MatchesParamExp
 {
     Initializer initializer = Initializer();
     const std::string source = R"(function foo(p: number): void {})";
-    es2panda_Context *ctx = initializer.CreateContext("nmc22.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("nmc22.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto ast = GetAstFromContext<AstNode>(ctx);
     ASSERT_NE(ast, nullptr);
@@ -432,7 +432,7 @@ TEST_F(LspNodeMatchersCompleteTests, MatchTsNonNullExpression_MatchesNonNull)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(let x: number | undefined = 1; let y = x!;)";
-    es2panda_Context *ctx = initializer.CreateContext("nmc23.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("nmc23.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto ast = GetAstFromContext<AstNode>(ctx);
     ASSERT_NE(ast, nullptr);
@@ -450,7 +450,7 @@ TEST_F(LspNodeMatchersCompleteTests, MatchFunctionDeclaration_MatchesFunctionDec
 {
     Initializer initializer = Initializer();
     const std::string source = R"(function foo(): void {})";
-    es2panda_Context *ctx = initializer.CreateContext("nmc24.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("nmc24.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto ast = GetAstFromContext<AstNode>(ctx);
     ASSERT_NE(ast, nullptr);
@@ -470,7 +470,7 @@ TEST_F(LspNodeMatchersCompleteTests, HandleIdentifier_ReturnsInfo)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(let x = 42;)";
-    es2panda_Context *ctx = initializer.CreateContext("nmc25.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("nmc25.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto ast = GetAstFromContext<AstNode>(ctx);
     ASSERT_NE(ast, nullptr);
@@ -489,7 +489,7 @@ TEST_F(LspNodeMatchersCompleteTests, HandleMemberExpression_ReturnsInfo)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(let x = {a: 1}; let y = x.a;)";
-    es2panda_Context *ctx = initializer.CreateContext("nmc26.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("nmc26.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto ast = GetAstFromContext<AstNode>(ctx);
     ASSERT_NE(ast, nullptr);
@@ -508,7 +508,7 @@ TEST_F(LspNodeMatchersCompleteTests, HandleSpeadeElement_ReturnsInfo)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(let a = [1]; let b = [...a];)";
-    es2panda_Context *ctx = initializer.CreateContext("nmc27.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("nmc27.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto ast = GetAstFromContext<AstNode>(ctx);
     ASSERT_NE(ast, nullptr);
@@ -527,7 +527,7 @@ TEST_F(LspNodeMatchersCompleteTests, HandleTSEnumMember_ReturnsInfo)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(enum E { A, B })";
-    es2panda_Context *ctx = initializer.CreateContext("nmc28.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("nmc28.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto ast = GetAstFromContext<AstNode>(ctx);
     ASSERT_NE(ast, nullptr);
@@ -548,7 +548,7 @@ TEST_F(LspNodeMatchersCompleteTests, HandleCallExpression_ReturnsInfo)
 {
     Initializer initializer = Initializer();
     const std::string source = R"(function foo() {} foo();)";
-    es2panda_Context *ctx = initializer.CreateContext("nmc29.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("nmc29.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto ast = GetAstFromContext<AstNode>(ctx);
     ASSERT_NE(ast, nullptr);
@@ -567,7 +567,7 @@ TEST_F(LspNodeMatchersCompleteTests, ExtractIdentifierFromNode_ExtractsIdentifie
 {
     Initializer initializer = Initializer();
     const std::string source = R"(let x = 42;)";
-    es2panda_Context *ctx = initializer.CreateContext("nmc30.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("nmc30.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_PARSED);
     auto ast = GetAstFromContext<AstNode>(ctx);
     ASSERT_NE(ast, nullptr);

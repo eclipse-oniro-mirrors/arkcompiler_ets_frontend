@@ -78,7 +78,7 @@ TEST_F(LspQuickInfoRemainingTests, IsIncludedToken_TrueForIdentifier)
 {
     const std::string source = "let x = 1;";
     Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("qi03.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("qi03.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -103,7 +103,7 @@ TEST_F(LspQuickInfoRemainingTests, IsIncludedToken_FalseForNonIncludedNode)
 {
     const std::string source = "let x = 1 + 2;";
     Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("qi04.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("qi04.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -125,7 +125,7 @@ TEST_F(LspQuickInfoRemainingTests, IsObjectLiteralElement_True)
 {
     const std::string source = "let obj = { key: 42 };";
     Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("qi05.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("qi05.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -147,7 +147,7 @@ TEST_F(LspQuickInfoRemainingTests, IsObjectLiteralElement_False)
 {
     const std::string source = "let x = 42;";
     Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("qi06.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("qi06.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -174,7 +174,7 @@ class C {
 }
 )";
     Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("qi07.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("qi07.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -213,7 +213,7 @@ class C {
 }
 )";
     Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("qi08.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("qi08.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -295,7 +295,7 @@ class MyClass {
 }
 )";
     Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("qi11.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("qi11.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -330,7 +330,7 @@ TEST_F(LspQuickInfoRemainingTests, IsClass_TrueForClassDef)
 {
     const std::string source = "class MyClass {}";
     Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("qi12.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("qi12.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
@@ -352,7 +352,7 @@ TEST_F(LspQuickInfoRemainingTests, IsDeclaration_TrueForDecl)
 {
     const std::string source = "let x = 1;";
     Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext("qi13.ets", ES2PANDA_STATE_PARSED, source.c_str());
+    es2panda_Context *ctx = initializer.CreateContext("qi13.ats", ES2PANDA_STATE_PARSED, source.c_str());
     ASSERT_NE(ctx, nullptr);
 
     auto *context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);

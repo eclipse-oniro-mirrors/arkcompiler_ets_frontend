@@ -25,177 +25,177 @@ describe('getDefinitionFromNodeTest', () => {
     getRealPath(moduleName, path.join('build-tools', 'interop', 'declaration', fileName));
 
   test('getDefinitionFromNode_000', () => {
-    const res = lsp.getDefinitionAtPosition(declLikePath('getDefinitionFromNode1.ets'), 0, [
+    const res = lsp.getDefinitionAtPosition(declLikePath('getDefinitionFromNode1.ats'), 0, [
       { name: 'Outer', kind: AstNodeType.CLASS_DECLARATION }
     ]);
-    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionFromNode1.ets');
-    expect(res?.start).toBe(1238);
+    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionFromNode1.ats');
+    expect(res?.start).toBe(1224);
     expect(res?.length).toBe(5);
   });
   test('getDefinitionFromNode_001', () => {
-    const res = lsp.getDefinitionAtPosition(declLikePath('getDefinitionFromNode1.ets'), 0, [
+    const res = lsp.getDefinitionAtPosition(declLikePath('getDefinitionFromNode1.ats'), 0, [
       { name: 'Foo', kind: AstNodeType.CLASS_DECLARATION }
     ]);
-    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionFromNode1.ets');
-    expect(res?.start).toBe(889);
+    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionFromNode1.ats');
+    expect(res?.start).toBe(875);
     expect(res?.length).toBe(3);
   });
   test('getDefinitionFromNode_002', () => {
-    const res = lsp.getDefinitionAtPosition(declLikePath('getDefinitionFromNode1.ets'), 0, [
+    const res = lsp.getDefinitionAtPosition(declLikePath('getDefinitionFromNode1.ats'), 0, [
       { name: 'Foo', kind: AstNodeType.CLASS_DECLARATION },
       { name: 'bar', kind: AstNodeType.METHOD_DEFINITION }
     ]);
-    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionFromNode1.ets');
-    expect(res?.start).toBe(922);
+    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionFromNode1.ats');
+    expect(res?.start).toBe(908);
     expect(res?.length).toBe(3);
   });
   test('getDefinitionFromNode_003', () => {
-    const res = lsp.getDefinitionAtPosition(declLikePath('getDefinitionFromNode1.ets'), 0, [
+    const res = lsp.getDefinitionAtPosition(declLikePath('getDefinitionFromNode1.ats'), 0, [
       { name: 'count', kind: AstNodeType.CLASS_PROPERTY }
     ]);
-    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionFromNode1.ets');
-    expect(res?.start).toBe(899);
+    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionFromNode1.ats');
+    expect(res?.start).toBe(885);
     expect(res?.length).toBe(5);
   });
   test('getDefinitionFromNode_004', () => {
-    const res = lsp.getDefinitionAtPosition(declLikePath('getDefinitionFromNode1.ets'), 0, [
+    const res = lsp.getDefinitionAtPosition(declLikePath('getDefinitionFromNode1.ats'), 0, [
       { name: 'baz', kind: AstNodeType.METHOD_DEFINITION }
     ]);
-    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionFromNode1.ets');
-    expect(res?.start).toBe(961);
+    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionFromNode1.ats');
+    expect(res?.start).toBe(947);
     expect(res?.length).toBe(3);
   });
   test('getDefinitionFromNode_005', () => {
-    const res = lsp.getDefinitionAtPosition(declLikePath('getDefinitionFromNode1.ets'), 0, [
+    const res = lsp.getDefinitionAtPosition(declLikePath('getDefinitionFromNode1.ats'), 0, [
       { name: 'Color', kind: AstNodeType.CLASS_DECLARATION }
     ]);
-    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionFromNode1.ets');
-    expect(res?.start).toBe(738);
+    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionFromNode1.ats');
+    expect(res?.start).toBe(724);
     expect(res?.length).toBe(5);
   });
   test('getDefinitionFromNode_006', () => {
-    const res = lsp.getDefinitionAtPosition(declLikePath('getDefinitionFromNode1.ets'), 0, [
+    const res = lsp.getDefinitionAtPosition(declLikePath('getDefinitionFromNode1.ats'), 0, [
       { name: 'Red', kind: AstNodeType.CLASS_PROPERTY }
     ]);
-    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionFromNode1.ets');
-    expect(res?.start).toBe(750);
+    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionFromNode1.ats');
+    expect(res?.start).toBe(736);
     expect(res?.length).toBe(3);
   });
   test('getDefinitionFromNode_007', () => {
-    const res = lsp.getDefinitionAtPosition(declLikePath('getDefinitionFromNode1.ets'), 0, [
+    const res = lsp.getDefinitionAtPosition(declLikePath('getDefinitionFromNode1.ats'), 0, [
       { name: 'ID', kind: AstNodeType.TS_TYPE_ALIAS_DECLARATION }
     ]);
-    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionFromNode1.ets');
-    expect(res?.start).toBe(802);
+    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionFromNode1.ats');
+    expect(res?.start).toBe(788);
     expect(res?.length).toBe(2);
   });
   test('getDefinitionFromNode_008', () => {
-    const res = lsp.getDefinitionAtPosition(declLikePath('getDefinitionFromNode1.ets'), 0, [
+    const res = lsp.getDefinitionAtPosition(declLikePath('getDefinitionFromNode1.ats'), 0, [
       { name: 'Printable', kind: AstNodeType.TS_INTERFACE_DECLARATION }
     ]);
-    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionFromNode1.ets');
-    expect(res?.start).toBe(842);
+    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionFromNode1.ats');
+    expect(res?.start).toBe(828);
     expect(res?.length).toBe(9);
   });
   test('getDefinitionFromNode_009', () => {
-    const res = lsp.getDefinitionAtPosition(declLikePath('getDefinitionFromNode1.ets'), 0, [
+    const res = lsp.getDefinitionAtPosition(declLikePath('getDefinitionFromNode1.ats'), 0, [
       { name: 'helper', kind: AstNodeType.IMPORT_SPECIFIER }
     ]);
-    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionFromNode1.ets');
-    expect(res?.start).toBe(632);
+    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionFromNode1.ats');
+    expect(res?.start).toBe(618);
     expect(res?.length).toBe(6);
   });
   test('getDefinitionFromNode_010', () => {
-    const res = lsp.getDefinitionAtPosition(declLikePath('getDefinitionFromNode1.ets'), 0, [
+    const res = lsp.getDefinitionAtPosition(declLikePath('getDefinitionFromNode1.ats'), 0, [
       { name: 'helper', kind: AstNodeType.REEXPORT_STATEMENT }
     ]);
-    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionFromNode1.ets');
-    expect(res?.start).toBe(683);
+    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionFromNode1.ats');
+    expect(res?.start).toBe(669);
     expect(res?.length).toBe(6);
   });
   test('getDefinitionFromNode_011', () => {
-    const res = lsp.getDefinitionAtPosition(declLikePath('getDefinitionFromNode1.ets'), 0, [
+    const res = lsp.getDefinitionAtPosition(declLikePath('getDefinitionFromNode1.ats'), 0, [
       { name: 'Missing', kind: AstNodeType.CLASS_DECLARATION }
     ]);
     expect(res?.start).toBe(0);
     expect(res?.length).toBe(0);
   });
   test('getDefinitionFromNode_012', () => {
-    const res = lsp.getDefinitionAtPosition(declLikePath('getDefinitionFromNode1.ets'), 0, [
+    const res = lsp.getDefinitionAtPosition(declLikePath('getDefinitionFromNode1.ats'), 0, [
       { name: 'v', kind: AstNodeType.TS_NON_NULL_EXPRESSION }
     ]);
-    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionFromNode1.ets');
-    expect(res?.start).toBe(1064);
+    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionFromNode1.ats');
+    expect(res?.start).toBe(1050);
     expect(res?.length).toBe(2);
   });
   test('getDefinitionFromNode_013', () => {
-    const res = lsp.getDefinitionAtPosition(declLikePath('getDefinitionFromNode1.ets'), 0, [
+    const res = lsp.getDefinitionAtPosition(declLikePath('getDefinitionFromNode1.ats'), 0, [
       { name: 'x', kind: AstNodeType.SWITCH_STATEMENT }
     ]);
-    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionFromNode1.ets');
-    expect(res?.start).toBe(1119);
+    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionFromNode1.ats');
+    expect(res?.start).toBe(1105);
     expect(res?.length).toBe(105);
   });
   test('getDefinitionFromNode_014', () => {
-    const res = lsp.getDefinitionAtPosition(declLikePath('getDefinitionFromNode1.ets'), 0, [
+    const res = lsp.getDefinitionAtPosition(declLikePath('getDefinitionFromNode1.ats'), 0, [
       { name: 'Outer', kind: AstNodeType.ETS_MODULE }
     ]);
-    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionFromNode1.ets');
-    expect(res?.start).toBe(1238);
+    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionFromNode1.ats');
+    expect(res?.start).toBe(1224);
     expect(res?.length).toBe(5);
   });
   test('getDefinitionFromNode_015', () => {
-    const res = lsp.getDefinitionAtPosition(declLikePath('getDefinitionFromNode1.ets'), 0, [
+    const res = lsp.getDefinitionAtPosition(declLikePath('getDefinitionFromNode1.ats'), 0, [
       { name: 'baz', kind: AstNodeType.FUNCTION_DECLARATION }
     ]);
-    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionFromNode1.ets');
-    expect(res?.start).toBe(961);
+    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionFromNode1.ats');
+    expect(res?.start).toBe(947);
     expect(res?.length).toBe(3);
   });
   test('getDefinitionFromNode_016', () => {
-    const res = lsp.getDefinitionAtPosition(declLikePath('getDefinitionFromNode1.ets'), 0, [
+    const res = lsp.getDefinitionAtPosition(declLikePath('getDefinitionFromNode1.ats'), 0, [
       { name: 'Color', kind: AstNodeType.TS_ENUM_DECLARATION }
     ]);
-    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionFromNode1.ets');
-    expect(res?.start).toBe(738);
+    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionFromNode1.ats');
+    expect(res?.start).toBe(724);
     expect(res?.length).toBe(5);
   });
   test('getDefinitionFromNode_017', () => {
-    const res = lsp.getDefinitionAtPosition(declLikePath('getDefinitionFromNode1.ets'), 0, [
+    const res = lsp.getDefinitionAtPosition(declLikePath('getDefinitionFromNode1.ats'), 0, [
       { name: 'Red', kind: AstNodeType.TS_ENUM_MEMBER }
     ]);
-    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionFromNode1.ets');
-    expect(res?.start).toBe(750);
+    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionFromNode1.ats');
+    expect(res?.start).toBe(736);
     expect(res?.length).toBe(3);
   });
   test('getDefinitionFromNode_018', () => {
-    const res = lsp.getDefinitionAtPosition(declLikePath('getDefinitionFromNode1.ets'), 0, [
+    const res = lsp.getDefinitionAtPosition(declLikePath('getDefinitionFromNode1.ats'), 0, [
       { name: 'Foo', kind: AstNodeType.CLASS_DECLARATION },
       { name: 'junk', kind: AstNodeType.EMPTY_STATEMENT }
     ]);
-    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionFromNode1.ets');
-    expect(res?.start).toBe(889);
+    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionFromNode1.ats');
+    expect(res?.start).toBe(875);
     expect(res?.length).toBe(3);
   });
   test('getDefinitionFromNode_021', () => {
-    const res = lsp.getDefinitionAtPosition(declLikePath('getDefinitionFromNode1.ets'), 0, [
+    const res = lsp.getDefinitionAtPosition(declLikePath('getDefinitionFromNode1.ats'), 0, [
       { name: 'Outer', kind: AstNodeType.TS_MODULE_DECLARATION }
     ]);
-    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionFromNode1.ets');
-    expect(res?.start).toBe(1238);
+    expect(res ? path.basename(res.fileName.valueOf()) : undefined).toBe('getDefinitionFromNode1.ats');
+    expect(res?.start).toBe(1224);
     expect(res?.length).toBe(5);
   });
   test('getDefinitionFromNode_022', () => {
-    const res = lsp.getReferencesAtPosition(declLikePath('getDefinitionFromNode1.ets'), 0, [
+    const res = lsp.getReferencesAtPosition(declLikePath('getDefinitionFromNode1.ats'), 0, [
       { name: 'Foo', kind: AstNodeType.CLASS_DECLARATION }
     ]);
     expect(res?.length).toBe(1);
-    expect(res && res[0] ? path.basename(res[0].fileName.valueOf()) : undefined).toBe('getDefinitionFromNode1.ets');
-    expect(res?.[0]?.start).toBe(889);
+    expect(res && res[0] ? path.basename(res[0].fileName.valueOf()) : undefined).toBe('getDefinitionFromNode1.ats');
+    expect(res?.[0]?.start).toBe(875);
     expect(res?.[0]?.length).toBe(3);
   });
   test('getDefinitionFromNode_023', () => {
-    const res = lsp.getReferencesAtPosition(declLikePath('getDefinitionFromNode1.ets'), 0, [
+    const res = lsp.getReferencesAtPosition(declLikePath('getDefinitionFromNode1.ats'), 0, [
       { name: 'Missing', kind: AstNodeType.CLASS_DECLARATION }
     ]);
     expect(res?.length).toBe(1);
@@ -251,7 +251,7 @@ describe('getDefinitionFromNodeTest', () => {
   // default export collapses into the exported declaration), so node info chains with
   // export elements resolve through the export statement or the flagged declaration.
   test('getDefinitionFromNode_027_skips_export_wrapper', () => {
-    const file = 'getDefinitionFromNode4.ets';
+    const file = 'getDefinitionFromNode4.ats';
     const res = lsp.getDefinitionAtPosition(declLikePath(file), 0, [
       { name: 'Exported', kind: AstNodeType.EXPORT_SPECIFIER },
       { name: 'Exported', kind: AstNodeType.CLASS_DECLARATION }
@@ -262,7 +262,7 @@ describe('getDefinitionFromNodeTest', () => {
   });
 
   test('getDefinitionFromNode_028_rename_skips_export_wrapper', () => {
-    const file = 'getDefinitionFromNode4.ets';
+    const file = 'getDefinitionFromNode4.ats';
     const res = lsp.findRenameLocations(declLikePath(file), 0, [
       { name: 'Exported', kind: AstNodeType.EXPORT_NAMED_DECLARATION },
       { name: 'Exported', kind: AstNodeType.CLASS_DECLARATION }
@@ -272,7 +272,7 @@ describe('getDefinitionFromNodeTest', () => {
   });
 
   test('getDefinitionFromNode_029_locates_plain_export_statement', () => {
-    const file = 'getDefinitionFromNode4.ets';
+    const file = 'getDefinitionFromNode4.ats';
     const res = lsp.getDefinitionAtPosition(declLikePath(file), 0, [
       { name: 'Exported', kind: AstNodeType.EXPORT_SPECIFIER }
     ]);
@@ -282,7 +282,7 @@ describe('getDefinitionFromNodeTest', () => {
   });
 
   test('getDefinitionFromNode_030_locates_default_export_declaration', () => {
-    const file = 'getDefinitionFromNode4.ets';
+    const file = 'getDefinitionFromNode4.ats';
     const res = lsp.getDefinitionAtPosition(declLikePath(file), 0, [
       { name: 'Default', kind: AstNodeType.EXPORT_DEFAULT_DECLARATION }
     ]);
@@ -295,7 +295,7 @@ describe('getDefinitionFromNodeTest', () => {
   // specifier node in the checked AST (an empty statement keeps the range), so the
   // position of A inside the export statement is recovered from the statement text.
   test('getDefinitionFromNode_031_locates_function_export_statement', () => {
-    const file = 'getDefinitionFromNode4.ets';
+    const file = 'getDefinitionFromNode4.ats';
     const res = lsp.getDefinitionAtPosition(declLikePath(file), 0, [
       { name: 'fnA', kind: AstNodeType.EXPORT_SPECIFIER }
     ]);
@@ -305,7 +305,7 @@ describe('getDefinitionFromNodeTest', () => {
   });
 
   test('getDefinitionFromNode_032_rename_locates_function_export_statement', () => {
-    const file = 'getDefinitionFromNode4.ets';
+    const file = 'getDefinitionFromNode4.ats';
     const res = lsp.findRenameLocations(declLikePath(file), 0, [
       { name: 'fnA', kind: AstNodeType.EXPORT_NAMED_DECLARATION }
     ]);

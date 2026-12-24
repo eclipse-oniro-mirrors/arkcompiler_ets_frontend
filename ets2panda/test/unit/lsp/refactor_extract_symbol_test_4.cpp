@@ -76,7 +76,7 @@ public:
     ark::es2panda::lsp::RefactorContext *CreateExtractContext(Initializer *initializer, const std::string &code,
                                                               size_t start, size_t end)
     {
-        std::vector<std::string> files = {"ExtractSymbolRefactorFunctionTest2.ets"};
+        std::vector<std::string> files = {"ExtractSymbolRefactorFunctionTest2.ats"};
         std::vector<std::string> texts = {code};
         auto filePaths = CreateTempFile(files, texts);
         auto ctx = initializer->CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
@@ -192,14 +192,12 @@ namespace A {
 TEST_F(LspExtrSymblGetEditsTests, ExtractSymbol2)
 {
     const std::string code = R"(
-'use static'
 namespace A {
   let A_intvar_plus1 = 1, A_mixVar = /**/ A_intvar_plus1 + 2; // Constant A_intvar_plus1 + 2 : auto
   let A_partWord = "ArkTS"; let Words = `Hello, ${A_partWord}!`; // Method `Hello, ${A_partWord}!` -> namespace 'A'
 }
 )";
     const std::string expected = R"(
-'use static'
 namespace A {
   let A_intvar_plus1 = 1, A_mixVar = /**/ A_intvar_plus1 + 2; // Constant A_intvar_plus1 + 2 : auto
   function newFunction(A_partWord: String): String {
@@ -337,16 +335,12 @@ type IsString<T> = T extends string ? /*start*/true/*end*/ : false;
 TEST_F(LspExtrSymblGetEditsTests, ExtractSymbol6)
 {
     const std::string code = R"(
-'use static'
 
-'use static'
 /// <reference path="path.js"/>
 const x = /*start*/2 + 1/*end*/;
 )";
     const std::string expected = R"(
-'use static'
 
-'use static'
 /// <reference path="path.js"/>
 const newLocal: Int = 2 + 1;
 const x = /*start*/newLocal/*end*/;
@@ -493,12 +487,10 @@ const b = newFunction();
 TEST_F(LspExtrSymblGetEditsTests, ExtractSymbol10)
 {
     const std::string code = R"(
-'use static'
 /*! dsa */
 const x = 2 + 1;
 )";
     const std::string expected = R"(
-'use static'
 /*! dsa */
 const newLocal: Int = 2 + 1;
 const x = newLocal;
@@ -705,7 +697,6 @@ function validate(age: number) {
 TEST_F(LspExtrSymblGetEditsTests, ExtractSymbol16)
 {
     const std::string code = R"(
-'use static'
 
 class A{};
 
@@ -714,7 +705,6 @@ const f = () => {
 };
 )";
     const std::string expected = R"(
-'use static'
 
 class A{};
 const newLocal: Int = 2 + 1;
@@ -977,12 +967,10 @@ class A {
 TEST_F(LspExtrSymblGetEditsTests, ExtractSymbol23)
 {
     const std::string code = R"(
-'use static'
 const longVar: long = 203;
 let lxl = (longVar - 1) * longVar;
 )";
     const std::string expected = R"(
-'use static'
 const longVar: long = 203;
 function newFunction(): long {
   return (longVar - 1) * longVar;

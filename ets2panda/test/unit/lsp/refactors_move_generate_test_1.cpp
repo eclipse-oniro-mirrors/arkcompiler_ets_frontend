@@ -74,7 +74,7 @@ public:
     std::unique_ptr<RefactorEditInfo> RunMoveToNewFile(const std::string &source, size_t pos, size_t end,
                                                        std::vector<std::string> &filePaths)
     {
-        filePaths = CreateTempFile({"MoveGenerate_case.ets"}, {source});
+        filePaths = CreateTempFile({"MoveGenerate_case.ats"}, {source});
         if (filePaths.empty()) {
             return nullptr;
         }
@@ -170,7 +170,7 @@ console.log(1);
     auto editInfo = RunMoveToNewFile(src, pos, end, filePaths);
     ASSERT_NE(editInfo, nullptr);
     ASSERT_FALSE(filePaths.empty());
-    const std::string newFilePath = fs::path(filePaths[0]).parent_path().string() + "/MoveGenerate_Moved.ets";
+    const std::string newFilePath = fs::path(filePaths[0]).parent_path().string() + "/MoveGenerate_Moved.ats";
     ASSERT_TRUE(fs::exists(newFilePath));
     EXPECT_EQ(ReadFileContent(newFilePath), "export function MoveGenerate_Moved(): void {\n}\n");
 }
@@ -188,7 +188,7 @@ console.log(1);
     auto editInfo = RunMoveToNewFile(src, pos, end, filePaths);
     ASSERT_NE(editInfo, nullptr);
     ASSERT_FALSE(filePaths.empty());
-    const std::string newFilePath = fs::path(filePaths[0]).parent_path().string() + "/MoveGenerate_Defaulted.ets";
+    const std::string newFilePath = fs::path(filePaths[0]).parent_path().string() + "/MoveGenerate_Defaulted.ats";
     ASSERT_TRUE(fs::exists(newFilePath));
     EXPECT_EQ(ReadFileContent(newFilePath), "export default function MoveGenerate_Defaulted(): void {\n}\n");
 }
@@ -207,7 +207,7 @@ function MoveGenerate_ReexportTarget(): void {
     auto editInfo = RunMoveToNewFile(src, pos, end, filePaths);
     ASSERT_NE(editInfo, nullptr);
     ASSERT_FALSE(filePaths.empty());
-    const std::string newFilePath = fs::path(filePaths[0]).parent_path().string() + "/MoveGenerate_ReexportTarget.ets";
+    const std::string newFilePath = fs::path(filePaths[0]).parent_path().string() + "/MoveGenerate_ReexportTarget.ats";
     ASSERT_TRUE(fs::exists(newFilePath));
     EXPECT_EQ(ReadFileContent(newFilePath), "export function MoveGenerate_ReexportTarget(): void {\n}\n");
 }
@@ -221,11 +221,11 @@ console.log(1);
 )";
     const size_t pos = 10;
     const size_t end = 41;
-    std::vector<std::string> filePaths = CreateTempFile({"MoveGenerate_existing_case.ets"}, {src});
+    std::vector<std::string> filePaths = CreateTempFile({"MoveGenerate_existing_case.ats"}, {src});
     ASSERT_FALSE(filePaths.empty());
     const std::string directory = fs::path(filePaths[0]).parent_path().string();
-    const std::string firstPath = directory + "/MoveGenerate_Existing.ets";
-    const std::string secondPath = directory + "/MoveGenerate_Existing_1.ets";
+    const std::string firstPath = directory + "/MoveGenerate_Existing.ats";
+    const std::string secondPath = directory + "/MoveGenerate_Existing_1.ats";
     {
         std::ofstream preCreated(firstPath);
         preCreated << "// pre-existing file\n";
@@ -266,7 +266,7 @@ TEST_F(LSPRefactorsMoveGenerateTests, DISABLED_GenerateConstructor_MergesIntoExi
     // NOLINTNEXTLINE(readability-identifier-naming)
     constexpr std::string_view expected = "constructor(x: number) {\n        this.x = x\n    }";
     const size_t pos = src.find("x: number");
-    auto result = RunGenerateConstructor(src, pos, "GenerateConstructor_WhenConstructorExists.ets");
+    auto result = RunGenerateConstructor(src, pos, "GenerateConstructor_WhenConstructorExists.ats");
     ASSERT_TRUE(result.has_value());
     EXPECT_EQ(*result, expected);
 }
@@ -285,7 +285,7 @@ TEST_F(LSPRefactorsMoveGenerateTests, GenerateConstructor_ReadonlyFieldIncluded_
         "        this.name = name\n"
         "    }\n";
     const size_t pos = src.find("readonly name");
-    auto result = RunGenerateConstructor(src, pos, "GenerateConstructor_ReadonlyField.ets");
+    auto result = RunGenerateConstructor(src, pos, "GenerateConstructor_ReadonlyField.ats");
     ASSERT_TRUE(result.has_value());
     EXPECT_EQ(*result, expected);
 }
@@ -304,7 +304,7 @@ TEST_F(LSPRefactorsMoveGenerateTests, GenerateConstructor_OptionalFieldSkipped)
         "        this.age = age\n"
         "    }\n";
     const size_t pos = src.find("nickname");
-    auto result = RunGenerateConstructor(src, pos, "GenerateConstructor_OptionalField.ets");
+    auto result = RunGenerateConstructor(src, pos, "GenerateConstructor_OptionalField.ats");
     ASSERT_TRUE(result.has_value());
     EXPECT_EQ(*result, expected);
 }
@@ -326,7 +326,7 @@ class MoveGenerate_Child extends MoveGenerate_Base {
         "        this.ownField = ownField\n"
         "    }\n";
     const size_t pos = src.find("ownField");
-    auto result = RunGenerateConstructor(src, pos, "GenerateConstructor_InheritedFields.ets");
+    auto result = RunGenerateConstructor(src, pos, "GenerateConstructor_InheritedFields.ats");
     ASSERT_TRUE(result.has_value());
     EXPECT_EQ(*result, expected);
 }
@@ -338,7 +338,7 @@ TEST_F(LSPRefactorsMoveGenerateTests, GenerateConstructor_NotApplicable_WhenNoth
     const std::string src = R"(class MoveGenerate_Empty {
 }
 )";
-    auto tempFiles = CreateTempFile({"GenerateConstructor_NotApplicable.ets"}, {src});
+    auto tempFiles = CreateTempFile({"GenerateConstructor_NotApplicable.ats"}, {src});
     ASSERT_FALSE(tempFiles.empty());
     Initializer init;
     es2panda_Context *ctx = init.CreateContext(tempFiles[0].c_str(), ES2PANDA_STATE_PARSED);
@@ -367,7 +367,7 @@ class MoveGenerate_Square implements MoveGenerate_Shape {
 )";
     const std::string expect = "\n    area() : number {\n\n}\n\n    describe() : string {\n\n}\n\n";
     const size_t pos = src.find("MoveGenerate_Square implements");
-    auto result = RunGenerateOverrideMethods(src, pos, "GenerateOverride_ImplementsInterface.ets");
+    auto result = RunGenerateOverrideMethods(src, pos, "GenerateOverride_ImplementsInterface.ats");
     ASSERT_TRUE(result.has_value());
     EXPECT_EQ(*result, expect);
 }
@@ -389,7 +389,7 @@ class MoveGenerate_Dog extends MoveGenerate_Animal {
 )";
     const std::string expect = "\n    public override name() : string {\n        return super.name();\n    }\n\n";
     const size_t pos = src.find("MoveGenerate_Dog extends");
-    auto result = RunGenerateOverrideMethods(src, pos, "GenerateOverride_AbstractClass.ets");
+    auto result = RunGenerateOverrideMethods(src, pos, "GenerateOverride_AbstractClass.ats");
     ASSERT_TRUE(result.has_value());
     EXPECT_EQ(*result, expect);
 }
@@ -408,7 +408,7 @@ interface MoveGenerate_C1 extends MoveGenerate_A1, MoveGenerate_B1 {
 )";
     const std::string expect = "\n    foo() : void {\n\n}\n\n    bar(p: number) : string {\n\n}\n\n";
     const size_t pos = src.find("MoveGenerate_C1 extends");
-    auto result = RunGenerateOverrideMethods(src, pos, "GenerateOverride_InterfaceExtendsMultiple.ets");
+    auto result = RunGenerateOverrideMethods(src, pos, "GenerateOverride_InterfaceExtendsMultiple.ats");
     ASSERT_TRUE(result.has_value());
     EXPECT_EQ(*result, expect);
 }

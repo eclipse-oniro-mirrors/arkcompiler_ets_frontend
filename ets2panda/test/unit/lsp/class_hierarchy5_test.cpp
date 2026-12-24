@@ -46,7 +46,7 @@ TEST_F(LspClassHierarchyEdgeTests, NullContextReturnsFullyEmptyHierarchyInfo)
 // rejected before any hierarchy traversal happens.
 TEST_F(LspClassHierarchyEdgeTests, ExplicitNonTypeDeclarationYieldsEmptyResult)
 {
-    std::vector<std::string> files = {"ch5_plain.ets"};
+    std::vector<std::string> files = {"ch5_plain.ats"};
     std::vector<std::string> texts = {R"(let plainValue: number = 1;
 console.log(plainValue);)"};
     auto filePaths = CreateTempFile(files, texts);
@@ -75,7 +75,7 @@ console.log(plainValue);)"};
 // ETSGLOBAL class that owns all top-level statements.
 TEST_F(LspClassHierarchyEdgeTests, FunctionBodyPositionResolvesToSyntheticEtsGlobalOwner)
 {
-    std::vector<std::string> files = {"ch5_function_scope.ets"};
+    std::vector<std::string> files = {"ch5_function_scope.ats"};
     std::vector<std::string> texts = {R"(function standaloneCompute(): number {
     let inner = 41;
     return inner + 1;
@@ -105,7 +105,7 @@ TEST_F(LspClassHierarchyEdgeTests, FunctionBodyPositionResolvesToSyntheticEtsGlo
 // its sub-hierarchy.
 TEST_F(LspClassHierarchyEdgeTests, GenericImplementsResolvesInterfaceAndImplementors)
 {
-    std::vector<std::string> files = {"ch5_generic.ets"};
+    std::vector<std::string> files = {"ch5_generic.ats"};
     std::vector<std::string> texts = {R"(interface Producer<T> {
     produce(): T;
 }
@@ -156,7 +156,7 @@ class Box<T> implements Producer<T> {
 // A pure extends chain nests every ancestor level below the previous one.
 TEST_F(LspClassHierarchyEdgeTests, MultiLayerExtendsChainNestsEachAncestor)
 {
-    std::vector<std::string> files = {"ch5_chain.ets"};
+    std::vector<std::string> files = {"ch5_chain.ats"};
     std::vector<std::string> texts = {R"(class LevelZero {}
 class LevelOne extends LevelZero {}
 class LevelTwo extends LevelOne {}
@@ -195,7 +195,7 @@ let instance = new LevelThree();)"};
 // with the class implementing the deepest interface of the chain.
 TEST_F(LspClassHierarchyEdgeTests, MultiLayerInterfaceTreeListsSubInterfacesAndImplementingClass)
 {
-    std::vector<std::string> files = {"ch5_iface_tree.ets"};
+    std::vector<std::string> files = {"ch5_iface_tree.ats"};
     std::vector<std::string> texts = {R"(interface Base0 {
     id(): number;
 }
