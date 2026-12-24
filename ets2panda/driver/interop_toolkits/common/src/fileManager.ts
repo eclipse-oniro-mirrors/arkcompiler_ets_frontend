@@ -465,7 +465,7 @@ function normalizeOptionalPath(filePath: string | undefined): string {
 }
 
 function stripSourceExtension(filePath: string): string {
-  for (const extension of ['.d.ets', '.d.ts', '.ets', '.ts', '.js']) {
+  for (const extension of ['.d.ets', '.d.ats', '.d.ts', '.ets', '.ats', '.ts', '.js']) {
     if (filePath.endsWith(extension)) {
       return filePath.slice(0, -extension.length);
     }
@@ -474,14 +474,21 @@ function stripSourceExtension(filePath: string): string {
 }
 
 function isDeclarationFile(filePath: string): boolean {
-  return filePath.endsWith(Extension.DETS) || filePath.endsWith(Extension.DTS);
+  return (
+    filePath.endsWith(Extension.DETS) ||
+    filePath.endsWith(Extension.DTS) ||
+    filePath.endsWith(Extension.DATS)
+  );
 }
 
 function getSdkName(filePath: string): string {
   const fileName = path.basename(filePath);
-  return fileName.endsWith(Extension.DETS)
-    ? fileName.slice(0, -Extension.DETS.length)
-    : fileName.slice(0, -Extension.DTS.length);
+  for (const extension of [Extension.DETS, Extension.DATS, Extension.DTS]) {
+    if (fileName.endsWith(extension)) {
+      return fileName.slice(0, -extension.length);
+    }
+  }
+  return fileName;
 }
 
 function isPlatformSdkName(sdkName: string): boolean {

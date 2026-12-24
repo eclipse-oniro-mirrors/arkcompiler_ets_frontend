@@ -111,7 +111,10 @@ export class ModuleRule implements ArkTSConfigRule {
         continue;
       }
       for (const filePath of await collectFiles(sourceRoot, async (candidate) => {
-        return candidate.endsWith('.ets') && (!inspectFileMarker || (await isStaticSourceFile(candidate)));
+        return (
+          (candidate.endsWith('.ets') || candidate.endsWith('.ats')) &&
+          (!inspectFileMarker || (await isStaticSourceFile(candidate)))
+        );
       })) {
         await this.addStaticFilePath(fragment, module, filePath, false);
       }
