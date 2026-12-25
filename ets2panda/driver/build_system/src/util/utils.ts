@@ -65,6 +65,9 @@ export function changeFileExtension(file: string, targetExt: string, originExt =
 }
 
 export function changeDeclgenFileExtension(file: string, targetExt: string): string {
+    if (file.endsWith(DECL_ATS_SUFFIX)) {
+        return changeFileExtension(file, targetExt, DECL_ATS_SUFFIX);
+    }
     if (file.endsWith(DECL_ETS_SUFFIX)) {
         return changeFileExtension(file, targetExt, DECL_ETS_SUFFIX);
     }
