@@ -30,12 +30,28 @@ cd "$OH_ROOT"
 ./build.sh --product-name rk3568 --build-target ark_js_host_linux_tools_packages --build-target ets_frontend_build --gn-args is_debug=true --no-prebuilt-sdk
 ```
 
+GN gen can abort on components unrelated to arkcompiler with `Do not directly use header files of other components` (observed on a Linux x64 host-tools build for the rk3568 product: `drivers/interface/pin_auth/v4_0`). In that failure the patched GN binary (`prebuilts/build-tools/linux-x86/bin/gn`; the mechanism is visible only in its embedded strings, not in build-repo scripts) reads `component_compilation_whitelist.json` from the product out dir, and a copy there older than `build/component_compilation_whitelist.json` misses entries upstream already added. Nothing in the build tree refreshes that copy, so sync it manually, and only when it actually differs:
+
+```bash
+if ! diff -q "$OH_ROOT/build/component_compilation_whitelist.json" "$OH_ROOT/out/rk3568/component_compilation_whitelist.json" >/dev/null 2>&1; then
+  cp "$OH_ROOT/build/component_compilation_whitelist.json" "$OH_ROOT/out/rk3568/component_compilation_whitelist.json"
+fi
+```
+
+This is a host/branch-specific observation; reverify the mechanism on the current host before relying on it.
+
 ## 2. C++ unit tests
+
+The build.sh form below can be routed to the hpm independent-component build, which downloads dependencies and fails offline (403; host/branch-specific behavior — reverify locally). When that happens (or preemptively on this host), run the group through ninja directly; `-w dupbuild=warn` is required because the product graph contains duplicate output rules:
 
 ```bash
 cd "$OH_ROOT"
 ./build.sh --product-name rk3568 --build-target arkcompiler/ets_frontend/es2panda:es2abc_tests --no-prebuilt-sdk
+# reliable fallback after any successful §1 build (GN graph is already generated):
+"$OH_ROOT/prebuilts/build-tools/linux-x86/bin/ninja" -w dupbuild=warn -C "$OH_ROOT/out/rk3568" es2abc_tests
 ```
+
+The ninja route compiles and executes every registered unit test action (each action runs one gtest binary via `run_ark_executable.py` and fails the build on a nonzero exit). Confirm per-binary `Run [...test] success!` lines in the output instead of trusting the exit code alone.
 
 Sources are under `es2panda/unittest/`, grouped by component. Inspect `es2panda/unittest/BUILD.gn` for actual executable names and test registration; do not assume generic `lexer_test`/`parser_test` names exist.
 
@@ -103,6 +119,8 @@ python3 test262/run_test262.py --es2022 all --ark-frontend-binary="$FRONTEND_BUI
 ```
 
 Prepare the suite and runtime prerequisites before execution. Distinguish selected, skipped, passed, failed, and timed-out cases in the result record.
+
+Known failures on a clean tree: `language/module-code/top-level-await/await-dynamic-import-resolution.js` and `language/module-code/top-level-await/dynamic-import-resolution.js`, failing with `module-import-resolution_FIXTURE environment is undefined` (runner fixture environment; module-owner confirmed as known, not a compiler regression, no tracking issue at the time of writing). They fail in both modes. Selection counts drift as cases are added or removed, so judge from the run's own summary instead of memorized totals. Failures beyond these two require investigation.
 
 ## 5. runtime_core unit tests
 
