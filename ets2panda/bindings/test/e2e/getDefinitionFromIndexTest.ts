@@ -108,4 +108,89 @@ describe('getDefinitionFromIndexTest', () => {
     const res = lsp.getDefinitionAtPosition(usePath, 0, extractedNodeInfos!);
     expect(res).toBeUndefined();
   });
+
+  test('etsglobal_module_anchor_returns_file_head', () => {
+    // A jump on the module string of an import yields a file-level definition; the
+    // IDE callback carries the lone ETSGLOBAL class chain. The answer is the file
+    // itself at (0, 0) without any context/index/memo lookup.
+    const chain: NodeInfo[] = [{ name: 'ETSGLOBAL', kind: AstNodeType.CLASS_DECLARATION }];
+    const res = lsp.getDefinitionAtPosition(smallPath, 0, chain);
+    expect(res).toBeDefined();
+    expect(res!.fileName.valueOf()).toBe(smallPath);
+    expect(res!.start).toBe(0);
+    expect(res!.length).toBe(0);
+    // References keep their existing behavior for the anchor chain.
+    const refs = lsp.getReferencesAtPosition(smallPath, 0, chain);
+    expect(refs?.length ?? 0).toBe(0);
+  });
+
+  // Remove only the directories this suite stages, leaving any other fixture content intact.
+  const cleanupStaged = (): void => {
+    fs.rmSync(path.join(getRealPath(moduleName, '.'), 'build-tools', 'interop', 'declaration'),
+      { recursive: true, force: true });
+    fs.rmSync(path.join(getRealPath(moduleName, '.'), 'build-tools', 'probe-declgen'),
+      { recursive: true, force: true });
+  };
+
+  test('etsglobal_module_anchor_maps_interop_decl_to_sdk_source', () => {
+    // A specified-decl import (the 'static@xxx' form) makes GetImportFilePath return the
+    // interop declaration path, so the callback may carry that path instead of the source.
+    // The anchor resolves it with the same segment mapping as the regular lookup path.
+    // Both forms are staged inside the module so the case does not depend on the contents
+    // of the unpacked SDK tree.
+    const chain: NodeInfo[] = [{ name: 'ETSGLOBAL', kind: AstNodeType.CLASS_DECLARATION }];
+    const interopDecl = declLikePath('small.ets');
+    try {
+      fs.mkdirSync(path.dirname(interopDecl), { recursive: true });
+      fs.copyFileSync(smallPath, interopDecl);
+      const res = lsp.getDefinitionAtPosition(interopDecl, 0, chain);
+      expect(res).toBeDefined();
+      expect(res!.fileName.valueOf()).toBe(smallPath);
+      expect(res!.start).toBe(0);
+      expect(res!.length).toBe(0);
+      // An already-resolved source path stays unchanged.
+      const direct = lsp.getDefinitionAtPosition(smallPath, 0, chain);
+      expect(direct!.fileName.valueOf()).toBe(smallPath);
+    } finally {
+      cleanupStaged();
+    }
+  });
+
+  test('etsglobal_module_anchor_keeps_given_path_when_mapping_target_absent', () => {
+    // The interop segment mapping is text-only: when the mapped source does not exist the
+    // anchor keeps the given path, so the caller still gets a readable file instead of a
+    // dropped result.
+    const chain: NodeInfo[] = [{ name: 'ETSGLOBAL', kind: AstNodeType.CLASS_DECLARATION }];
+    const missingMapped = declLikePath('no-such-module-file.d.ets');
+    try {
+      fs.mkdirSync(path.dirname(missingMapped), { recursive: true });
+      fs.writeFileSync(missingMapped, smallSource);
+      const res = lsp.getDefinitionAtPosition(missingMapped, 0, chain);
+      expect(res).toBeDefined();
+      expect(res!.fileName.valueOf()).toBe(missingMapped);
+      expect(res!.start).toBe(0);
+      expect(res!.length).toBe(0);
+    } finally {
+      cleanupStaged();
+    }
+  });
+
+  test('etsglobal_module_anchor_maps_project_decl_to_source', () => {
+    // The declFileMap branch: a project declgen output path maps back to its source file.
+    const chain: NodeInfo[] = [{ name: 'ETSGLOBAL', kind: AstNodeType.CLASS_DECLARATION }];
+    const declOut = path.join(getRealPath(moduleName, '.'), 'build-tools', 'probe-declgen', 'small.d.ets');
+    try {
+      fs.mkdirSync(path.dirname(declOut), { recursive: true });
+      fs.writeFileSync(declOut, smallSource);
+      (lsp as unknown as { declFileMap: Record<string, string> }).declFileMap[declOut] = smallPath;
+      const res = lsp.getDefinitionAtPosition(declOut, 0, chain);
+      expect(res).toBeDefined();
+      expect(res!.fileName.valueOf()).toBe(smallPath);
+      expect(res!.start).toBe(0);
+      expect(res!.length).toBe(0);
+    } finally {
+      delete (lsp as unknown as { declFileMap: Record<string, string> }).declFileMap[declOut];
+      cleanupStaged();
+    }
+  });
 });

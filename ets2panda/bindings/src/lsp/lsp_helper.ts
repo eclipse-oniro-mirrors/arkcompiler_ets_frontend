@@ -3028,6 +3028,35 @@ export class Lsp {
       new LspReferenceData(ptr, sourceFilePath);
   }
 
+  // A lone ETSGLOBAL class chain denotes the synthetic global class, which has no source
+  // span. This covers BOTH the module-string callback (`import ... from 'static@xxx'`,
+  // emitted via MODULE_DEFINITION_POSITION) and any ordinary definition query whose
+  // upward node walk yields only the global class (a top-level token with no other
+  // symbol-kind ancestor). In every such case the answer is the file itself at (0, 0),
+  // matching the file-level result; the regular matching/index path would also resolve
+  // the span-less global class to an empty/zero result, so short-circuiting is equivalent.
+  // No context, index, or memo lookup is needed. References/rename keep existing behavior.
+  private tryGetModuleAnchorDefinition(
+    declFilePath: String,
+    nodeInfos: NodeInfo[],
+    type: 'definition' | 'reference' | 'renameLocation'
+  ): LspDefinitionData | undefined {
+    if (type !== 'definition' || nodeInfos.length !== 1 ||
+        nodeInfos[0].name !== 'ETSGLOBAL' || nodeInfos[0].kind !== AstNodeType.CLASS_DECLARATION) {
+      return undefined;
+    }
+    // The callback may carry the interop declaration path (GetImportFilePath returns
+    // DeclPath() for a specified-decl import), so resolve it with the same mapping the
+    // regular path uses: project declaration source, then the SDK source. The mapping
+    // is text-only for the interop segment form, so keep the given path when the mapped
+    // file is absent: the anchor must stay readable for the caller's offset conversion.
+    const givenPath = declFilePath.valueOf();
+    const mapped = this.declFileMap[givenPath] ?? this.getSdkNodeSource(givenPath, true);
+    const mappedPath = mapped?.valueOf();
+    const anchorPath = mappedPath !== undefined && fs.existsSync(mappedPath) ? mappedPath : givenPath;
+    return LspDefinitionData.fileAnchor(anchorPath);
+  }
+
   private queryNodeInfoInContext(
     ctx: KPointer, nodeInfos: NodeInfo[], query: { source: string; chain: Uint8Array } | undefined,
     file: string, useBinder: boolean, type: 'definition' | 'reference' | 'renameLocation',
@@ -3050,6 +3079,10 @@ export class Lsp {
     nodeInfos: NodeInfo[],
     type: 'definition' | 'reference' | 'renameLocation'
   ): LspNode | undefined {
+    const anchor = this.tryGetModuleAnchorDefinition(declFilePath, nodeInfos, type);
+    if (anchor !== undefined) {
+      return anchor;
+    }
     const projectSource = this.declFileMap[declFilePath.valueOf()];
     const sourceFilePath = projectSource ?? this.getSdkNodeSource(declFilePath.valueOf(), type !== 'renameLocation');
     if (sourceFilePath === undefined) {

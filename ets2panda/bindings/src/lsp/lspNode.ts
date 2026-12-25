@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { KBoolean, KInt, KNativePointer, KUInt } from '../common/InteropTypes';
+import { KBoolean, KInt, KNativePointer, KUInt, nullptr } from '../common/InteropTypes';
 import { unpackString, VariantTypes } from '../common/private';
 import { throwError } from '../common/utils';
 import { isNullPtr } from '../common/Wrapper';
@@ -180,6 +180,22 @@ export class LspDefinitionData extends LspNode {
     this.fileName = filePath ? filePath : unpackString(global.es2panda._GetFileNameFromDef(peer));
     this.start = global.es2panda._GetStartFromDef(peer);
     this.length = global.es2panda._getLengthFromDef(peer);
+  }
+  // A file-level anchor carries no native backing object: the definition is the file
+  // itself (start 0, length 0), mirroring the file-level result of getDefinitionAtPosition
+  // for a module-string jump. The null peer marks it as synthetic; nothing to dispose.
+  // peer/fileName are defined enumerable to match normally-constructed instances, so
+  // downstream spread/serialization keeps them. Any future peer-dependent member must
+  // treat the synthetic peer (nullptr) as "no native object".
+  // The anchor is a terminal result: no internal consumer reads nodeInfos off a
+  // definition, so it is left unset here.
+  static fileAnchor(filePath: string): LspDefinitionData {
+    const anchor = Object.create(LspDefinitionData.prototype) as LspDefinitionData;
+    Object.defineProperty(anchor, 'peer', { value: nullptr, enumerable: true });
+    Object.defineProperty(anchor, 'fileName', { value: filePath, enumerable: true });
+    anchor.start = 0;
+    anchor.length = 0;
+    return anchor;
   }
   readonly fileName: String;
   start: KInt;
