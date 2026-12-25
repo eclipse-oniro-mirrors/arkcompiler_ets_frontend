@@ -23,7 +23,10 @@
 
 ## Global Regression Hotspots
 
-These are the 10 entry points most likely to cause broad regressions. Review their downstream users and run both C++ LSP and bindings tests when changing them.
+These are the 10 entry points most likely to cause broad regressions. Review
+their downstream users and apply the [LSP](../../../ets2panda/lsp/AGENTS.md#8-test)
+and [bindings verification rules](../../../ets2panda/bindings/AGENTS.md#5-build-and-verification)
+for the parts of the call chain affected.
 
 1. `include/api.h`, `src/api.cpp`, and `g_lspImpl`: public `LSPAPI` shape, offset conversion, `SetPhaseManager`, and return-value wrapping.
 2. `include/internal_api.h`, `src/internal_api.cpp`: `GetTouchingTokenRightMatch`, `GetTouchingToken`, owner/declaration lookup, diagnostics conversion, and import path helpers.
@@ -201,7 +204,7 @@ These are the 10 entry points most likely to cause broad regressions. Review the
 - `GetTouchingTokenRightMatch` and `GetTouchingToken` are common entry points used by many LSP features to find AST nodes by offset. Changes to them can affect go to definition, completion, references, rename, quick info, code fixes, and other modules; evaluate all call sites and boundary behavior before modifying them.
 - Prefer `GetTouchingTokenRightMatch` when locating a node by offset. Use `GetTouchingToken` only when its current matching semantics are explicitly required.
 - When modifying or adding an LSP method, keep at least these files in sync: `include/api.h`, `src/api.cpp`, `CMakeLists.txt`, `BUILD.gn`, `bindings/native/src/lsp.cpp`, `bindings/src/common/Es2pandaNativeModule.ts`, `bindings/src/lsp/lspNode.ts`, `bindings/src/lsp/lsp_helper.ts`, and nearby tests.
-- When changing public interfaces, common positioning logic, or the TS/native call chain, run both `ets2panda/test/unit/lsp` and `ets2panda/bindings/test`. Running only one side can miss C++/TS type or behavior mismatches.
+- Apply both module guides when a contract or positioning change affects both the C++ implementation and bindings. For a change confined to the bindings layer, follow the bindings guide.
 - After adding a new `.cpp` file, update both CMake and GN. These build lists are easy to update on only one side.
 - When adding a code fix, do not only write `src/register_code_fix/*.cpp`; also check diagnostic YAML, generated registration, headers, build lists, and fix-all behavior.
 - Prefer `ChangeTracker` for refactor / code fix edits to avoid fragile hand-written cross-file text changes.
@@ -225,21 +228,9 @@ These are the 10 entry points most likely to cause broad regressions. Review the
 
 ## Debugging And Verification
 
-- Minimal build:
-  - CMake: build `${LSP_LIB}` or the frontend target that includes LSP.
-  - GN: confirm that `:libes2panda_lsp` / `:libes2panda_lsp_static` includes the new source files when `lsp_build_enable = true`.
-- C++ unit tests:
-  - Location: `ets2panda/test/unit/lsp/`
-  - Common coverage: completion, definition, references, formatting, quick info, rename, refactor, code fix.
-- Bindings tests:
-  - Location: `ets2panda/bindings/test/`
-  - Used to verify TS -> native -> C++ return structures and real project config / cache flows.
-- Higher-level verification:
-  - Changes to `api.h` / `api.cpp`: run at least one native bindings e2e test and the related C++ LSP unit tests.
-  - Changes to public interfaces, `GetTouchingTokenRightMatch` / `GetTouchingToken`, context lifecycle, or TS/native bridge: run both `ets2panda/test/unit/lsp` and `ets2panda/bindings/test`.
-  - Changes to cross-file references / symbol index: add multi-file, deleted-file, incremental modification, and external-program scenarios.
-  - Changes to code fixes: cover single fix and fix-all.
-  - Changes to formatting: cover document, range, and after-keystroke formatting.
+Use the [LSP verification rules](../../../ets2panda/lsp/AGENTS.md#8-test) to select
+checks and the [LSP testing guide](../../../ets2panda/lsp/TESTING.md) for commands
+and pass criteria.
 
 ## Debugging Methods
 

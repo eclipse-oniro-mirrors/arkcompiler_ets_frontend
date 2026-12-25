@@ -154,27 +154,33 @@ To add a new code fix:
 
 ## 8. Test
 
-### 8.1 GTest
-`test/unit/lsp`
-The map from test suite to test files could refer to ets_frontend/ets2panda/test/unit/lsp/CMakeLists.txt
-```bash
-cd {cmake-build-dir}
+Review the diff to identify affected behavior. Before submission, build the
+affected target and run the relevant tests below. For test-only changes, run
+the changed case and a nearby related case under the root rule.
 
-ninja {test_suite_name}
+| Change | Verification before submission |
+| --- | --- |
+| Any change under `ets2panda/lsp/include/` or `ets2panda/lsp/src/` | [Native GTest](TESTING.md#native-gtest), [Bindings unit tests](TESTING.md#bindings-unit-tests), and [Bindings E2E](TESTING.md#bindings-e2e) |
+| `ets2panda/lsp/CMakeLists.txt`, `code_fix_register.h.erb`, or `code_fix_register.rb` | [Native GTest](TESTING.md#native-gtest) for the affected API or scenario |
+| `ets2panda/lsp/BUILD.gn` or shared GN wiring for the native LSP targets | [LSP GN build](TESTING.md#gn-build-check) and relevant [Native GTest](TESTING.md#native-gtest) |
+| `ets2panda/test/unit/lsp/` GTest sources, shared helpers, or GTest registrations in CMake | Run the changed or affected [Native GTest](TESTING.md#native-gtest). Use its registration and linked sources to identify the target. |
+| `ets2panda/test/unit/lsp/benchmark/` or the benchmark-only branch of the shared build graph | [LSP benchmarks](TESTING.md#lsp-benchmarks) when investigating or validating performance. A diff that also changes a GTest or LSP production path retains the corresponding checks above. |
+| Shared frontend sources, CMake, or diagnostics YAML consumed by LSP | Follow the diff to the affected LSP sources, generated code fixes, or registered tests and apply the matching rule above. Also follow rules for other affected frontend consumers. |
+| `ets2panda/bindings/` implementation, builds, tests, or fixtures | Apply the [bindings verification rules](../bindings/AGENTS.md#5-build-and-verification) and merge their checks with those for any C++ LSP paths affected by the same diff. |
 
-./bin-gtest/{test_suite_name}
-```
+Bindings E2E and expected-results checks require a compatible SDK. If the SDK
+or a resource required by a selected case is missing, keep the check in the
+verification plan and report it as blocked. The documented mock-only bindings
+unit cases can run separately without an SDK. For changes to fixture data,
+use the [shared fixture lookup](TESTING.md#selecting-tests-for-shared-fixtures)
+to identify the affected runner methods and Jest suites.
 
-### 8.2 Bindings Test
-`bindings/test`
-Need to have ets folder under `bindings/`
-```bash
-cd bindings
-
-npm install
-
-npm run test
-```
+For reference and index changes, cover affected cross-file, deleted-file,
+incremental update, and external-program behavior. Exercise single-fix and
+fix-all for code-fix changes. For formatting changes, cover document, range,
+and after-keystroke formatting. Module-wide full-regression triggers,
+additional GN product and SDK variants, and external IDE, device, or dedicated
+CI requirements need maintainer confirmation.
 
 ## 9. Code Check
 

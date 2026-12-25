@@ -81,9 +81,7 @@ This file is intentionally short. Do not use it as a directory map. Read the cod
 
 ## Validation Rules
 
-- If only TypeScript wrapper behavior changed, run the nearest bindings unit or e2e test.
-- If native bridge, N-API conversion, or `.node` output changed, build the native binding target and run related bindings tests.
-- If `ets2panda/bindings/src/lsp/` or `ets2panda/bindings/native/src/lsp.cpp` changed (repository-relative paths), run the relevant LSP bindings e2e test. For changes to C++ LSP behavior or interfaces under `ets2panda/lsp/`, also run the matching C++ LSP tests in `ets2panda/test/unit/lsp/`.
+- Follow the [bindings verification rules](../../../ets2panda/bindings/AGENTS.md#5-build-and-verification) for implementation and configuration changes, and the [LSP rules](../../../ets2panda/lsp/AGENTS.md#8-test) when the diff also touches LSP C++ implementation or headers.
 - If a public API wrapper changed, verify the public C API result independently when practical.
 - If result conversion changed, test at least:
   - empty result

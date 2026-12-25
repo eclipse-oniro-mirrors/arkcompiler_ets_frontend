@@ -45,6 +45,28 @@ Follow repository approval gates for public/binding interfaces, serialized forma
 
 ## 5. Build and Verification
 
-From `ets2panda/bindings/`, use `npm run run`, `npm run test:build`, `npm run ut_test`, and the relevant `npm test` e2e cases after preparing native libraries/fixtures as described in `ets2panda/bindings/README.md`. Build native changes in the configured static build directory using targets from the current CMake/GN files. LSP changes require relevant `ets2panda/test/unit/lsp/` cases too. Check empty/multiple results, ranges/paths, lifetimes, and cross-file cache behavior. Expectation update scripts require an intended-result comparison first.
+Apply all matching rows from the repository's review diff. Paths in this
+table are relative to `ets2panda/bindings/`.
+
+| Change | Required verification before submission |
+| --- | --- |
+| Implementation under `src/` or `native/`, the package manifest or lockfile, the CMake or GN entry, `build_bindings.py`, `diagnostics.py`, `jest.config.js`, `tsconfig.json`, or `test/tsconfig.json` | Related [bindings unit tests](../lsp/TESTING.md#bindings-unit-tests) and [bindings E2E](../lsp/TESTING.md#bindings-e2e). |
+| `native/` or `CMakeLists.txt`, including affected bindings wiring in shared CMake files | Also [compile and link the host addon](../lsp/TESTING.md#bindings-native-build). |
+| `BUILD.gn` or shared GN wiring that changes bindings addon targets | Also [compile and link the bindings GN targets](../lsp/TESTING.md#bindings-gn-build). |
+| `test/ut/` sources or mock fixtures | Affected [bindings unit tests](../lsp/TESTING.md#bindings-unit-tests). |
+| `test/e2e/` suite sources, `test/utils.ts`, `test/BUILD.gn`, `test/prepare.sh`, `test/prepare.ps1`, or `test/run_bindings.sh` | Affected [bindings E2E](../lsp/TESTING.md#bindings-e2e). Follow the affected build graph rule if the diff also changes native targets. |
+| `test/cases.ts`, `test/run_tests.ts`, or an output under `test/expected/` registered in `basicCases` | [Expected-results comparisons](../lsp/TESTING.md#expected-results-runner) in both cache modes. Also select these comparisons for compilation changes that affect the runner or its emitted JavaScript. |
+| `test/testcases/` fixtures | Identify their actual consumers from [shared fixture lookup](../lsp/TESTING.md#selecting-tests-for-shared-fixtures). Run the relevant [E2E](../lsp/TESTING.md#bindings-e2e) or [expected-results](../lsp/TESTING.md#expected-results-runner) checks. Run both for a shared fixture. If ownership remains uncertain, record the gap with the references checked. |
+
+Merge the [C++ LSP rules](../lsp/AGENTS.md#8-test) when the diff also affects
+that module. Record SDK-dependent checks as `Blocked` when the required SDK
+or resource is unavailable. The host addon build remains required for an
+affected native path. Check empty and multiple results, ranges and paths,
+lifetimes, and cross-file cache behavior. Compare intended results before
+running expectation update scripts.
+
+Full bindings regression triggers, additional product and toolchain
+variants, and a dedicated validation entry for the Python diagnostics CLI
+await maintainer confirmation.
 
 A change is done only when intended behavior is implemented, the diff is scoped, relevant checks have run or their absence is explicit, and compatibility/consumer risks are reported. Never describe source inspection or a build-only check as passing runtime tests.

@@ -59,7 +59,10 @@ Before editing, state the compiler route (`es2panda`, `ets2panda`, or repo-level
 | `es2panda/` | `es2panda/AGENTS.md` and closest component guide |
 | `ets2panda/ir/` | `ets2panda/ir/AGENTS.md` |
 | `ets2panda/compiler/` | `ets2panda/compiler/AGENTS.md`, then core/lowering guide |
-| `ets2panda/bindings/` | `ets2panda/bindings/AGENTS.md` |
+| `ets2panda/lsp/`, `ets2panda/test/unit/lsp/` | [LSP verification rules](ets2panda/lsp/AGENTS.md#8-test) |
+| `ets2panda/bindings/`, including its SDK fixtures and shared runners | [Bindings verification rules](ets2panda/bindings/AGENTS.md#5-build-and-verification). Also read the LSP rules when the change affects the C++ LSP implementation or its build. |
+| Shared `ets2panda/BUILD.gn`, `ets2panda/CMakeLists.txt`, `ets2panda/test/CMakeLists.txt`, or `ets2panda/test/unit/CMakeLists.txt` | Trace affected targets or subdirectories. Read the [LSP rules](ets2panda/lsp/AGENTS.md#8-test) and [bindings rules](ets2panda/bindings/AGENTS.md#5-build-and-verification) for each consumer touched by the diff. |
+| `ets2panda/util/diagnostic/*.yaml` | Follow the affected compiler component rules. Read the [LSP rules](ets2panda/lsp/AGENTS.md#8-test) for changes consumed by LSP diagnostics or code-fix registration. |
 | `ets2panda/arkts_bindings/` | `ets2panda/arkts_bindings/AGENTS.md` |
 | `ets2panda/evaluate/` | `ets2panda/evaluate/AGENTS.md` |
 | `ets2panda/aot/`, `ets2panda/staexpr2abc/` | Corresponding directory `AGENTS.md` |
@@ -160,14 +163,43 @@ Build the affected area and run focused tests. For compatibility-sensitive chang
 | Dynamic parser/binder/compiler | Build, focused suite, required route regression | `docs/knowledge/ES2Panda_Testing.md` |
 | Static compiler (`ets2panda/`) | [Apply ets2panda/AGENTS.md §7](ets2panda/AGENTS.md#7-test-selection-rules), including the triggered checks and the changed cases | [ets2panda/TESTING.md](ets2panda/TESTING.md) |
 | Public C API | Generate, compile, public gtests and plugin regressions | `docs/knowledge/ets2panda/Public_Knowledge_Base.md` |
-| Native/TS bindings | Native build and relevant bindings tests | `docs/knowledge/ets2panda/Bindings_Knowledge_Base.md` |
-| C++/bindings LSP | Relevant native and bindings LSP tests | `docs/knowledge/ets2panda/LSP_Knowledge_Base.md` |
+| `ets2panda/bindings/` implementation and configuration | Affected build and relevant bindings unit and E2E tests | [Bindings rules](ets2panda/bindings/AGENTS.md#5-build-and-verification) |
+| `ets2panda/lsp/include/` or `ets2panda/lsp/src/` | Relevant native GTests and bindings unit and E2E tests | [LSP testing guide](ets2panda/lsp/TESTING.md) |
 | ABC/protobuf/merge | Merge/bytecode and compatibility regression | `merge_abc/AGENTS.md`, route KB |
 | ArkGuard | Unit and relevant engine/consumer tests | `docs/knowledge/ArkGuard_Knowledge_Base.md` |
 | npm dependency | Matching lockfile, build, nearby tests | Affected package/route KB |
 | GN/CMake graph | Dependency analysis, build/link, nearby tests | Affected component guide and §5.2 |
 | Legacy TS/optimizer fixtures | Matching legacy tools and output comparison | `docs/knowledge/ES2Panda_Testing.md` |
 | Test-only | Changed case and nearby related case | Closest suite guide |
+
+#### Select verification from the review diff
+
+Before submission, or when validation is requested, determine the change
+scope from the repository root. Include both sides of a rename and inspect
+the contents of shared files before selecting their consumers.
+
+```bash
+git diff --name-status --no-renames --
+git diff --cached --name-status --no-renames --
+git ls-files --others --exclude-standard
+```
+
+If the review includes committed changes, set `review_base` to the agreed
+base commit and also run `git diff --name-status --no-renames "$review_base" HEAD --`.
+Read the corresponding diffs without `--name-status`. Open untracked files
+directly.
+
+1. Follow [path routing](#32-path-routing) and the [guide index](docs/knowledge/Guide_Index.md).
+   For shared code, fixtures, or build files, trace imports, test registrations,
+   or build dependencies and follow every affected module.
+2. Read each module's `AGENTS.md` rules. Union the mandatory checks, combining
+   the affected targets or cases when rules select the same check. Add bigger
+   regressions only when the module's trigger applies. Follow each linked
+   `TESTING.md` section for commands and pass criteria.
+3. For unresolved paths, use the nearest guide and inspect consumers, build
+   registrations, or CI entries. Report any unconfirmed ownership, test
+   requirement, or scope as a coverage gap. Record the trigger, command,
+   executed cases, and result or blocker for each selected check under §4.2.
 
 ### 5.2 C++ compatibility verification (shift left)
 
