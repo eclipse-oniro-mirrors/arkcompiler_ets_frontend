@@ -17,8 +17,10 @@
 #include <array>
 #include <iostream>
 #include <string>
+#include <string_view>
 #include <algorithm>
 #include <cctype>
+#include <map>
 #include <memory>
 #include <vector>
 #include "lsp/include/refactors/extract_symbol.h"
@@ -133,11 +135,7 @@ struct ActionExpectation {
     bool constantGlobal;
 };
 
-// Asserts the exact extract variable/constant action set offered for a
-// selection. This documents the current GetAvailableActions behavior for
-// selections that are not complete expressions/statements: the selection is
-// expanded to the enclosing initializer or statement node, so some actions
-// may still be offered.
+// Check all value-extraction scopes for the selected range.
 void ExpectValueActionSet(RefactorContext *refactorContext, const ActionExpectation &expectation)
 {
     auto applicable = GetApplicableRefactorsImpl(refactorContext);
@@ -157,7 +155,7 @@ class LspExtractSymbolBoundaryTests : public LspExtractSymbolBaseTests {};
 
 // NOLINTNEXTLINE(readability-identifier-naming)
 const char *BOUNDARY_PARTIAL_BINARY_CODE = R"(
-let result = 1 + 2 * 3;
+const a = 1 + 1 * 3;
 )";
 
 // NOLINTNEXTLINE(readability-identifier-naming)
@@ -186,7 +184,7 @@ function demo(value: number): number {
 // variable/constant action availability of the current implementation.
 const std::array<ActionExpectation, 4> BOUNDARY_SELECTION_CASES = {{
     // name, code, target, varEnclose, varGlobal, constEnclose, constGlobal
-    {"PartialBinaryOperand", BOUNDARY_PARTIAL_BINARY_CODE, "1 + 2", false, true, false, true},
+    {"PartialBinaryOperand", BOUNDARY_PARTIAL_BINARY_CODE, "1 + 1", false, false, false, false},
     {"InitializerWithTrailingSemicolon", BOUNDARY_DECLARATION_CODE, "41 + 1;", false, false, false, false},
     {"ReturnKeywordPrefix", BOUNDARY_RETURN_PREFIX_CODE, "return base", true, false, true, false},
     {"IncompleteBinaryOperand", BOUNDARY_INCOMPLETE_CODE, "value *", true, false, true, false},
@@ -208,6 +206,47 @@ TEST_F(LspExtractSymbolBoundaryTests, NonCompleteExpressionSelectionsActionSet)
 
         initializer->DestroyContext(refactorContext->context);
     }
+}
+
+TEST_F(LspExtractSymbolBoundaryTests, RejectsSelectionAcrossBinaryOperands)
+{
+    using namespace ark::es2panda::lsp;
+    const std::string code = BOUNDARY_PARTIAL_BINARY_CODE;
+    const std::string selection = "1 + 1";
+    const auto start = code.find(selection);
+    ASSERT_NE(start, std::string::npos);
+
+    Initializer initializer;
+    auto *context = CreateExtractContext(&initializer, code, start, start + selection.size());
+    const auto applicable = GetApplicableRefactorsImpl(context);
+    EXPECT_TRUE(std::none_of(applicable.begin(), applicable.end(), [](const auto &info) {
+        return info.name == refactor_name::EXTRACT_CONSTANT_ACTION_NAME;
+    }));
+    const std::array actions {EXTRACT_VARIABLE_ACTION_GLOBAL, EXTRACT_CONSTANT_ACTION_GLOBAL,
+                              EXTRACT_FUNCTION_ACTION_GLOBAL};
+    for (const auto &action : actions) {
+        auto edits = GetEditsForRefactorsImpl(*context, std::string(refactor_name::EXTRACT_CONSTANT_ACTION_NAME),
+                                              std::string(action.name));
+        EXPECT_TRUE(edits == nullptr || edits->GetFileTextChanges().empty()) << action.name;
+    }
+    initializer.DestroyContext(context->context);
+}
+
+TEST_F(LspExtractSymbolBoundaryTests, ExtractsCompleteInnerBinaryExpression)
+{
+    using namespace ark::es2panda::lsp;
+    const std::string code = BOUNDARY_PARTIAL_BINARY_CODE;
+    const std::string selection = "1 * 3";
+    const auto start = code.find(selection);
+    ASSERT_NE(start, std::string::npos);
+
+    Initializer initializer;
+    auto *context = CreateExtractContext(&initializer, code, start, start + selection.size());
+    const std::string action(EXTRACT_CONSTANT_ACTION_GLOBAL.name);
+    EXPECT_TRUE(HasApplicableAction(GetApplicableRefactorsImpl(context), action));
+    ExpectExtractionApplies(code, context, std::string(refactor_name::EXTRACT_CONSTANT_ACTION_NAME), action,
+                            "const newLocal: Int = 1 * 3; const a = 1 + newLocal;");
+    initializer.DestroyContext(context->context);
 }
 
 TEST_F(LspExtractSymbolBoundaryTests, VariableDeclarationStatementIsNotAnExpression)
@@ -1126,14 +1165,78 @@ namespace N {
 // All scenarios go through the real GetApplicableRefactorsImpl /
 // GetEditsForRefactorsImpl public entry points.
 
-class LspExtractSymbolUseStaticTests : public LspExtractSymbolBaseTests {};
+class LspExtractSymbolUseStaticTests : public LspExtractSymbolBaseTests {
+protected:
+    using ExtractionResults = std::map<std::string, std::pair<std::string, std::vector<std::string>>>;
 
-TEST_F(LspExtractSymbolUseStaticTests, UseStaticObjectLiteralWithLocalDependencyReaddsGlobalConstant)
+    void CollectExtractionResults(const std::string &code, const std::string &header, std::string_view selection,
+                                  ExtractionResults &results)
+    {
+        const std::string source = header + code;
+        const size_t start = source.find(selection, header.size());
+        ASSERT_NE(start, std::string::npos);
+        Initializer initializer;
+        auto *context = CreateExtractContext(&initializer, source, start, start + selection.size());
+        for (const auto &refactor : GetApplicableRefactorsImpl(context)) {
+            if (refactor.name != ark::es2panda::lsp::refactor_name::EXTRACT_CONSTANT_ACTION_NAME) {
+                continue;
+            }
+            SCOPED_TRACE(refactor.action.name);
+            auto [entry, inserted] = results.try_emplace(refactor.action.name);
+            EXPECT_TRUE(inserted);
+            entry->second.first = refactor.action.description;
+            AppendEditedBodies(source, header, *context, refactor, entry->second.second);
+        }
+        initializer.DestroyContext(context->context);
+    }
+
+private:
+    static void AppendEditedBodies(const std::string &source, const std::string &header, const RefactorContext &context,
+                                   const ark::es2panda::lsp::ApplicableRefactorInfo &refactor,
+                                   std::vector<std::string> &bodies)
+    {
+        const auto edits = ark::es2panda::lsp::GetEditsForRefactorsImpl(context, refactor.name, refactor.action.name);
+        ASSERT_NE(edits, nullptr);
+        ASSERT_FALSE(edits->GetFileTextChanges().empty());
+        for (const auto &file : edits->GetFileTextChanges()) {
+            EXPECT_FALSE(file.textChanges.empty());
+            const std::string edited = ApplyEdits(source, file.textChanges);
+            ASSERT_EQ(edited.compare(0, header.size(), header), 0);
+            bodies.push_back(edited.substr(header.size()));
+        }
+    }
+};
+
+TEST_F(LspExtractSymbolUseStaticTests, FileHeaderPreservesActionsAndEditedSource)
+{
+    const std::string header = "/**\n * Test file header\n */\n\n";
+    const std::string code = R"('use static'
+
+interface Config { level: int }
+
+function build(): Config {
+    const config: Config = { level: 1 };
+    return config;
+}
+)";
+    constexpr std::string_view SELECTION = "{ level: 1 }";
+    ExtractionResults withoutHeader;
+    ExtractionResults withHeader;
+    CollectExtractionResults(code, "", SELECTION, withoutHeader);
+    CollectExtractionResults(code, header, SELECTION, withHeader);
+
+    EXPECT_EQ(withoutHeader.count(std::string(ark::es2panda::lsp::EXTRACT_CONSTANT_ACTION_GLOBAL.name)), 1U);
+    EXPECT_EQ(withHeader, withoutHeader);
+}
+
+TEST_F(LspExtractSymbolUseStaticTests, UseStaticObjectLiteralWithLocalDependencyKeepsConstantInScope)
 {
     const std::string code = R"(
+interface Config { level: int }
+
 function build(): void {
     let base = 1;
-    let cfg = { level: base };
+    let cfg: Config = { level: base };
 }
 )";
     const std::string target = "{ level: base }";
@@ -1152,13 +1255,20 @@ function build(): void {
     const std::string constantGlobal = std::string(ark::es2panda::lsp::EXTRACT_CONSTANT_ACTION_GLOBAL.name);
     EXPECT_TRUE(HasApplicableAction(applicable, constantEnclose));
     EXPECT_TRUE(HasApplicableAction(applicable, variableEnclose));
-    EXPECT_TRUE(HasApplicableAction(applicable, constantGlobal))
-        << "use-static object literal with local dependency must re-add the global constant action";
+    EXPECT_FALSE(HasApplicableAction(applicable, constantGlobal))
+        << "A global constant cannot reference the function-local binding";
 
-    // The re-added action must be usable through the edits entry point.
-    const std::string refactorName = std::string(ark::es2panda::lsp::refactor_name::EXTRACT_VARIABLE_ACTION_NAME);
-    auto edits = ark::es2panda::lsp::GetEditsForRefactorsImpl(*refactorContext, refactorName, constantGlobal);
-    ASSERT_NE(edits, nullptr);
+    const std::string refactorName = std::string(ark::es2panda::lsp::refactor_name::EXTRACT_CONSTANT_ACTION_NAME);
+    const std::string expected = R"(
+interface Config { level: int }
+
+function build(): void {
+    let base = 1;
+    const newLocal: Config = { level: base };
+    let cfg: Config = newLocal;
+}
+)";
+    ExpectExtractionApplies(code, refactorContext, refactorName, constantEnclose, expected);
 
     initializer->DestroyContext(refactorContext->context);
 }

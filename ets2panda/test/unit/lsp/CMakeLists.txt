@@ -187,6 +187,16 @@ ets2panda_add_gtest(lsp_api_test_refactor_extract_symbol_constant CPP_SOURCES
     refactor_extract_symbol_test_constant.cpp
 )
 
+option(ENABLE_LSP_EXTRACT_FIXTURE_TEST "Build LSP extract-symbol fixture regressions" OFF)
+if(ENABLE_LSP_EXTRACT_FIXTURE_TEST)
+    ets2panda_add_gtest(lsp_refactor_extract_symbol_fixture_test CPP_SOURCES
+        refactor_extract_symbol_fixture_test.cpp
+    )
+    panda_target_compile_definitions(lsp_refactor_extract_symbol_fixture_test PRIVATE
+        LSP_EXTRACT_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/ets"
+    )
+endif()
+
 ets2panda_add_gtest(lsp_api_extract_symbol_inline_insertion_test CPP_SOURCES
     extract_symbol_inline_insertion_test.cpp
 )

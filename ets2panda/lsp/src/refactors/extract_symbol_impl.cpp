@@ -58,9 +58,13 @@ std::string InferTypeFromChecker(checker::ETSChecker *checker, ir::AstNode *node
     if (checker == nullptr || node == nullptr || IsInsideFinallyBlock(node)) {
         return "";
     }
-    auto type = GetTypeOfSymbolAtLocation(checker, node);
-    if (type == nullptr) {
-        return "";
+    const auto *type = node->IsExpression() ? node->AsExpression()->TsType() : nullptr;
+    if (type == nullptr || type->IsTypeError()) {
+        auto checkedType = GetTypeOfSymbolAtLocation(checker, node);
+        if (checkedType == nullptr || checkedType->IsTypeError()) {
+            return "";
+        }
+        return ": " + checkedType->ToString();
     }
     std::string typeText = type->ToString();
     return typeText.empty() ? "" : ": " + typeText;
@@ -75,48 +79,55 @@ static std::string TypeTextFromAnno(public_lib::Context *ctx, ir::TypeNode *type
     return typeText.empty() ? typeAnno->ToString() : typeText;
 }
 
+template <typename Nodes>
+static ir::TypeNode *FindNamedTypeAlias(const Nodes &nodes, std::string_view name)
+{
+    for (auto *node : nodes) {
+        if (node == nullptr || !node->IsTSTypeAliasDeclaration()) {
+            continue;
+        }
+        auto *alias = node->AsTSTypeAliasDeclaration();
+        if (alias->Id() != nullptr && IdentifierNameMutf8(alias->Id()) == name && alias->TypeAnnotation() != nullptr) {
+            return alias->TypeAnnotation();
+        }
+    }
+    return nullptr;
+}
+
+static ir::TypeNode *FindTypeAliasInScope(public_lib::Context *ctx, ir::AstNode *node, std::string_view name)
+{
+    for (auto *current = node; current != nullptr; current = current->Parent()) {
+        if (current->IsClassDefinition()) {
+            if (auto *annotation = FindNamedTypeAlias(current->AsClassDefinition()->Body(), name);
+                annotation != nullptr) {
+                return annotation;
+            }
+        }
+    }
+    auto *ast = ctx->parserProgram == nullptr ? nullptr : ctx->parserProgram->Ast();
+    return ast == nullptr ? nullptr : FindNamedTypeAlias(ast->Statements(), name);
+}
+
 static std::string ExpandTypeAliasTextIfUnion(public_lib::Context *ctx, ir::AstNode *node, std::string typeAnnotation)
 {
     if (ctx == nullptr || node == nullptr || typeAnnotation.empty() || typeAnnotation[0] != ':') {
         return typeAnnotation;
     }
-    const std::string typeName = TrimAsciiWhitespace(std::string_view(typeAnnotation).substr(1));
-    if (typeName.empty()) {
+    const auto name = TrimAsciiWhitespace(std::string_view(typeAnnotation).substr(1));
+    if (name.empty()) {
         return typeAnnotation;
     }
-    for (auto *current = node; current != nullptr; current = current->Parent()) {
-        if (!current->IsClassDefinition()) {
-            continue;
-        }
-        for (auto *member : current->AsClassDefinition()->Body()) {
-            if (member == nullptr || !member->IsTSTypeAliasDeclaration()) {
-                continue;
-            }
-            auto *alias = member->AsTSTypeAliasDeclaration();
-            if (alias->Id() == nullptr || alias->TypeAnnotation() == nullptr ||
-                IdentifierNameMutf8(alias->Id()) != typeName) {
-                continue;
-            }
-            std::string expanded = TypeTextFromAnno(ctx, alias->TypeAnnotation());
-            if (expanded.find('|') == std::string::npos) {
-                return typeAnnotation;
-            }
-            return expanded.empty() ? typeAnnotation : ": " + expanded;
-        }
-    }
-    return typeAnnotation;
+    const auto expanded = TypeTextFromAnno(ctx, FindTypeAliasInScope(ctx, node, name));
+    return expanded.find('|') != std::string::npos ? ": " + expanded : typeAnnotation;
 }
 
-static std::string ExpandNamespaceAliasTypeAnnotation(const ExtractedVariableTypeAnnotationState &state,
-                                                      std::string typeAnnotation)
+static std::string ExpandConstantAliasTypeAnnotation(const ExtractedVariableTypeAnnotationState &state,
+                                                     std::string typeAnnotation)
 {
     if (typeAnnotation.size() <= 2U || (!state.isConstantEnclose && !state.isGlobalConstant)) {
         return typeAnnotation;
     }
     auto *probe = state.selectionExpr != nullptr ? state.selectionExpr : state.extractedText;
-    if (!IsNamespaceContext(probe)) {
-        return typeAnnotation;
-    }
     return ExpandTypeAliasTextIfUnion(state.ctx, probe, std::move(typeAnnotation));
 }
 
@@ -372,7 +383,7 @@ std::string InferExtractedReturnTypeAnnotationImpl(const RefactorContext &contex
 
 std::string NormalizeReturnTypeAnnotation(std::string annotation)
 {
-    return annotation;
+    return annotation == ": *ERROR_TYPE*" ? "" : std::move(annotation);
 }
 
 static std::string ResolveClassSelfReturnType(ir::AstNode *extractedNode)
@@ -553,12 +564,7 @@ static std::string InferReturnTypeFromChecker(public_lib::Context *ctx, ir::AstN
     if (checker == nullptr || selected == nullptr || !selected->IsExpression()) {
         return "";
     }
-    auto type = GetTypeOfSymbolAtLocation(checker, selected);
-    if (type == nullptr) {
-        return "";
-    }
-    std::string typeText = type->ToString();
-    return typeText.empty() ? "" : NormalizeReturnTypeAnnotation(": " + typeText);
+    return InferTypeFromChecker(checker, selected);
 }
 
 static std::string InferLiteralReturnType(ir::AstNode *selected)
@@ -961,9 +967,6 @@ static std::string ResolveSemanticStringTypeAnnotation(const ExtractedVariableTy
     if (typeSemanticNode == nullptr) {
         return typeAnnotation;
     }
-    if (typeSemanticNode->IsCharLiteral() && IsConstantExtractionInClassAction(state.actionName)) {
-        return ": Int";
-    }
     if (typeSemanticNode->IsCharLiteral()) {
         return ": char";
     }
@@ -990,7 +993,7 @@ static std::string ResolveQuotedGlobalConstantDeclaredType(const ExtractedVariab
     if (declaredType.empty()) {
         declaredType = TryResolveGlobalConstantDeclaredTypeFromLine(state);
     }
-    declaredType = ExpandNamespaceAliasTypeAnnotation(state, std::move(declaredType));
+    declaredType = ExpandConstantAliasTypeAnnotation(state, std::move(declaredType));
     return declaredType.find('|') == std::string::npos && declaredType.find('&') == std::string::npos ? ""
                                                                                                       : declaredType;
 }
@@ -1111,6 +1114,26 @@ static std::string GetNamespaceQualifierForDeclNode(const ir::AstNode *declNode)
         qualifier.append(nsName);
     }
     return qualifier;
+}
+
+static std::string QualifyNamespaceMemberType(ir::AstNode *selection, std::string typeAnnotation)
+{
+    if (selection == nullptr || !selection->IsMemberExpression()) {
+        return typeAnnotation;
+    }
+    auto *receiver = selection->AsMemberExpression()->Object();
+    if (receiver == nullptr || !receiver->IsIdentifier()) {
+        return typeAnnotation;
+    }
+    auto *identifier = receiver->AsIdentifier();
+    const auto name = IdentifierNameMutf8(identifier);
+    if (typeAnnotation != ": " + name) {
+        return typeAnnotation;
+    }
+    auto *variable = ResolveIdentifier(identifier);
+    const auto *declaration = variable == nullptr ? nullptr : variable->Declaration();
+    const auto qualifier = GetNamespaceQualifierForDeclNode(declaration == nullptr ? nullptr : declaration->Node());
+    return qualifier.empty() ? typeAnnotation : ": " + qualifier + "." + name;
 }
 
 struct NamespaceReplaceOp {
@@ -1307,7 +1330,7 @@ static std::string ResolveExtractedVariableTypeAnnotationFromSelection(
     ApplyDeclShapedPlaceholderType(state, extractedVarTypeAnnotation);
     ApplyCheckerInferredSelectionType(state, extractedVarTypeAnnotation);
     ApplyConsumerInferredSelectionType(state, extractedVarTypeAnnotation);
-    return ExpandNamespaceAliasTypeAnnotation(state, std::move(extractedVarTypeAnnotation));
+    return ExpandConstantAliasTypeAnnotation(state, std::move(extractedVarTypeAnnotation));
 }
 
 static std::string ResolveNumericExtractionTypeAnnotation(const ExtractedVariableTypeAnnotationState &state,
@@ -1537,7 +1560,9 @@ std::string ResolveExtractedVariableTypeAnnotation(const RefactorContext &contex
         return "";
     }
     std::string extractedVarTypeAnnotation = ResolveExtractedVariableTypeAnnotationFromSelection(state);
-    return ResolveExtractedVariableTypeAnnotationFromSemanticNode(state, std::move(extractedVarTypeAnnotation));
+    auto annotation =
+        ResolveExtractedVariableTypeAnnotationFromSemanticNode(state, std::move(extractedVarTypeAnnotation));
+    return state.isGlobalConstant ? QualifyNamespaceMemberType(state.selectionExpr, std::move(annotation)) : annotation;
 }
 
 std::string BuildExtractionDeclaration(const RefactorContext &context, ir::AstNode *extractedText,
@@ -3643,38 +3668,53 @@ static void InitializeStatementFunctionExtractionCallData(const FunctionExtracti
     PopulateProtectedValueNames(data.protectedValueNames, data.statementIo.callArgs);
 }
 
+static bool CaptureExpressionWithoutAnchor(const FunctionExtractionCallDataInitInputs &inputs)
+{
+    if (inputs.actionName == EXTRACT_FUNCTION_ACTION_GLOBAL.name ||
+        inputs.actionName == EXTRACT_FUNCTION_ACTION_CLASS.name) {
+        return true;
+    }
+    auto *node = inputs.extractedNode;
+    auto *anchor = inputs.insertAnchorNode;
+    if (!inputs.options.includeNonGlobal || anchor == nullptr ||
+        FindScriptFunction(anchor) != FindScriptFunction(node) ||
+        FindEnclosingClassDefinition(anchor) != FindEnclosingClassDefinition(node)) {
+        return false;
+    }
+    return FindScriptFunction(node) != nullptr || IsNamespaceContext(node) || IsClassContext(node);
+}
+
+static void SetCapturedExpressionParameters(const FunctionExtractionCallDataInitInputs &inputs,
+                                            FunctionExtractionCallData &data, bool isAssignedFunctionValue)
+{
+    if (data.expressionIo.callArgs.empty()) {
+        return;
+    }
+    if (isAssignedFunctionValue && data.expressionIo.paramDecls.empty()) {
+        data.expressionIo.paramDecls =
+            SynthesizeFunctionLikeCapturedParamDecls(reinterpret_cast<public_lib::Context *>(inputs.context.context),
+                                                     inputs.extractedNode, data.expressionIo.callArgs);
+    }
+    data.capturedParams = &data.expressionIo.paramDecls;
+    data.capturedArgs = &data.expressionIo.callArgs;
+    PopulateProtectedValueNames(data.protectedValueNames, data.expressionIo.callArgs);
+}
+
 static void InitializeExpressionFunctionExtractionCallData(const FunctionExtractionCallDataInitInputs &inputs,
                                                            FunctionExtractionCallData &data)
 {
     const bool isAssignedFunctionValue = IsAssignedFunctionValueSelection(inputs.extractedNode);
-    const bool isClassFunctionAction = inputs.actionName == std::string(EXTRACT_FUNCTION_ACTION_CLASS.name);
-    const bool isGlobalActionSameScope =
-        inputs.options.includeNonGlobal && inputs.insertAnchorNode != nullptr &&
-        FindScriptFunction(inputs.insertAnchorNode) == FindScriptFunction(inputs.extractedNode) &&
-        FindEnclosingClassDefinition(inputs.insertAnchorNode) == FindEnclosingClassDefinition(inputs.extractedNode);
-    const bool useGlobalAnchorFreeCapture =
-        isGlobalActionSameScope && (FindScriptFunction(inputs.extractedNode) != nullptr ||
-                                    IsNamespaceContext(inputs.extractedNode) || IsClassContext(inputs.extractedNode));
     if (inputs.extractedNode != nullptr &&
         (inputs.extractedNode->IsArrowFunctionExpression() || inputs.extractedNode->IsFunctionExpression()) &&
         !isAssignedFunctionValue) {
         return;
     }
-    data.expressionIo = AnalyzeFunctionIO(
-        inputs.context, inputs.extractionPos, isAssignedFunctionValue ? true : inputs.options.includeNonGlobal,
-        (isAssignedFunctionValue || useGlobalAnchorFreeCapture || isClassFunctionAction) ? nullptr
-                                                                                         : inputs.insertAnchorNode,
-        isAssignedFunctionValue ? false : inputs.options.preferQualifiedNamespaceRefs);
-    if (!data.expressionIo.callArgs.empty()) {
-        if (isAssignedFunctionValue && data.expressionIo.paramDecls.empty()) {
-            data.expressionIo.paramDecls = SynthesizeFunctionLikeCapturedParamDecls(
-                reinterpret_cast<public_lib::Context *>(inputs.context.context), inputs.extractedNode,
-                data.expressionIo.callArgs);
-        }
-        data.capturedParams = &data.expressionIo.paramDecls;
-        data.capturedArgs = &data.expressionIo.callArgs;
-        PopulateProtectedValueNames(data.protectedValueNames, data.expressionIo.callArgs);
-    }
+    auto *anchor =
+        isAssignedFunctionValue || CaptureExpressionWithoutAnchor(inputs) ? nullptr : inputs.insertAnchorNode;
+    data.expressionIo = AnalyzeFunctionIO(inputs.context, inputs.extractionPos,
+                                          isAssignedFunctionValue || inputs.options.includeNonGlobal, anchor,
+                                          !isAssignedFunctionValue && inputs.options.preferQualifiedNamespaceRefs);
+    SetCapturedExpressionParameters(inputs, data, isAssignedFunctionValue);
 }
 
 struct FunctionExtractionCallDataInputs {
@@ -4115,6 +4155,15 @@ static ir::AstNode *ResolveReturnTypeProbeNode(ir::AstNode *node)
     return node;
 }
 
+static std::string ResolveClassPropertyType(public_lib::Context *ctx, ir::ClassProperty *classProperty)
+{
+    ir::TypeNode *typeAnnotation = classProperty->TypeAnnotation();
+    if (typeAnnotation == nullptr && classProperty->Key() != nullptr && classProperty->Key()->IsIdentifier()) {
+        typeAnnotation = classProperty->Key()->AsIdentifier()->TypeAnnotation();
+    }
+    return GetTypeAnnotationText(ctx, typeAnnotation);
+}
+
 static std::string ResolveDeclaredIdentifierType(public_lib::Context *ctx, ir::Identifier *ident)
 {
     auto *variable = ident == nullptr ? nullptr : ResolveIdentifier(ident);
@@ -4122,6 +4171,9 @@ static std::string ResolveDeclaredIdentifierType(public_lib::Context *ctx, ir::I
         variable != nullptr && variable->Declaration() != nullptr ? variable->Declaration()->Node() : nullptr;
     if (declNode == nullptr) {
         return "";
+    }
+    if (declNode->IsIdentifier()) {
+        return GetTypeAnnotationText(ctx, declNode->AsIdentifier()->TypeAnnotation());
     }
     if (declNode->IsVariableDeclarator()) {
         return GetTypeAnnotationText(ctx, TypeAnnoFromDeclaratorId(declNode->AsVariableDeclarator()->Id()));
@@ -4132,12 +4184,7 @@ static std::string ResolveDeclaredIdentifierType(public_lib::Context *ctx, ir::I
     if (!declNode->IsClassProperty()) {
         return "";
     }
-    auto *classProperty = declNode->AsClassProperty();
-    ir::TypeNode *typeAnnotation = classProperty->TypeAnnotation();
-    if (typeAnnotation == nullptr && classProperty->Key() != nullptr && classProperty->Key()->IsIdentifier()) {
-        typeAnnotation = classProperty->Key()->AsIdentifier()->TypeAnnotation();
-    }
-    return GetTypeAnnotationText(ctx, typeAnnotation);
+    return ResolveClassPropertyType(ctx, declNode->AsClassProperty());
 }
 
 static std::string ResolveIdentifierReturnType(public_lib::Context *ctx, checker::ETSChecker *checker,
@@ -4146,11 +4193,16 @@ static std::string ResolveIdentifierReturnType(public_lib::Context *ctx, checker
     if (std::string declared = ResolveDeclaredIdentifierType(ctx, ident); !declared.empty()) {
         return declared;
     }
-    if (checker == nullptr) {
+    auto *variable = ident == nullptr ? nullptr : ResolveIdentifier(ident);
+    const auto *type = variable == nullptr ? nullptr : variable->TsType();
+    if (type != nullptr && !type->IsTypeError()) {
+        return type->ToString();
+    }
+    if (checker == nullptr || ident == nullptr) {
         return "";
     }
-    auto type = GetTypeOfSymbolAtLocation(checker, ident);
-    return type == nullptr ? "" : type->ToString();
+    auto checkedType = GetTypeOfSymbolAtLocation(checker, ident);
+    return checkedType == nullptr || checkedType->IsTypeError() ? "" : checkedType->ToString();
 }
 
 static std::string ResolveUniformIdentifierReturnType(public_lib::Context *ctx, ir::AstNode *node)
@@ -4265,6 +4317,26 @@ static std::string ResolveReturnTypeFallbacks(const ResolveFunctionExtractionRet
     return "";
 }
 
+static std::string ResolveContextualFunctionReturnType(const ResolveFunctionExtractionReturnTypeInputs &inputs)
+{
+    auto type = ResolveClassSelfReturnType(inputs.extractedNode);
+    if (!type.empty() ||
+        (!inputs.extractedIsReturnStatement && !IsInsideReturnStatementArgument(inputs.extractedNode))) {
+        return type;
+    }
+    type = ResolveMemberReceiverDeclaredType(inputs.ctx, inputs.extractedNode);
+    return type.empty() ? ResolveEnclosingFunctionDeclaredReturnType(inputs.ctx, inputs.extractedNode) : type;
+}
+
+static std::string ResolveExtractedValueReturnType(const ResolveFunctionExtractionReturnTypeInputs &inputs)
+{
+    auto type = InferReturnTypeFromDeclaredBinding(inputs.context, inputs.ctx, inputs.extractionPos);
+    if (type.empty()) {
+        type = InferDeclaredTypeFromSourceAt(inputs.ctx, GetTrimmedSelectionSpan(inputs.context).pos);
+    }
+    return type.empty() ? InferExtractedReturnTypeAnnotationImpl(inputs.context, inputs.extractedNode) : type;
+}
+
 static std::string ResolveFunctionExtractionReturnType(const ResolveFunctionExtractionReturnTypeInputs &inputs)
 {
     if (IsFunctionLikeExtractedNode(inputs.extractedNode)) {
@@ -4274,42 +4346,58 @@ static std::string ResolveFunctionExtractionReturnType(const ResolveFunctionExtr
         GetOriginalNode(ResolveReturnTypeProbeNode(inputs.extractedNode))->IsTemplateLiteral()) {
         return ": String";
     }
-    const bool insideReturnArgument = IsInsideReturnStatementArgument(inputs.extractedNode);
-    std::string returnTypeAnnotation;
-    if (returnTypeAnnotation.empty()) {
-        returnTypeAnnotation = ResolveClassSelfReturnType(inputs.extractedNode);
+    auto type = ResolveContextualFunctionReturnType(inputs);
+    if (type.empty() && inputs.extractedFunctionReturnsValue) {
+        type = ResolveExtractedValueReturnType(inputs);
     }
-    if (returnTypeAnnotation.empty() && (inputs.extractedIsReturnStatement || insideReturnArgument)) {
-        returnTypeAnnotation = ResolveMemberReceiverDeclaredType(inputs.ctx, inputs.extractedNode);
+    type = NormalizeReturnTypeAnnotation(std::move(type));
+    if (type.empty()) {
+        type = ResolveReturnTypeFromExtractedExpressionResult(inputs);
     }
-    if (returnTypeAnnotation.empty() && (inputs.extractedIsReturnStatement || insideReturnArgument)) {
-        returnTypeAnnotation = ResolveEnclosingFunctionDeclaredReturnType(inputs.ctx, inputs.extractedNode);
+    if (type.empty()) {
+        type = ResolveReturnTypeFromReturnStatementArgument(inputs);
     }
-    if (inputs.extractedFunctionReturnsValue) {
-        if (returnTypeAnnotation.empty()) {
-            returnTypeAnnotation = InferReturnTypeFromDeclaredBinding(inputs.context, inputs.ctx, inputs.extractionPos);
-        }
-        if (returnTypeAnnotation.empty()) {
-            returnTypeAnnotation =
-                InferDeclaredTypeFromSourceAt(inputs.ctx, GetTrimmedSelectionSpan(inputs.context).pos);
-        }
-        if (returnTypeAnnotation.empty()) {
-            returnTypeAnnotation = InferExtractedReturnTypeAnnotationImpl(inputs.context, inputs.extractedNode);
-        }
-    }
-    if (returnTypeAnnotation.empty()) {
-        returnTypeAnnotation = ResolveReturnTypeFromExtractedExpressionResult(inputs);
-    }
-    returnTypeAnnotation = NormalizeReturnTypeAnnotation(returnTypeAnnotation);
-    if (returnTypeAnnotation.empty()) {
-        returnTypeAnnotation = ResolveReturnTypeFromReturnStatementArgument(inputs);
-    }
-    if (returnTypeAnnotation.empty()) {
-        returnTypeAnnotation = ResolveReturnTypeFallbacks(inputs);
-    }
-    return returnTypeAnnotation;
+    return type.empty() ? ResolveReturnTypeFallbacks(inputs) : type;
 }
 
+static RefactorEditInfo BuildPreparedFunctionEdits(const RefactorContext &context, public_lib::Context *ctx,
+                                                   const std::string &actionName,
+                                                   PreparedFunctionExtractionState &prepared)
+{
+    const auto &selectionState = prepared.selectionState;
+    const TextRange extractionPos = prepared.extractionPos;
+    auto *extractedNode = prepared.extractedNode;
+    auto &candidate = prepared.candidate;
+    auto &callData = prepared.callData;
+    RebindFunctionExtractionCallDataReferences(callData);
+    const bool extractedIsReturnStatement = extractedNode->IsReturnStatement();
+    const bool returnExtractedExpressionResult =
+        ShouldReturnExtractedFunctionCallResult(callData.treatAsStatements, extractedNode, extractionPos, context);
+    const bool extractedFunctionReturnsValue = extractedIsReturnStatement || returnExtractedExpressionResult;
+    std::string returnTypeAnnotation = ResolveFunctionExtractionReturnType(
+        {ctx, context, extractedNode, extractedIsReturnStatement, returnExtractedExpressionResult,
+         extractedFunctionReturnsValue, extractionPos});
+    if (actionName == EXTRACT_FUNCTION_ACTION_GLOBAL.name) {
+        returnTypeAnnotation = QualifyNamespaceMemberType(FindExactSelectionExpression(context, extractionPos),
+                                                          std::move(returnTypeAnnotation));
+    }
+    const std::unordered_set<std::string> *protectedValueNamesPtr =
+        callData.protectedValueNames.empty() ? nullptr : &callData.protectedValueNames;
+    FunctionTextBuildOptions buildOptions {callData.ioInfoPtr, callData.capturedParams, returnExtractedExpressionResult,
+                                           returnTypeAnnotation, protectedValueNamesPtr};
+    std::string functionText = BuildFunctionText(candidate, context, actionName, extractionPos, buildOptions);
+    functionText = MaybeRewriteMultilineExpressionFunctionText(
+        {context, ctx, extractionPos, selectionState.multilineExpressionSelection, callData.treatAsStatements,
+         returnTypeAnnotation, std::move(functionText)});
+    std::string funcCallText =
+        FinalizeFunctionCallText({context, ctx, extractionPos, functionText, candidate, callData, extractedNode});
+    std::vector<FileTextChanges> edits = BuildFunctionExtractionTextChanges(
+        {context, actionName, functionText, callData.insertPos, extractionPos, funcCallText});
+    size_t renameLoc = ComputeFunctionRenameLoc(edits, extractionPos);
+    const auto src = reinterpret_cast<public_lib::Context *>(context.context)->sourceFile;
+    return RefactorEditInfo(std::move(edits), std::optional<std::string>(src->filePath),
+                            std::optional<size_t>(renameLoc));
+}
 RefactorEditInfo GetRefactorEditsToExtractFunction(const RefactorContext &context, const std::string &actionName)
 {
     auto *ctx = reinterpret_cast<public_lib::Context *>(context.context);
@@ -4331,36 +4419,9 @@ RefactorEditInfo GetRefactorEditsToExtractFunction(const RefactorContext &contex
     if (prepared->helperEdits.has_value()) {
         return prepared->helperEdits.value();
     }
-    const auto &selectionState = prepared->selectionState;
-    const TextRange extractionPos = prepared->extractionPos;
-    auto *extractedNode = prepared->extractedNode;
-    auto &candidate = prepared->candidate;
-    auto &callData = prepared->callData;
-    RebindFunctionExtractionCallDataReferences(callData);
-    const bool extractedIsReturnStatement = extractedNode->IsReturnStatement();
-    const bool returnExtractedExpressionResult =
-        ShouldReturnExtractedFunctionCallResult(callData.treatAsStatements, extractedNode, extractionPos, context);
-    const bool extractedFunctionReturnsValue = extractedIsReturnStatement || returnExtractedExpressionResult;
-    std::string returnTypeAnnotation = ResolveFunctionExtractionReturnType(
-        {ctx, context, extractedNode, extractedIsReturnStatement, returnExtractedExpressionResult,
-         extractedFunctionReturnsValue, extractionPos});
-    const std::unordered_set<std::string> *protectedValueNamesPtr =
-        callData.protectedValueNames.empty() ? nullptr : &callData.protectedValueNames;
-    FunctionTextBuildOptions buildOptions {callData.ioInfoPtr, callData.capturedParams, returnExtractedExpressionResult,
-                                           returnTypeAnnotation, protectedValueNamesPtr};
-    std::string functionText = BuildFunctionText(candidate, context, actionName, extractionPos, buildOptions);
-    functionText = MaybeRewriteMultilineExpressionFunctionText(
-        {context, ctx, extractionPos, selectionState.multilineExpressionSelection, callData.treatAsStatements,
-         returnTypeAnnotation, std::move(functionText)});
-    std::string funcCallText =
-        FinalizeFunctionCallText({context, ctx, extractionPos, functionText, candidate, callData, extractedNode});
-    std::vector<FileTextChanges> edits = BuildFunctionExtractionTextChanges(
-        {context, actionName, functionText, callData.insertPos, extractionPos, funcCallText});
-    size_t renameLoc = ComputeFunctionRenameLoc(edits, extractionPos);
-    const auto src = reinterpret_cast<public_lib::Context *>(context.context)->sourceFile;
-    return RefactorEditInfo(std::move(edits), std::optional<std::string>(src->filePath),
-                            std::optional<size_t>(renameLoc));
+    return BuildPreparedFunctionEdits(context, ctx, actionName, *prepared);
 }
+
 static bool ShouldReturnExtractedExpressionResult(const RefactorContext &context, ir::AstNode *extractedNode)
 {
     if (extractedNode == nullptr) {

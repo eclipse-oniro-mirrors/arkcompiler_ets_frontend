@@ -384,10 +384,9 @@ TEST_F(LspExtractSymbolInlineInsertionTests, ForUpdateTestSelectionDropsConstant
     initializer->DestroyContext(refactorContext->context);
 }
 
-TEST_F(LspExtractSymbolInlineInsertionTests, IfTestInnerIdentifierKeepsGlobalConstantAction)
+TEST_F(LspExtractSymbolInlineInsertionTests, IfTestLocalIdentifierDropsGlobalConstantAction)
 {
-    // Current behavior: selecting only an identifier inside an if-test drops the enclosing-scope
-    // constant action while the global one stays offered.
+    // A file-scope constant cannot reference the local limit.
     const std::string code =
         "\nfunction classify(n: number): Int {\n    const limit = 10;\n"
         "    if (n > limit) {\n        return 1;\n    }\n    return 0;\n}\n";
@@ -401,7 +400,7 @@ TEST_F(LspExtractSymbolInlineInsertionTests, IfTestInnerIdentifierKeepsGlobalCon
     auto applicable = GetApplicableRefactorsImpl(refactorContext);
     EXPECT_TRUE(HasAction(applicable, ark::es2panda::lsp::EXTRACT_FUNCTION_ACTION_GLOBAL.name));
     EXPECT_FALSE(HasAction(applicable, ark::es2panda::lsp::EXTRACT_CONSTANT_ACTION_ENCLOSE.name));
-    EXPECT_TRUE(HasAction(applicable, ark::es2panda::lsp::EXTRACT_CONSTANT_ACTION_GLOBAL.name));
+    EXPECT_FALSE(HasAction(applicable, ark::es2panda::lsp::EXTRACT_CONSTANT_ACTION_GLOBAL.name));
 
     initializer->DestroyContext(refactorContext->context);
 }
@@ -474,10 +473,8 @@ TEST_F(LspExtractSymbolInlineInsertionTests, ReturnTypeAnnotationSelectionOffers
     initializer->DestroyContext(refactorContext->context);
 }
 
-TEST_F(LspExtractSymbolInlineInsertionTests, ArgumentSpanSelectionKeepsVariableEncloseAction)
+TEST_F(LspExtractSymbolInlineInsertionTests, SeparateCallArgumentsCannotBeExtractedTogether)
 {
-    // A selection spanning several call arguments is not an AST expression on its own, but the
-    // covering call keeps the enclosing-scope variable action available.
     const std::string code = "\nfunction main(): void {\n    let acc = 0;\n    combine(acc, acc + 1);\n}\n";
     const std::string target = "acc, acc + 1";
     const size_t spanStart = code.find(target);
@@ -487,7 +484,9 @@ TEST_F(LspExtractSymbolInlineInsertionTests, ArgumentSpanSelectionKeepsVariableE
     auto *refactorContext = CreateExtractContext(initializer.get(), code, spanStart, spanStart + target.size());
 
     auto applicable = GetApplicableRefactorsImpl(refactorContext);
-    EXPECT_TRUE(HasAction(applicable, ark::es2panda::lsp::EXTRACT_VARIABLE_ACTION_ENCLOSE.name));
+    EXPECT_TRUE(std::none_of(applicable.begin(), applicable.end(), [](const auto &info) {
+        return info.name == ark::es2panda::lsp::refactor_name::EXTRACT_CONSTANT_ACTION_NAME;
+    }));
 
     initializer->DestroyContext(refactorContext->context);
 }
@@ -672,7 +671,7 @@ function assign(): void {
     initializer->DestroyContext(refactorContext->context);
 }
 
-TEST_F(LspExtractSymbolFunctionExtractionTests, FreeLocalExpressionPinsCurrentNoCaptureBehavior)
+TEST_F(LspExtractSymbolFunctionExtractionTests, FreeLocalExpressionPassesLocalsAsParameters)
 {
     const std::string code =
         "\nfunction compute(): Int {\n    const base = 10;\n    const factor = 3;\n"
@@ -687,12 +686,10 @@ TEST_F(LspExtractSymbolFunctionExtractionTests, FreeLocalExpressionPinsCurrentNo
     std::vector<::TextChange> changes;
     ExpectSingleFileEdits(refactorContext, FunctionGlobalAction(), 2U, changes);
     const std::string applied = ApplyEditsExactly(code, changes);
-    // Characterization of current behavior: expression-mode extraction does not thread free locals
-    // as parameters (the call site has no arguments) and the unresolved checker type is emitted as
-    // the literal `*ERROR_TYPE*` annotation. Update this pin once capture/type resolution lands.
-    EXPECT_NE(applied.find("*ERROR_TYPE*"), std::string::npos);
-    EXPECT_NE(applied.find("  return base * factor;"), std::string::npos);
-    EXPECT_NE(applied.find("const scaled = newFunction();"), std::string::npos);
+    EXPECT_NE(applied.find("function newFunction(base: int, factor: int): Int"), std::string::npos) << applied;
+    EXPECT_NE(applied.find("return base * factor;"), std::string::npos) << applied;
+    EXPECT_NE(applied.find("const scaled = newFunction(base, factor);"), std::string::npos) << applied;
+    EXPECT_EQ(applied.find("*ERROR_TYPE*"), std::string::npos) << applied;
 
     initializer->DestroyContext(refactorContext->context);
 }
@@ -933,11 +930,9 @@ TEST_F(LspExtractSymbolFunctionExtractionTests, DeclLeadingStringLiteralPinsCurr
     initializer->DestroyContext(refactorContext->context);
 }
 
-TEST_F(LspExtractSymbolFunctionExtractionTests, MemberExpressionPlaceholderPinsMidLineConcatenation)
+TEST_F(LspExtractSymbolFunctionExtractionTests, MemberExpressionWithUnknownTypeOmitsTypeAnnotation)
 {
-    // Characterization of current behavior: extracting a member-expression inserts the new
-    // constant directly after the previous line without separator newlines (`);const ...`),
-    // and the annotation falls back to `*ERROR_TYPE*`.
+    // The missing Wrapper declaration leaves the type of wrapper.field unresolved.
     const std::string code = "\nlet wrapper = new Wrapper();\nlet deep = wrapper.field;\nfunction touch(): void {}\n";
     const std::string target = "wrapper.field";
     const size_t spanStart = code.find(target);
@@ -949,9 +944,13 @@ TEST_F(LspExtractSymbolFunctionExtractionTests, MemberExpressionPlaceholderPinsM
     std::vector<::TextChange> changes;
     ExpectSingleFileEdits(refactorContext, std::string(ark::es2panda::lsp::EXTRACT_CONSTANT_ACTION_GLOBAL.name), 2U,
                           changes);
-    EXPECT_EQ(ApplyEditsExactly(code, changes),
-              "\nlet wrapper = new Wrapper();const newLocal: *ERROR_TYPE* = wrapper.field;\n"
-              "let deep = newLocal;\nfunction touch(): void {}\n");
+    const std::string applied = ApplyEditsExactly(code, changes);
+    const size_t declaration = applied.find("const newLocal = wrapper.field;");
+    const size_t replacement = applied.find("let deep = newLocal;");
+    EXPECT_NE(declaration, std::string::npos) << applied;
+    EXPECT_NE(replacement, std::string::npos) << applied;
+    EXPECT_LT(applied.find("let wrapper = new Wrapper();"), declaration) << applied;
+    EXPECT_LT(declaration, replacement) << applied;
 
     initializer->DestroyContext(refactorContext->context);
 }
