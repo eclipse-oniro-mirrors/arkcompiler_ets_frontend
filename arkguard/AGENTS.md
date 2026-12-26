@@ -129,9 +129,12 @@ Arkguard is a **source-code obfuscation tool** for OpenHarmony applications. It 
 ```bash
 npm install                  # Install npm dependencies
 ./scripts/install_tsc.sh     # Replace with OpenHarmony TypeScript (from third_party/typescript)
+npm run pre_run_test         # Install test dependencies
 ```
 
 **Note:** `install_tsc.sh` builds and installs the OpenHarmony-specific TypeScript compiler, which is required for ETS language support. Run this script from the arkguard root directory.
+
+Plain upstream TypeScript does not provide the ArkTS AST extensions used by `src/`. Verify that `node_modules/typescript` is `ohos-typescript`; use a Node version compatible with the locked Mocha/yargs tooling (Node 20 was verified; Node 26 currently fails to start the Mocha CLI). `pre_run_test` runs `npm install` under `test/`; check `git status --short` afterwards and discard unrelated lockfile churn.
 
 ### 5.2 Build
 
@@ -141,19 +144,38 @@ npm run build
 # ./build.sh --product-name rk3568 --build-target arkguard
 ```
 
-### 5.3 Test
+The grammar and combination runners execute `lib/cli/SecHarmony.js`; build before running them and record build exit status.
+
+### 5.3 Test Selection Rules
+
+All matching rules apply. Paths in the table are relative to the `ets_frontend` repository root. Before selecting tests, get the changed paths from the repository root (`git diff --name-only`, `git diff --cached --name-only`, and `git ls-files --others --exclude-standard`; see also [Build Environment](../docs/knowledge/Build_Environment.md) and the [root AGENTS.md](../AGENTS.md)). Run each matching mandatory check once; merge overlapping coverage.
+
+| Changed path or diff condition | Mandatory checks | When to expand to full regression and additional checks | Execution guide |
+|---|---|---|---|
+| `arkguard/src/**` (production source or preset JSON) | `npm run build`; `npm run test:ut`; `npm run test:grammar`; `npm run test:combinations` | If options/config merging, public API, name cache, output format, API whitelist, or packaging is affected, also run the sibling ACE consumer tests when available; if Release HAP/HAR obfuscation behavior changes, run the Release E2E check with the Release owner; if the impact cannot be bounded, run all engine suites plus the consumer checks | [Build](TESTING.md#build-and-prerequisites), [unit](TESTING.md#engine-unit-tests), [grammar](TESTING.md#grammar-regression), [combinations](TESTING.md#option-combination-regression), [ACE consumer](TESTING.md#cross-repository-ace-consumer-verification) |
+| `arkguard/test/ut/**` (test-only change) | Run the changed spec and its neighbouring spec in the same directory; confirm the files were selected | If a shared test helper, ts-node/Mocha setup, or a spec with broad fixture reach changes, run the full unit suite | [Unit](TESTING.md#engine-unit-tests) |
+| `arkguard/test/grammar/**` (cases, configs, or expected files) | Run the full grammar regression | If runner/filter code or shared expectations change, verify the full summary for every stage and do not accept a filtered or partial run | [Grammar](TESTING.md#grammar-regression) |
+| `arkguard/test/combinations/**`, `arkguard/test/combinations_expect/**`, `arkguard/scripts/combination_config.json` | Run the full combination regression and check every summary stage; do not rely on the exit status alone | If the combination runner/config changes, verify all-pass, one-suite-failure, and zero-match behavior as well | [Combinations](TESTING.md#option-combination-regression) |
+| `arkguard/scripts/*.py`, `package.json`, `tsconfig*.json` (test execution or build wiring) | Run every affected engine suite; for a batch runner change verify all-pass, a suite failure reported as failure, and zero-match handling | Run all engine suites when the affected scope is uncertain | [Unit](TESTING.md#engine-unit-tests), [grammar](TESTING.md#grammar-regression), [combinations](TESTING.md#option-combination-regression) |
+| `arkguard/BUILD.gn`, `compile_arkguard.py`, packaging manifests | `npm run build`; all engine suites; verify package contents | Run the sibling ACE consumer tests when the packaged artifact or config contract is affected | [Build](TESTING.md#build-and-prerequisites), [ACE consumer](TESTING.md#cross-repository-ace-consumer-verification) |
+| Documentation only (`AGENTS.md`, `TESTING.md`, `README*`, `docs/knowledge/ArkGuard_Knowledge_Base.md`) | Check paths, commands, flags, links, and anchors | None | — |
+
+Benchmarks (`npm run benchmark`) are on-demand performance checks, not part of the submission gate. Run them only for a performance investigation and record versions, machine, and output.
+
+### 5.4 Test Commands
 
 ```bash
-npm run pre_run_test   # Install test dependencies
-npm run test           # Unit tests and grammar/integration tests
-npm run test:ut        # Unit tests only
-npm run test:grammar   # Grammar/integration tests
-npm run test:combinations   # Combination tests
+npm run test:ut        # Engine unit tests (full spec glob)
+npm run test:grammar   # Grammar regression (requires build)
+npm run test:combinations   # Option-combination regression (requires build)
+npm run test           # test:ut + test:grammar
 npm run coverage       # Coverage report
-npm run benchmark      # Performance
+npm run benchmark      # Performance (on-demand)
 ```
 
-### 5.4 Artifacts
+Commands, prerequisites, case selection, and pass criteria are maintained in [TESTING.md](TESTING.md). Result records must include the working directory, tool versions, selected scope, exit status/summary counts, and blocked reasons.
+
+### 5.5 Artifacts
 
 - Compiled JavaScript: `lib/`
 - Packed npm package: e.g. `arkguard-1.1.3.tgz`
