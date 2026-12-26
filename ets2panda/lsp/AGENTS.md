@@ -193,7 +193,28 @@ python {arkcompiler-dir}/runtime_core/static_core/scripts/clang-tidy/clang_tidy_
 bash {arkcompiler-dir}/runtime_core/static_core/scripts/code_style/run_code_style_tools.sh {modified-file}
 ```
 
-## 10. Key Dependencies
+## 10. Exception Boundary (`LspApiGuard`)
+
+All 74 exported function pointers in `LSPAPI g_lspImpl` (`lsp/src/api.cpp`) are wrapped by `LspApiGuard` / `LspExceptionFallback` (`lsp/include/lsp_api_guard.h`) so that C++ exceptions (including `std::exception` thrown by `Type::As*()` casts on `TypeError` and unknown exceptions) never cross the `extern "C"` / NAPI boundary.
+
+When an exception is caught, `LspApiGuard` logs `ERROR` with the instantiated API signature (`__PRETTY_FUNCTION__` / `__FUNCSIG__`) and returns the fallback sentinel value for the return type:
+
+| Return Type | Fallback Value |
+| --- | --- |
+| Pointers (`es2panda_AstNode *`, `TextSpan *`, etc.) | `nullptr` |
+| Containers / `std::string` / `std::unique_ptr` | Empty / `nullptr` |
+| `bool` | `false` |
+| `int` | `-1` |
+| `TextSpan` | `TextSpan(0, 0)` |
+| `LineAndCharacter` | `LineAndCharacter(0, 0)` |
+| `TokenTypeInfo` | `TokenTypeInfo("", "")` |
+| `RenameInfoType` | `RenameInfoFailure(false, "You cannot rename this element.")` |
+| `FormatContext` | Default empty `FormatCodeSettings` / `RulesMap` |
+| `size_t` / `uint64_t` / `std::pair` | `0` / `{0, 0}` |
+
+> Callers must not interpret `0` / `{0, 0}` from `size_t`, `uint64_t`, or `std::pair` APIs as a guaranteed valid offset or symbol ID after an `Unhandled ... exception` error log.
+
+## 11. Key Dependencies
 
 C++ LSP module:
 - `ir/astNode.h` - AST node hierarchy

@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+#include "checker/ETSchecker.h"
+#include "ir/base/methodDefinition.h"
 #include "lsp/include/quick_info.h"
 #include "lsp_api_test.h"
 #include "lsp/include/internal_api.h"
@@ -564,12 +566,133 @@ class CTCH4 {
 }
 
 // Contract guard: a null context passed straight to the Impl entry produces a
-// default QuickInfo. The public wrapper dereferences the context before the
-// Impl call, so this guard is only exercisable at the helper seam.
+// default QuickInfo. The public wrapper now also guards nullptr context.
 TEST_F(LspQuickInfo4Tests, NullContextImplReturnsEmptyQuickInfo)
 {
     auto info = ark::es2panda::lsp::GetQuickInfoAtPositionImpl(nullptr, 0, "qi4_null_ctx.ats");
     EXPECT_EQ(info, QuickInfo());
+    LSPAPI const *lspApi = GetImpl();
+    EXPECT_EQ(lspApi->getQuickInfoAtPosition("qi4_null_ctx.ets", nullptr, 0), QuickInfo());
+}
+
+// Regression test: hovering on a MethodDefinition without an explicit return
+// type whose TsType() is TypeError must not throw std::exception() via
+// AsETSFunctionType() in AppendSignature.
+TEST_F(LspQuickInfo4Tests, MethodDefinitionWithTypeErrorDoesNotThrow)
+{
+    const std::string source = R"(class HoverErrCls {
+    targetMethod(a: number) {
+        return a;
+    }
+})";
+    Initializer initializer = Initializer();
+    auto *ctx = initializer.CreateContext("qi4_type_error_method.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
+
+    auto *publicCtx = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
+    auto *checker = reinterpret_cast<ark::es2panda::checker::ETSChecker *>(publicCtx->GetChecker());
+    auto *ast = publicCtx->parserProgram->Ast();
+    auto *methodNode = ast->FindChild([](ark::es2panda::ir::AstNode *child) {
+        return child->IsMethodDefinition() && child->AsMethodDefinition()->Key() != nullptr &&
+               child->AsMethodDefinition()->Key()->IsIdentifier() &&
+               child->AsMethodDefinition()->Key()->AsIdentifier()->Name() == "targetMethod";
+    });
+    ASSERT_NE(methodNode, nullptr);
+    methodNode->AsMethodDefinition()->SetTsType(checker->GlobalTypeError());
+
+    auto pos = source.find("targetMethod");
+    ASSERT_NE(pos, std::string::npos);
+
+    LSPAPI const *lspApi = GetImpl();
+    auto apiInfo = lspApi->getQuickInfoAtPosition("qi4_type_error_method.ets", ctx, pos);
+    auto implInfo = ark::es2panda::lsp::GetQuickInfoAtPositionImpl(ctx, pos, "qi4_type_error_method.ets");
+    initializer.DestroyContext(ctx);
+
+    EXPECT_TRUE(DisplayHasText(apiInfo.GetDisplayParts(), "targetMethod"));
+    EXPECT_TRUE(DisplayHasText(implInfo.GetDisplayParts(), "targetMethod"));
+}
+
+TEST_F(LspQuickInfo4Tests, MethodDefinitionWithNullTsTypeDoesNotThrow)
+{
+    const std::string source = R"(function targetFnNullType(a: number) {
+    return a;
+})";
+    Initializer initializer = Initializer();
+    auto *ctx = initializer.CreateContext("qi4_null_type_method.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
+
+    auto *publicCtx = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
+    auto *ast = publicCtx->parserProgram->Ast();
+    auto *methodNode = ast->FindChild([](ark::es2panda::ir::AstNode *child) {
+        return child->IsMethodDefinition() && child->AsMethodDefinition()->Key() != nullptr &&
+               child->AsMethodDefinition()->Key()->IsIdentifier() &&
+               child->AsMethodDefinition()->Key()->AsIdentifier()->Name() == "targetFnNullType";
+    });
+    ASSERT_NE(methodNode, nullptr);
+    methodNode->AsMethodDefinition()->SetTsType(nullptr);
+
+    auto pos = source.find("targetFnNullType");
+    ASSERT_NE(pos, std::string::npos);
+
+    LSPAPI const *lspApi = GetImpl();
+    auto apiInfo = lspApi->getQuickInfoAtPosition("qi4_null_type_method.ets", ctx, pos);
+    auto implInfo = ark::es2panda::lsp::GetQuickInfoAtPositionImpl(ctx, pos, "qi4_null_type_method.ets");
+    initializer.DestroyContext(ctx);
+
+    EXPECT_TRUE(DisplayHasText(apiInfo.GetDisplayParts(), "targetFnNullType"));
+    EXPECT_TRUE(DisplayHasText(implInfo.GetDisplayParts(), "targetFnNullType"));
+}
+
+TEST_F(LspQuickInfo4Tests, MethodDefinitionWithNullParentDoesNotCrash)
+{
+    const std::string source = R"(function orphanMethod(a: number): number {
+    return a;
+})";
+    Initializer initializer = Initializer();
+    auto *ctx = initializer.CreateContext("qi4_null_parent_method.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
+
+    auto *publicCtx = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
+    auto *checker = reinterpret_cast<ark::es2panda::checker::ETSChecker *>(publicCtx->GetChecker());
+    auto *ast = publicCtx->parserProgram->Ast();
+    auto *methodNode = ast->FindChild([](ark::es2panda::ir::AstNode *child) {
+        return child->IsMethodDefinition() && child->AsMethodDefinition()->Key() != nullptr &&
+               child->AsMethodDefinition()->Key()->IsIdentifier() &&
+               child->AsMethodDefinition()->Key()->AsIdentifier()->Name() == "orphanMethod";
+    });
+    ASSERT_NE(methodNode, nullptr);
+
+    auto *savedParent = methodNode->Parent();
+    methodNode->SetParent(nullptr);
+    auto parts = ark::es2panda::lsp::CreateDisplayForMethodDefinition(methodNode, "", checker);
+    methodNode->SetParent(savedParent);
+    initializer.DestroyContext(ctx);
+
+    EXPECT_TRUE(DisplayHasText(parts, "orphanMethod"));
+}
+
+TEST_F(LspQuickInfo4Tests, MalformedMethodHoverDoesNotThrow)
+{
+    const std::string source = R"(class BrokenHoverCls {
+    brokenMethod(a: number
+})";
+    Initializer initializer = Initializer();
+    auto *ctx = initializer.CreateContext("qi4_broken_method.ets", ES2PANDA_STATE_CHECKED, source.c_str());
+    ASSERT_NE(ctx, nullptr);
+    ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_ERROR);
+    auto *publicCtx = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
+    ASSERT_NE(publicCtx->parserProgram, nullptr);
+
+    auto pos = source.find("brokenMethod");
+    ASSERT_NE(pos, std::string::npos);
+
+    auto implInfo = ark::es2panda::lsp::GetQuickInfoAtPositionImpl(ctx, pos, "qi4_broken_method.ets");
+    LSPAPI const *lspApi = GetImpl();
+    auto apiInfo = lspApi->getQuickInfoAtPosition("qi4_broken_method.ets", ctx, pos);
+    initializer.DestroyContext(ctx);
+
+    EXPECT_EQ(implInfo, apiInfo);
+    EXPECT_TRUE(DisplayHasText(implInfo.GetDisplayParts(), "brokenMethod"));
 }
 
 }  // namespace

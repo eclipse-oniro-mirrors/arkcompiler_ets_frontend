@@ -13,6 +13,9 @@
  * limitations under the License.
  */
 
+#include "checker/ETSchecker.h"
+#include "ir/base/methodDefinition.h"
+#include "ir/expressions/arrowFunctionExpression.h"
 #include "lsp_api_test.h"
 #include "lsp/include/isolated_declaration.h"
 
@@ -168,5 +171,192 @@ TEST_F(LSPIsolatedDeclarationBoundaryTests, NoReturnType_VoidOrNullopt)
 // logs AS_CONST_USAGE and returns nullptr), so no const-assertion AST exists
 // for ProcessIdentifier to infer from. See ledger
 // lsp_test_design_v4_phase1e_mapping.tsv for the authoritative entry.
+
+TEST_F(LSPIsolatedDeclarationBoundaryTests, ProcessMethodDefinitionWithTypeErrorReturnsNullopt)
+{
+    std::vector<std::string> files = {"ProcessMethodTypeError.ets"};
+    std::vector<std::string> texts = {R"(export function foo(x: number) {
+  return x;
+}
+)"};
+    auto filePaths = CreateTempFile(files, texts);
+    ASSERT_EQ(filePaths.size(), 1U);
+
+    Initializer initializer = Initializer();
+    auto context = initializer.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
+    auto ctx = reinterpret_cast<ark::es2panda::public_lib::Context *>(context);
+    auto checker = reinterpret_cast<ark::es2panda::checker::ETSChecker *>(ctx->GetChecker());
+    auto ast = ctx->parserProgram->Ast();
+    auto id = ast->FindChild([](ark::es2panda::ir::AstNode *childNode) {
+        return childNode->IsIdentifier() && childNode->AsIdentifier()->Name() == "foo";
+    });
+    ASSERT_NE(id, nullptr);
+    auto method = ast->FindChild([](ark::es2panda::ir::AstNode *childNode) {
+        return childNode->IsMethodDefinition() && childNode->AsMethodDefinition()->Key() != nullptr &&
+               childNode->AsMethodDefinition()->Key()->IsIdentifier() &&
+               childNode->AsMethodDefinition()->Key()->AsIdentifier()->Name() == "foo";
+    });
+    ASSERT_NE(method, nullptr);
+    method->AsMethodDefinition()->SetTsType(checker->GlobalTypeError());
+
+    auto textChange = ark::es2panda::lsp::ProcessIdentifier(id->AsIdentifier(), checker, ctx->parserProgram);
+    EXPECT_FALSE(textChange.has_value());
+
+    initializer.DestroyContext(context);
+}
+
+TEST_F(LSPIsolatedDeclarationBoundaryTests, ProcessMethodDefinitionWithNullTsTypeReturnsNullopt)
+{
+    std::vector<std::string> files = {"ProcessMethodNullType.ets"};
+    std::vector<std::string> texts = {R"(export function foo(x: number) {
+  return x;
+}
+)"};
+    auto filePaths = CreateTempFile(files, texts);
+    ASSERT_EQ(filePaths.size(), 1U);
+
+    Initializer initializer = Initializer();
+    auto context = initializer.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
+    auto ctx = reinterpret_cast<ark::es2panda::public_lib::Context *>(context);
+    auto checker = reinterpret_cast<ark::es2panda::checker::ETSChecker *>(ctx->GetChecker());
+    auto ast = ctx->parserProgram->Ast();
+    auto id = ast->FindChild([](ark::es2panda::ir::AstNode *childNode) {
+        return childNode->IsIdentifier() && childNode->AsIdentifier()->Name() == "foo";
+    });
+    ASSERT_NE(id, nullptr);
+    auto method = ast->FindChild([](ark::es2panda::ir::AstNode *childNode) {
+        return childNode->IsMethodDefinition() && childNode->AsMethodDefinition()->Key() != nullptr &&
+               childNode->AsMethodDefinition()->Key()->IsIdentifier() &&
+               childNode->AsMethodDefinition()->Key()->AsIdentifier()->Name() == "foo";
+    });
+    ASSERT_NE(method, nullptr);
+    method->AsMethodDefinition()->SetTsType(nullptr);
+
+    auto textChange = ark::es2panda::lsp::ProcessIdentifier(id->AsIdentifier(), checker, ctx->parserProgram);
+    EXPECT_FALSE(textChange.has_value());
+
+    initializer.DestroyContext(context);
+}
+
+TEST_F(LSPIsolatedDeclarationBoundaryTests, GetFuncSignatureWithNullReturnsNull)
+{
+    EXPECT_EQ(ark::es2panda::lsp::GetFuncSignature(nullptr, nullptr), nullptr);
+}
+
+TEST_F(LSPIsolatedDeclarationBoundaryTests, GetReturnTypeStrWithTypeErrorReturnsVoid)
+{
+    std::vector<std::string> files = {"GetReturnTypeStrTypeError.ets"};
+    std::vector<std::string> texts = {R"(export function foo(): number {
+  return 1;
+}
+)"};
+    auto filePaths = CreateTempFile(files, texts);
+    ASSERT_EQ(filePaths.size(), 1U);
+
+    Initializer initializer = Initializer();
+    auto context = initializer.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
+    auto ctx = reinterpret_cast<ark::es2panda::public_lib::Context *>(context);
+    auto checker = reinterpret_cast<ark::es2panda::checker::ETSChecker *>(ctx->GetChecker());
+
+    auto typeStr = ark::es2panda::lsp::GetReturnTypeStr(checker->GlobalTypeError(), checker);
+    EXPECT_EQ(typeStr, "void");
+
+    initializer.DestroyContext(context);
+}
+
+TEST_F(LSPIsolatedDeclarationBoundaryTests, ProcessMethodDefinitionWithReturnTypeErrorReturnsNullopt)
+{
+    std::vector<std::string> files = {"ProcessMethodRetTypeError.ets"};
+    std::vector<std::string> texts = {R"(export function foo(x: number) {
+  return x;
+}
+)"};
+    auto filePaths = CreateTempFile(files, texts);
+    ASSERT_EQ(filePaths.size(), 1U);
+
+    Initializer initializer = Initializer();
+    auto context = initializer.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
+    auto ctx = reinterpret_cast<ark::es2panda::public_lib::Context *>(context);
+    auto checker = reinterpret_cast<ark::es2panda::checker::ETSChecker *>(ctx->GetChecker());
+    auto ast = ctx->parserProgram->Ast();
+    auto id = ast->FindChild([](ark::es2panda::ir::AstNode *childNode) {
+        return childNode->IsIdentifier() && childNode->AsIdentifier()->Name() == "foo";
+    });
+    ASSERT_NE(id, nullptr);
+    auto method = ast->FindChild([](ark::es2panda::ir::AstNode *childNode) {
+        return childNode->IsMethodDefinition() && childNode->AsMethodDefinition()->Key() != nullptr &&
+               childNode->AsMethodDefinition()->Key()->IsIdentifier() &&
+               childNode->AsMethodDefinition()->Key()->AsIdentifier()->Name() == "foo";
+    });
+    ASSERT_NE(method, nullptr);
+    ASSERT_NE(method->AsMethodDefinition()->Function(), nullptr);
+    ASSERT_NE(method->AsMethodDefinition()->Function()->Signature(), nullptr);
+    method->AsMethodDefinition()->Function()->Signature()->SetReturnType(checker->GlobalTypeError());
+
+    auto textChange = ark::es2panda::lsp::ProcessIdentifier(id->AsIdentifier(), checker, ctx->parserProgram);
+    EXPECT_FALSE(textChange.has_value());
+
+    initializer.DestroyContext(context);
+}
+
+TEST_F(LSPIsolatedDeclarationBoundaryTests, ProcessArrowFunctionWithReturnTypeErrorReturnsNullopt)
+{
+    std::vector<std::string> files = {"ProcessArrowRetTypeError.ets"};
+    std::vector<std::string> texts = {R"(export const fn = (x: number) => {
+  return x;
+};
+)"};
+    auto filePaths = CreateTempFile(files, texts);
+    ASSERT_EQ(filePaths.size(), 1U);
+
+    Initializer initializer = Initializer();
+    auto context = initializer.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
+    auto ctx = reinterpret_cast<ark::es2panda::public_lib::Context *>(context);
+    auto checker = reinterpret_cast<ark::es2panda::checker::ETSChecker *>(ctx->GetChecker());
+    auto ast = ctx->parserProgram->Ast();
+    auto id = ast->FindChild([](ark::es2panda::ir::AstNode *childNode) {
+        return childNode->IsIdentifier() && childNode->AsIdentifier()->Name() == "fn";
+    });
+    ASSERT_NE(id, nullptr);
+    auto arrow =
+        ast->FindChild([](ark::es2panda::ir::AstNode *childNode) { return childNode->IsArrowFunctionExpression(); });
+    ASSERT_NE(arrow, nullptr);
+    ASSERT_NE(arrow->AsArrowFunctionExpression()->Function(), nullptr);
+    ASSERT_NE(arrow->AsArrowFunctionExpression()->Function()->Signature(), nullptr);
+    arrow->AsArrowFunctionExpression()->Function()->Signature()->SetReturnType(checker->GlobalTypeError());
+
+    auto textChange = ark::es2panda::lsp::ProcessIdentifier(id->AsIdentifier(), checker, ctx->parserProgram);
+    EXPECT_FALSE(textChange.has_value());
+
+    initializer.DestroyContext(context);
+}
+
+TEST_F(LSPIsolatedDeclarationBoundaryTests, GetTextChangeWithoutClosingParenAtFileStartReturnsNullopt)
+{
+    std::vector<std::string> files = {"MalformedFuncNoParen.ets"};
+    std::vector<std::string> texts = {R"(function foo {
+  return 1;
+}
+)"};
+    auto filePaths = CreateTempFile(files, texts);
+    ASSERT_EQ(filePaths.size(), 1U);
+
+    Initializer initializer = Initializer();
+    auto context = initializer.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
+    ASSERT_NE(context, nullptr);
+    auto ctx = reinterpret_cast<ark::es2panda::public_lib::Context *>(context);
+    auto checker = reinterpret_cast<ark::es2panda::checker::ETSChecker *>(ctx->GetChecker());
+    auto ast = ctx->parserProgram->Ast();
+    ASSERT_NE(ast, nullptr);
+    auto id = ast->FindChild([](ark::es2panda::ir::AstNode *childNode) {
+        return childNode->IsIdentifier() && childNode->AsIdentifier()->Name() == "foo";
+    });
+    if (id != nullptr) {
+        auto textChange = ark::es2panda::lsp::ProcessIdentifier(id->AsIdentifier(), checker, ctx->parserProgram);
+        EXPECT_FALSE(textChange.has_value());
+    }
+
+    initializer.DestroyContext(context);
+}
 
 }  // namespace

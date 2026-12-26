@@ -111,7 +111,7 @@ std::optional<std::string> GenObjectType(const checker::ETSObjectType *objectTyp
     }
     if (typeStr == "Array") {
         const auto &typeArgs = objectType->TypeArguments();
-        if (typeArgs.empty()) {
+        if (UNLIKELY(typeArgs.empty() || typeArgs[0] == nullptr)) {
             return std::nullopt;
         }
         if (typeArgs[0]->IsETSUnionType()) {
@@ -186,6 +186,9 @@ std::optional<std::string> HandleArrayType(const checker::Type *checkerType, che
 {
     auto arrayTypeStr = std::string();
     const auto *elementType = checkerType->AsETSArrayType()->ElementType();
+    if (UNLIKELY(elementType == nullptr)) {
+        return std::nullopt;
+    }
     bool needParentheses = elementType->IsETSUnionType() || elementType->IsETSFunctionType();
     if (needParentheses) {
         if (auto elementTypeStr = GenReturnTypeStr(elementType, checker); elementTypeStr.has_value()) {
@@ -244,7 +247,7 @@ std::optional<std::string> HandleBasicTypes(const checker::Type *checkerType)
 
 std::optional<std::string> GenReturnTypeStr(const checker::Type *checkerType, checker::ETSChecker *checker)
 {
-    if (checkerType == nullptr) {
+    if (UNLIKELY(checkerType == nullptr || checkerType->IsTypeError())) {
         return std::nullopt;
     }
 
@@ -276,11 +279,17 @@ std::string GetReturnTypeStr(const checker::Type *checkerType, checker::ETSCheck
 const checker::Signature *GetFuncSignature(const checker::ETSFunctionType *etsFunctionType,
                                            const ir::MethodDefinition *methodDef)
 {
+    if (UNLIKELY(etsFunctionType == nullptr)) {
+        return nullptr;
+    }
     if (etsFunctionType->IsETSArrowType()) {
         return etsFunctionType->ArrowSignature();
     }
     if (methodDef != nullptr) {
-        return methodDef->Function()->Signature();
+        return UNLIKELY(methodDef->Function() == nullptr) ? nullptr : methodDef->Function()->Signature();
+    }
+    if (UNLIKELY(etsFunctionType->CallSignatures().empty())) {
+        return nullptr;
     }
     return etsFunctionType->CallSignatures()[0];
 }
@@ -295,14 +304,23 @@ std::optional<TextChange> GetTextChange(ir::ScriptFunction *func, std::string &t
         auto end = returnTypeAnnotation->End().index;
         return TextChange {TextSpan(start, end - start), typeStr};
     }
+    if (UNLIKELY(func->Body() == nullptr)) {
+        return std::nullopt;
+    }
     // try to find the position of ')' before the function body
     auto bodyStart = func->Body()->Start().index;
+    auto funcStart = func->Start().index;
     auto sourceCode = program->SourceCode();
     auto i = bodyStart;
-    for (; i >= func->Start().index; --i) {
-        if (i >= 1 && sourceCode[i - 1] == ')') {
+    bool foundCloseParen = false;
+    for (; i > funcStart; --i) {
+        if (i <= sourceCode.size() && sourceCode[i - 1] == ')') {
+            foundCloseParen = true;
             break;
         }
+    }
+    if (UNLIKELY(!foundCloseParen)) {
+        return std::nullopt;
     }
     // set the length to 0, meaning we should insert the text instead of replacing
     return TextChange {TextSpan(i, 0), ": " + typeStr};
@@ -313,8 +331,19 @@ std::optional<TextChange> ProcessMethodDefinition(ir::MethodDefinition *method, 
 {
     ES2PANDA_ASSERT(method != nullptr);
 
-    auto signature = GetFuncSignature(method->TsType()->AsETSFunctionType(), method);
-    auto typeStr = GetReturnTypeStr(signature->ReturnType(), checker);
+    auto *methodType = method->TsType();
+    if (UNLIKELY(methodType == nullptr || !methodType->IsETSFunctionType())) {
+        return std::nullopt;
+    }
+    auto *signature = GetFuncSignature(methodType->AsETSFunctionType(), method);
+    if (UNLIKELY(signature == nullptr || method->Function() == nullptr)) {
+        return std::nullopt;
+    }
+    auto *returnType = signature->ReturnType();
+    if (UNLIKELY(returnType == nullptr || returnType->IsTypeError())) {
+        return std::nullopt;
+    }
+    auto typeStr = GetReturnTypeStr(returnType, checker);
 
     auto textChange = GetTextChange(method->Function(), typeStr, program);
     return textChange;
@@ -325,8 +354,18 @@ std::optional<TextChange> ProcessArrowFunction(ir::ArrowFunctionExpression *arro
 {
     ES2PANDA_ASSERT(arrowFunc != nullptr);
 
-    auto signature = arrowFunc->Function()->Signature();
-    auto typeStr = GetReturnTypeStr(signature->ReturnType(), checker);
+    if (UNLIKELY(arrowFunc->Function() == nullptr)) {
+        return std::nullopt;
+    }
+    auto *signature = arrowFunc->Function()->Signature();
+    if (UNLIKELY(signature == nullptr)) {
+        return std::nullopt;
+    }
+    auto *returnType = signature->ReturnType();
+    if (UNLIKELY(returnType == nullptr || returnType->IsTypeError())) {
+        return std::nullopt;
+    }
+    auto typeStr = GetReturnTypeStr(returnType, checker);
 
     auto textChange = GetTextChange(arrowFunc->Function(), typeStr, program);
     return textChange;
