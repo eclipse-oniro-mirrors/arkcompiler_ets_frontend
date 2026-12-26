@@ -1638,8 +1638,8 @@ let x = 1;
 }
 )";
     const std::string expected = R"(
+const newLocal: Int = 1;
 class C {
-  const newLocal: Int = 1;
   a = newLocal;
   M1() { }
   b = 2;
@@ -1651,20 +1651,14 @@ class C {
 }
 )";
     const std::string target = "let x = 1";
-    const size_t spanStart = code.find(target) + target.rfind("1");
-    EXPECT_NE(spanStart, std::string::npos);
-    const size_t spanEnd = spanStart + 1U;
-
+    const size_t targetStart = code.find(target);
+    ASSERT_NE(targetStart, std::string::npos);
+    const size_t spanStart = targetStart + target.rfind("1");
     auto initializer = std::make_unique<Initializer>();
-    auto *refactorContext = CreateExtractContext(initializer.get(), code, spanStart, spanEnd, "ExtractConstant32.ets");
-
-    auto applicable = GetApplicableRefactorsImpl(refactorContext);
-    EXPECT_FALSE(applicable.empty());
-
+    auto *refactorContext =
+        CreateExtractContext(initializer.get(), code, spanStart, spanStart + 1U, "ExtractConstant32.ets");
     const std::string actionName = std::string(ark::es2panda::lsp::EXTRACT_CONSTANT_ACTION_GLOBAL.name);
-    const bool hasConstantGlobal = std::any_of(applicable.begin(), applicable.end(),
-                                               [&](const auto &info) { return info.action.name == actionName; });
-    EXPECT_TRUE(hasConstantGlobal);
+    ExpectActionPresent(GetApplicableRefactorsImpl(refactorContext), actionName, true);
 
     const std::string refactorName = std::string(ark::es2panda::lsp::refactor_name::EXTRACT_CONSTANT_ACTION_NAME);
     auto edits = ark::es2panda::lsp::GetEditsForRefactorsImpl(*refactorContext, refactorName, actionName);

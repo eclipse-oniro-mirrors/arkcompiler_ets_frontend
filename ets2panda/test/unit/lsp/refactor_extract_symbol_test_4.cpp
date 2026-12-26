@@ -605,7 +605,7 @@ export class A {
 )";
     const std::string expected = R"(
 export class A {
-  private readonly newProperty: Int = c'她';
+  private readonly newProperty: char = c'她';
   C_ChinaChar: char = this.newProperty;
 }
 )";
@@ -1316,7 +1316,9 @@ namespace A {
 }
 )";
     const std::string target = R"('Down')";
-    const size_t spanStart = code.find(target);
+    const auto declaration = code.find("const B_skipVar:");
+    ASSERT_NE(declaration, std::string::npos);
+    const size_t spanStart = code.find(target, declaration);
     EXPECT_NE(spanStart, std::string::npos);
     const size_t spanEnd = spanStart + target.size();
 
@@ -1337,6 +1339,7 @@ namespace A {
         return s;
     };
     auto edits = ark::es2panda::lsp::GetEditsForRefactorsImpl(*refactorContext, refactorName, actionName);
+    ASSERT_NE(edits, nullptr);
     ASSERT_EQ(edits->GetFileTextChanges().size(), 1U);
     const auto &fileEdit = edits->GetFileTextChanges().at(0);
     ASSERT_FALSE(fileEdit.textChanges.empty());

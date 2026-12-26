@@ -987,6 +987,57 @@ bool IsDeclaredInGlobalScope(const varbinder::Decl *decl)
 static bool IsNamespaceTopLevelDeclNode(const ir::AstNode *declNode);
 static bool IsExportedBeforeNamespaceBoundary(const ir::AstNode *declNode);
 
+static ir::AstNode *GetOriginalNodeAtSameRange(ir::AstNode *node)
+{
+    auto *original = GetOriginalNode(node);
+    if (original == node || original->Start().index != node->Start().index ||
+        original->End().index != node->End().index) {
+        return nullptr;
+    }
+    return original;
+}
+
+// Constant folding can replace the selected expression with a literal. Visit the
+// source expression as well so that extraction still sees its identifier uses.
+template <typename Predicate>
+static bool AnySourceNodeInSelection(ir::AstNode *ast, TextRange range, Predicate predicate)
+{
+    return ast->IsAnyChild([range, &predicate](ir::AstNode *node) {
+        if (!IsContainedInRange(node, range)) {
+            return false;
+        }
+        if (predicate(node)) {
+            return true;
+        }
+        auto *original = GetOriginalNodeAtSameRange(node);
+        if (original == nullptr) {
+            return false;
+        }
+        return predicate(original) || original->IsAnyChild([range, &predicate](ir::AstNode *child) {
+            return IsContainedInRange(child, range) && predicate(child);
+        });
+    });
+}
+
+static bool IsLocalIdentifierDependency(ir::AstNode *node)
+{
+    if (!node->IsIdentifier()) {
+        return false;
+    }
+    auto *ident = node->AsIdentifier();
+    if (IsMemberPropertyIdentifier(ident) || IsDeclarationIdentifier(ident) || IsObjectPropertyKeyIdentifier(ident)) {
+        return false;
+    }
+    auto *variable = ResolveIdentifier(ident);
+    auto *decl = variable == nullptr ? nullptr : variable->Declaration();
+    if (decl == nullptr) {
+        return false;
+    }
+    auto *declNode = decl->Node();
+    const bool exported = IsNamespaceTopLevelDeclNode(declNode) && IsExportedBeforeNamespaceBoundary(declNode);
+    return !exported && !IsDeclaredInGlobalScope(decl);
+}
+
 bool HasLocalValueDependencyInSelection(const RefactorContext &context, TextRange range)
 {
     auto *ctx = reinterpret_cast<public_lib::Context *>(context.context);
@@ -994,33 +1045,7 @@ bool HasLocalValueDependencyInSelection(const RefactorContext &context, TextRang
         range.end <= range.pos) {
         return false;
     }
-    bool hasLocal = false;
-    ctx->parserProgram->Ast()->FindChild([&](ir::AstNode *node) {
-        if (hasLocal || node == nullptr || !node->IsIdentifier() || node->Start().index < range.pos ||
-            node->End().index > range.end) {
-            return false;
-        }
-        auto *ident = node->AsIdentifier();
-        if (IsMemberPropertyIdentifier(ident) || IsDeclarationIdentifier(ident) ||
-            IsObjectPropertyKeyIdentifier(ident)) {
-            return false;
-        }
-        auto *variable = ResolveIdentifier(ident);
-        if (variable == nullptr || variable->Declaration() == nullptr) {
-            return false;
-        }
-        auto *decl = variable->Declaration();
-        auto *declNode = decl->Node();
-        if (IsNamespaceTopLevelDeclNode(declNode) && IsExportedBeforeNamespaceBoundary(declNode)) {
-            return false;
-        }
-        if (!IsDeclaredInGlobalScope(decl)) {
-            hasLocal = true;
-            return true;
-        }
-        return false;
-    });
-    return hasLocal;
+    return AnySourceNodeInSelection(ctx->parserProgram->Ast(), range, IsLocalIdentifierDependency);
 }
 
 static const ir::Expression *ResolveSelectionWriteTarget(const ir::AstNode *node)
@@ -1444,10 +1469,7 @@ void CollectFunctionIOUsage(ir::AstNode *ast, TextRange range, Handler &&handler
     if (ast == nullptr) {
         return;
     }
-    ast->FindChild([range, &handler](ir::AstNode *node) {
-        if (!IsContainedInRange(node, range)) {
-            return false;
-        }
+    AnySourceNodeInSelection(ast, range, [&handler](ir::AstNode *node) {
         handler(node);
         return false;
     });
@@ -1549,14 +1571,36 @@ static std::string QualifyNonGlobalParamTypeIfNeeded(std::string typeText, bool 
     return qualifier.empty() ? typeText : qualifier + "." + typeText;
 }
 
-static std::string ResolveParamDeclTypeText(checker::ETSChecker *checker, bool includeNonGlobal, ir::Identifier *ident)
+static std::optional<std::string> GetDeclaredParameterType(public_lib::Context *ctx, varbinder::Variable *variable)
 {
-    auto type = GetTypeOfSymbolAtLocation(checker, ident);
-    if (type == nullptr) {
+    auto *declaration = variable == nullptr ? nullptr : variable->Declaration();
+    auto *declNode = declaration == nullptr ? nullptr : declaration->Node();
+    if (ctx != nullptr && declNode != nullptr && declNode->IsIdentifier()) {
+        if (auto *annotation = declNode->AsIdentifier()->TypeAnnotation(); annotation != nullptr) {
+            return GetNodeText(ctx, annotation);
+        }
+    }
+    return std::nullopt;
+}
+
+static std::string ResolveParamDeclTypeText(public_lib::Context *ctx, checker::ETSChecker *checker,
+                                            bool includeNonGlobal, ir::Identifier *ident)
+{
+    auto *variable = ResolveIdentifier(ident);
+    const auto *type = variable == nullptr ? nullptr : variable->TsType();
+    if (type != nullptr && !type->IsTypeError()) {
+        return QualifyNonGlobalParamTypeIfNeeded(NormalizeTypeForExtractedParam(type->ToString()), includeNonGlobal,
+                                                 ident);
+    }
+    if (const auto declared = GetDeclaredParameterType(ctx, variable); declared.has_value()) {
+        return *declared;
+    }
+    auto checkedType = GetTypeOfSymbolAtLocation(checker, ident);
+    if (checkedType == nullptr || checkedType->IsTypeError()) {
         return "";
     }
-    std::string typeText = NormalizeTypeForExtractedParam(type->ToString());
-    return QualifyNonGlobalParamTypeIfNeeded(std::move(typeText), includeNonGlobal, ident);
+    return QualifyNonGlobalParamTypeIfNeeded(NormalizeTypeForExtractedParam(checkedType->ToString()), includeNonGlobal,
+                                             ident);
 }
 
 struct ParamDeclResolveContext {
@@ -1577,8 +1621,8 @@ static void AppendParamDeclFromFirstUse(FunctionIOInfo &info, const std::string 
     if (TryAppendOriginalParameterDecl(info, resolveContext.ctx, it->second)) {
         return;
     }
-    std::string typeText =
-        ResolveParamDeclTypeText(resolveContext.checker, resolveContext.includeNonGlobal, it->second);
+    std::string typeText = ResolveParamDeclTypeText(resolveContext.ctx, resolveContext.checker,
+                                                    resolveContext.includeNonGlobal, it->second);
     if (typeText.empty()) {
         info.paramDecls.push_back(name);
         return;
@@ -1658,12 +1702,27 @@ bool IsIdentifierContinuation(char ch)
     return std::isalnum(static_cast<unsigned char>(ch)) != 0 || ch == '_' || ch == '$';
 }
 
+static size_t SkipCommentText(std::string_view source, size_t pos, size_t end);
+
+static size_t SkipPrologueTrivia(std::string_view source, size_t pos)
+{
+    while (pos < source.size()) {
+        pos = source.find_first_not_of(" \t\r\n\f\v", pos);
+        if (pos == std::string_view::npos) {
+            return source.size();
+        }
+        const auto prefix = source.substr(pos, 2U);
+        if (prefix != "//" && prefix != "/*") {
+            return pos;
+        }
+        pos = SkipCommentText(source, pos, source.size());
+    }
+    return pos;
+}
+
 bool HasUseStaticDirective(std::string_view source)
 {
-    size_t pos = 0;
-    while (pos < source.size() && std::isspace(static_cast<unsigned char>(source[pos])) != 0) {
-        ++pos;
-    }
+    const size_t pos = SkipPrologueTrivia(source, 0);
     constexpr std::string_view singleQuoteDirective = "'use static'";
     constexpr std::string_view doubleQuoteDirective = "\"use static\"";
     return source.substr(pos, singleQuoteDirective.size()) == singleQuoteDirective ||
@@ -1720,17 +1779,38 @@ static bool IsNamespaceTopLevelDeclNode(const ir::AstNode *declNode)
     return hasNamespaceModuleAncestor;
 }
 
+static bool IsNamespaceDeclaration(const ir::AstNode *node)
+{
+    if (node->IsETSModule()) {
+        return node->AsETSModule()->IsNamespace();
+    }
+    if (node->IsClassDefinition()) {
+        return node->AsClassDefinition()->IsNamespaceTransformed();
+    }
+    if (node->IsClassDeclaration()) {
+        const auto *definition = node->AsClassDeclaration()->Definition();
+        return definition != nullptr && definition->IsNamespaceTransformed();
+    }
+    return false;
+}
+
+static bool IsNamespaceName(const ir::AstNode *ns, const ir::AstNode *declaration)
+{
+    if (ns->IsETSModule()) {
+        return ns->AsETSModule()->Ident() == declaration;
+    }
+    return ns->IsClassDefinition() && ns->AsClassDefinition()->Ident() == declaration;
+}
+
 static bool IsExportedBeforeNamespaceBoundary(const ir::AstNode *declNode)
 {
     for (auto *current = const_cast<ir::AstNode *>(declNode); current != nullptr; current = current->Parent()) {
-        if (util::Helpers::IsExported(current)) {
-            return true;
+        const bool exported = current->IsExported() || current->IsDefaultExported() || current->HasExportAlias();
+        if (IsNamespaceDeclaration(current)) {
+            return (current == declNode || IsNamespaceName(current, declNode)) && exported;
         }
-        if (current->IsClassDeclaration()) {
-            auto *classDef = current->AsClassDeclaration()->Definition();
-            if (classDef != nullptr && classDef->IsNamespaceTransformed()) {
-                return false;
-            }
+        if (exported) {
+            return true;
         }
     }
     return false;
@@ -1750,52 +1830,63 @@ static bool IsCallCalleeIdentifier(const ir::Identifier *ident)
     return parent != nullptr && parent->IsCallExpression() && parent->AsCallExpression()->Callee() == ident;
 }
 
+enum class DependencyKind { VALUE, TYPE };
+
+static ir::AstNode *GetReferencedDeclaration(ir::Identifier *identifier)
+{
+    auto *variable = ResolveIdentifier(identifier);
+    auto *declaration = variable == nullptr ? nullptr : variable->Declaration();
+    return declaration == nullptr ? nullptr : declaration->Node();
+}
+
 static bool HasUnexportedNamespaceDependencyInSelection(const RefactorContext &context, TextRange range,
-                                                        bool includeValueRefs, bool includeTypeRefs)
+                                                        DependencyKind kind)
 {
     auto *ctx = reinterpret_cast<public_lib::Context *>(context.context);
     if (ctx == nullptr || ctx->parserProgram == nullptr || ctx->parserProgram->Ast() == nullptr ||
         range.pos >= range.end) {
         return false;
     }
-    bool hasDependency = false;
-    ctx->parserProgram->Ast()->FindChild([&](ir::AstNode *node) {
-        if (hasDependency || node == nullptr || !node->IsIdentifier() || node->Start().index < range.pos ||
-            node->End().index > range.end) {
+    return AnySourceNodeInSelection(ctx->parserProgram->Ast(), range, [kind](ir::AstNode *node) {
+        if (!node->IsIdentifier()) {
             return false;
         }
         auto *ident = node->AsIdentifier();
-        const bool isTypeRef = IsTypeReferenceIdentifier(ident) && !IsQualifiedTypeReferencePropertyIdentifier(ident);
-        const bool isValueRef = !IsTypeReferenceIdentifier(ident) && !IsMemberPropertyIdentifier(ident) &&
-                                !IsDeclarationIdentifier(ident) && !IsObjectPropertyKeyIdentifier(ident);
-        if ((isTypeRef && !includeTypeRefs) || (isValueRef && !includeValueRefs) || (!isTypeRef && !isValueRef)) {
-            return false;
-        }
-        auto *variable = ResolveIdentifier(ident);
-        auto *declNode =
-            (variable != nullptr && variable->Declaration() != nullptr) ? variable->Declaration()->Node() : nullptr;
-        if (IsUnexportedNamespaceTopLevelDeclNode(declNode)) {
-            hasDependency = true;
-            return true;
-        }
-        return false;
+        const bool isReferenced = kind == DependencyKind::TYPE ? IsIdentifierQualifiableTypeRef(ident)
+                                                               : IsIdentifierQualifiableValueRef(ident);
+        return isReferenced && IsUnexportedNamespaceTopLevelDeclNode(GetReferencedDeclaration(ident));
     });
-    return hasDependency;
 }
 
 static bool HasUnexportedNamespaceTopLevelDependencyInSelection(const RefactorContext &context, TextRange range)
 {
-    return HasUnexportedNamespaceDependencyInSelection(context, range, true, false);
+    return HasUnexportedNamespaceDependencyInSelection(context, range, DependencyKind::VALUE);
 }
 
 bool HasUnexportedNamespaceInterfaceDependencyInSelection(const RefactorContext &context, TextRange range)
 {
-    return HasUnexportedNamespaceDependencyInSelection(context, range, false, true);
+    return HasUnexportedNamespaceDependencyInSelection(context, range, DependencyKind::TYPE);
 }
 
 bool HasNamespacePrivateSymbolDependencyForGlobalExtraction(const RefactorContext &context, TextRange range)
 {
     return HasUnexportedNamespaceTopLevelDependencyInSelection(context, range);
+}
+
+bool HasValueDependencyInInnerNamespace(const RefactorContext &context, TextRange range, ir::AstNode *target)
+{
+    auto *ctx = reinterpret_cast<public_lib::Context *>(context.context);
+    if (target == nullptr || ctx == nullptr || ctx->parserProgram == nullptr || ctx->parserProgram->Ast() == nullptr) {
+        return false;
+    }
+    return AnySourceNodeInSelection(ctx->parserProgram->Ast(), range, [target](ir::AstNode *node) {
+        if (!node->IsIdentifier() || !IsIdentifierQualifiableValueRef(node->AsIdentifier())) {
+            return false;
+        }
+        auto *declNode = GetReferencedDeclaration(node->AsIdentifier());
+        return declNode != nullptr && !CollectEnclosingNamespaceScopes(declNode).empty() &&
+               !IsNamespaceVisibleFromTarget(declNode, target);
+    });
 }
 
 std::string TrimAsciiWhitespace(std::string_view s)
@@ -2965,35 +3056,15 @@ static size_t ScanDirectivePrologueEnd(std::string_view src)
     size_t offset = 0;
     size_t lastDirectiveEnd = 0;
     while (offset < src.size()) {
-        if (IsLineBreakChar(src[offset])) {
-            ++offset;
-            continue;
-        }
-        size_t lineStart = offset;
-        while (lineStart < src.size() && IsIndentChar(src[lineStart])) {
-            ++lineStart;
-        }
-        if (lineStart >= src.size()) {
+        const size_t lineStart = SkipPrologueTrivia(src, offset);
+        if (lineStart == src.size() || (src[lineStart] != '\'' && src[lineStart] != '"')) {
             break;
         }
-        if (IsLineBreakChar(src[lineStart])) {
-            offset = lineStart + 1;
-            continue;
-        }
-        if (src[lineStart] != '\'' && src[lineStart] != '"') {
-            break;
-        }
-        size_t newline = lineStart;
-        while (newline < src.size() && !IsLineBreakChar(src[newline])) {
-            ++newline;
-        }
-        if (newline >= src.size()) {
+        const size_t newline = src.find_first_of("\r\n", lineStart);
+        if (newline == std::string_view::npos) {
             return src.size();
         }
-        offset = newline + 1;
-        if (src[newline] == CARRIAGE_RETURN && offset < src.size() && src[offset] == LINE_FEED) {
-            ++offset;
-        }
+        offset = newline + (src.substr(newline, 2U) == "\r\n" ? 2U : 1U);
         lastDirectiveEnd = offset;
     }
     return lastDirectiveEnd;

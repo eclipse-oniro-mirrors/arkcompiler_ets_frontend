@@ -290,7 +290,7 @@ static bool IsSelectionInsideThrowArgument(const RefactorContext &context, TextR
     return false;
 }
 
-static bool IsSelectionInsideTsConditionalType(const RefactorContext &context, TextRange trimmed)
+static bool IsSelectionInTypeAliasOrConditionalType(const RefactorContext &context, TextRange trimmed)
 {
     auto *node = GetTouchingTokenByRange(context.context, trimmed, false);
     for (auto *current = node; current != nullptr; current = current->Parent()) {
@@ -348,12 +348,24 @@ static bool IsObjectLiteralSelectionNode(const RefactorContext &context, ir::Ast
     return IsObjectLiteralInitializerExtraction(coverExpr);
 }
 
+static const ir::AstNode *GetStaticInitializerOwner(const ir::AstNode *block)
+{
+    auto *owner = block->Parent();
+    if (owner != nullptr && owner->IsScriptFunction()) {
+        auto *expression = owner->Parent();
+        if (expression != nullptr && expression->IsFunctionExpression()) {
+            return expression->Parent();
+        }
+    }
+    return owner;
+}
+
 static bool IsGlobalStaticInitializerBody(const ir::AstNode *node)
 {
     if (node == nullptr || !node->IsBlockStatement()) {
         return false;
     }
-    auto *owner = node->Parent();
+    auto *owner = GetStaticInitializerOwner(node);
     if (owner == nullptr || !owner->IsClassStaticBlock()) {
         return false;
     }
@@ -2336,7 +2348,7 @@ static void ApplyAvailableRefactorPostRules(std::vector<RefactorAction> &actions
 {
     RemoveValueActionsForDeclaratorTypeSelection(actions, context, state.trimmedSpan);
     if (IsSelectionInsideTypeAnnotationContext(context, state.trimmedSpan) ||
-        IsSelectionInsideTsConditionalType(context, state.trimmedSpan)) {
+        IsSelectionInTypeAliasOrConditionalType(context, state.trimmedSpan)) {
         RemoveActionByName(actions, EXTRACT_FUNCTION_ACTION_GLOBAL.name);
         RemoveActionByName(actions, EXTRACT_FUNCTION_ACTION_ENCLOSE.name);
         RemoveActionByName(actions, EXTRACT_CONSTANT_ACTION_GLOBAL.name);
@@ -3069,6 +3081,55 @@ static bool IsRepeatedIdentifierReference(const RefactorContext &context, TextRa
            ident->Variable() == selected->Variable();
 }
 
+static bool CanSearchForRepeatedSelection(std::string_view text)
+{
+    if (text.empty()) {
+        return false;
+    }
+    constexpr std::string_view quotes = "'\"`";
+    return text.size() < 2U || text.front() != text.back() || quotes.find(text.front()) == std::string_view::npos;
+}
+
+static bool IsRepeatedValueReference(const RefactorContext &context, TextRange occurrence, std::string_view text,
+                                     const ir::Identifier *selectedIdentifier, ScriptExtension extension)
+{
+    if (text == "undefined") {
+        const auto *expression = FindExactSelectionExpression(context, occurrence);
+        if (expression == nullptr || expression->AsExpression()->IsTypeNode()) {
+            return false;
+        }
+    }
+    return selectedIdentifier == nullptr ||
+           IsRepeatedIdentifierReference(context, occurrence, selectedIdentifier, extension);
+}
+
+struct RepeatedValueReference {
+    const ir::Identifier *identifier;
+    ScriptExtension extension;
+};
+
+static std::vector<TextRange> FindRepeatedValueOccurrences(const RefactorContext &context, std::string_view source,
+                                                           std::string_view selectedText, TextRange range,
+                                                           RepeatedValueReference reference)
+{
+    std::vector<TextRange> occurrences;
+    const size_t searchEnd = std::min(range.end, source.size());
+    size_t searchPos = std::min(range.pos, searchEnd);
+    while (searchPos < searchEnd) {
+        const size_t found = source.find(selectedText, searchPos);
+        if (found == std::string_view::npos || found + selectedText.size() > searchEnd) {
+            break;
+        }
+        searchPos = found + selectedText.size();
+        const TextRange occurrence {found, searchPos};
+        if (IsExpressionLikeRepeatedOccurrence(source, selectedText, found) &&
+            IsRepeatedValueReference(context, occurrence, selectedText, reference.identifier, reference.extension)) {
+            occurrences.push_back(occurrence);
+        }
+    }
+    return occurrences;
+}
+
 static std::vector<TextRange> CollectRepeatedValueExtractionOccurrences(const RefactorContext &context,
                                                                         public_lib::Context *ctx,
                                                                         const std::string &actionName,
@@ -3082,41 +3143,17 @@ static std::vector<TextRange> CollectRepeatedValueExtractionOccurrences(const Re
         return {};
     }
     const std::string_view source = ctx->sourceFile->source;
-    const std::string selectedText(source.substr(trimmed.pos, trimmed.end - trimmed.pos));
-    if (selectedText.empty()) {
+    const auto selectedText = source.substr(trimmed.pos, trimmed.end - trimmed.pos);
+    if (!CanSearchForRepeatedSelection(selectedText)) {
         return {};
     }
-    if (selectedText.size() >= 2U && ((selectedText.front() == '\'' && selectedText.back() == '\'') ||
-                                      (selectedText.front() == '"' && selectedText.back() == '"') ||
-                                      (selectedText.front() == '`' && selectedText.back() == '`'))) {
-        return {};
-    }
-
     const auto searchRange = GetRepeatedValueExtractionSearchRange(context, ctx, actionName);
     if (!searchRange.has_value()) {
         return {};
     }
 
-    std::vector<TextRange> occurrences;
-    const size_t searchEnd = std::min(searchRange->end, source.size());
-    size_t searchPos = std::min(searchRange->pos, searchEnd);
-    while (searchPos < searchEnd) {
-        const size_t found = source.find(selectedText, searchPos);
-        if (found == std::string_view::npos || found + selectedText.size() > searchEnd) {
-            break;
-        }
-        searchPos = found + selectedText.size();
-        if (!IsExpressionLikeRepeatedOccurrence(source, selectedText, found)) {
-            continue;
-        }
-        const TextRange occurrence {found, searchPos};
-        if (selectedIdentifier != nullptr &&
-            !IsRepeatedIdentifierReference(context, occurrence, selectedIdentifier, ctx->parserProgram->Extension())) {
-            continue;
-        }
-        occurrences.push_back(occurrence);
-    }
-    return occurrences;
+    return FindRepeatedValueOccurrences(context, source, selectedText, *searchRange,
+                                        {selectedIdentifier, ctx->parserProgram->Extension()});
 }
 
 static void AppendTrailingNewLineForGlobalVariableInsert(const RefactorContext &context, const std::string &actionName,
@@ -3366,6 +3403,34 @@ static bool IsDeclarationTextSelection(const RefactorContext &refContext, TextRa
     return end > 0 && selected[end - 1] == ';';
 }
 
+static bool HasDeclarationAssignmentBeforeSelection(std::string_view source, size_t position)
+{
+    const auto lineStart = FindLineStart(source, position);
+    const auto assignment = source.rfind('=', position);
+    if (assignment == std::string_view::npos || assignment < lineStart) {
+        return false;
+    }
+    const auto prefix = source.substr(lineStart, assignment - lineStart);
+    return prefix.find("let ") != std::string_view::npos || prefix.find("const ") != std::string_view::npos;
+}
+
+static bool HasInitializerTerminator(std::string_view source, size_t initializerEnd)
+{
+    if (initializerEnd >= source.size()) {
+        return false;
+    }
+    const auto suffix = source.substr(initializerEnd);
+    auto tail = TrimOuterWhitespace(suffix.substr(0, suffix.find_first_of("\r\n")));
+    while (tail.rfind("/*", 0) == 0) {
+        const auto commentEnd = tail.find("*/", 2U);
+        if (commentEnd == std::string_view::npos) {
+            return false;
+        }
+        tail = TrimOuterWhitespace(tail.substr(commentEnd + 2U));
+    }
+    return !tail.empty() && tail.front() == ';';
+}
+
 static bool IsSelectionInsideUnterminatedDeclarationInitializer(const RefactorContext &context, TextRange trimmed)
 {
     auto *ctx = reinterpret_cast<public_lib::Context *>(context.context);
@@ -3373,34 +3438,10 @@ static bool IsSelectionInsideUnterminatedDeclarationInitializer(const RefactorCo
         trimmed.end > ctx->sourceFile->source.size()) {
         return false;
     }
-    auto *initializerExpr = ResolveInitializerExpressionContainingSelection(context, trimmed);
-    if (initializerExpr == nullptr || initializerExpr->Start().index > trimmed.pos ||
-        initializerExpr->End().index < trimmed.end) {
-        return false;
-    }
-    std::string_view source = ctx->sourceFile->source;
-    const size_t stmtStart = source.rfind('\n', trimmed.pos);
-    const size_t probeStart = (stmtStart == std::string::npos) ? 0 : (stmtStart + 1);
-    const size_t eqPos = source.rfind('=', trimmed.pos);
-    if (eqPos == std::string::npos || eqPos < probeStart) {
-        return false;
-    }
-    const std::string_view head(source.data() + probeStart, eqPos - probeStart);
-    const bool startsWithDecl =
-        head.find("let ") != std::string_view::npos || head.find("const ") != std::string_view::npos;
-    if (!startsWithDecl) {
-        return false;
-    }
-    const size_t lineEndPos = source.find('\n', initializerExpr->End().index);
-    const size_t lineEnd = (lineEndPos == std::string::npos) ? source.size() : lineEndPos;
-    for (size_t i = lineEnd; i > probeStart; --i) {
-        const unsigned char ch = static_cast<unsigned char>(source[i - 1]);
-        if (std::isspace(ch) != 0) {
-            continue;
-        }
-        return source[i - 1] != ';';
-    }
-    return false;
+    const auto source = ctx->sourceFile->source;
+    const auto *initializer = ResolveInitializerExpressionContainingSelection(context, trimmed);
+    return ContainsTextRange(initializer, trimmed) && HasDeclarationAssignmentBeforeSelection(source, trimmed.pos) &&
+           !HasInitializerTerminator(source, initializer->End().index);
 }
 
 static bool IsLiteralSelectionInsideDeclarationInitializer(const RefactorContext &context, TextRange trimmed)
@@ -3492,7 +3533,7 @@ static bool TryAddFunctionActionForInitializerExpression(const RefactorContext &
         initializer->Start().index > trimmed.pos || initializer->End().index < trimmed.end ||
         ContainsThisOrSuperExpression(selectionExpr) || ContainsThisOrSuperInRange(ctx, trimmed) ||
         IsSelectionInsideTypeAnnotationContext(refContext, trimmed) ||
-        IsSelectionInsideTsConditionalType(refContext, trimmed)) {
+        IsSelectionInTypeAliasOrConditionalType(refContext, trimmed)) {
         return false;
     }
     auto *resolvedNode = ResolveNodeForSelection(refContext, ctx, false, trimmed);
@@ -4102,7 +4143,7 @@ static void ApplyContextSpecificAvailableActionRemovals(const RefactorContext &r
             return action.name == std::string(EXTRACT_CONSTANT_ACTION_GLOBAL.name);
         });
     }
-    if (IsSelectionInsideTsConditionalType(refContext, trimmed)) {
+    if (IsSelectionInTypeAliasOrConditionalType(refContext, trimmed)) {
         RemoveApplicableActionsIf(resList, [](const RefactorAction &action) {
             return action.name == std::string(EXTRACT_FUNCTION_ACTION_GLOBAL.name) ||
                    action.name == std::string(EXTRACT_FUNCTION_ACTION_ENCLOSE.name) ||
@@ -4180,6 +4221,55 @@ static void MaybeAddGlobalConstantActions(const RefactorContext &refContext,
     }
 }
 
+static bool IsGlobalInitializerSelection(ir::AstNode *node)
+{
+    for (auto *current = node; current != nullptr; current = current->Parent()) {
+        if (!current->IsBlockStatement()) {
+            continue;
+        }
+        return IsGlobalStaticInitializerBody(current) && CollectEnclosingNamespaceScopes(node).empty();
+    }
+    return false;
+}
+
+static void RemoveUnavailableConstantScopes(const RefactorContext &context,
+                                            std::vector<ApplicableRefactorInfo> &actions, ir::AstNode *selectionNode,
+                                            TextRange selection)
+{
+    const bool privateNamespaceValue = HasNamespacePrivateSymbolDependencyForGlobalExtraction(context, selection);
+    const auto *function = FindScriptFunction(selectionNode);
+    const bool usesFunctionLocal =
+        function != nullptr && !function->IsSynthetic() && HasLocalValueDependencyInSelection(context, selection);
+    const bool rejectGlobal =
+        !selectionNode->IsArrowFunctionExpression() && (usesFunctionLocal || privateNamespaceValue);
+    RemoveApplicableActionsIf(actions, [&context, selection, selectionNode,
+                                        rejectGlobal](const RefactorAction &action) {
+        if (action.name == EXTRACT_CONSTANT_ACTION_GLOBAL.name) {
+            return rejectGlobal;
+        }
+        if (action.name.rfind(EXTRACT_CONSTANT_NAMESPACE_ACTION_PREFIX, 0) != 0) {
+            return false;
+        }
+        const auto depth = GetNamespaceActionDepth(action.name, EXTRACT_CONSTANT_ACTION_ENCLOSE.name,
+                                                   EXTRACT_CONSTANT_NAMESPACE_ACTION_PREFIX);
+        return depth.has_value() &&
+               HasValueDependencyInInnerNamespace(context, selection, FindNamespaceScopeByDepth(selectionNode, *depth));
+    });
+}
+
+static void RemoveDuplicateFileScopeConstantAction(public_lib::Context *ctx,
+                                                   std::vector<ApplicableRefactorInfo> &actions,
+                                                   ir::AstNode *selectionNode, TextRange selection)
+{
+    if (ctx != nullptr && ctx->sourceFile != nullptr && selectionNode->IsNumberLiteral() &&
+        FindVariableDeclKeywordStart(ctx->sourceFile->source, selection.pos).has_value() &&
+        IsGlobalInitializerSelection(selectionNode) &&
+        HasApplicableAction(actions, EXTRACT_CONSTANT_ACTION_GLOBAL.name)) {
+        RemoveApplicableActionsIf(
+            actions, [](const RefactorAction &action) { return action.name == EXTRACT_CONSTANT_ACTION_ENCLOSE.name; });
+    }
+}
+
 static void ApplyAvailableActionPostFilters(const RefactorContext &refContext,
                                             std::vector<ApplicableRefactorInfo> &resList)
 {
@@ -4199,6 +4289,10 @@ static void ApplyAvailableActionPostFilters(const RefactorContext &refContext,
     ApplyTypeContextPostFilters(refContext, resList, selectionNode, trimmed);
     ApplyContextSpecificAvailableActionRemovals(refContext, resList, selectionNode, trimmed);
     MaybeAddGlobalConstantActions(refContext, resList, ctx, selectionNode, trimmed);
+    if (selectionNode != nullptr && selectionNode->IsExpression()) {
+        RemoveUnavailableConstantScopes(refContext, resList, selectionNode, trimmed);
+        RemoveDuplicateFileScopeConstantAction(ctx, resList, selectionNode, trimmed);
+    }
     if (IsSelectionOnControlFlowJumpStatement(refContext, trimmed)) {
         RemoveApplicableActionsIf(resList, [](const RefactorAction &action) {
             return action.name == std::string(EXTRACT_CONSTANT_ACTION_GLOBAL.name);
@@ -4206,13 +4300,175 @@ static void ApplyAvailableActionPostFilters(const RefactorContext &refContext,
     }
 }
 
-std::vector<ApplicableRefactorInfo> ExtractSymbolRefactor::GetAvailableActions(const RefactorContext &refContext) const
+static ir::AstNode *FindWholeInitializerInSelection(const RefactorContext &context, std::string_view source,
+                                                    TextRange span)
 {
+    auto *initializer = ResolveInitializerExpressionFromDeclarationSelection(context, span);
+    if (initializer == nullptr || !initializer->IsExpression() || initializer->Start().index <= span.pos ||
+        initializer->End().index > span.end) {
+        return nullptr;
+    }
+    const auto tail = TrimOuterWhitespace(source.substr(initializer->End().index, span.end - initializer->End().index));
+    return tail.empty() || tail == ";" ? initializer : nullptr;
+}
+
+static ir::AstNode *FindSelectedDeclaratorInitializer(const RefactorContext &context, public_lib::Context *ctx,
+                                                      TextRange span)
+{
+    if (auto *initializer = FindWholeInitializerInSelection(context, ctx->sourceFile->source, span);
+        initializer != nullptr) {
+        return initializer;
+    }
+    ir::AstNode *initializer = nullptr;
+    auto initializerSpan = span;
+    if (TryRewriteExtractionToWholeDeclarationInitializer(context, ctx, initializerSpan, initializer)) {
+        return initializer;
+    }
+    if (ctx->parserProgram == nullptr || ctx->parserProgram->Ast() == nullptr) {
+        return nullptr;
+    }
+    auto *declarator = ctx->parserProgram->Ast()->FindChild([span](ir::AstNode *node) {
+        if (!node->IsVariableDeclarator()) {
+            return false;
+        }
+        const auto *decl = node->AsVariableDeclarator();
+        return decl->Id()->Start().index == span.pos && decl->Init() != nullptr &&
+               decl->Init()->End().index == span.end;
+    });
+    return declarator == nullptr ? nullptr : declarator->AsVariableDeclarator()->Init();
+}
+
+static bool CanNormalizeToExpression(const ir::AstNode *expression, bool includesTerminator,
+                                     bool includesAssignmentToken)
+{
+    if (expression == nullptr || expression->AsExpression()->IsTypeNode() || expression->IsAssignmentExpression()) {
+        return false;
+    }
+    return !includesTerminator || includesAssignmentToken || expression->IsBigIntLiteral();
+}
+
+// Preserve statement extraction unless the punctuation belongs to a selected initializer.
+static RefactorContext NormalizePunctuatedExpressionSelection(const RefactorContext &context, std::string_view source,
+                                                              TextRange span)
+{
+    auto normalized = context;
+    const bool includesAssignmentToken = source[span.pos] == '=';
+    if (includesAssignmentToken) {
+        ++span.pos;
+    }
+    const bool includesTerminator = source[span.end - 1] == ';';
+    if (includesTerminator) {
+        --span.end;
+    }
+    if (span.pos >= span.end || (!includesAssignmentToken && !includesTerminator)) {
+        return normalized;
+    }
+    normalized.span = span;
+    normalized.span = GetTrimmedSelectionSpan(normalized);
+    const auto *expression = FindExactSelectionExpression(normalized, normalized.span);
+    return CanNormalizeToExpression(expression, includesTerminator, includesAssignmentToken) ? normalized : context;
+}
+
+static RefactorContext NormalizeExtractionSelection(const RefactorContext &context, bool extractConstant)
+{
+    auto *ctx = reinterpret_cast<public_lib::Context *>(context.context);
+    if (ctx == nullptr || ctx->sourceFile == nullptr) {
+        return context;
+    }
+    const auto source = ctx->sourceFile->source;
+    const auto span = GetTrimmedSelectionSpan(context);
+    if (span.pos >= span.end || span.end > source.size()) {
+        return context;
+    }
+    if (extractConstant) {
+        if (auto *initializer = FindSelectedDeclaratorInitializer(context, ctx, span); initializer != nullptr) {
+            auto normalized = context;
+            normalized.span = NodeTextRange(initializer);
+            return normalized;
+        }
+    }
+    return NormalizePunctuatedExpressionSelection(context, source, span);
+}
+
+static bool IsSourceExpressionCoveringSelection(const ir::AstNode *node, TextRange selection)
+{
+    return ContainsTextRange(node, selection) && node->IsExpression() && !node->AsExpression()->IsTypeNode();
+}
+
+static ir::AstNode *FindInnermostSourceExpression(const RefactorContext &context, TextRange selection)
+{
+    auto *node = ResolveExpressionCoveringRange(context, selection);
+    while (node != nullptr) {
+        // Constant folding can hide the original expression's operand boundaries.
+        auto *original = GetOriginalNode(node);
+        if (IsSourceExpressionCoveringSelection(original, selection)) {
+            node = original;
+        }
+        auto *child = node->FindChild([selection](const ir::AstNode *candidate) {
+            return IsSourceExpressionCoveringSelection(candidate, selection);
+        });
+        if (child == nullptr) {
+            return node;
+        }
+        node = child;
+    }
+    return nullptr;
+}
+
+static bool OverlapsNonemptySourceRange(const ir::AstNode *node, TextRange selection)
+{
+    const auto range = NodeTextRange(node);
+    return range.pos < range.end && range.pos < selection.end && selection.pos < range.end;
+}
+
+static TextRange GetExpressionSourceRange(const RefactorContext &context, const ir::AstNode *expression)
+{
+    auto expressionContext = context;
+    expressionContext.span = NodeTextRange(expression);
+    const auto *ctx = reinterpret_cast<const public_lib::Context *>(context.context);
+    if (ctx == nullptr || ctx->sourceFile == nullptr) {
+        return expressionContext.span;
+    }
+    const auto source = ctx->sourceFile->source;
+    auto &range = expressionContext.span;
+    // Some expression nodes include the statement's semicolon in their range.
+    if (range.pos < range.end && range.end <= source.size() && source[range.end - 1] == ';') {
+        --range.end;
+    }
+    return GetTrimmedSelectionSpan(expressionContext);
+}
+
+static bool SelectionCrossesExpressionBoundaries(const RefactorContext &context, TextRange selection)
+{
+    const auto *expression = FindInnermostSourceExpression(context, selection);
+    if (expression == nullptr) {
+        return false;
+    }
+    const auto range = GetExpressionSourceRange(context, expression);
+    if (range.pos == selection.pos && range.end == selection.end) {
+        return false;
+    }
+
+    size_t overlappingChildren = 0;
+    expression->Iterate([selection, &overlappingChildren](const ir::AstNode *child) {
+        if (child != nullptr && OverlapsNonemptySourceRange(child, selection)) {
+            ++overlappingChildren;
+        }
+    });
+    return overlappingChildren > 1U;
+}
+
+std::vector<ApplicableRefactorInfo> ExtractSymbolRefactor::GetAvailableActions(const RefactorContext &context) const
+{
+    const auto refContext = NormalizeExtractionSelection(context, context.kind == EXTRACT_CONSTANT_ACTION_GLOBAL.kind);
     const auto rangeToExtract = refContext.span;
     if (rangeToExtract.pos >= rangeToExtract.end) {
         return {};
     }
-    if (HasImportDeclarationOverlap(refContext, GetTrimmedSelectionSpan(refContext))) {
+    const auto trimmed = GetTrimmedSelectionSpan(refContext);
+    if (HasImportDeclarationOverlap(refContext, trimmed) ||
+        IsSelectionInTypeAliasOrConditionalType(refContext, trimmed) ||
+        SelectionCrossesExpressionBoundaries(refContext, trimmed)) {
         return {};
     }
     auto refactoredNodeList = FindAvailableRefactors(refContext);
@@ -4549,6 +4805,37 @@ struct FinalizeValueExtractionTextInputs {
     const std::string &uniqueVarName;
 };
 
+static bool IsVariableDeclarationStart(std::string_view source, size_t statement)
+{
+    return IsIdentifierTokenAt(source, statement, "let") || IsIdentifierTokenAt(source, statement, "const") ||
+           IsIdentifierTokenAt(source, statement, "var");
+}
+
+static bool SetEnclosingConstantInsertion(const FinalizeValueExtractionTextInputs &inputs,
+                                          ValueExtractionInsertState &state)
+{
+    if (!IsActionNameOrKind(inputs.actionName, EXTRACT_CONSTANT_ACTION_ENCLOSE)) {
+        return false;
+    }
+    const auto source = inputs.ctx->sourceFile->source;
+    const auto selectionStart = inputs.context.span.pos;
+    const auto lineStart = FindLineStart(source, selectionStart);
+    const auto separator = source.rfind(';', selectionStart);
+    if (separator != std::string_view::npos && separator >= lineStart &&
+        GetSourceScanState(source, separator) == SourceScanState::CODE) {
+        const auto statement = source.find_first_not_of(" \t", separator + 1);
+        if (statement < selectionStart && IsVariableDeclarationStart(source, statement)) {
+            state.insertPos = statement;
+            state.generatedText = TrimAsciiWhitespace(state.generatedText) + " ";
+            return true;
+        }
+    }
+    if (FindVariableDeclKeywordStart(source, selectionStart).has_value()) {
+        state.insertPos = lineStart;
+    }
+    return false;
+}
+
 static void FinalizeValueExtractionGeneratedText(const FinalizeValueExtractionTextInputs &inputs,
                                                  ValueExtractionInsertState &state)
 {
@@ -4556,11 +4843,8 @@ static void FinalizeValueExtractionGeneratedText(const FinalizeValueExtractionTe
     if (state.inlineInsertion) {
         return;
     }
-    if (IsActionNameOrKind(inputs.actionName, EXTRACT_CONSTANT_ACTION_ENCLOSE)) {
-        if (auto keywordStart = FindVariableDeclKeywordStart(inputs.ctx->sourceFile->source, inputs.context.span.pos);
-            keywordStart.has_value()) {
-            state.insertPos = FindLineStart(inputs.ctx->sourceFile->source, keywordStart.value());
-        }
+    if (SetEnclosingConstantInsertion(inputs, state)) {
+        return;
     }
     bool keepGlobalConstantInlineText = false;
     if (multiDeclInsertionText && IsActionNameOrKind(inputs.actionName, EXTRACT_CONSTANT_ACTION_GLOBAL)) {
@@ -4704,7 +4988,11 @@ static size_t ResolveRepeatedValueExtractionInsertPos(const RepeatedValueExtract
         IsRepeatedOccurrenceInClassPropertyInitializer(input.context, occurrences.front())) {
         return std::min(input.baseInsertPos, source.size());
     }
-    return FindLineStart(source, occurrences.front().pos);
+    const auto occurrenceLine = FindLineStart(source, occurrences.front().pos);
+    if (IsActionNameOrKind(input.actionName, EXTRACT_CONSTANT_ACTION_GLOBAL)) {
+        return std::min(input.baseInsertPos, occurrenceLine);
+    }
+    return occurrenceLine;
 }
 
 static const ir::AstNode *FindStandaloneIdentifierInitializerDeclaration(const RefactorContext &context,
@@ -4886,9 +5174,17 @@ RefactorEditInfo GetRefactorEditsToExtractVals(const RefactorContext &context, i
                             std::optional<size_t>(renameLoc));
 }
 
-std::unique_ptr<RefactorEditInfo> ExtractSymbolRefactor::GetEditsForAction(const RefactorContext &context,
+static bool IsFunctionExtractionAction(const std::string &actionName)
+{
+    return actionName == EXTRACT_FUNCTION_ACTION_GLOBAL.name || actionName == EXTRACT_FUNCTION_ACTION_CLASS.name ||
+           IsNamespaceAction(actionName, EXTRACT_FUNCTION_ACTION_ENCLOSE.name,
+                             EXTRACT_FUNCTION_NAMESPACE_ACTION_PREFIX);
+}
+
+std::unique_ptr<RefactorEditInfo> ExtractSymbolRefactor::GetEditsForAction(const RefactorContext &request,
                                                                            const std::string &actionName) const
 {
+    const auto context = NormalizeExtractionSelection(request, IsConstantExtractionAction(actionName));
     const auto ctx = context.context;
     const auto impl = es2panda_GetImpl(ES2PANDA_LIB_VERSION);
     if (ctx == nullptr || impl == nullptr) {
@@ -4899,6 +5195,13 @@ std::unique_ptr<RefactorEditInfo> ExtractSymbolRefactor::GetEditsForAction(const
         return nullptr;
     }
 
+    const auto trimmed = GetTrimmedSelectionSpan(context);
+    if (IsSelectionInTypeAliasOrConditionalType(context, trimmed)) {
+        return nullptr;
+    }
+    if (SelectionCrossesExpressionBoundaries(context, trimmed)) {
+        return std::make_unique<RefactorEditInfo>();
+    }
     const auto extractedText = FindRefactor(context, actionName);
     if (extractedText == nullptr) {
         return nullptr;
@@ -4906,9 +5209,7 @@ std::unique_ptr<RefactorEditInfo> ExtractSymbolRefactor::GetEditsForAction(const
     RefactorEditInfo refactor;
     if (IsConstantExtractionAction(actionName) || IsVariableExtractionAction(actionName)) {
         refactor = GetRefactorEditsToExtractVals(context, extractedText, actionName);
-    } else if (actionName == EXTRACT_FUNCTION_ACTION_GLOBAL.name || actionName == EXTRACT_FUNCTION_ACTION_CLASS.name ||
-               IsNamespaceAction(actionName, EXTRACT_FUNCTION_ACTION_ENCLOSE.name,
-                                 EXTRACT_FUNCTION_NAMESPACE_ACTION_PREFIX)) {
+    } else if (IsFunctionExtractionAction(actionName)) {
         refactor = GetRefactorEditsToExtractFunction(context, actionName);
     }
 

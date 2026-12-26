@@ -195,6 +195,7 @@ bool HasUnexportedNamespaceInterfaceDependencyInSelection(const RefactorContext 
 bool HasNamespacePrivateTypeAnnotationDependencyForExpression(const RefactorContext &context, TextRange range);
 bool HasNamespacePrivateSymbolDependencyForGlobalExtraction(const RefactorContext &context, TextRange range);
 bool HasLocalValueDependencyInSelection(const RefactorContext &context, TextRange range);
+bool HasValueDependencyInInnerNamespace(const RefactorContext &context, TextRange range, ir::AstNode *target);
 bool HasExternalLocalWriteDependencyInSelection(const RefactorContext &context, TextRange range);
 bool HasUseStaticDirective(std::string_view source);
 // A source file is a static (ArkTS-Sta) program when it uses the '.ats' file
