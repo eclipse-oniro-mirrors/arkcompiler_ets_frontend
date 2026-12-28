@@ -993,6 +993,11 @@ export class Lsp {
   }
 
   private recordCompiledFileConfig(fileName: string, arktsConfigPath: string): void {
+    // Shared static SDK declarations do not belong to any module config: they are preserved across
+    // in-place config switches, so stamping them with the active module config would force recompiles.
+    if (this.isSharedStaticDeclFile(fileName)) {
+      return;
+    }
     if (!this.compiledFileConfigs) {
       this.compiledFileConfigs = new Map<string, string>();
     }
@@ -1334,6 +1339,44 @@ export class Lsp {
     return this.createFileCache(fileName, fileSource, hash, preferModuleArkTsConfig);
   }
 
+  private isUnderAnyModuleRoot(fileName: string): boolean {
+    const moduleRootsByConfig = this.getArkTsConfigModuleRoots();
+    for (const roots of moduleRootsByConfig.values()) {
+      if (roots.some((root) => this.isPathUnderDirectory(root, fileName))) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private isSharedStaticDeclFile(fileName: string): boolean {
+    return (
+      matchDeclSuffix(fileName) !== undefined &&
+      !this.isDynamicDeclFile(fileName) &&
+      this.getModuleInfo(fileName) === undefined &&
+      !this.isUnderAnyModuleRoot(fileName)
+    );
+  }
+
+  private shouldRecompileActiveProgram(
+    fileName: string,
+    hash: string,
+    forceRecompile: boolean,
+    effectiveArkTsConfig: string,
+    isSharedStaticDecl: boolean
+  ): boolean {
+    const previousCompiledHash = this.compiledFileHashes.get(fileName);
+    // An unknown compiled hash means we cannot prove the file is unchanged; treat it as changed.
+    // Only shared static SDK declarations (.d.ets/.d.ats without module ownership) already loaded as
+    // dependencies pass isChanged = false: native IncrementalPrepareProgram verifies
+    // SourceCode() == incomingSource and reuses the AST without reverse invalidation across the SDK graph.
+    // Project-local declarations keep the full check so their diagnostics stay accurate.
+    const isChanged = previousCompiledHash === undefined ? !isSharedStaticDecl : previousCompiledHash !== hash;
+    const configMismatch =
+      !isSharedStaticDecl && this.wasCompiledUnderDifferentConfig(fileName, effectiveArkTsConfig);
+    return forceRecompile || isChanged || configMismatch || this.diagnosticFiles.has(fileName);
+  }
+
   private prepareFileCacheFromActiveContext(
     fileName: string,
     fileSource: string,
@@ -1347,12 +1390,14 @@ export class Lsp {
     this.invalidatePendingDependants(activeFileCache.fileContext, fileName);
 
     const effectiveArkTsConfig = targetArkTsConfig ?? activeFileCache.arktsConfigPath;
-    const previousCompiledHash = this.compiledFileHashes.get(fileName);
-    // An unknown compiled hash means we cannot prove the file is unchanged: treat it as changed
-    // instead of letting the native side reuse a possibly stale AST.
-    const isChanged = previousCompiledHash === undefined || previousCompiledHash !== hash;
-    const configMismatch = this.wasCompiledUnderDifferentConfig(fileName, effectiveArkTsConfig);
-    const shouldRecompile = forceRecompile || isChanged || configMismatch || this.diagnosticFiles.has(fileName);
+    const isSharedStaticDecl = this.isSharedStaticDeclFile(fileName);
+    const shouldRecompile = this.shouldRecompileActiveProgram(
+      fileName,
+      hash,
+      forceRecompile,
+      effectiveArkTsConfig,
+      isSharedStaticDecl
+    );
     const ret = global.es2pandaPublic._IncrementalPrepareProgram(
       activeFileCache.fileContext,
       fileName,

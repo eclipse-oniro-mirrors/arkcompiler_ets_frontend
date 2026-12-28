@@ -18,6 +18,7 @@
 
 #include <cstddef>
 #include <mutex>
+#include <unordered_set>
 
 #include "checker/checker.h"
 
@@ -921,6 +922,7 @@ public:
     }
 
     void PrepareExportImportCacheForIncrementalCheck(parser::Program *program, bool programChanged);
+    void PrepareExportImportCachesForIncrementalCheck(const std::unordered_set<parser::Program *> &programs);
 
     void CleanUp() override
     {
@@ -999,6 +1001,7 @@ private:
     void CheckProgram(parser::Program *program, bool runAnalysis = false);
     void CheckWarnings(parser::Program *program, const util::Options &options);
     void InvalidateExportImportCacheForProgram(parser::Program *program);
+    void InvalidateExportImportCacheForPrograms(const std::unordered_set<parser::Program *> &programs);
 
     template <typename... Args>
     ETSObjectType *AsETSObjectType(Type *(GlobalTypesHolder::*typeFunctor)(Args...), Args... args) const;

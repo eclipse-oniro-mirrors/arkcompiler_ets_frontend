@@ -333,11 +333,23 @@ void ETSChecker::InvalidateExportImportCacheForProgram(parser::Program *program)
     if (program == nullptr) {
         return;
     }
+    InvalidateExportImportCacheForPrograms({program});
+}
 
-    resolvedExportCaches_.erase(program);
-    exportClosureResolver_->InvalidateProgram(program);
+void ETSChecker::InvalidateExportImportCacheForPrograms(const std::unordered_set<parser::Program *> &programs)
+{
+    if (programs.empty()) {
+        return;
+    }
+
+    for (auto *program : programs) {
+        if (program != nullptr) {
+            resolvedExportCaches_.erase(program);
+        }
+    }
+    exportClosureResolver_->InvalidatePrograms(programs);
     if (navigationExportClosureResolver_ != nullptr) {
-        navigationExportClosureResolver_->InvalidateProgram(program);
+        navigationExportClosureResolver_->InvalidatePrograms(programs);
     }
 }
 
@@ -346,6 +358,12 @@ void ETSChecker::PrepareExportImportCacheForIncrementalCheck(parser::Program *pr
     if (programChanged) {
         InvalidateExportImportCacheForProgram(program);
     }
+    skipCacheClear_ = true;
+}
+
+void ETSChecker::PrepareExportImportCachesForIncrementalCheck(const std::unordered_set<parser::Program *> &programs)
+{
+    InvalidateExportImportCacheForPrograms(programs);
     skipCacheClear_ = true;
 }
 
