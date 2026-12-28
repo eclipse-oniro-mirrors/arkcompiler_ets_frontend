@@ -189,7 +189,8 @@ export class Lsp {
   // update(): the regenerated configs keep their paths, and a path-keyed entry would
   // keep serving the pre-sync parse to the reverse-view rebuild.
   private dynamicImportScanCache: Map<string, { hash: string; imports: string[] }> = new Map();
-  private dynamicDeclDependenciesCache: Map<string, Record<string, { path?: string }>> = new Map();
+  private dynamicDeclDependenciesCache: Map<string, Record<string, { path?: string; sourceFilePath?: string }>> = new Map();
+  private arkTsConfigBaseUrls: Map<string, string> = new Map();
   // Lazy reverse view of the arktsconfig 'dependencies' section: dynamic declaration file ->
   // the set of import keys that resolve to it ('dynlib/Utils' virtual keys and the entry
   // package name). Rebuilt on update() when the arktsconfig files are regenerated.
@@ -325,10 +326,12 @@ export class Lsp {
     // would stay invisible to the refresh routing and its edits would take the regular
     // project-file path instead.
     this.dynamicDeclImportKeys = undefined;
+    this.dynamicInteropSources = undefined;
     this.normalizedDynamicDeclPaths = undefined;
     this.normalizedDynamicDeclPathsSource = undefined;
     this.dynamicDeclArkTsConfigs = undefined;
     this.dynamicDeclDependenciesCache.clear();
+    this.arkTsConfigBaseUrls.clear();
     // The freshly rewritten configs and the declaration changes that triggered this sync are
     // invisible to the already active context (it parsed its config at creation and cached
     // the parsed declarations); push them through before the next query runs.
@@ -2354,7 +2357,7 @@ export class Lsp {
 
   // The arktsconfig 'dependencies' section of the given config, served from the parse
   // cache; undefined when the config cannot be read or parsed.
-  private getDynamicDeclDependencies(arktsConfigFile: string): Record<string, { path?: string }> | undefined {
+  private getDynamicDeclDependencies(arktsConfigFile: string): Record<string, { path?: string; sourceFilePath?: string }> | undefined {
     const cachedDependencies = this.dynamicDeclDependenciesCache?.get(arktsConfigFile);
     if (cachedDependencies !== undefined) {
       return cachedDependencies;
@@ -2363,6 +2366,12 @@ export class Lsp {
       const parsed = JSON5.parse(fs.readFileSync(arktsConfigFile, 'utf-8'));
       const dependencies = parsed?.compilerOptions?.dependencies ?? {};
       this.dynamicDeclDependenciesCache?.set(arktsConfigFile, dependencies);
+      // The generator writes baseUrl = the module root; cache it from the same parse so
+      // relative sourceFilePath resolution needs no moduleInfos scan or path guessing.
+      const baseUrl = parsed?.compilerOptions?.baseUrl;
+      if (typeof baseUrl === 'string' && baseUrl.length > 0) {
+        this.arkTsConfigBaseUrls.set(arktsConfigFile, baseUrl);
+      }
       return dependencies;
     } catch (error) {
       logger.warn(`failed to parse arktsconfig for dynamic decls: ${arktsConfigFile}`);
@@ -4095,15 +4104,79 @@ export class Lsp {
     return depJobList;
   }
 
-  private collectCompileJobs(jobs: Record<string, Job>, isValid: boolean = false): void {
-    let entryFileList: string[] = Object.keys(this.moduleInfos).filter((file) => {
-      if (this.moduleInfos[file].language === LANGUAGE_VERSION.ARKTS_1_2) {
-        return true;
-      } else if (this.moduleInfos[file].language === LANGUAGE_VERSION.ARKTS_HYBRID) {
-        const fileSource = this.getFileSource(file);
-        return getFileLanguageVersion(file, fileSource) === LANGUAGE_VERSION.ARKTS_1_2;
+  // Source files behind a module's interop declarations: dynamic interop sources even when
+  // the module's declared language is 1.2 (a 1.2 module may still host dynamic interop
+  // entries). Derived from the arktsconfig 'dependencies' sourceFilePath fields, which the
+  // config generator already materializes from the same decl manifest (parseDeclFile) and
+  // getDynamicDeclDependencies caches - no additional manifest I/O here. Configs are
+  // deduplicated (moduleInfos is keyed per source file, N files share one config).
+  // Known boundary: only sources with a generated declaration are covered; a dynamic file
+  // that is not an interop entry (no declaration, no manifest entry) is not excluded.
+  // The set is rebuilt on update() (Sync Now); before the first build / after a clean the
+  // manifest-derived dependencies are absent and the filter degrades to the pre-fix
+  // behavior (never worse), until the next config sync materializes them.
+  private dynamicInteropSources: Set<string> | undefined;
+
+  private getDynamicInteropSources(): Set<string> {
+    if (this.dynamicInteropSources !== undefined) {
+      return this.dynamicInteropSources;
+    }
+    const sources = new Set<string>();
+    this.getArkTsConfigFiles().forEach((arktsConfigFile) => {
+      const dependencies = this.getDynamicDeclDependencies(arktsConfigFile);
+      if (!dependencies) {
+        return;
       }
+      const baseUrl = this.arkTsConfigBaseUrls.get(arktsConfigFile);
+      if (baseUrl === undefined) {
+        return;
+      }
+      Object.values(dependencies).forEach((entry) => {
+        const sourceFilePath = entry?.sourceFilePath;
+        if (!sourceFilePath) {
+          return;
+        }
+        const abs = path.isAbsolute(sourceFilePath) ? sourceFilePath : path.resolve(baseUrl, sourceFilePath);
+        sources.add(this.normalizePathForComparison(abs));
+      });
     });
+    this.dynamicInteropSources = sources;
+    return sources;
+  }
+
+  // A file belongs to the static (ArkTS 1.2) compilation set. A dynamic (1.1) source must
+  // NOT become a root file of the static simultaneous context, or a static->dynamic import
+  // binds to the in-context source program instead of resolving through the arktsconfig
+  // declaration mapping (.d.ets/.d.ats).
+  // - hybrid module: per-file 'use static' / '.ats' decides;
+  // - 1.2 module: a file with 'use static' is static; a file without the directive is a
+  //   dynamic interop source only when the declaration dependencies list it as a source
+  //   (a pure 1.2 file may legitimately omit the redundant directive, so absence alone is
+  //   not enough to exclude it);
+  // - 1.1 module: never static (short-circuits before any file read).
+  private isStaticArkTsSource(file: string): boolean {
+    const language = this.moduleInfos[file]?.language;
+    if (language !== LANGUAGE_VERSION.ARKTS_HYBRID && language !== LANGUAGE_VERSION.ARKTS_1_2) {
+      return false;
+    }
+    if (getFileLanguageVersion(file, this.getFileSource(file)) === LANGUAGE_VERSION.ARKTS_1_2) {
+      return true;
+    }
+    return language === LANGUAGE_VERSION.ARKTS_1_2 &&
+      !this.getDynamicInteropSources().has(this.normalizePathForComparison(file));
+  }
+
+  // Root files for the shared static simultaneous context: only static sources qualify.
+  // A default config with no static source (e.g. a pure dynamic module) still needs a
+  // non-empty root set for the context; fall back to the candidates there (that scenario
+  // has no static consumer, so the shadowing problem does not apply).
+  private selectStaticRootFiles(candidates: string[]): string[] {
+    const staticFiles = candidates.filter((file) => this.isStaticArkTsSource(file));
+    return staticFiles.length > 0 ? staticFiles : candidates;
+  }
+
+  private collectCompileJobs(jobs: Record<string, Job>, isValid: boolean = false): void {
+    let entryFileList: string[] = Object.keys(this.moduleInfos).filter((file) => this.isStaticArkTsSource(file));
     this.getFileDependencies(entryFileList, this.fileDependencies);
     const data = fs.readFileSync(this.fileDependencies, 'utf-8');
     let fileDepsInfo: FileDepsInfo = JSON.parse(data) as FileDepsInfo;
@@ -4513,7 +4586,14 @@ export class Lsp {
     const defaultFilesEntry = Array.from(filesByConfig.entries()).find(([cfgPath]) =>
       this.hasSameArkTsConfig(cfgPath, this.defaultArkTsConfig)
     );
-    const defaultFiles = defaultFilesEntry ? defaultFilesEntry[1] : files;
+    // Only static (ArkTS 1.2) sources become root files of the shared simultaneous context.
+    // A hybrid module's dynamic (1.1) sources stay out so a static->dynamic import resolves
+    // through the arktsconfig declaration mapping (.d.ets/.d.ats) from the first query,
+    // instead of binding to the in-context source program until an idle recycle rebuilds.
+    // Uses the module-level language (same predicate as collectCompileJobs) so a pure 1.2
+    // module's files qualify even without a per-file 'use static' directive.
+    const candidateDefaultFiles = defaultFilesEntry ? defaultFilesEntry[1] : files;
+    const defaultFiles = this.selectStaticRootFiles(candidateDefaultFiles);
     const primaryFile = defaultFiles[0] ?? files[0];
     const ets2pandaCmd: string[] = formEts2pandaCmd(this.defaultArkTsConfig, primaryFile, true, LSP_OPTIONS);
     const lspDriverHelper = new LspDriverHelper();
