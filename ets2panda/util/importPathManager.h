@@ -251,11 +251,11 @@ public:
     // "no known extension" entry; do not fill the array completely.
     // NOLINTNEXTLINE(readability-identifier-naming)
     static constexpr std::array<std::string_view, extensionsSize> supportedExtensions = {
-        ETS_SUFFIX, D_ETS_SUFFIX, ATS_SUFFIX, D_ATS_SUFFIX, CACHE_SUFFIX, ".sts", ".d.sts", ".ts", ".d.ts", ".js"};
+        ATS_SUFFIX, D_ATS_SUFFIX, ETS_SUFFIX, D_ETS_SUFFIX, CACHE_SUFFIX, ".sts", ".d.sts", ".ts", ".d.ts", ".js"};
     // source file must follow declaration file so that extension "best match" will succeed
     // NOLINTNEXTLINE(readability-identifier-naming)
     static constexpr std::array<std::string_view, extensionsSize> supportedExtensionsInversed = {
-        D_ETS_SUFFIX, ETS_SUFFIX, D_ATS_SUFFIX, ATS_SUFFIX, CACHE_SUFFIX, ".d.sts", ".sts", ".d.ts", ".ts", ".js"};
+        D_ATS_SUFFIX, ATS_SUFFIX, D_ETS_SUFFIX, ETS_SUFFIX, CACHE_SUFFIX, ".d.sts", ".sts", ".d.ts", ".ts", ".js"};
 
     struct ParseInfo {
         // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
