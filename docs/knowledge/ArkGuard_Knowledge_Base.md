@@ -179,7 +179,7 @@ Interop builds mirror several files under `compiler/src/interop/src/fast_build/`
 - Do not assume FA model or non-Stage projects support obfuscation.
 - Source and bytecode obfuscation are **mutually exclusive**; verify both paths when changing option merge logic in ace.
 - When `-enable-export-obfuscation` and `-enable-toplevel-obfuscation` are both on, system API whitelist **must** be loaded. Reason: collisions with user-defined symbols cause mass incorrect obfuscation.
-- End-to-end validation applies **only** to ace Release builds with obfuscation enabled; `npm test` under arkguard covers engine unit tests only.
+- End-to-end validation applies **only** to ace Release builds with obfuscation enabled; `npm test` under arkguard covers engine unit and grammar regression tests only, not the combination suite or consumer/end-to-end checks. Use [arkguard/TESTING.md](../../arkguard/TESTING.md) for commands and pass criteria and [arkguard/AGENTS.md §5.3](../../arkguard/AGENTS.md#53-test-selection-rules) for change-based test selection.
 - HAP/HAR device builds must inspect artifacts under `obfuscationOptions.obfuscationCacheDir`; unit tests alone are insufficient.
 - Call `clearGlobalCaches()` at module compile end; do not leak global collections between unit tests.
 
@@ -218,17 +218,20 @@ Interop builds mirror several files under `compiler/src/interop/src/fast_build/`
 
 # Engine module only: from the OpenHarmony source root, change directory first.
 cd arkcompiler/ets_frontend/arkguard
-npm install && npm run build    # compile src/ → lib/
-npm run test:ut                 # unit tests
+npm install
+./scripts/install_tsc.sh        # install OpenHarmony TypeScript from third_party/typescript
+npm run pre_run_test            # install test runner dependencies
+npm run build                   # compile src/ → lib/ (required before grammar/combinations)
+npm run test:ut                 # unit tests (full spec glob)
 npm run test:grammar            # grammar regression
-npm run test:combinations       # combination regression
+npm run test:combinations       # option-combination regression
 ```
 
 ### Verification Tiers
 
-1. **Engine**: `npm run test:ut` / grammar / combinations under `arkcompiler/ets_frontend/arkguard/`
-2. **ACE unit**: `developtools/ace_ets2bundle/compiler/test/ark_compiler_ut/` cases above
-3. **End-to-end**: Release HAP/HAR build with obfuscation enabled; validate `nameCache.json`, `keptNames.json`, obfuscated sources, and SourceMap under `obfuscationCacheDir`
+1. **Engine**: `npm run build` followed by `npm run test:ut` / `npm run test:grammar` / `npm run test:combinations` under `arkcompiler/ets_frontend/arkguard/`. Commands, prerequisites, case selection and pass criteria: [arkguard/TESTING.md](../../arkguard/TESTING.md). Note that `scripts/combination_test.py` currently requires checking its summary stages because it does not propagate a non-zero failure status.
+2. **ACE unit**: `developtools/ace_ets2bundle/compiler/test/ark_compiler_ut/` cases above; run `npm run arkTest` and, after its interop prerequisites, `npm run interopArkTest` from that `compiler/` directory. Full procedure and blocked conditions: [Cross-Repository ACE Consumer Verification](../../arkguard/TESTING.md#cross-repository-ace-consumer-verification).
+3. **End-to-end**: Release HAP/HAR build with obfuscation enabled; validate `nameCache.json`, `keptNames.json`, obfuscated sources, and SourceMap under `obfuscationCacheDir`. The Release/device entry is owned by the Release process and must be confirmed; until provided, report this check as blocked.
 
 General frontend build routing (not obfuscation-specific): the repository `AGENTS.md` build and verification section.
 

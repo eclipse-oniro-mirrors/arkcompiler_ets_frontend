@@ -71,7 +71,8 @@ Before editing, state the compiler route (`es2panda`, `ets2panda`, or repo-level
 | `ets2panda/driver/interop_toolkits/` | `ets2panda/driver/AGENTS.md`, then the closest package `AGENTS.md` (`common/`, `declgen/`, `dependency-resolver/`, `gluegen/`) |
 | `ets2panda/declgen_ets2ts/` | `ets2panda/declgen_ets2ts/AGENTS.md` |
 | `ets2panda/ast_verifier/` | `ets2panda/ast_verifier/AGENTS.md` |
-| `arkguard/`, `ets2panda/linter/` | Corresponding directory `AGENTS.md` and task KB |
+| `arkguard/` | `arkguard/AGENTS.md` (§5.3 test selection rules) and `arkguard/TESTING.md` |
+| `ets2panda/linter/` | Corresponding directory `AGENTS.md` and task KB |
 | `merge_abc/`, `legacy_bin/`, `test/`, `test262/` | Corresponding directory `AGENTS.md` |
 | Other component or documentation | `docs/knowledge/Guide_Index.md` for all nested guides and companion context |
 
@@ -157,6 +158,13 @@ Set `OH_ROOT`, `FRONTEND_BUILD_DIR`, and/or `STATIC_BUILD_DIR` as applicable, us
 
 Build the affected area and run focused tests. For compatibility-sensitive changes, include the nearest consumer/regression. If a check cannot run, report the missing evidence and risk under §4.2. Static-route changes select their tests with the rules in [ets2panda/AGENTS.md §7](ets2panda/AGENTS.md#7-test-selection-rules).
 
+#### Determining the affected checks
+
+1. From the repository root, collect the changed paths with `git diff --name-only`, `git diff --cached --name-only`, and `git ls-files --others --exclude-standard`. For a PR, use the common ancestor as the base and inspect `git diff <merge-base> HEAD --name-only`; for a specified commit range, use that range. If the range is ambiguous or unexpectedly empty, verify the base before selecting checks.
+2. Match paths, build targets, and relevant diff content against §3.2 and the closest component guide. For a rename, check both old and new paths. For shared directories, build files, or shared tests, read every affected component's rules. If no owner is found, inspect the nearest `AGENTS.md`, build target, and references; list the path as unconfirmed if ownership still cannot be determined.
+3. Combine the mandatory checks and triggered additional regressions from all matching component rules. Run identical commands with identical coverage once; merge different cases into one selection and retain the triggering rule for each case.
+4. Prepare each mandatory item's environment and verify the pass criteria in the component's `TESTING.md`. If a prerequisite is missing, keep the item in the list and report it as blocked with the missing condition; do not mark a failing, unexecuted, or blocked item as passed.
+
 | Change | Minimum validation | Detailed procedure |
 |---|---|---|
 | C++ host/library/linker | Compile/link and downstream build | §5.2 and affected route KB |
@@ -166,7 +174,7 @@ Build the affected area and run focused tests. For compatibility-sensitive chang
 | `ets2panda/bindings/` implementation and configuration | Affected build and relevant bindings unit and E2E tests | [Bindings rules](ets2panda/bindings/AGENTS.md#5-build-and-verification) |
 | `ets2panda/lsp/include/` or `ets2panda/lsp/src/` | Relevant native GTests and bindings unit and E2E tests | [LSP testing guide](ets2panda/lsp/TESTING.md) |
 | ABC/protobuf/merge | Merge/bytecode and compatibility regression | `merge_abc/AGENTS.md`, route KB |
-| ArkGuard | Unit and relevant engine/consumer tests | `docs/knowledge/ArkGuard_Knowledge_Base.md` |
+| ArkGuard (`arkguard/`) | Apply [arkguard/AGENTS.md §5.3](arkguard/AGENTS.md#53-test-selection-rules): engine unit, grammar, combination, and triggered consumer checks | [arkguard/TESTING.md](arkguard/TESTING.md) |
 | npm dependency | Matching lockfile, build, nearby tests | Affected package/route KB |
 | GN/CMake graph | Dependency analysis, build/link, nearby tests | Affected component guide and §5.2 |
 | Legacy TS/optimizer fixtures | Matching legacy tools and output comparison | `docs/knowledge/ES2Panda_Testing.md` |
