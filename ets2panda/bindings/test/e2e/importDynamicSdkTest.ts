@@ -21,6 +21,10 @@ import { getLsp, getLspWithUi, getMultiModuleLsp, getRealPath } from '../utils';
 
 describe('importDynamicSdkTest', () => {
   const moduleName: string = 'importDynamicSdk';
+  // SDK declarations are migrating from '.d.ets' to '.d.ats': an SDK build may ship either
+  // suffix for the same module, so path assertions accept both spellings.
+  const sdkDeclPathPattern = (module: string): RegExp =>
+    new RegExp(`@${module.replace(/\./g, '\\.')}\\.d\\.(ets|ats)$`);
   const DIAGNOSTICS_001 = [
     {
       message: `Expected 3 arguments, got 0.`,
@@ -379,12 +383,12 @@ describe('importDynamicSdkTest', () => {
       expect(dynamicAction).toBeDefined();
       expect(staticAction).toBeDefined();
       // The dynamic declaration comes from the dynamic SDK root
-      // (<sdk>/../dynamic/build-tools/interop/<category>/@x.d.ets), not the legacy static
-      // root's interop/declaration directory.
-      expect(String(dynamicAction!.additionalMessage_).endsWith('@ohos.hilog.d.ets')).toBe(true);
+      // (<sdk>/../dynamic/build-tools/interop/<category>/@x.d.ets|@x.d.ats), not the legacy
+      // static root's interop/declaration directory.
+      expect(sdkDeclPathPattern('ohos.hilog').test(String(dynamicAction!.additionalMessage_))).toBe(true);
       expect(String(dynamicAction!.additionalMessage_).includes('interop')).toBe(true);
       expect(String(dynamicAction!.additionalMessage_).includes('declaration')).toBe(false);
-      expect(String(staticAction!.additionalMessage_).endsWith('@ohos.hilog.d.ets')).toBe(true);
+      expect(sdkDeclPathPattern('ohos.hilog').test(String(staticAction!.additionalMessage_))).toBe(true);
       expect(String(staticAction!.additionalMessage_).includes(`${path.sep}static${path.sep}api${path.sep}`)).toBe(true);
     });
 
@@ -418,7 +422,7 @@ describe('importDynamicSdkTest', () => {
       const interopDeclLocs = (locs ?? []).filter(
         (l) =>
           String(l.fileName).includes(`dynamic${path.sep}build-tools${path.sep}interop`) &&
-          String(l.fileName).endsWith('@ohos.hilog.d.ets')
+          sdkDeclPathPattern('ohos.hilog').test(String(l.fileName))
       );
       expect(interopDeclLocs.length).toBe(1);
       const projectLocs = (locs ?? []).filter((l) => String(l.fileName).includes('testcases'));
@@ -459,13 +463,19 @@ describe('importDynamicSdkTest', () => {
     });
     (process.env.SKIP_UI_PLUGINS ? test.skip : test)('importDynamicSdk_002', () => {
       const res = getUiLspInstance().getDefinitionAtPosition(getRealPath(moduleName, 'importDynamicSdkDefinitions.ats'), 842);
-      expect(res?.fileName.valueOf().endsWith('@ohos.batteryInfo.d.ets')).toBe(true);
-      expect(res?.start).toBe(986);
-      expect(res?.length).toBe(11);
+      expect(sdkDeclPathPattern('ohos.batteryInfo').test(res?.fileName.valueOf() ?? '')).toBe(true);
+      // The definition anchors at the 'batteryInfo' namespace declaration the query
+      // resolves to, located dynamically inside the SDK declaration file: a fixed byte
+      // offset would break with every SDK update that shifts the declaration text.
+      const declContent = fs.readFileSync(String(res?.fileName.valueOf()), 'utf8');
+      const declOffset = declContent.indexOf('declare namespace batteryInfo');
+      expect(declOffset).toBeGreaterThanOrEqual(0);
+      expect(res?.start).toBe(declOffset + 'declare namespace '.length);
+      expect(res?.length).toBe('batteryInfo'.length);
     });
     (process.env.SKIP_UI_PLUGINS ? test.skip : test)('importDynamicSdk_003', () => {
       const res = getUiLspInstance().getDefinitionAtPosition(getRealPath(moduleName, 'importDynamicSdkDefinitions.ats'), 862);
-      expect(res?.fileName.valueOf().endsWith('@ohos.batteryInfo.d.ets')).toBe(true);
+      expect(sdkDeclPathPattern('ohos.batteryInfo').test(res?.fileName.valueOf() ?? '')).toBe(true);
       expect(res?.start).toBe(0);
       expect(res?.length).toBe(0);
     });
@@ -486,9 +496,15 @@ describe('importDynamicSdkTest', () => {
         // 14 bytes down from the legacy .ets value: it anchors inside 'getOutputDir'.
         663
       );
-      expect(res?.fileName.valueOf().endsWith('@ohos.hilog.d.ets')).toBe(true);
-      expect(res?.start).toBe(13905);
-      expect(res?.length).toBe(12);
+      expect(sdkDeclPathPattern('ohos.hilog').test(res?.fileName.valueOf() ?? '')).toBe(true);
+      // The definition anchors at the 'getOutputDir' declaration the query resolves to,
+      // located dynamically inside the SDK declaration file: a fixed byte offset would
+      // break with every SDK update that shifts the declaration text.
+      const declContent = fs.readFileSync(String(res?.fileName.valueOf()), 'utf8');
+      const declOffset = declContent.indexOf('getOutputDir');
+      expect(declOffset).toBeGreaterThanOrEqual(0);
+      expect(res?.start).toBe(declOffset);
+      expect(res?.length).toBe('getOutputDir'.length);
       expect(res?.nodeInfos?.map(({ name, kind }) => ({ name, kind }))).toEqual(NODE_INFOS_INTEROP_DEFINITION);
     });
   });
