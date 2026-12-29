@@ -344,13 +344,7 @@ std::vector<const char *> BuildCreateConfigArgv(const std::string &arktsconfigPa
     std::vector<const char *> argv;
     constexpr size_t argvReserve = 9;  // number of entries pushed below
     argv.reserve(argvReserve);
-    // `--simultaneous` puts Options into CompilationMode::SIMULTANEOUS (not PROJECT), so
-    // Options::DetermineExtension() can't fall back to its "always ETS" shortcut. Since no
-    // positional source file is passed to CreateConfig() either (files are only given later, to
-    // CreateContextSimultaneousMode), it has nothing to infer the extension from and fails with
-    // "Unknown extension of sourcefile" unless we pass --extension explicitly here. This mirrors
-    // the ordering used by the build system driver's formCompileCliCmd()/formDeclgenCliCmd() in
-    // driver/build_system/src/util/ets2panda.ts.
+    // Pass --extension ats explicitly so simultaneous mode accepts legacy .ets and .d.ets inputs.
     argv.push_back("_");
     argv.push_back(extension);
     argv.push_back(extensionValue);

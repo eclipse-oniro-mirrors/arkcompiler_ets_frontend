@@ -901,7 +901,6 @@ export abstract class BaseMode {
             const mainModuleInfo = this.moduleInfos.get(this.mainPackageName);
             const mainModuleName = mainModuleInfo?.moduleName ?? '';
             const lines: string[] = [
-                "'use static'",
                 "let map_ohmurl = new Map<string, string>();",
                 "let map_abc = new Map<string, string>();",
                 `map_abc.set("${CONTEXT_DATA_STORAGE_BUNDLE}${mainModuleName}/ets/${MERGED_ABC_FILE}", "${CONTEXT_DATA_STORAGE_BUNDLE}${mainModuleName}/ets/${DYNAMIC_ABC_FILE}");`
@@ -945,20 +944,20 @@ export abstract class BaseMode {
         }
     }
 
-    // <moduleName>_dependency_ohmurl_map.ets
+    // <moduleName>_dependency_ohmurl_map.ats
     private getModuleNamePrefixedOhmUrlMapEtsPath(): string {
         const mainModuleName = this.moduleInfos.get(this.mainPackageName)?.moduleName ?? '';
-        return path.join(this.buildConfig.cachePath, `${mainModuleName}_dependency_ohmurl_map.ets`);
+        return path.join(this.buildConfig.cachePath, `${mainModuleName}_dependency_ohmurl_map.ats`);
     }
 
-    // <bundleName>_dependency_ohmurl_map.ets
+    // <bundleName>_dependency_ohmurl_map.ats
     private getBundleNamePrefixedOhmUrlMapEtsPath(): string {
-        return path.join(this.buildConfig.cachePath, `${this.buildConfig.bundleName}_dependency_ohmurl_map.ets`);
+        return path.join(this.buildConfig.cachePath, `${this.buildConfig.bundleName}_dependency_ohmurl_map.ats`);
     }
 
-    // _dependency_ohmurl_map.ets
+    // _dependency_ohmurl_map.ats
     private getUnprefixedOhmUrlMapEtsPath(): string {
-        return path.join(this.buildConfig.cachePath, '_dependency_ohmurl_map.ets');
+        return path.join(this.buildConfig.cachePath, '_dependency_ohmurl_map.ats');
     }
 
     private getSingleOhmUrlMapEtsPath(): string {

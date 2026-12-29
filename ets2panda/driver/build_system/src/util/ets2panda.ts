@@ -160,6 +160,7 @@ export class Ets2panda {
     private readonly dumpPerf: boolean = false;
     /** Directory where per-module decl obfuscation name-cache JSON files are written (see --generate-decl:nameCachePath). */
     private readonly declFileNameCachePath?: string;
+    private readonly useExtension: boolean;
     private readonly targetApiVersion?: number;
 
     // NOTE: should be Ets2panda Wrapper Module
@@ -184,6 +185,7 @@ export class Ets2panda {
         this.dumpPerf = buildConfig.dumpPerf ?? false;
         this.declFileNameCachePath = buildConfig.declFileNameCacheConfig?.nameCachePath;
         this.targetApiVersion = buildConfig.compatibleSdkVersion;
+        this.useExtension = buildConfig.frameworkMode === true || buildConfig.isStrictMode !== true;
     }
 
     public static getInstance(buildConfig?: BuildConfig): Ets2panda {
@@ -237,21 +239,23 @@ export class Ets2panda {
         }
     }
 
+    private formBaseCliCmd(arktsConfig: string): string[] {
+        const cmd = ['_'];
+        if (this.useExtension) {
+            cmd.push('--extension', 'ats');
+        }
+        // Plugins may not support single file mode.
+        cmd.push('--arktsconfig', arktsConfig, '--simultaneous');
+        return cmd;
+    }
+
     private formCompileCliCmd(
         job: CompileJobInfo,
         incremental: boolean = false
     ): string[] {
 
-        const ets2pandaCmd: string[] = [
-            '_',
-            '--extension',
-            'ats',
-            '--arktsconfig',
-            job.arktsConfig
-        ]
+        const ets2pandaCmd = this.formBaseCliCmd(job.arktsConfig);
 
-        // Force simultaneous mode, since plugins may not support single file mode
-        ets2pandaCmd.push('--simultaneous');
         if ((job.contentType === JobContentType.CLUSTER) && incremental) {
             ets2pandaCmd.push('--incremental');
         }
@@ -312,15 +316,8 @@ export class Ets2panda {
         job: DeclgenV1JobInfo,
     ): string[] {
 
-        const ets2pandaCmd: string[] = [
-            '_',
-            '--extension',
-            'ats',
-            '--arktsconfig',
-            job.arktsConfig
-        ]
+        const ets2pandaCmd = this.formBaseCliCmd(job.arktsConfig);
 
-        ets2pandaCmd.push('--simultaneous')
         ets2pandaCmd.push('--ets-warnings:base-path=' + this.projectRootPath);
 
         if (job.contentType === JobContentType.FILE) {
@@ -339,7 +336,7 @@ export class Ets2panda {
             ? job.content as FileInfo[]
             : [job.content as FileInfo];
         for (const fi of contents) {
-            // Cache intermediates (e.g. *_dependency_ohmurl_map.ets) are not module
+            // Cache intermediates (e.g. *_dependency_ohmurl_map.ats) are not module
             // sources: skip them to avoid "blank dirs" from the escaping relative path.
             if (isPathUnderDir(fi.input, this.cacheDir)) {
                 this.logger.printInfo(`[Ets2panda] Skip declgen for build cache intermediate: ${fi.input}`);

@@ -51,7 +51,7 @@ protected:
     }
 
     void Configure(std::string_view fields, const std::vector<std::string> &options = {},
-                   std::string_view baseUrl = ".")
+                   std::string_view baseUrl = ".", bool explicitExtension = true)
     {
         std::string json =
             R"({"compilerOptions":{"baseUrl":)" + JsonPath(fs::path(baseUrl)) + R"(,"rootDir":)" + JsonPath(root_);
@@ -63,10 +63,12 @@ protected:
         const auto configArg = "--arktsconfig=" + Path("arktsconfig.json").string();
         std::vector<const char *> args {
             ES2PANDA_BIN_PATH,
-            "--extension=ats",
             "--stdlib=" IPM_TEST_STDLIB,
             configArg.c_str(),
         };
+        if (explicitExtension) {
+            args.push_back("--extension=ats");
+        }
         for (const auto &option : options) {
             args.push_back(option.c_str());
         }

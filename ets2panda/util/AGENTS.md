@@ -33,6 +33,7 @@ util/
 ## 3. Responsibilities
 
 - **Diagnostics**: Unified error codes and messages; YAML under diagnostic/ is the single source of truth; templates generate C++ constants and messages.
+- **Project and simultaneous inputs**. `Options::DetermineAtsExtension` selects ATS regardless of the positional input, rejects other explicit extensions and preserves `WasSetExtension()`. In normal and incremental simultaneous builds without `--extension`, `InitParseQueueForSimult` accepts direct inputs ending in `.ats` (including `.d.ats`) or `.etscache` and reports `UNKNOWN_EXT` for other suffixes. Declgen V1 supplies `.etscache` declarations extracted from dependency ABCs. Explicit `--extension ats` retains compatibility with legacy inputs.
 - **Options and config**: options.yaml and arktsconfig drive command-line and project config; read by driver and all stages.
 - **AST builders**: ast-builders/ provides typed, fluent AST construction to reduce manual node construction errors.
 - **Shared utilities**: Paths, strings, name mangling, error recovery, and plugin interface are used by lexer, parser, checker, compiler, etc.

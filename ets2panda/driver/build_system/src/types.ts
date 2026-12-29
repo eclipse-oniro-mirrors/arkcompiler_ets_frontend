@@ -154,6 +154,7 @@ export interface BuildBaseConfig {
     recordType?: 'OFF' | 'ON';
     dumpDependencyGraph?: boolean;
     dumpPerf?: boolean;
+    isStrictMode?: boolean;
     /** AOP transform library path (bytecode pipeline). */
     transformLib?: string;
     compileMode?: COMPILE_MODE;

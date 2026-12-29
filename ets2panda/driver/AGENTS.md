@@ -87,6 +87,8 @@ npm run build_debug      # Build with source maps
 5. **Compilation** - Execute compilation (parallel/simultaneous/sequential)
 6. **Linking** - Merge ABC files into final output
 
+The build driver passes `--extension ats` for compilation and declaration generation unless `isStrictMode` is true and `frameworkMode` is not true.
+
 ### 3.2 Key Components
 
 - **Build Modes**: BaseMode (parallel/concurrent/simultaneous), BuildMode, BuildFrameworkMode

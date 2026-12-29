@@ -45,6 +45,8 @@ The patch is blocked if any of the following is true:
   - Avoid bloating plugin API when existing API can express the feature.
   - Any change in `public/es2panda_lib.h` must be accompanied by corresponding updates in `public/es2panda_lib.idl.erb`.
 
+Project and simultaneous builds accept only ATS as the language option. The build driver passes `--extension ats` for compilation and declaration generation unless `isStrictMode` is true and `frameworkMode` is not true. Strict simultaneous builds also accept `.etscache` inputs for Declgen V1.
+
 ## 5. Debugging Aids
 
 - AST dump: `node->DumpEtsSrc()`.

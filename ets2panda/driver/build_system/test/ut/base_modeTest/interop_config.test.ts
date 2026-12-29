@@ -92,6 +92,7 @@ function getWrittenMapContent(namePart: string): string {
     const call = (fs.writeFileSync as jest.Mock).mock.calls.find((c: unknown[]) =>
         typeof c[0] === 'string' && (c[0] as string).includes(namePart));
     expect(call).toBeDefined();
+    expect(call![1]).toMatch(/^let map_ohmurl = /);
     return call![1] as string;
 }
 
@@ -102,23 +103,23 @@ function expectNoWrittenMap(namePart: string): void {
 }
 
 function expectLegacyMapsWritten(): { bundleMap: string, dynamicMap: string } {
-    const bundleMap = getWrittenMapContent('bundle_dependency_ohmurl_map.ets');
-    const dynamicMap = getWrittenMapContent('/_dependency_ohmurl_map.ets');
-    expectNoWrittenMap('entryname_dependency_ohmurl_map.ets');
+    const bundleMap = getWrittenMapContent('bundle_dependency_ohmurl_map.ats');
+    const dynamicMap = getWrittenMapContent('/_dependency_ohmurl_map.ats');
+    expectNoWrittenMap('entryname_dependency_ohmurl_map.ats');
     return { bundleMap, dynamicMap };
 }
 
 function expectSingleModuleNameMapWritten(): string {
-    const dependencyMap = getWrittenMapContent('entryname_dependency_ohmurl_map.ets');
-    expectNoWrittenMap('bundle_dependency_ohmurl_map.ets');
-    expectNoWrittenMap('/_dependency_ohmurl_map.ets');
+    const dependencyMap = getWrittenMapContent('entryname_dependency_ohmurl_map.ats');
+    expectNoWrittenMap('bundle_dependency_ohmurl_map.ats');
+    expectNoWrittenMap('/_dependency_ohmurl_map.ats');
     return dependencyMap;
 }
 
 function expectSingleUnprefixedMapWritten(): string {
-    const dependencyMap = getWrittenMapContent('/_dependency_ohmurl_map.ets');
-    expectNoWrittenMap('entryname_dependency_ohmurl_map.ets');
-    expectNoWrittenMap('bundle_dependency_ohmurl_map.ets');
+    const dependencyMap = getWrittenMapContent('/_dependency_ohmurl_map.ats');
+    expectNoWrittenMap('entryname_dependency_ohmurl_map.ats');
+    expectNoWrittenMap('bundle_dependency_ohmurl_map.ats');
     return dependencyMap;
 }
 
@@ -389,7 +390,7 @@ describe('BaseMode interop-config', () => {
 
         fn.call(ctx, arktsConfig);
 
-        expectNoWrittenMap('dependency_ohmurl_map.ets');
+        expectNoWrittenMap('dependency_ohmurl_map.ats');
     });
 
     test('registerDependencyOhmUrlMapEntryFiles registers both legacy maps for the main module', () => {
@@ -401,8 +402,8 @@ describe('BaseMode interop-config', () => {
         fn.call(ctx);
 
         const expectedPaths = [
-            path.join('/mock/cache', 'bundle_dependency_ohmurl_map.ets'),
-            path.join('/mock/cache', '_dependency_ohmurl_map.ets')
+            path.join('/mock/cache', 'bundle_dependency_ohmurl_map.ats'),
+            path.join('/mock/cache', '_dependency_ohmurl_map.ats')
         ];
         expectedPaths.forEach((expectedPath: string) => {
             expect(ctx.entryFiles.has(expectedPath)).toBe(true);
@@ -421,7 +422,7 @@ describe('BaseMode interop-config', () => {
         fn.call(ctx);
 
         const expectedPaths = [
-            path.join('/mock/cache', 'entryname_dependency_ohmurl_map.ets')
+            path.join('/mock/cache', 'entryname_dependency_ohmurl_map.ats')
         ];
         expectedPaths.forEach((expectedPath: string) => {
             expect(ctx.entryFiles.has(expectedPath)).toBe(true);
@@ -440,7 +441,7 @@ describe('BaseMode interop-config', () => {
         fn.call(ctx);
 
         const expectedPaths = [
-            path.join('/mock/cache', '_dependency_ohmurl_map.ets')
+            path.join('/mock/cache', '_dependency_ohmurl_map.ats')
         ];
         expectedPaths.forEach((expectedPath: string) => {
             expect(ctx.entryFiles.has(expectedPath)).toBe(true);
@@ -460,7 +461,7 @@ describe('BaseMode interop-config', () => {
         fn.call(ctx);
 
         const expectedPaths = [
-            path.join('/mock/cache', 'entryname_dependency_ohmurl_map.ets')
+            path.join('/mock/cache', 'entryname_dependency_ohmurl_map.ats')
         ];
         expectedPaths.forEach((expectedPath: string) => {
             expect(ctx.entryFiles.has(expectedPath)).toBe(true);
@@ -481,7 +482,7 @@ describe('BaseMode interop-config', () => {
         fn.call(ctx);
 
         const expectedPaths = [
-            path.join('/mock/cache', '_dependency_ohmurl_map.ets')
+            path.join('/mock/cache', '_dependency_ohmurl_map.ats')
         ];
         expectedPaths.forEach((expectedPath: string) => {
             expect(ctx.entryFiles.has(expectedPath)).toBe(true);
@@ -503,7 +504,7 @@ describe('BaseMode interop-config', () => {
         fn.call(ctx);
 
         const expectedPaths = [
-            path.join('/mock/cache', 'entryname_dependency_ohmurl_map.ets')
+            path.join('/mock/cache', 'entryname_dependency_ohmurl_map.ats')
         ];
         expectedPaths.forEach((expectedPath: string) => {
             expect(ctx.entryFiles.has(expectedPath)).toBe(true);

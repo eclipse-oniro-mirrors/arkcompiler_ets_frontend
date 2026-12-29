@@ -10,7 +10,7 @@ Build-config consists from several config structures:
 
 | Structure | Structure fields |
 |--------------|----------------|
-| **BuildBaseConfig** | `buildType: BUILD_TYPE`<br>`buildMode: BUILD_MODE`<br>`es2pandaMode: ES2PANDA_MODE`<br>`hasMainModule: boolean`<br>`isBuildConfigModified?: boolean`<br>`dumpDependencyGraph?: boolean`<br>`dumpPerf?: boolean` |
+| **BuildBaseConfig** | `buildType: BUILD_TYPE`<br>`buildMode: BUILD_MODE`<br>`es2pandaMode: ES2PANDA_MODE`<br>`hasMainModule: boolean`<br>`isBuildConfigModified?: boolean`<br>`dumpDependencyGraph?: boolean`<br>`dumpPerf?: boolean`<br>`isStrictMode?: boolean` |
 | **DeclgenConfig** | `enableDeclgenEts2Ts: boolean`<br>`declgenV1OutPath?: string`<br>`declgenV2OutPath: string`<br>`skipDeclCheck?: boolean`<br>`continueOnError?: boolean`<br>`genDeclAnnotations?: boolean` |
 | **LoggerConfig** | `getHvigorConsoleLogger?: Function` |
 | **ModuleConfig** | `packageName: string`<br>`moduleType: OHOS_MODULE_TYPE`<br>`moduleRootPath: string`<br>`sourceRoots: string[]`<br>`byteCodeHar: boolean`<br>`entryFile: string` |
@@ -62,6 +62,7 @@ Fields from BuildBaseConfig:
 | "hasMainModule" | - | boolean | If 'hasMainModule' is true, but 'mainPackageName' or 'mainModuleRootPath' or 'mainSourceRoots' is empty, it returns error 'Main module info is not correct.' |
 | "isBuildConfigModified" | - | boolean | Sets in function 'checkCacheProjectConfig' as a result of comparing existing config and current build config. |
 | "dumpDependencyGraph" | - | boolean | Write .dot files with dependency graph dump in cacheDir |
+| "isStrictMode" | - | boolean | When true, omit `--extension ats` for compilation and declaration generation. Framework builds always pass the option. Defaults to false. |
 | "dumpPerf" | - | boolean | If true add flag '--dump-perf-metrics' |
 
 
