@@ -46,6 +46,7 @@
     "jest-diff": "^30.2.0",
     "kleur": "^4.1.5",
     "commander": "13.1.0",
-    "typescript-eslint": "8.55.0"
+    "typescript-eslint": "8.55.0",
+    "log4js": "6.9.1"
   }
 }

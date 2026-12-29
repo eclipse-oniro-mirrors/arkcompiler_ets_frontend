@@ -3,6 +3,7 @@ node_modules/
 .pnpm-store/
 
 # Build outputs
+lib/
 dist/
 build/
 *.tsbuildinfo
@@ -29,6 +30,9 @@ pnpm-debug.log*
 .DS_Store
 Thumbs.db
 
+# Local notes — not for the repository
+*.local.md
+
 # Test coverage
 coverage/
 .nyc_output/
@@ -38,4 +42,8 @@ coverage/
 .turbo/
 
 # Project specific
-bin
+# bin/ holds the versioned SDK launchers (interop-decl, interop-decl.bat);
+# everything else dropped into bin/ stays ignored.
+bin/*
+!bin/interop-decl
+!bin/interop-decl.bat

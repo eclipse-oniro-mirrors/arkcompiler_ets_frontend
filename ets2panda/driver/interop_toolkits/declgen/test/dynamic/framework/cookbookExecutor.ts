@@ -16,7 +16,7 @@
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import * as ts from 'typescript';
+import * as ts from 'ohos-typescript';
 import { Command } from 'commander';
 
 import { ExitCode, TestFile, MismatchTestResult, MismatchReportResult, TestResult } from './cookbookTest';
@@ -26,9 +26,9 @@ import {
   DeclgenOptions,
   DeclgenFeatureOptions,
   DeclgenResult,
-} from '../../../src/dynamic/declgen';
-import { Extension } from '../../../src/dynamic/utils/extension';
-import { Logger } from '../../../src/dynamic/logger/logger';
+} from '../../../src/engines/dynamic/declgen';
+import { Extension } from '../../../src/engines/dynamic/utils/extension';
+import { Logger } from '../../../src/engines/dynamic/logger/logger';
 import kleur from 'kleur';
 import { diff } from 'jest-diff';
 

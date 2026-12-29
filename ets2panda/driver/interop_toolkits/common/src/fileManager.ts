@@ -474,11 +474,7 @@ function stripSourceExtension(filePath: string): string {
 }
 
 function isDeclarationFile(filePath: string): boolean {
-  return (
-    filePath.endsWith(Extension.DETS) ||
-    filePath.endsWith(Extension.DTS) ||
-    filePath.endsWith(Extension.DATS)
-  );
+  return filePath.endsWith(Extension.DETS) || filePath.endsWith(Extension.DTS) || filePath.endsWith(Extension.DATS);
 }
 
 function getSdkName(filePath: string): string {
@@ -492,7 +488,7 @@ function getSdkName(filePath: string): string {
 }
 
 function isPlatformSdkName(sdkName: string): boolean {
-  return /^@(ohos|system|kit|arkts)\./i.test(sdkName);
+  return /^@(ohos|hms|system|kit|arkts)\./i.test(sdkName);
 }
 
 function mergeSet<T>(target: Set<T>, source: Set<T>): void {

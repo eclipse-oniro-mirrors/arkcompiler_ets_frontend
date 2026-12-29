@@ -22,3 +22,4 @@ export * as interopConfig from './interop-config';
 export * as errors from './errors';
 export * as framework from './framework';
 export * as directivePrologue from './directivePrologue';
+export * as spinner from './spinner';

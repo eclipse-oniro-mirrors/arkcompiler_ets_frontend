@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./dist",
+    "rootDir": "./legacy",
+    "declaration": true
+  },
+  "include": ["./legacy/**/*.ts"],
+  "exclude": ["lib", "dist", "node_modules"]
+}

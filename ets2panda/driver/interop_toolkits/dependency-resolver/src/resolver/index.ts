@@ -15,6 +15,7 @@
 
 export * from './graph';
 export * from './partialResolver';
+export * from './options';
 export * from './resolver';
 export * from './static';
 export * from './dynamic';

@@ -12,7 +12,10 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# Install typescript from the third_party folder
+# Install ohos-typescript (built from the OpenHarmony third_party_typescript
+# sources) as the "ohos-typescript" module into node_modules. The stock
+# "typescript" module is left untouched so that the upstream tsc remains
+# the build tool of this package.
 
 set -e
 
@@ -27,40 +30,59 @@ CURRENT_BRANCH="master" # fetch from master
 THIRD_PARTY_DIR="$ROOT_DIR/third_party"
 TYPESCRIPT_ROOT_DIR="$THIRD_PARTY_DIR/typescript"  # Set the directory to 'typescript' inside 'third_party'
 
-# Clone the repository if it doesn't exist, or fetch the latest changes
-if [ -d "$TYPESCRIPT_ROOT_DIR" ]; then
-    echo "Directory $TYPESCRIPT_ROOT_DIR exists, removing..."
-    rm -rf "$TYPESCRIPT_ROOT_DIR"
+# Prefer the third_party/typescript sources of the local OpenHarmony
+# checkout (the same origin the GN build packs); fall back to cloning the
+# repository when the package is developed standalone.
+LOCAL_TYPESCRIPT_DIR="$ROOT_DIR/../../../../../../third_party/typescript"
+if [ -d "$LOCAL_TYPESCRIPT_DIR" ]; then
+    echo "Using local OpenHarmony checkout: $LOCAL_TYPESCRIPT_DIR"
+    TYPESCRIPT_SOURCE_DIR="$LOCAL_TYPESCRIPT_DIR"
+else
+    # Clone the repository if it doesn't exist, or fetch the latest changes
+    if [ -d "$TYPESCRIPT_ROOT_DIR" ]; then
+        echo "Directory $TYPESCRIPT_ROOT_DIR exists, removing..."
+        rm -rf "$TYPESCRIPT_ROOT_DIR"
+    fi
+    echo "Cloning the TypeScript repository, tag: $CURRENT_BRANCH"
+    mkdir -p "$THIRD_PARTY_DIR"
+    git clone --depth 1 --branch "$CURRENT_BRANCH" "$TYPESCRIPT_REPO" "$TYPESCRIPT_ROOT_DIR"
+    TYPESCRIPT_SOURCE_DIR="$TYPESCRIPT_ROOT_DIR"
 fi
-echo "Cloning the TypeScript repository, tag: $CURRENT_BRANCH"
-mkdir -p "$THIRD_PARTY_DIR"
-git clone --depth 1 --branch "$CURRENT_BRANCH" "$TYPESCRIPT_REPO" "$TYPESCRIPT_ROOT_DIR"
 
 old_work_dir=$(pwd)
 echo "-----------------------------start building typescript-----------------------------"
-cd "$TYPESCRIPT_ROOT_DIR"
 
-package_name=$(npm pack | grep "ohos-typescript")
-echo "$package_name"
-tar -xvf "$package_name"
-current_dir=$(pwd)
-package_path="$current_dir/package"
+# Pack the TypeScript sources in a temporary directory so that the sources
+# (in particular the local OpenHarmony checkout) stay untouched.
+PACK_DIR="$THIRD_PARTY_DIR/tsc_pack"
+target_files=("lib" "bin" "package.json" "LICENSE" "LICENSE.txt" "README.md" "README.OpenSource" "SECURITY.md" "ThirdPartyNoticeText.txt")
+[ -n "$PACK_DIR" ] && rm -rf "$PACK_DIR" && mkdir -p "$PACK_DIR"
+for file in "${target_files[@]}"; do
+    if [ -e "$TYPESCRIPT_SOURCE_DIR/$file" ]; then
+        cp -rP "$TYPESCRIPT_SOURCE_DIR/$file" "$PACK_DIR/"
+    fi
+done
+
+pushd "$PACK_DIR" > /dev/null
+    package_name=$(npm pack | grep "ohos-typescript")
+    echo "$package_name"
+popd > /dev/null
 echo "-----------------------------end building typescript-----------------------------"
 
 cd "$old_work_dir"
-target_dir="$ROOT_DIR/node_modules/typescript"
+target_dir="$ROOT_DIR/node_modules/ohos-typescript"
 
-echo "Move $package_path to override $target_dir"
+echo "Install $package_name as $target_dir"
 
+mkdir -p "$ROOT_DIR/node_modules"
+tar -xzf "$PACK_DIR/$package_name" -C "$ROOT_DIR/node_modules"
 if [ -d "$target_dir" ]; then
     rm -r "$target_dir"
-else
-    echo "$target_dir does not exist. No need to remove."
 fi
+mv "$ROOT_DIR/node_modules/package" "$target_dir"
 
-mv "$package_path" "$target_dir"
-if [ -d "$TYPESCRIPT_ROOT_DIR" ]; then
-    echo "Clean $TYPESCRIPT_ROOT_DIR..."
-    rm -rf "$TYPESCRIPT_ROOT_DIR"
+if [ -d "$THIRD_PARTY_DIR" ]; then
+    echo "Clean $THIRD_PARTY_DIR..."
+    rm -rf "$THIRD_PARTY_DIR"
 fi
 echo "------------------------------------finished-------------------------------------"

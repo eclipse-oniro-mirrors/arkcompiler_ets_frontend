@@ -17,7 +17,7 @@
     "README.md"
   ],
   "scripts": {
-    "install-tsc": "bash ./scripts/install-tsc.sh",
+    "postinstall": "bash ./scripts/install-tsc.sh",
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
     "build": "npm run clean && tsc",
     "build:debug": "npm run clean && tsc -p tsconfig.debug.json",
@@ -30,7 +30,7 @@
   "dependencies": {
     "@interop-toolkits/common": "file:../common",
     "json5": "2.2.3",
-    "typescript": "npm:ohos-typescript@4.9.5-r9",
+    "ohos-typescript": "npm:ohos-typescript@4.9.5-r9",
     "commander": "13.1.0"
   },
   "devDependencies": {
@@ -41,6 +41,7 @@
     "jest": "29.7.0",
     "prettier": "3.5.2",
     "ts-jest": "29.4.11",
+    "typescript": "5.5.4",
     "typescript-eslint": "8.55.0"
   }
 }

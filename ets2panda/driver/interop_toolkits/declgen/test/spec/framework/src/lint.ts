@@ -51,7 +51,12 @@ export interface LintOptions {
 
 const PLACEHOLDER = /\{\{\s*(input|output|sample:input|sample:output)\s*\}\}/g;
 
-function pushIssue(issues: LintIssue[], relPath: string, message: string, severity: 'error' | 'warning' = 'error'): void {
+function pushIssue(
+  issues: LintIssue[],
+  relPath: string,
+  message: string,
+  severity: 'error' | 'warning' = 'error',
+): void {
   issues.push({ severity, relPath, message });
 }
 
@@ -151,7 +156,12 @@ function countLines(absPath: string): number {
 function checkSampleThresholds(node: CaseNode, issues: LintIssue[]): void {
   const sampleLines = node.sampleInput ? countLines(node.sampleInput) : 0;
   if (sampleLines > 40) {
-    pushIssue(issues, node.relPath, `sample.input.ets has ${sampleLines} lines (> 40); keep doc examples small`, 'warning');
+    pushIssue(
+      issues,
+      node.relPath,
+      `sample.input.ets has ${sampleLines} lines (> 40); keep doc examples small`,
+      'warning',
+    );
   }
   if (node.inputFiles.length > 1 && !node.sampleInput) {
     pushIssue(issues, node.relPath, 'multi-file fixture without sample pair', 'warning');
@@ -159,12 +169,7 @@ function checkSampleThresholds(node: CaseNode, issues: LintIssue[]): void {
 }
 
 function checkCaseNode(model: SpecModel, node: CaseNode, issues: LintIssue[], options: LintOptions): void {
-  checkTitles(
-    { zh: node.desc.zh.title, en: node.desc.en.title },
-    node.relPath,
-    'desc',
-    issues,
-  );
+  checkTitles({ zh: node.desc.zh.title, en: node.desc.en.title }, node.relPath, 'desc', issues);
   checkFenceAlignment(node.desc.zh.body, node.desc.en.body, node.relPath, '', issues);
   checkCasePlaceholders(model, node, issues, options);
   checkSampleThresholds(node, issues);

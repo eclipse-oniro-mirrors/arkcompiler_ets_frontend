@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { hasDirectivePrologue } from './directivePrologue';
 
@@ -49,7 +50,21 @@ export function toPlatformPath(fileName: string): string {
   return fileName.replace(/[\\/]/g, path.sep);
 }
 
-/** Get language from the first directive of the source code prologue */
+/** Only .ats and .ets files with a leading 'use static' directive are static. */
+export async function getLanguage(
+  filePath: string,
+  readFile: (filePath: string) => Promise<string> = async (filePath): Promise<string> => fs.readFile(filePath, 'utf8'),
+): Promise<Language> {
+  if (filePath.endsWith(Extension.ATS)) {
+    return Language.STATIC;
+  }
+  if (filePath.endsWith(Extension.JS) || filePath.endsWith(Extension.TS)) {
+    return Language.DYNAMIC;
+  }
+  return getLanguageFromSourceCode(await readFile(filePath));
+}
+
+/** Get language from the first directive of the source code prologue. */
 export function getLanguageFromSourceCode(sourceCode: string): Language {
   if (
     hasDirectivePrologue(sourceCode, 'use static', {
