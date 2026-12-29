@@ -19,7 +19,7 @@ namespace ark::es2panda::util::test {
 
 TEST_F(ImportPathManagerTest, ExplicitAndOmittedExtensionsSelectTheExpectedFile)
 {
-    const std::vector<std::string> extensions {".ets", ".d.ets", ".ats", ".d.ats", ".etscache",
+    const std::vector<std::string> extensions {".ats", ".d.ats", ".ets", ".d.ets", ".etscache",
                                                ".sts", ".d.sts", ".ts",  ".d.ts",  ".js"};
     ASSERT_NO_FATAL_FAILURE(Start());
     Write("Target");
