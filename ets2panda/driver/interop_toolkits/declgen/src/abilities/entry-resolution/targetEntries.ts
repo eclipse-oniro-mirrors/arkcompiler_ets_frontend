@@ -43,7 +43,7 @@ function resolveTarget(
   const staticFiles = new Set<string>();
   const dynamicFiles = new Set<string>();
   selection.entryFiles
-    .map((file) => findSource(sources, file))
+    .map((file) => findSource(sources, common.fileUtils.normalizePath(file)))
     .filter((source): source is projectAbility.SourceFile => source !== undefined)
     .filter((source) => source.targets.includes(target))
     .forEach((source) => addSource(source, staticFiles, dynamicFiles));
