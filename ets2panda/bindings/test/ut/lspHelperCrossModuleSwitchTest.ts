@@ -60,6 +60,7 @@ interface MockFileCache {
 interface MockModuleInfo {
   packageName: string;
   arktsConfigFile: string;
+  moduleRootPath?: string;
 }
 
 interface MockBuildConfig {
@@ -1685,6 +1686,154 @@ describe('Lsp cross-module in-place ArkTsConfig switch', () => {
       env.lsp.withFileCacheForQuery(harFile, (fc) => fc.fileContent);
       expect(env.switchCalls).toEqual([]);
       expect(env.tempQueryCalls).toEqual([harFile]);
+    } finally {
+      asGlobalAccessor()._es2pandaPublic = env.previousPublicApi;
+      asGlobalAccessor()._es2panda = env.previousEs2panda;
+      fs.rmSync(baseDir, { recursive: true, force: true });
+      fs.rmSync(env.tempDir, { recursive: true, force: true });
+    }
+  });
+
+  test('opening an unchanged static .d.ats passes isChanged=0 and editing it passes isChanged=1', () => {
+    const baseDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lsp-static-decl-reuse-'));
+    const entryConfig = path.join(baseDir, 'entry_arktsconfig.json');
+    const harConfig = path.join(baseDir, 'har_arktsconfig.json');
+    const entryFile = path.join(baseDir, 'Entry.ats');
+    const harFile = path.join(baseDir, 'Har.ats');
+    const staticDeclFile = path.join(baseDir, 'fake.base.d.ats');
+    const declSource = 'export declare class BaseError {}\n';
+    fs.writeFileSync(staticDeclFile, declSource);
+    const env = createCrossModuleLspForTest(
+      entryFile,
+      entryConfig,
+      harFile,
+      harConfig,
+      "import { H } from 'har';\n",
+      'export class H {}\n'
+    );
+
+    try {
+      expect(env.lsp.compiledFileHashes.has(staticDeclFile)).toBe(false);
+      env.lsp.prepareFileCache(staticDeclFile, { newDoc: declSource }, false, false);
+      expect(env.prepareCalls.map((p) => [p.fileName, p.isChanged])).toEqual([[staticDeclFile, 0]]);
+      expect(env.lsp.pendingInvalidationRoots.size).toBe(0);
+
+      env.prepareCalls.length = 0;
+      const editedDecl = 'export declare class BaseError { code: int; }\n';
+      env.lsp.prepareFileCache(staticDeclFile, { newDoc: editedDecl }, false, false);
+      expect(env.prepareCalls.map((p) => [p.fileName, p.isChanged])).toEqual([[staticDeclFile, 1]]);
+      expect(env.lsp.pendingInvalidationRoots.has(staticDeclFile)).toBe(true);
+    } finally {
+      asGlobalAccessor()._es2pandaPublic = env.previousPublicApi;
+      asGlobalAccessor()._es2panda = env.previousEs2panda;
+      fs.rmSync(baseDir, { recursive: true, force: true });
+      fs.rmSync(env.tempDir, { recursive: true, force: true });
+    }
+  });
+
+  test('shared static .d.ats does not trigger configMismatch recompile across module switches', () => {
+    const baseDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lsp-shared-static-decl-'));
+    const entryConfig = path.join(baseDir, 'entry_arktsconfig.json');
+    const harConfig = path.join(baseDir, 'har_arktsconfig.json');
+    const entryFile = path.join(baseDir, 'Entry.ats');
+    const harFile = path.join(baseDir, 'Har.ats');
+    const staticDeclFile = path.join(baseDir, 'shared.base.d.ats');
+    const declSource = 'export declare class SharedBase {}\n';
+    const harSource = 'export class H {}\n';
+    fs.writeFileSync(staticDeclFile, declSource);
+    const env = createCrossModuleLspForTest(
+      entryFile,
+      entryConfig,
+      harFile,
+      harConfig,
+      "import { H } from 'har';\n",
+      harSource
+    );
+
+    try {
+      env.lsp.prepareFileCache(staticDeclFile, { newDoc: declSource }, false, false);
+      expect(env.prepareCalls.map((p) => [p.fileName, p.isChanged])).toEqual([[staticDeclFile, 0]]);
+      expect(env.lsp.compiledFileConfigs?.has(staticDeclFile)).toBe(false);
+
+      env.prepareCalls.length = 0;
+      env.lsp.prepareFileCache(harFile, { newDoc: harSource }, true, false);
+      env.prepareCalls.length = 0;
+
+      env.lsp.prepareFileCache(staticDeclFile, { newDoc: declSource }, false, false);
+      expect(env.prepareCalls.map((p) => [p.fileName, p.isChanged])).toEqual([[staticDeclFile, 0]]);
+      expect(env.lsp.compiledFileConfigs?.has(staticDeclFile)).toBe(false);
+      expect(env.lsp.pendingInvalidationRoots.size).toBe(0);
+
+      env.prepareCalls.length = 0;
+      const editedDecl = 'export declare class SharedBase { id: int; }\n';
+      env.lsp.prepareFileCache(staticDeclFile, { newDoc: editedDecl }, false, false);
+      expect(env.prepareCalls.map((p) => [p.fileName, p.isChanged])).toEqual([[staticDeclFile, 1]]);
+      expect(env.lsp.pendingInvalidationRoots.has(staticDeclFile)).toBe(true);
+    } finally {
+      asGlobalAccessor()._es2pandaPublic = env.previousPublicApi;
+      asGlobalAccessor()._es2panda = env.previousEs2panda;
+      fs.rmSync(baseDir, { recursive: true, force: true });
+      fs.rmSync(env.tempDir, { recursive: true, force: true });
+    }
+  });
+
+  test('project-local .d.ats owned by a module is fully checked on first open', () => {
+    const baseDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lsp-local-decl-'));
+    const entryConfig = path.join(baseDir, 'entry_arktsconfig.json');
+    const harConfig = path.join(baseDir, 'har_arktsconfig.json');
+    const entryFile = path.join(baseDir, 'Entry.ats');
+    const harFile = path.join(baseDir, 'Har.ats');
+    const localDeclFile = path.join(baseDir, 'local.types.d.ats');
+    const declSource = 'export declare class LocalType {}\n';
+    fs.writeFileSync(localDeclFile, declSource);
+    const env = createCrossModuleLspForTest(
+      entryFile,
+      entryConfig,
+      harFile,
+      harConfig,
+      "import { H } from 'har';\n",
+      'export class H {}\n'
+    );
+    env.lsp.moduleInfos[path.resolve(localDeclFile)] = { packageName: 'entry', arktsConfigFile: entryConfig };
+
+    try {
+      env.lsp.prepareFileCache(localDeclFile, { newDoc: declSource }, false, false);
+      expect(env.prepareCalls.map((p) => [p.fileName, p.isChanged])).toEqual([[localDeclFile, 1]]);
+      expect(env.lsp.compiledFileConfigs?.get(localDeclFile)).toBe(entryConfig);
+    } finally {
+      asGlobalAccessor()._es2pandaPublic = env.previousPublicApi;
+      asGlobalAccessor()._es2panda = env.previousEs2panda;
+      fs.rmSync(baseDir, { recursive: true, force: true });
+      fs.rmSync(env.tempDir, { recursive: true, force: true });
+    }
+  });
+
+  test('unregistered .d.ats inside moduleRootPath is not treated as shared static decl', () => {
+    const baseDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lsp-mod-root-decl-'));
+    const entryDir = path.join(baseDir, 'entry');
+    const entryConfig = path.join(entryDir, 'arktsconfig.json');
+    const harConfig = path.join(baseDir, 'har', 'arktsconfig.json');
+    const entryFile = path.join(entryDir, 'Entry.ats');
+    const harFile = path.join(baseDir, 'har', 'Har.ats');
+    const extraDeclFile = path.join(entryDir, 'ohosTest', 'extra.d.ats');
+    const declSource = 'export declare class ExtraTestType {}\n';
+    fs.mkdirSync(path.dirname(extraDeclFile), { recursive: true });
+    fs.mkdirSync(path.dirname(harConfig), { recursive: true });
+    fs.writeFileSync(extraDeclFile, declSource);
+    const env = createCrossModuleLspForTest(
+      entryFile,
+      entryConfig,
+      harFile,
+      harConfig,
+      "import { H } from 'har';\n",
+      'export class H {}\n'
+    );
+    env.lsp.moduleInfos[path.resolve(entryFile)].moduleRootPath = entryDir;
+
+    try {
+      env.lsp.prepareFileCache(extraDeclFile, { newDoc: declSource }, false, false);
+      expect(env.prepareCalls.map((p) => [p.fileName, p.isChanged])).toEqual([[extraDeclFile, 1]]);
+      expect(env.lsp.compiledFileConfigs?.get(extraDeclFile)).toBe(entryConfig);
     } finally {
       asGlobalAccessor()._es2pandaPublic = env.previousPublicApi;
       asGlobalAccessor()._es2panda = env.previousEs2panda;

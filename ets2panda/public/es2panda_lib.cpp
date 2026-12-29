@@ -24,9 +24,12 @@
 #include <iostream>
 #include <sstream>
 #include <fstream>
+#include <unordered_set>
 #include <unistd.h>
+#include "libarkbase/os/filesystem.h"
 #include "util/diagnostic.h"
 #include "util/eheap.h"
+#include "util/lspInternalAccess.h"
 #include "util/perfMetrics.h"
 #include "varbinder/varbinder.h"
 #include "varbinder/scope.h"
@@ -433,16 +436,19 @@ static parser::Program *FindResolvedProgramForFilePath(util::ImportPathManager *
 static void PrepareIncrementalExportImportCaches(Context *ctx, parser::Program *program, bool programChanged)
 {
     auto *checker = ctx->GetChecker()->AsETSChecker();
-    checker->PrepareExportImportCacheForIncrementalCheck(program, programChanged);
     if (!programChanged || program == nullptr) {
+        checker->PrepareExportImportCacheForIncrementalCheck(program, programChanged);
         return;
     }
 
     auto *importPathManager = ctx->parser->GetImportPathManager();
+    std::unordered_set<parser::Program *> invalidated {program};
     for (const auto &dependant : importPathManager->CollectReverseDependencies(program->AbsoluteName().Utf8())) {
-        checker->PrepareExportImportCacheForIncrementalCheck(
-            FindResolvedProgramForFilePath(importPathManager, dependant), true);
+        if (auto *depProgram = FindResolvedProgramForFilePath(importPathManager, dependant); depProgram != nullptr) {
+            invalidated.insert(depProgram);
+        }
     }
+    checker->PrepareExportImportCachesForIncrementalCheck(invalidated);
 }
 
 static void ResetContextAndProgram(Context *ctx, parser::Program *program)
@@ -492,6 +498,90 @@ static void AddDirectDependenciesToExternalSourcesForIncremental(Context *ctx, p
     }
 }
 
+static std::string NormalizePathForPrefixComparison(std::string_view rawPath)
+{
+    if (rawPath.empty()) {
+        return {};
+    }
+    const std::string raw {rawPath};
+    // Resolves symlinks via realpath on Unix; Windows _fullpath is lexical-only.
+    std::string normalized = ark::os::GetAbsolutePath(raw);
+    if (normalized.empty()) {
+        normalized = ark::os::NormalizePath(raw);
+    }
+    std::replace(normalized.begin(), normalized.end(), '\\', '/');
+    while (normalized.size() > 1 && normalized.back() == '/') {
+        normalized.pop_back();
+    }
+#ifdef PANDA_TARGET_WINDOWS
+    std::transform(normalized.begin(), normalized.end(), normalized.begin(),
+                   [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
+#endif
+    return normalized;
+}
+
+static bool IsPathWithinDirectory(std::string_view filePath, std::string_view dirPath)
+{
+    const std::string normFile = NormalizePathForPrefixComparison(filePath);
+    const std::string normDir = NormalizePathForPrefixComparison(dirPath);
+    if (normFile.empty() || normDir.empty() || normFile.size() < normDir.size()) {
+        return false;
+    }
+    if (normFile.compare(0, normDir.size(), normDir) != 0) {
+        return false;
+    }
+    return normFile.size() == normDir.size() || normDir.back() == '/' || normFile[normDir.size()] == '/';
+}
+
+static bool IsProgramUnderActiveModuleRoot(const Context *ctx, const parser::Program *program)
+{
+    if (ctx->config == nullptr || ctx->config->options == nullptr) {
+        return true;
+    }
+    const auto *arktsConfig = util::OptionsArkTsConfigAccess::Current(*ctx->config->options);
+    if (arktsConfig == nullptr) {
+        return true;
+    }
+    const auto &baseUrl = arktsConfig->BaseUrl();
+    const auto &rootDir = arktsConfig->RootDir();
+    // ArkTsConfig defaults omitted rootDir to ".", whereas ArkTSConfigGenerator always writes baseUrl.
+    const bool hasExplicitRootDir = !rootDir.empty() && rootDir != ".";
+    const auto progPath =
+        !program->AbsoluteName().Empty() ? program->AbsoluteName().Utf8() : program->SourceFilePath().Utf8();
+    if ((baseUrl.empty() && !hasExplicitRootDir) || progPath.empty()) {
+        return true;
+    }
+    return (!baseUrl.empty() && IsPathWithinDirectory(progPath, baseUrl)) ||
+           (hasExplicitRootDir && IsPathWithinDirectory(progPath, rootDir));
+}
+
+// A loaded external static declaration program (outside the active module root) that already went
+// through the checker pipeline can be reused as is. Dynamic interop and project-local declarations
+// must stay on their full check/refresh paths so diagnostics never get silently skipped.
+static bool IsReusableLoadedDeclaration(const Context *ctx, const parser::Program *program)
+{
+    if (!program->Is<util::ModuleKind::SOURCE_DECL>() || program->IsDeclForDynamicStaticInterop() ||
+        !program->IsASTLowered() || program->SourceCode().empty() || ctx->config == nullptr ||
+        ctx->config->options == nullptr || ctx->config->options->IsParseOnly() ||
+        IsProgramUnderActiveModuleRoot(ctx, program)) {
+        return false;
+    }
+    const auto *scope = program->Ast()->Scope();
+    return scope != nullptr && (scope->IsGlobalScope() || scope->IsModuleScope());
+}
+
+static bool CanReuseIncrementalProgram(const Context *ctx, const parser::Program *targetProgram,
+                                       std::string_view incomingSource, bool isChanged)
+{
+    if (isChanged || targetProgram == nullptr || targetProgram->Ast() == nullptr) {
+        return false;
+    }
+    const bool analysisSatisfied = !ctx->isLspUsage || (ctx->state == ES2PANDA_STATE_PARSED) ||
+                                   (ctx->lspFullyAnalyzedPrograms.count(targetProgram) != 0) ||
+                                   IsReusableLoadedDeclaration(ctx, targetProgram);
+    return analysisSatisfied && targetProgram->SourceCode() == incomingSource;
+}
+
 extern "C" __attribute__((unused)) int IncrementalPrepareProgram(es2panda_Context *context, const char *fileName,
                                                                  const char *sourceText, bool isChanged)
 {
@@ -511,11 +601,8 @@ extern "C" __attribute__((unused)) int IncrementalPrepareProgram(es2panda_Contex
     }
     const std::string_view incomingSource =
         (sourceText != nullptr) ? std::string_view {sourceText} : std::string_view {};
-    const bool analysisSatisfied = !ctx->isLspUsage || (ctx->state == ES2PANDA_STATE_PARSED) ||
-                                   (ctx->lspFullyAnalyzedPrograms.count(targetProgram) != 0);
     // If source is unchanged and program completed full analysis, reuse existing AST and skip recompilation.
-    if (!isChanged && targetProgram->Ast() != nullptr && analysisSatisfied &&
-        targetProgram->SourceCode() == incomingSource) {
+    if (CanReuseIncrementalProgram(ctx, targetProgram, incomingSource, isChanged)) {
         ctx->parserProgram = targetProgram;
         ctx->sourceFileName = fileName;
         ctx->input = std::string(incomingSource);

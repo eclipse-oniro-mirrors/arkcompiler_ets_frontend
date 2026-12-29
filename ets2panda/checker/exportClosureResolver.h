@@ -188,6 +188,7 @@ public:
     std::vector<VisibleExportEntry> GetVisibleNamespaceExports(const varbinder::ExportSurfaceId &surface);
     void Clear();
     void InvalidateProgram(parser::Program *program);
+    void InvalidatePrograms(const std::unordered_set<parser::Program *> &programs);
     static varbinder::Variable *ResolveEffectiveImportVariableForDeclaration(
         const varbinder::ImportBindingInfo *bindingInfo, ExportClosureResolver *resolver = nullptr);
 

@@ -992,4 +992,223 @@ TEST_F(LspIncrementalPrepareTest, SwitchArkTsConfigRejectsExternallyModifiedCach
     EXPECT_EQ(session.lspApi->SwitchArkTsConfig(session.rawCtx, entryConfig.c_str()), -1);
 }
 
+TEST_F(LspIncrementalPrepareTest, IncrementalPrepareReusesUnchangedLoadedStaticDeclAndRecompilesOnEdit)
+{
+    const auto tempRoot =
+        std::filesystem::path(testing::TempDir()) /
+        ("lsp_static_decl_reuse_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    tempFiles_.push_back(tempRoot.string());
+    const auto stdlibDeps = BuildStdlibDependenciesJsonForTest(ResolveBuildFolderForTest());
+
+    const auto entryDir = tempRoot / "entry";
+    const auto sdkDir = tempRoot / "sdk";
+    const std::string declText =
+        "export declare class BaseError {\n    code: int;\n}\nexport type BaseCb<T> = (v: T) => void;\n";
+    const std::string entryText =
+        "import { BaseError } from 'fake.base';\nexport function f(e: BaseError): int { return e.code; }\n";
+    const auto declFile = WriteModuleFileForTest(sdkDir / "fake.base.d.ats", declText);
+    const auto entryFile = WriteModuleFileForTest(entryDir / "Entry.ats", entryText);
+    const auto entryConfig =
+        WriteSwitchModuleConfig(entryDir, "entry", R"({"fake.base": [")" + declFile + R"("]})", stdlibDeps);
+
+    ark::es2panda::EHeap::Scope eheapScope;
+    SwitchTestSession session;
+    ASSERT_NO_FATAL_FAILURE(CreateSwitchTestSession(entryConfig, entryFile, entryText, session));
+
+    ASSERT_EQ(session.publicApi->IncrementalPrepareProgram(session.rawCtx, declFile.c_str(), declText.c_str(),
+                                                           FILE_UNCHANGED),
+              INCREMENTAL_PREPARE_REUSE_AST);
+    const auto cbPos = declText.find("BaseCb");
+    ASSERT_NE(cbPos, std::string::npos);
+    const auto hl = session.lspApi->getDocumentHighlights(session.rawCtx, cbPos);
+    EXPECT_FALSE(hl.documentHighlights_.empty());
+    const auto qi = session.lspApi->getQuickInfoAtPosition(declFile.c_str(), session.rawCtx, cbPos);
+    EXPECT_FALSE(qi.GetKind().empty());
+
+    ASSERT_EQ(session.publicApi->IncrementalPrepareProgram(session.rawCtx, entryFile.c_str(), entryText.c_str(),
+                                                           FILE_UNCHANGED),
+              INCREMENTAL_PREPARE_REUSE_AST);
+    EXPECT_EQ(session.lspApi->getSemanticDiagnostics(session.rawCtx).diagnostic.size(), 0U);
+
+    const std::string editedDeclText =
+        "export declare class BaseError {\n    code: int;\n    msg: string;\n}\nexport type BaseCb<T> = (v: T) => "
+        "void;\n";
+    ASSERT_EQ(session.publicApi->IncrementalPrepareProgram(session.rawCtx, declFile.c_str(), editedDeclText.c_str(),
+                                                           FILE_UNCHANGED),
+              INCREMENTAL_PREPARE_REPARSE);
+    ASSERT_EQ(session.publicApi->ProceedToState(session.rawCtx, ES2PANDA_STATE_CHECKED), session.rawCtx);
+}
+
+TEST_F(LspIncrementalPrepareTest, IncrementalPrepareBatchInvalidatesMultipleReverseDependants)
+{
+    const auto tempRoot =
+        std::filesystem::path(testing::TempDir()) /
+        ("lsp_batch_invalidate_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    tempFiles_.push_back(tempRoot.string());
+    const auto stdlibDeps = BuildStdlibDependenciesJsonForTest(ResolveBuildFolderForTest());
+
+    const std::string depText = "export function helper(): int { return 1; }\n";
+    const std::string consumerAText =
+        "import { helper } from './dep';\nexport function useA(): int { return helper(); }\n";
+    const std::string consumerBText =
+        "import { helper } from './dep';\nexport function useB(): int { return helper() + 1; }\n";
+    const auto depFile = WriteModuleFileForTest(tempRoot / "dep.ats", depText);
+    const auto consumerA = WriteModuleFileForTest(tempRoot / "consumer_a.ats", consumerAText);
+    const auto consumerB = WriteModuleFileForTest(tempRoot / "consumer_b.ats", consumerBText);
+    const auto configPath = WriteSwitchModuleConfig(tempRoot, "entry", "{}", stdlibDeps);
+
+    ark::es2panda::EHeap::Scope eheapScope;
+    SwitchTestSession session;
+    ASSERT_NO_FATAL_FAILURE(CreateSwitchTestSession(configPath, consumerA, consumerAText, session));
+
+    ASSERT_EQ(session.publicApi->IncrementalPrepareProgram(session.rawCtx, consumerB.c_str(), consumerBText.c_str(),
+                                                           FILE_CHANGED),
+              INCREMENTAL_PREPARE_REPARSE);
+    ASSERT_EQ(session.publicApi->ProceedToState(session.rawCtx, ES2PANDA_STATE_CHECKED), session.rawCtx);
+    EXPECT_EQ(session.lspApi->getSemanticDiagnostics(session.rawCtx).diagnostic.size(), 0U);
+
+    const std::string editedDepText = "export function helperRenamed(): int { return 2; }\n";
+    ASSERT_EQ(session.publicApi->IncrementalPrepareProgram(session.rawCtx, depFile.c_str(), editedDepText.c_str(),
+                                                           FILE_CHANGED),
+              INCREMENTAL_PREPARE_REPARSE);
+    ASSERT_EQ(session.publicApi->ProceedToState(session.rawCtx, ES2PANDA_STATE_CHECKED), session.rawCtx);
+
+    ASSERT_EQ(session.publicApi->IncrementalPrepareProgram(session.rawCtx, consumerA.c_str(), consumerAText.c_str(),
+                                                           FILE_CHANGED),
+              INCREMENTAL_PREPARE_REPARSE);
+    ASSERT_EQ(session.publicApi->ProceedToState(session.rawCtx, ES2PANDA_STATE_CHECKED), session.rawCtx);
+    EXPECT_GT(session.lspApi->getSemanticDiagnostics(session.rawCtx).diagnostic.size(), 0U);
+
+    ASSERT_EQ(session.publicApi->IncrementalPrepareProgram(session.rawCtx, consumerB.c_str(), consumerBText.c_str(),
+                                                           FILE_CHANGED),
+              INCREMENTAL_PREPARE_REPARSE);
+    ASSERT_EQ(session.publicApi->ProceedToState(session.rawCtx, ES2PANDA_STATE_CHECKED), session.rawCtx);
+    EXPECT_GT(session.lspApi->getSemanticDiagnostics(session.rawCtx).diagnostic.size(), 0U);
+}
+
+TEST_F(LspIncrementalPrepareTest, IncrementalPrepareReparsesLazyReloadedLocalDeclAfterDependencyEdit)
+{
+    const auto tempRoot =
+        std::filesystem::path(testing::TempDir()) /
+        ("lsp_local_decl_lazy_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    tempFiles_.push_back(tempRoot.string());
+    const auto stdlibDeps = BuildStdlibDependenciesJsonForTest(ResolveBuildFolderForTest());
+
+    const auto entryDir = tempRoot / "entry";
+    const std::string depText = "export class Helper {}\n";
+    const std::string localDeclText =
+        "import { Helper } from './dep';\n"
+        "export declare class LocalType {}\n"
+        "export declare const bad: Helper;\n";
+    const std::string entryText =
+        "import { LocalType } from './local.types';\n"
+        "export function f(x: LocalType): LocalType { return x; }\n";
+    const auto depFile = WriteModuleFileForTest(entryDir / "dep.ats", depText);
+    const auto localDeclFile = WriteModuleFileForTest(entryDir / "local.types.d.ats", localDeclText);
+    const auto entryFile = WriteModuleFileForTest(entryDir / "Entry.ats", entryText);
+    const auto entryConfig = WriteSwitchModuleConfig(entryDir, "entry", "{}", stdlibDeps);
+
+    ark::es2panda::EHeap::Scope eheapScope;
+    SwitchTestSession session;
+    ASSERT_NO_FATAL_FAILURE(CreateSwitchTestSession(entryConfig, entryFile, entryText, session));
+
+    const std::string editedDepText = "export class HelperRenamed {}\n";
+    ASSERT_EQ(session.publicApi->IncrementalPrepareProgram(session.rawCtx, depFile.c_str(), editedDepText.c_str(),
+                                                           FILE_CHANGED),
+              INCREMENTAL_PREPARE_REPARSE);
+    ASSERT_EQ(session.publicApi->ProceedToState(session.rawCtx, ES2PANDA_STATE_CHECKED), session.rawCtx);
+    ASSERT_EQ(session.lspApi->DeleteDependantProgramsForFiles(session.rawCtx, depFile.c_str()), LSP_API_SUCCESS);
+
+    ASSERT_EQ(session.publicApi->IncrementalPrepareProgram(session.rawCtx, entryFile.c_str(), entryText.c_str(),
+                                                           FILE_UNCHANGED),
+              INCREMENTAL_PREPARE_REPARSE);
+    ASSERT_EQ(session.publicApi->ProceedToState(session.rawCtx, ES2PANDA_STATE_CHECKED), session.rawCtx);
+
+    ASSERT_EQ(session.publicApi->IncrementalPrepareProgram(session.rawCtx, localDeclFile.c_str(), localDeclText.c_str(),
+                                                           FILE_UNCHANGED),
+              INCREMENTAL_PREPARE_REPARSE);
+    ASSERT_EQ(session.publicApi->ProceedToState(session.rawCtx, ES2PANDA_STATE_CHECKED), session.rawCtx);
+    EXPECT_GT(session.lspApi->getSemanticDiagnostics(session.rawCtx).diagnostic.size(), 0U);
+}
+
+TEST_F(LspIncrementalPrepareTest, IncrementalPrepareDoesNotReuseDynamicInteropDeclaration)
+{
+    const auto tempRoot =
+        std::filesystem::path(testing::TempDir()) /
+        ("lsp_dyn_decl_no_reuse_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    tempFiles_.push_back(tempRoot.string());
+    const auto stdlibDeps = BuildStdlibDependenciesJsonForTest(ResolveBuildFolderForTest());
+
+    const auto entryDir = tempRoot / "entry";
+    const auto sdkDir = tempRoot / "sdk";
+    const std::string dynDeclText = "export declare let dynVal: number;\n";
+    const std::string entryText = "import { dynVal } from 'dyn_mod';\nexport function f(): number { return dynVal; }\n";
+    const auto dynDeclFile = WriteModuleFileForTest(sdkDir / "dyn_mod.d.ats", dynDeclText);
+    const auto entryFile = WriteModuleFileForTest(entryDir / "Entry.ats", entryText);
+    const std::string deps =
+        R"("dyn_mod": {"language": "js", "path": ")" + dynDeclFile + R"(", "ohmUrl": ""}, )" + stdlibDeps;
+    const auto entryConfig = WriteSwitchModuleConfig(entryDir, "entry", "{}", deps);
+
+    ark::es2panda::EHeap::Scope eheapScope;
+    SwitchTestSession session;
+    ASSERT_NO_FATAL_FAILURE(CreateSwitchTestSession(entryConfig, entryFile, entryText, session));
+
+    auto *rawContext = reinterpret_cast<ark::es2panda::public_lib::Context *>(session.rawCtx);
+    auto *dynProgram = rawContext->parser->GetImportPathManager()->FindOrIntroduceProgramForIncremental("dyn_mod");
+    ASSERT_NE(dynProgram, nullptr);
+    ASSERT_NE(dynProgram->Ast(), nullptr);
+    EXPECT_TRUE(dynProgram->Is<ark::es2panda::util::ModuleKind::SOURCE_DECL>());
+    EXPECT_TRUE(dynProgram->IsDeclForDynamicStaticInterop());
+    EXPECT_TRUE(dynProgram->IsASTLowered());
+
+    ASSERT_EQ(
+        session.publicApi->IncrementalPrepareProgram(session.rawCtx, "dyn_mod", dynDeclText.c_str(), FILE_UNCHANGED),
+        INCREMENTAL_PREPARE_REPARSE);
+}
+
+TEST_F(LspIncrementalPrepareTest, IncrementalPrepareReusedExternalDeclSkipsOwnDiagnosticsUntilEdited)
+{
+    const auto tempRoot =
+        std::filesystem::path(testing::TempDir()) /
+        ("lsp_ext_decl_diag_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    tempFiles_.push_back(tempRoot.string());
+    const auto stdlibDeps = BuildStdlibDependenciesJsonForTest(ResolveBuildFolderForTest());
+
+    const auto entryDir = tempRoot / "entry";
+    const auto sdkDir = tempRoot / "sdk";
+    const std::string declText = "export declare class ValidType {}\nexport declare const brokenVal: MissingSdkType;\n";
+    const std::string entryText =
+        "import { ValidType } from 'broken.sdk';\nexport function f(v: ValidType): ValidType { return v; }\n";
+    const auto declFile = WriteModuleFileForTest(sdkDir / "broken.sdk.d.ats", declText);
+    const auto entryFile = WriteModuleFileForTest(entryDir / "Entry.ats", entryText);
+    const auto entryConfig =
+        WriteSwitchModuleConfig(entryDir, "entry", R"({"broken.sdk": [")" + declFile + R"("]})", stdlibDeps);
+
+    ark::es2panda::EHeap::Scope eheapScope;
+    SwitchTestSession session;
+    ASSERT_NO_FATAL_FAILURE(CreateSwitchTestSession(entryConfig, entryFile, entryText, session));
+    EXPECT_EQ(session.lspApi->getSemanticDiagnostics(session.rawCtx).diagnostic.size(), 0U);
+
+    // Recompile the consumer once so ResetContextAndProgram clears ctx->diagnosticEngine while keeping the SDK decl.
+    const std::string editedEntryText = entryText + "// edit\n";
+    ASSERT_EQ(session.publicApi->IncrementalPrepareProgram(session.rawCtx, entryFile.c_str(), editedEntryText.c_str(),
+                                                           FILE_CHANGED),
+              INCREMENTAL_PREPARE_REPARSE);
+    ASSERT_EQ(session.publicApi->ProceedToState(session.rawCtx, ES2PANDA_STATE_CHECKED), session.rawCtx);
+
+    ASSERT_EQ(session.publicApi->IncrementalPrepareProgram(session.rawCtx, declFile.c_str(), declText.c_str(),
+                                                           FILE_UNCHANGED),
+              INCREMENTAL_PREPARE_REUSE_AST);
+    EXPECT_EQ(session.lspApi->getSemanticDiagnostics(session.rawCtx).diagnostic.size(), 0U);
+
+    const std::string editedDeclText =
+        "export declare class ValidType {}\nexport declare const brokenVal: MissingSdkType;\n"
+        "export declare const extra: int;\n";
+    ASSERT_EQ(session.publicApi->IncrementalPrepareProgram(session.rawCtx, declFile.c_str(), editedDeclText.c_str(),
+                                                           FILE_UNCHANGED),
+              INCREMENTAL_PREPARE_REPARSE);
+    ASSERT_EQ(session.publicApi->ProceedToState(session.rawCtx, ES2PANDA_STATE_CHECKED), session.rawCtx);
+    EXPECT_GT(session.lspApi->getSemanticDiagnostics(session.rawCtx).diagnostic.size(), 0U);
+}
+
 }  // namespace

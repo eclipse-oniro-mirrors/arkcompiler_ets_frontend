@@ -1744,7 +1744,7 @@ static void CollectEvictedPackageFractions(parser::Program *program, std::unorde
     }
 }
 
-static void CleanEvictedProgramState(public_lib::Context *ctx, checker::ETSChecker *checker, parser::Program *program,
+static void CleanEvictedProgramState(public_lib::Context *ctx, parser::Program *program,
                                      std::unordered_set<std::string> &evictedPaths)
 {
     if (const auto absPath = program->AbsoluteName().Utf8(); !absPath.empty()) {
@@ -1755,9 +1755,6 @@ static void CleanEvictedProgramState(public_lib::Context *ctx, checker::ETSCheck
     // IncrementalPrepareProgram. Native callers invoking SwitchArkTsConfig directly must not
     // query symbol reference indexes before re-preparing the target program.
     ctx->lspFullyAnalyzedPrograms.erase(program);
-    if (checker != nullptr) {
-        checker->PrepareExportImportCacheForIncrementalCheck(program, true);
-    }
     if (program->VarBinder() != nullptr && program->VarBinder()->IsETSBinder()) {
         auto *etsBinder = program->VarBinder()->AsETSBinder();
         etsBinder->ReExportImports().erase(program);
@@ -1797,7 +1794,10 @@ static void EvictUserProgramsForConfigSwitch(public_lib::Context *ctx, util::Imp
                         : nullptr;
     std::unordered_set<std::string> evictedPaths {};
     for (auto *program : evicted) {
-        CleanEvictedProgramState(ctx, checker, program, evictedPaths);
+        CleanEvictedProgramState(ctx, program, evictedPaths);
+    }
+    if (checker != nullptr && !evicted.empty()) {
+        checker->PrepareExportImportCachesForIncrementalCheck(evicted);
     }
     EraseEvictedFromGlobalExternals(ctx->parserProgram, evicted);
     if (!evictedPaths.empty()) {

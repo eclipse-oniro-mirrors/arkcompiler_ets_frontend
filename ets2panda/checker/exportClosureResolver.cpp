@@ -209,11 +209,11 @@ bool IsMemoKeyForSurface(const NameResolutionKey &key, const varbinder::ExportSu
     return key.surfaceKind == surface.kind && key.surfaceProgram == surface.program;
 }
 
-template <typename Container, typename GetSurfaceProgram>
-void EraseProgramEntries(Container &container, parser::Program *program, const GetSurfaceProgram &getSurfaceProgram)
+template <typename Container, typename Predicate>
+void EraseEntriesIf(Container &container, const Predicate &shouldErase)
 {
     for (auto iter = container.begin(); iter != container.end();) {
-        if (getSurfaceProgram(*iter) == program) {
+        if (shouldErase(*iter)) {
             auto eraseIter = iter++;
             container.erase(eraseIter);
             continue;
@@ -771,10 +771,24 @@ void ExportClosureResolver::InvalidateProgram(parser::Program *program)
     if (program == nullptr) {
         return;
     }
+    InvalidatePrograms({program});
+}
 
-    EraseProgramEntries(memo_, program, [](const auto &entry) { return entry.first.surfaceProgram; });
-    EraseProgramEntries(validatingSurfaces_, program, [](const auto &surface) { return surface.surfaceProgram; });
-    EraseProgramEntries(validatedSurfaces_, program, [](const auto &surface) { return surface.surfaceProgram; });
+void ExportClosureResolver::InvalidatePrograms(const std::unordered_set<parser::Program *> &programs)
+{
+    if (programs.empty()) {
+        return;
+    }
+
+    auto matches = [&programs](parser::Program *program) { return program != nullptr && programs.count(program) != 0; };
+    // Match value-side program refs as well so preserved declaration modules do not keep dangling memo_ entries
+    // pointing to user programs evicted by EvictUserProgramsForConfigSwitch.
+    EraseEntriesIf(memo_, [&matches](const auto &entry) {
+        return matches(entry.first.surfaceProgram) || matches(entry.second.entry.originProgram) ||
+               matches(entry.second.entry.surface.program) || matches(entry.second.entry.surface.effectiveProgram);
+    });
+    EraseEntriesIf(validatingSurfaces_, [&matches](const auto &surface) { return matches(surface.surfaceProgram); });
+    EraseEntriesIf(validatedSurfaces_, [&matches](const auto &surface) { return matches(surface.surfaceProgram); });
 }
 
 ResolvedImportBindingResult ExportClosureResolver::ResolveImportBinding(const varbinder::ImportBindingInfo *bindingInfo,
