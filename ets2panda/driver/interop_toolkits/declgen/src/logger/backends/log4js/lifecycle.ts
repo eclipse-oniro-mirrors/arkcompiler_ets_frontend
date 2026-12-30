@@ -67,7 +67,7 @@ export function shutdown(): Promise<void> {
       return;
     }
     log4js.shutdown((error) => {
-      if (error !== undefined) {
+      if (error !== undefined && error !== null) {
         // A failing appender must not break shutdown; stderr is the only
         // channel that is still meaningful at this point.
         process.stderr.write(`warning: log shutdown failed: ${error.message}\n`);
