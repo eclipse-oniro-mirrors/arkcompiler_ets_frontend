@@ -27,6 +27,7 @@
 
 INTEROP_DECL_HOME="$(dirname "$(echo "$0" | sed -e 's,\\,/,g')")"
 INTEROP_DECL_CLI_JS="${INTEROP_DECL_HOME}/../lib/main.js"
+export NODE_COMPILE_CACHE="${NODE_COMPILE_CACHE:-${TMPDIR:-/tmp}/interop-decl-node-compile-cache}"
 
 red() {
   printf '\033[1;31m%s\033[0m\n' "$*"

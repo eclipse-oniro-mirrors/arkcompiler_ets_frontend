@@ -26,6 +26,7 @@
 @echo off
 setlocal
 set "INTEROP_DECL_CLI_JS=%~dp0..\lib\main.js"
+if not defined NODE_COMPILE_CACHE set "NODE_COMPILE_CACHE=%TEMP%\interop-decl-node-compile-cache"
 
 call :resolve_node %*
 endlocal & exit /b %ERRORLEVEL%
