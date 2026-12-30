@@ -47,6 +47,29 @@ es2panda_frontend_unittest("resolveDepsRelation_test") {
     "../aot/resolveDepsRelation.cpp",
     "../aot/options.cpp",
   ]
+  deps = [
+    "//arkcompiler/ets_frontend/es2panda:gen_context_info_parser",
+  ]
+  include_dirs = [
+    # aot/options.cpp includes the generated gen/options_context_info_parser.inc,
+    # which lives in the es2panda target out dir.
+    get_label_info("//arkcompiler/ets_frontend/es2panda:gen_context_info_parser", "target_out_dir"),
+  ]
+}
+
+es2panda_frontend_unittest("parseContextInfo_test") {
+  sources = [
+    "aot/parseContextInfo_test.cpp",
+    "../aot/options.cpp",
+  ]
+  deps = [
+    "//arkcompiler/ets_frontend/es2panda:gen_context_info_parser",
+  ]
+  include_dirs = [
+    # aot/options.cpp includes the generated gen/options_context_info_parser.inc,
+    # which lives in the es2panda target out dir.
+    get_label_info("//arkcompiler/ets_frontend/es2panda:gen_context_info_parser", "target_out_dir"),
+  ]
 }
 
 es2panda_frontend_unittest("compilerImpl_test") {
@@ -59,4 +82,18 @@ es2panda_frontend_unittest("holeCheckVarId_test") {
 
 es2panda_frontend_unittest("findAccessorPartner_test") {
   sources = [ "util/findAccessorPartner_test.cpp" ]
+}
+
+es2panda_frontend_unittest("updateModuleNameIfNeeded_test") {
+  sources = [
+    "util/updateModuleNameIfNeeded_test.cpp",
+    "../util/commonUtil.cpp",
+  ]
+}
+
+es2panda_frontend_unittest("updatePackageNameIfNeeded_test") {
+  sources = [
+    "util/updatePackageNameIfNeeded_test.cpp",
+    "../util/commonUtil.cpp",
+  ]
 }

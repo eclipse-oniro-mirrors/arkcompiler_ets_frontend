@@ -305,6 +305,24 @@ action_foreach("gen_keywords_headers") {
   ]
 }
 
+# generate the compile-context-info parsing code; the declarative template is embedded
+# in the generator script itself (lexer/scripts/keywords.rb convention)
+context_info_generator = "./aot/templates/gen_context_info_parser.rb"
+action("gen_context_info_parser") {
+  script = "scripts/gen_context_info.sh"
+  inputs = [ "${context_info_generator}" ]
+  outputs = [ "${generated_header_dir}/options_context_info_parser.inc" ]
+
+  args = [
+    "-g",
+    rebase_path("${context_info_generator}"),
+    "-o",
+    "options_context_info_parser.inc",
+    "-d",
+    rebase_path("${generated_header_dir}"),
+  ]
+}
+
 # generate headers for es2panda compiler
 isa_gen = "${ark_root}/isa/gen.rb"
 if ((defined(ark_standalone_build) && ark_standalone_build) ||
@@ -467,7 +485,10 @@ ohos_executable("es2panda") {
     "aot/resolveDepsRelation.cpp",
   ]
 
-  include_dirs = [ "./aot" ]
+  include_dirs = [
+    "./aot",
+    "${target_out_dir}",
+  ]
 
   configs = [
     ":es2abc_config_common",
@@ -476,6 +497,7 @@ ohos_executable("es2panda") {
 
   deps = [
     ":es2panda_lib",
+    ":gen_context_info_parser",
     "//arkcompiler/ets_frontend/merge_abc:panda_assembly_proto_static",
   ]
 
@@ -694,6 +716,8 @@ group("es2abc_tests") {
   if (!ark_standalone_build && host_os == "linux") {
     deps = [
       "unittest:lexer_test_action(${toolchain_linux})",
+      "unittest:updateModuleNameIfNeeded_test_action(${toolchain_linux})",
+      "unittest:updatePackageNameIfNeeded_test_action(${toolchain_linux})",
       "unittest:token_test_action(${toolchain_linux})",
       "unittest:keywordsUtil_test_action(${toolchain_linux})",
       "unittest:parser_test_action(${toolchain_linux})",
@@ -701,6 +725,7 @@ group("es2abc_tests") {
       "unittest:sourceTextModuleRecord_test_action(${toolchain_linux})",
       "unittest:parserContext_test_action(${toolchain_linux})",
       "unittest:resolveDepsRelation_test_action(${toolchain_linux})",
+      "unittest:parseContextInfo_test_action(${toolchain_linux})",
       "unittest:compilerImpl_test_action(${toolchain_linux})",
       "unittest:holeCheckVarId_test_action(${toolchain_linux})",
       "unittest:findAccessorPartner_test_action(${toolchain_linux})",

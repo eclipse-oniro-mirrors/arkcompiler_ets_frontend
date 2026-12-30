@@ -69,6 +69,33 @@ void CompileModuleRecordJob::Run()
     }
 }
 
+/**
+ * Append the deduplicated HAR info of this abc file to the cache hash buffer: the module name update also
+ * changes the ohmurls of the abc input, so the cache must be invalidated when the info changes.
+ */
+namespace {
+// Length-prefix each component so the buffer encoding stays unambiguous regardless of the component
+// charset, instead of relying on a separator that the components never contain. Appends in place so
+// each component costs one copy of itself, not a copy of the whole buffer (it already holds the
+// complete abc input).
+void AppendLengthPrefixed(std::string &hashBuf, const std::string &value)
+{
+    hashBuf.append(std::to_string(value.size())).append(":").append(value);
+}
+}  // namespace
+
+void CompileFileJob::AppendDeduplicatedHarInfoToHash(std::string &hashBuf)
+{
+    auto dedupIter = options_->compileContextInfo.deduplicatedHarInfo.find(src_->pkgName);
+    if (dedupIter == options_->compileContextInfo.deduplicatedHarInfo.end()) {
+        return;
+    }
+    AppendLengthPrefixed(hashBuf, dedupIter->second.moduleName);
+    for (const auto &har : dedupIter->second.deduplicateHarList) {
+        AppendLengthPrefixed(hashBuf, har);
+    }
+}
+
 bool CompileFileJob::RetrieveProgramFromCacheFiles(const std::string &buffer, bool isAbcFile)
 {
     if (options_->requireGlobalOptimization) {
@@ -102,12 +129,12 @@ bool CompileFileJob::RetrieveProgramFromCacheFiles(const std::string &buffer, bo
                 options_->compileContextInfo.updateVersionInfo[src_->pkgName];
             auto abcBufToHash = bufToHash;
             for (auto &[pkgName, pkgInfo]: updateVersionInfo) {
-                /**
-                 * When the bytecode har dependency package version changes, it needs to be recompiled, so the hash
-                 * value needs to change
-                 */
-                abcBufToHash = abcBufToHash + pkgName + ":" + pkgInfo.version;
+                // When the bytecode har dependency package version changes, it needs to be recompiled, so the hash
+                // value needs to change. Appended in place: abcBufToHash already holds the complete abc input, so
+                // operator+ would copy the whole buffer once per package.
+                abcBufToHash.append(pkgName).append(":").append(pkgInfo.version);
             }
+            AppendDeduplicatedHarInfoToHash(abcBufToHash);
             // An ABC file starts with '\0', but the 'GetHash32String' method does not support this format.
             src_->hash = GetHash32(reinterpret_cast<const uint8_t *>(abcBufToHash.c_str()), abcBufToHash.size());
             auto *cacheAbcProgramsInfo = proto::ProtobufSnapshotGenerator::GetAbcInputCacheContext(
@@ -299,6 +326,12 @@ void CompileAbcClassJob::Run()
     }
     program->isGeneratedFromMergedAbc = true;
 
+    // Update the module name segment of ohmurls for deduplicated HAR packages first. It runs additively
+    // with the ohmurl update scenarios below: they rewrite different segments ([module name] / [package
+    // name] / [version] / [bundle name]) of the same ohmurls, so both updates are applied in one
+    // compilation, even for abc inputs that have no deduplicatedHarInfo entry.
+    bool moduleNameChanged = UpdateModuleNameOfImportOhmurl(program, options_);
+
     // Update ohmurl according to different scenarios.
     // NOTE:
     // 1. modifiedPkgName
@@ -327,13 +360,14 @@ void CompileAbcClassJob::Run()
         // Remove redundant strings created due to version replacement
         panda::Timer::timerStart(panda::EVENT_UPDATE_ABC_PROGRAM_STRING, record_name);
         if (options_.removeRedundantFile && hasOhmurlBeenChanged_) {
-            program->strings.clear();
-            for (const auto &[_, function] : program->function_table) {
-                const auto &funcStringSet = function.CollectStringsFromFunctionInsns();
-                program->strings.insert(funcStringSet.begin(), funcStringSet.end());
-            }
+            RebuildProgramStrings(program);
         }
         panda::Timer::timerEnd(panda::EVENT_UPDATE_ABC_PROGRAM_STRING, record_name);
+    }
+
+    if (moduleNameChanged) {
+        // Remove redundant strings created due to module name replacement
+        RebuildProgramStrings(program);
     }
 
     panda::Timer::timerStart(panda::EVENT_UPDATE_ABC_PROG_CACHE, record_name);
@@ -415,6 +449,29 @@ void CompileAbcClassJob::UpdateImportOhmurl(panda::pandasm::Program *prog,
     UpdateDynamicImport(prog, pkgContextInfo);
 }
 
+// Traverse the static imports of all records and the dynamic constant imports of all functions.
+void CompileAbcClassJob::TraverseImportOhmurls(panda::pandasm::Program *prog,
+    const std::function<void(std::string &)> &cb)
+{
+    for (auto &[recordName, record] : prog->record_table) {
+        util::VisitStaticImports<false>(*prog, record, cb);
+    }
+    for (auto &[name, function] : prog->function_table) {
+        util::VisitDyanmicImports<false>(function, cb);
+    }
+}
+
+// Remove the redundant strings created by ohmurl updates and re-collect the string table from
+// the function instructions.
+void CompileAbcClassJob::RebuildProgramStrings(panda::pandasm::Program *prog)
+{
+    prog->strings.clear();
+    for (const auto &[_, function] : prog->function_table) {
+        const auto &funcStringSet = function.CollectStringsFromFunctionInsns();
+        prog->strings.insert(funcStringSet.begin(), funcStringSet.end());
+    }
+}
+
 /**
  * Need to modify the package name of the original package to the package name of the target package when
  * you merging two packages.
@@ -422,33 +479,47 @@ void CompileAbcClassJob::UpdateImportOhmurl(panda::pandasm::Program *prog,
 void CompileAbcClassJob::UpdatePkgNameOfImportOhmurl(panda::pandasm::Program *prog,
     const panda::es2panda::CompilerOptions &options)
 {
-    for (auto &[recordName, record] : prog->record_table) {
-        util::VisitStaticImports<false>(*prog, record, [this, options](std::string &ohmurl) {
-            const auto &newOhmurl = util::UpdatePackageNameIfNeeded(ohmurl, options.modifiedPkgName);
-            if (newOhmurl == ohmurl) {
-                return;
-            }
-            this->SetOhmurlBeenChanged(true);
-            ohmurl = newOhmurl;
-        });
-    }
-    for (auto &[name, function] : prog->function_table) {
-        util::VisitDyanmicImports<false>(function, [this, options](std::string &ohmurl) {
-            const auto &newOhmurl = util::UpdatePackageNameIfNeeded(ohmurl, options.modifiedPkgName);
-            if (newOhmurl == ohmurl) {
-                return;
-            }
-            this->SetOhmurlBeenChanged(true);
-            ohmurl = newOhmurl;
-        });
-    }
-    if (hasOhmurlBeenChanged_) {
-        prog->strings.clear();
-        for (const auto &[_, function] : prog->function_table) {
-            const auto &funcStringSet = function.CollectStringsFromFunctionInsns();
-            prog->strings.insert(funcStringSet.begin(), funcStringSet.end());
+    TraverseImportOhmurls(prog, [this, options](std::string &ohmurl) {
+        const auto &newOhmurl = util::UpdatePackageNameIfNeeded(ohmurl, options.modifiedPkgName);
+        if (newOhmurl == ohmurl) {
+            return;
         }
+        this->SetOhmurlBeenChanged(true);
+        ohmurl = newOhmurl;
+    });
+    if (hasOhmurlBeenChanged_) {
+        RebuildProgramStrings(prog);
     }
+}
+
+/**
+ * Update the module name segment of import ohmurls for the deduplicated HAR packages of the current abc file.
+ * The entry of deduplicatedHarInfo is looked up by the package name of the current abc file; when there is no
+ * entry, the ohmurls of this abc file are not updated. Only the [module name] segments are rewritten here; the
+ * caller rebuilds the program strings when true is returned.
+ */
+bool CompileAbcClassJob::UpdateModuleNameOfImportOhmurl(panda::pandasm::Program *prog,
+    const panda::es2panda::CompilerOptions &options)
+{
+    const auto &deduplicatedHarInfo = options.compileContextInfo.deduplicatedHarInfo;
+    auto iter = deduplicatedHarInfo.find(abcPkgName_);
+    if (iter == deduplicatedHarInfo.end()) {
+        return false;
+    }
+    bool moduleNameChanged = false;
+    const std::string &targetModuleName = iter->second.moduleName;
+    std::set<std::string_view> toBeUpdatedPkgNames(iter->second.deduplicateHarList.begin(),
+        iter->second.deduplicateHarList.end());
+    TraverseImportOhmurls(prog,
+        [&moduleNameChanged, &targetModuleName, &toBeUpdatedPkgNames](std::string &ohmurl) {
+        const auto &newOhmurl = util::UpdateModuleNameIfNeeded(ohmurl, targetModuleName, toBeUpdatedPkgNames);
+        if (newOhmurl == ohmurl) {
+            return;
+        }
+        moduleNameChanged = true;
+        ohmurl = newOhmurl;
+    });
+    return moduleNameChanged;
 }
 
 void CompileAbcClassJob::UpdateAbcImportAndStrings(panda::pandasm::Program *program,
@@ -457,11 +528,7 @@ void CompileAbcClassJob::UpdateAbcImportAndStrings(panda::pandasm::Program *prog
     UpdateStaticImport(program, options.compileOhmurlVersionConfig.updateVersionInfo);
     UpdateDynamicImport(program, options.compileOhmurlVersionConfig.updateVersionInfo);
     if (hasOhmurlBeenChanged_) {
-        program->strings.clear();
-        for (const auto &[_, function] : program->function_table) {
-            const auto &funcStringSet = function.CollectStringsFromFunctionInsns();
-            program->strings.insert(funcStringSet.begin(), funcStringSet.end());
-        }
+        RebuildProgramStrings(program);
     }
 }
 

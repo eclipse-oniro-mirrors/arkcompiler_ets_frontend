@@ -22,6 +22,7 @@
 
 #include "mergeProgram.h"
 
+#include <algorithm>
 #include <cctype>
 #include <cstdlib>
 #include <vector>
@@ -287,52 +288,10 @@ void Options::ParseCacheFileOption(const std::string &cacheInput)
     }
 }
 
-bool Options::ParseUpdateVersionInfo(nlohmann::json &compileContextInfoJson)
-{
-    if (compileContextInfoJson.contains("updateVersionInfo") &&
-        compileContextInfoJson["updateVersionInfo"].is_object()) {
-        std::unordered_map<std::string, std::unordered_map<std::string, PkgInfo>> updateVersionInfo {};
-        for (const auto& [abcName, versionInfo] : compileContextInfoJson["updateVersionInfo"].items()) {
-            if (!versionInfo.is_object()) {
-                std::cerr << "The input file '" << compilerOptions_.compileContextInfoPath <<
-                             "' updateVersionInfo format is incorrect." << std::endl;
-                return false;
-            }
-            std::unordered_map<std::string, PkgInfo> pkgContextMap {};
-            for (const auto& [pkgName, version] : versionInfo.items()) {
-                PkgInfo pkgInfo;
-                pkgInfo.version = version;
-                pkgInfo.packageName = pkgName;
-                pkgContextMap[pkgName] = pkgInfo;
-            }
-            updateVersionInfo[abcName] = pkgContextMap;
-        }
-        compilerOptions_.compileContextInfo.updateVersionInfo = updateVersionInfo;
-    } else if (compileContextInfoJson.contains("pkgContextInfo") &&
-               compileContextInfoJson["pkgContextInfo"].is_object()) {
-        std::unordered_map<std::string, PkgInfo> pkgContextMap {};
-        for (const auto& [pkgName, pkgContextInfo] : compileContextInfoJson["pkgContextInfo"].items()) {
-            PkgInfo pkgInfo;
-            if (pkgContextInfo.contains("version") && pkgContextInfo["version"].is_string()) {
-                pkgInfo.version = pkgContextInfo["version"];
-            } else {
-                std::cerr << "Failed to get version from pkgContextInfo."  << std::endl;
-                return false;
-            }
-            if (pkgContextInfo.contains("packageName") && pkgContextInfo["packageName"].is_string()) {
-                pkgInfo.packageName = pkgContextInfo["packageName"];
-            } else {
-                std::cerr << "Failed to get package name from pkgContextInfo."  << std::endl;
-                return false;
-            }
-            pkgContextMap[pkgName] = pkgInfo;
-        }
-        compilerOptions_.compileContextInfo.pkgContextInfo = pkgContextMap;
-    } else {
-        UNREACHABLE();
-    }
-    return true;
-}
+// Parsing code for the compile-context-info fields described by the template embedded in
+// aot/templates/gen_context_info_parser.rb. Generated on every build by the gn action
+// gen_context_info_parser (see the banner inside the file).
+#include "gen/options_context_info_parser.inc"
 
 bool Options::CheckReplaceRecordsIsExist(const std::vector<std::string> &replaceRecords)
 {
@@ -342,37 +301,6 @@ bool Options::CheckReplaceRecordsIsExist(const std::vector<std::string> &replace
         });
         if (it == sourceFiles_.end()) {
             std::cerr << "The replace record '" << recordName << "' is not exist." << std::endl;
-            return false;
-        }
-    }
-    return true;
-}
-
-bool Options::ParseReplaceRecords(nlohmann::json &compileContextInfoJson)
-{
-    if (!compileContextInfoJson["replaceRecords"].is_object()) {
-        std::cerr << "The input file '" << compilerOptions_.compileContextInfoPath <<
-                     "', replaceRecords type is incorrect." << std::endl;
-        return false;
-    }
-    std::unordered_map<std::string, std::vector<std::string>> replaceRecords {};
-    for (const auto& [abcName, recordsArr] : compileContextInfoJson["replaceRecords"].items()) {
-        if (!recordsArr.is_array()) {
-            std::cerr << "The input file '" << compilerOptions_.compileContextInfoPath <<
-                         "', replaceRecords." << abcName << " type is incorrect." << std::endl;
-            return false;
-        }
-        std::vector<std::string> records {};
-        for (const auto& elem : recordsArr) {
-            if (elem.is_string()) {
-                records.push_back(elem.get<std::string>());
-            }
-        }
-        replaceRecords[abcName] = records;
-    }
-    compilerOptions_.compileContextInfo.replaceRecords = replaceRecords;
-    for (const auto &recordsPair : replaceRecords) {
-        if (!CheckReplaceRecordsIsExist(recordsPair.second)) {
             return false;
         }
     }
@@ -456,62 +384,6 @@ bool Options::ParseCompileOhmurlVersionConfig(const std::string compileOhmurlVer
         pkgContextMap[pkgName] = pkgInfo;
     }
     compilerOptions_.compileOhmurlVersionConfig.updateVersionInfo = pkgContextMap;
-    return true;
-}
-
-bool Options::ParseCompileEntries(nlohmann::json &compileContextInfoJson)
-{
-    for (const auto& elem : compileContextInfoJson["compileEntries"]) {
-        if (elem.is_string()) {
-            compilerOptions_.compileContextInfo.compileEntries.push_back(elem.get<std::string>());
-        } else {
-            std::cerr << "The input file '" << compilerOptions_.compileContextInfoPath <<
-                         "', compileEntries type is incorrect." << std::endl;
-            return false;
-        }
-    }
-    return true;
-}
-
-bool Options::ParseCompileContextInfo(const std::string compileContextInfoPath)
-{
-    std::string buffer;
-    if (!ReadFileToJsonString(compileContextInfoPath, buffer)) {
-        return false;
-    }
-    // Parser compile context info base on the input json file.
-    nlohmann::json compileContextInfoJson = nlohmann::json::parse(buffer);
-    if (!compileContextInfoJson.contains("compileEntries") || !compileContextInfoJson.contains("hspPkgNames")) {
-        std::cerr << "The input json file '" << compileContextInfoPath <<
-                     "' is not contain compileEntries or hspPkgNames." << std::endl;
-        return false;
-    }
-    if (!compileContextInfoJson["compileEntries"].is_array() || !compileContextInfoJson["hspPkgNames"].is_array()) {
-        std::cerr << "The input json file '" << compileContextInfoPath <<
-                     "' compileEntries or hspPkgNames format is incorrect" << std::endl;
-        return false;
-    }
-    if (compileContextInfoJson.contains("needModifyRecord") &&
-        compileContextInfoJson["needModifyRecord"].is_boolean()) {
-        compilerOptions_.compileContextInfo.needModifyRecord = compileContextInfoJson["needModifyRecord"];
-    }
-    if (compileContextInfoJson.contains("bundleName") &&
-        compileContextInfoJson["bundleName"].is_string()) {
-        compilerOptions_.compileContextInfo.bundleName = compileContextInfoJson["bundleName"];
-    }
-    std::set<std::string> externalPkgNames;
-    for (const auto& elem : compileContextInfoJson["hspPkgNames"]) {
-        if (elem.is_string()) {
-            externalPkgNames.insert(elem.get<std::string>());
-        }
-    }
-    compilerOptions_.compileContextInfo.externalPkgNames = externalPkgNames;
-    if (!ParseCompileEntries(compileContextInfoJson) || !ParseUpdateVersionInfo(compileContextInfoJson)) {
-        return false;
-    }
-    if (compileContextInfoJson.contains("replaceRecords")) {
-        return ParseReplaceRecords(compileContextInfoJson);
-    }
     return true;
 }
 

@@ -1,0 +1,3 @@
+bytecodehar1-file1:&bytecodehar1/bytecodehar1-file1&
+sourcehar-file1:&lib/sourcehar-file1&2.0.0
+hap-file-exec:&myapp/hap-file-exec&

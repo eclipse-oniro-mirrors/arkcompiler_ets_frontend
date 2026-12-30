@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -163,6 +163,9 @@ private:
                             const std::string &line);
     bool ParseCompileContextInfo(const std::string compileContextInfoPath);
     bool ParseUpdateVersionInfo(nlohmann::json &compileContextInfoJson);
+    bool ParseDeduplicatedHarInfo(nlohmann::json &compileContextInfoJson);
+    bool ParseDeduplicatedHarEntry(const std::string &abcPkgName, const nlohmann::json &harInfo,
+                                   DeduplicatedHarInfo &info);
     bool ParseReplaceRecords(nlohmann::json &compileContextInfoJson);
     bool ParseCompileEntries(nlohmann::json &compileContextInfoJson);
     bool CheckReplaceRecordsIsExist(const std::vector<std::string> &replaceRecords);

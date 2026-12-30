@@ -143,12 +143,13 @@ Edit source inputs rather than generated files:
 | `formats.h` | `es2panda/compiler/templates/formats.h.erb` plus runtime ISA data/helpers |
 | `keywords.h` | `es2panda/lexer/templates/keywords.h.erb` and `lexer/scripts/keywords.rb` |
 | `keywordsMap.h` | `es2panda/lexer/templates/keywordsMap.h.erb` and `lexer/scripts/keywords.rb` |
+| `gen/options_context_info_parser.inc` | `es2panda/aot/templates/gen_context_info_parser.rb` (declarative `TEMPLATE` table embedded in the generator; all `--compile-context-info` field parsing/validators/error messages) |
 
 GN actions provide generator arguments, dependencies, prepared input data, and output paths. Normal development should rebuild those actions instead of manually invoking wrappers with guessed inputs. Inspect `BUILD.gn` to locate the actual generated directory for the product/toolchain.
 
 Workflow:
 
-1. Identify and edit the relevant ERB template, keyword input, or ISA schema/helper.
+1. Identify and edit the relevant ERB template, keyword input, ISA schema/helper, or embedded `TEMPLATE` table (compile-context-info fields).
 2. Rebuild the frontend through GN.
 3. Inspect generated changes without manually editing them.
 4. Compile/link the consumer and run focused regressions.
