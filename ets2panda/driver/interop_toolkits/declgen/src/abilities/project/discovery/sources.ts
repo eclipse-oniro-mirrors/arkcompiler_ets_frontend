@@ -83,8 +83,8 @@ async function collectSourceRoots(
 ): Promise<Map<string, Set<string>>> {
   const fileTargets = new Map<string, Set<string>>();
   const roots = new Set(targets.flatMap((target) => target.sourceRoots));
-  for (const root of roots) {
-    const files = await walkFiles(joinRoot(moduleRoot, root));
+  const filesByRoot = await Promise.all([...roots].map((root) => walkFiles(joinRoot(moduleRoot, root))));
+  for (const files of filesByRoot) {
     for (const filePath of files) {
       if (isSourceFile(filePath)) {
         fileTargets.set(filePath, fileTargets.get(filePath) ?? new Set<string>());

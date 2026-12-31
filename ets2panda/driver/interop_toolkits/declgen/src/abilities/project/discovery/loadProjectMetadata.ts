@@ -49,7 +49,12 @@ import type {
   OhPackage,
 } from './manifests';
 import type { ModuleMetadata, ProjectMetadata, SourceFile, TargetInfo } from '../model/projectMetadata';
-import { aggregateModuleLanguage, discoverExternalSources, discoverInProjectSources } from './sources';
+import {
+  aggregateModuleLanguage,
+  discoverExternalSources,
+  discoverInProjectSources,
+  type DiscoveredSources,
+} from './sources';
 import { buildTargetTable, DEFAULT_TARGET } from './targets';
 
 /** Canonical model form of a path: absolute, forward slashes (see common.fileUtils.normalizePath). */
@@ -133,19 +138,40 @@ async function loadProjectModules(
   const loaded = await Promise.all(
     (buildProfile.modules ?? []).map((entry) => loadModuleManifests(projectRoot, entry, loaders, findings)),
   );
-  const modules: ModuleMetadata[] = [];
-  const resolutionInputs: ProjectModuleInput[] = [];
-  const sources = new Map<string, readonly SourceFile[]>();
+  const candidates: ProjectModuleCandidate[] = [];
+  const acceptedPackageNames = new Map<string, string>();
   for (const module of loaded) {
     if (!isLoadedModule(module)) {
       continue;
     }
-    const packageName = validPackageName(module, modules, sources, findings);
+    const packageName = validPackageName(module, acceptedPackageNames, findings);
     if (packageName === undefined) {
       continue;
     }
+    acceptedPackageNames.set(packageName, module.entry.name);
     const targets = buildTargetTable(module.moduleBuildProfile);
-    const discovery = await discoverInProjectSources(module.moduleRoot, targets, module.ohPackage.main);
+    candidates.push({ module, packageName, targets });
+  }
+  const discoveries = await Promise.all(
+    candidates.map(({ module, targets }) =>
+      discoverInProjectSources(module.moduleRoot, targets, module.ohPackage.main),
+    ),
+  );
+  return assembleProjectModules(candidates, discoveries);
+}
+
+function assembleProjectModules(
+  candidates: readonly ProjectModuleCandidate[],
+  discoveries: readonly DiscoveredSources[],
+): ProjectModulesResult {
+  const modules: ModuleMetadata[] = [];
+  const resolutionInputs: ProjectModuleInput[] = [];
+  const sources = new Map<string, readonly SourceFile[]>();
+  for (const [index, { module, packageName, targets }] of candidates.entries()) {
+    const discovery = discoveries[index];
+    if (discovery === undefined) {
+      continue;
+    }
     modules.push({
       name: module.entry.name,
       packageName,
@@ -161,6 +187,12 @@ async function loadProjectModules(
     resolutionInputs.push({ packageName, rootDir: module.moduleRoot, ohPackage: module.ohPackage });
   }
   return { modules, resolutionInputs, sources };
+}
+
+interface ProjectModuleCandidate {
+  readonly module: NonNullable<LoadedModule>;
+  readonly packageName: string;
+  readonly targets: readonly TargetInfo[];
 }
 
 async function loadModuleManifests(
@@ -193,8 +225,7 @@ function isLoadedModule(module: LoadedModule): module is NonNullable<LoadedModul
 
 function validPackageName(
   module: NonNullable<LoadedModule>,
-  modules: readonly ModuleMetadata[],
-  sources: ReadonlyMap<string, readonly SourceFile[]>,
+  acceptedPackageNames: ReadonlyMap<string, string>,
   findings: ModelFinding[],
 ): string | undefined {
   const packageName = module.ohPackage.name;
@@ -205,9 +236,9 @@ function validPackageName(
     });
     return undefined;
   }
-  if (sources.has(packageName)) {
+  if (acceptedPackageNames.has(packageName)) {
     findings.push({
-      message: `Duplicate package name '${packageName}': modules '${modules.find((m) => m.packageName === packageName)?.name}' and '${module.entry.name}' declare the same oh-package name.`,
+      message: `Duplicate package name '${packageName}': modules '${acceptedPackageNames.get(packageName)}' and '${module.entry.name}' declare the same oh-package name.`,
       filePath: path.join(module.moduleRoot, OH_PACKAGE_FILE),
     });
     return undefined;
@@ -219,10 +250,15 @@ async function loadExternalModules(
   externals: Awaited<ReturnType<typeof resolveProjectDependencies>>['externals'],
   sources: Map<string, readonly SourceFile[]>,
 ): Promise<readonly ModuleMetadata[]> {
+  const discovered = await Promise.all(
+    externals.map(async (external) => ({
+      external,
+      discovery: await discoverExternalSources(external.rootDir, external.ohPackage.main),
+    })),
+  );
   const modules: ModuleMetadata[] = [];
-  for (const external of externals) {
+  for (const { external, discovery } of discovered) {
     const targets: readonly TargetInfo[] = [{ name: DEFAULT_TARGET, sourceRoots: ['.'], isTest: false }];
-    const discovery = await discoverExternalSources(external.rootDir, external.ohPackage.main);
     modules.push({
       name: external.packageName,
       packageName: external.packageName,

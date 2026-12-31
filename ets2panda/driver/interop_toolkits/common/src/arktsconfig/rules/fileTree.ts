@@ -18,10 +18,24 @@ import * as path from 'node:path';
 
 type FilePredicate = (filePath: string) => boolean | Promise<boolean>;
 
+const FILE_TREE_CONCURRENCY = 16;
+
 export async function collectFiles(rootPath: string, accepts: FilePredicate): Promise<readonly string[]> {
-  const files: string[] = [];
-  await collectDirectoryFiles(rootPath, accepts, files);
-  return files;
+  const candidates = directoryFiles(rootPath);
+  const files: (string | undefined)[] = [];
+
+  // All workers share one depth-first iterator. Reserve each result's position before awaiting the predicate.
+  async function collect(): Promise<void> {
+    for await (const filePath of candidates) {
+      const index = files.push(undefined) - 1;
+      if (await accepts(filePath)) {
+        files[index] = filePath;
+      }
+    }
+  }
+
+  await Promise.all(Array.from({ length: FILE_TREE_CONCURRENCY }, collect));
+  return files.filter((filePath) => filePath !== undefined);
 }
 
 export async function pathExists(filePath: string): Promise<boolean> {
@@ -33,15 +47,15 @@ export async function pathExists(filePath: string): Promise<boolean> {
   }
 }
 
-async function collectDirectoryFiles(directoryPath: string, accepts: FilePredicate, files: string[]): Promise<void> {
-  const entries = await fs.readdir(directoryPath);
+async function* directoryFiles(directoryPath: string): AsyncGenerator<string> {
+  const entries = await fs.readdir(directoryPath, { withFileTypes: true });
   for (const entry of entries) {
-    const entryPath = path.join(directoryPath, entry);
-    const stat = await fs.stat(entryPath);
+    const entryPath = path.join(directoryPath, entry.name);
+    const stat = entry.isSymbolicLink() ? await fs.stat(entryPath) : entry;
     if (stat.isDirectory()) {
-      await collectDirectoryFiles(entryPath, accepts, files);
-    } else if (stat.isFile() && (await accepts(entryPath))) {
-      files.push(entryPath);
+      yield* directoryFiles(entryPath);
+    } else if (stat.isFile()) {
+      yield entryPath;
     }
   }
 }
